@@ -112,7 +112,7 @@ for (const file of [...docs, ...code]) {
 const pack = JSON.parse(read("package.json"));
 for (const key of Object.keys(pack)) if (/dependencies$/i.test(key)) problems.push(`package.json: ${key}. This system has no dependencies`);
 if (existsSync(join(root, "node_modules"))) problems.push("node_modules exists. This system has no dependencies");
-for (const file of [...code, ...list("scripts")]) {
+for (const file of [...code, ...list("scripts"), ...list("tests")]) {
   const text = read(file);
   for (const [url] of text.matchAll(/https?:\/\/[\w.-]+/g)) if (!/^http:\/\/(?:www\.w3\.org|localhost)$/.test(url) && file !== "scripts/check.mjs") problems.push(`${file}: outside address ${url}`);
   if (file.endsWith(".mjs")) for (const [, from] of text.matchAll(/\b(?:from|import)\s*\(?\s*"([^"]+)"/g)) if (!/^(?:node:|\.)/.test(from)) problems.push(`${file}: outside module ${from}`);
@@ -126,7 +126,7 @@ parts.forEach((part, i) => {
   for (const need of part.needs ?? []) if (!order.includes(need) || (order.indexOf(need) > i && !part.head)) problems.push(`assets/parts.json: ${part.name} needs ${need} before it`);
 });
 const readme = read("README.md");
-for (const file of [...list("references"), ...list("assets"), ...list("examples"), ...list("scripts")]) if (!readme.includes(` ${file.split("/")[1]}`)) problems.push(`README.md: ${file} is not in the file list`);
+for (const file of [...list("references"), ...list("assets"), ...list("examples"), ...list("scripts"), ...list("tests")]) if (!readme.includes(` ${file.split("/")[1]}`)) problems.push(`README.md: ${file} is not in the file list`);
 if (!read("SKILL.md").includes(`name: ${pack.name}\n`)) problems.push("SKILL.md and package.json have different names");
 
 if (problems.length) {

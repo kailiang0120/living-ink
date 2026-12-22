@@ -1,4 +1,4 @@
-// Month calendar: events are brush strokes across their days, and painting over days adds one. Load after icons.js and fields.js.
+// Month calendar: events are brush strokes across their days, and painting over days adds one. Load after icons.js, brush.js and fields.js.
 //   <section class="month" data-month="2026-12" aria-label="Workshop bookings">
 //     <ul class="month-events">
 //       <li data-id="7" data-from="2026-12-07" data-to="2026-12-10" data-by="Farid Hassan">Sharpening course</li>
@@ -26,18 +26,7 @@
   const span = (from, to) => (from === to ? long(from) : `${say(from, { day: "numeric", month: from.slice(0, 7) === to.slice(0, 7) ? undefined : "short" })} to ${say(to, { day: "numeric", month: "long" })}`);
   let count = 0;
 
-  // One stroke of a flat brush. Its edges are a little uneven, the same way each time; it starts blunt and lifts off at the end
-  function brush(w, h, seed, starts, ends) {
-    const off = (n) => { const some = Math.sin((n + seed * 7.3) * 12.9898) * 43758.5453; return some - Math.floor(some) - 0.5; };
-    const steps = Math.max(2, Math.round(w / 34)), top = [], low = [], left = starts ? 4 : 0, right = ends ? w - 5 : w;
-    for (let i = 0; i <= steps; i++) { const x = left + ((right - left) * i) / steps; top.push([x, 1.2 + off(i) * 1.7]); low.push([x, h - 1.2 + off(i + 40) * 1.7]); }
-    const through = (dots) => dots.slice(1).map(([x, y], i) => { const [a, b] = dots[i], m = (a + x) / 2; return `C${m.toFixed(1)} ${b.toFixed(2)} ${m.toFixed(1)} ${y.toFixed(2)} ${x.toFixed(1)} ${y.toFixed(2)}`; }).join("");
-    const last = low.at(-1), first = top[0];
-    const tip = ends ? `C${(w - 1).toFixed(1)} 2 ${w.toFixed(1)} ${(h * 0.42).toFixed(1)} ${(w - 2.5).toFixed(1)} ${(h * 0.55).toFixed(1)}S${(w - 1).toFixed(1)} ${h - 1.5} ${last[0].toFixed(1)} ${last[1].toFixed(2)}` : `L${last[0].toFixed(1)} ${last[1].toFixed(2)}`;
-    const back = low.reverse();
-    const heel = starts ? `C0 ${h - 1} 0.4 ${(h * 0.6).toFixed(1)} 0.8 ${(h * 0.5).toFixed(1)}S0 1.5 ${first[0].toFixed(1)} ${first[1].toFixed(2)}` : "";
-    return `M${first[0].toFixed(1)} ${first[1].toFixed(2)}${through(top)}${tip}${through(back)}${heel}Z`;
-  }
+  const brush = window.brushStroke;
 
   function set(box) {
     const today = box.dataset.today ?? new Intl.DateTimeFormat("en-CA").format(new Date());

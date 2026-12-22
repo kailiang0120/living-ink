@@ -205,3 +205,18 @@ for (const button of document.querySelectorAll("[data-print]")) {
     notify(`${count} ${count === 1 ? "label" : "labels"} sent to the printer.`, { tone: "ok" });
   });
 }
+
+// Find a part by its name here, or by what other libraries call it: "modal", "toast", "gantt"
+const findPart = document.querySelector(".find-part input"), noPart = document.querySelector(".find-none");
+findPart.addEventListener("input", () => {
+  const words = findPart.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  let many = 0;
+  for (const list of document.querySelectorAll(".sidebar-scroll > ul")) {
+    const group = list.previousElementSibling;
+    for (const item of list.children) if (!item.matches(".flow-ink, .flow-tone")) { item.hidden = !words.every((word) => `${item.textContent} ${item.dataset.also ?? ""} ${group.textContent}`.toLowerCase().includes(word)); many += item.hidden ? 0 : 1; }
+    list.hidden = group.hidden = ![...list.children].some((item) => !item.hidden);
+  }
+  noPart.textContent = many ? "" : `Nothing called ${findPart.value.trim()}.`;
+  noPart.hidden = many > 0;
+});
+findPart.addEventListener("keydown", (event) => { if (event.key === "Enter") document.querySelector(".sidebar-scroll li:not([hidden]) > a")?.click(); });

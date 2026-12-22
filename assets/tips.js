@@ -2,6 +2,7 @@
 //   data-tip="Counts from the day it was lent"   on anything people can point at or tab to
 //   data-tip-side="right"                        top is the default; it flips by itself when there is no room
 //   data-tip-keys="Ctrl K"                       a shortcut, after the words
+//   data-tip-through                             on a crowded part: its tips never catch the pointer
 //   data-tip-cut                                 shows the element's own text, only when it is cut short
 // A button with only an icon shows its aria-label without being asked, and so do the items of a collapsed sidebar.
 // The tip is a drop of ink that grows out of the thing itself. Going to a neighbour it flows across instead of closing.
@@ -104,6 +105,7 @@
     }
     owner = thing;
     open = true;
+    layer.toggleAttribute("data-through", Boolean(thing.closest("[data-tip-through]")));
     // Only when it says more than the name does
     if (thing.dataset.tip && thing.getAttribute("aria-label") !== text && !thing.hasAttribute("aria-describedby")) { thing.setAttribute("aria-describedby", "tip-words"); described = thing; }
     wake();
@@ -122,7 +124,7 @@
   }
 
   document.addEventListener("pointerover", (event) => {
-    if (event.pointerType === "touch") return;
+    if (event.pointerType === "touch" || event.buttons) return; // nor while something is being dragged
     if (layer.contains(event.target)) return clearTimeout(leaving); // people may move onto the tip to read it
     const thing = event.target.closest?.(SOME);
     if (thing && thing === owner) return clearTimeout(leaving);

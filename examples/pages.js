@@ -72,6 +72,24 @@ for (const box of document.querySelectorAll(".board[data-sample]")) {
   }, 900));
 }
 
+// Photo viewer: a mark is saved after a moment, and "offline" fails the first time
+for (const box of document.querySelectorAll(".shots[data-sample]")) {
+  let failed = false;
+  box.addEventListener("mark", ({ detail }) => setTimeout(() => {
+    if (/offline/i.test(detail.note) && !failed) { failed = true; return detail.failed(); }
+    detail.saved();
+  }, 900));
+}
+
+// Timeline: saved after a moment, and training the volunteers fails the first time
+for (const box of document.querySelectorAll(".timeline[data-sample]")) {
+  let failed = false;
+  box.addEventListener("plan", ({ detail }) => setTimeout(() => {
+    if (detail.id === "6" && !failed) { failed = true; return detail.failed(); }
+    detail.saved();
+  }, 900));
+}
+
 // One-time code: 123 456 is accepted, and anything else fails
 for (const input of document.querySelectorAll("[data-code][data-sample]")) {
   input.addEventListener("code", ({ detail }) => setTimeout(() => detail.code === "123456" ? detail.saved() : detail.failed(), 1200));

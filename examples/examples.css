@@ -68,3 +68,7 @@
 .edit-facts dt { color: var(--ink-2); }
 .edit-facts dd { margin: 0; }
 .between { justify-content: space-between; }
+.find-part { margin: var(--space-1) 0 0; }
+.sidebar-scroll:has(.find-part input:not(:placeholder-shown)) > :is(.flow-ink, .flow-tone) { display: none; } /* the list is moving under it */
+.find-none { padding: var(--space-3) var(--space-1); font-size: var(--text-control); }
+@media (min-width: 60.0625rem) { [data-sidebar="collapsed"] .find-part { display: none; } }

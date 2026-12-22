@@ -267,6 +267,12 @@
 .play[data-icon="power"] .i-line, .play[data-icon="meal"] .i-knife { --y: 1.5px; }
 .play[data-icon="align-left"] .i-short { --x: 6px; }
 /* The short lines reach out to both sides, then draw back to the centre */
+.play[data-icon="encircle"] .i-ring { animation: icon-draw var(--t); }
+/* Each task starts where the last one ends */
+.play[data-icon="timeline"] path { animation: icon-draw var(--t); }
+.play[data-icon="timeline"] :is(.i-two, .i-three) { animation-name: icon-draw-late; }
+.play[data-icon="timeline"] .i-two { animation-delay: 140ms; }
+.play[data-icon="timeline"] .i-three { animation-delay: 280ms; }
 .play[data-icon="align-center"] .i-short { transform-origin: 10px 10px; animation: i-reach 640ms cubic-bezier(0.4, 0, 0.2, 1); }
 @keyframes i-reach { 45%, 55% { transform: scaleX(1.62); } }
 .play[data-icon="align-right"] .i-short { --x: -6px; }

@@ -1,0 +1,66 @@
+# Checks every change: the system's own rules, then every part used for real in three browsers.
+# The test tool is installed outside the project, so the project itself keeps having no dependencies.
+name: Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rules:
+    name: Rules
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: node scripts/check.mjs
+
+  browsers:
+    name: ${{ matrix.title }}
+    runs-on: ${{ matrix.machine }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false # one browser failing must not hide the others
+      matrix:
+        include:
+          - { title: Chromium, browser: chromium, machine: ubuntu-latest }
+          - { title: Firefox, browser: firefox, machine: ubuntu-latest }
+          # Safari's engine, on a Mac, where it is closest to Safari itself
+          - { title: WebKit (Safari), browser: webkit, machine: macos-latest }
+    env:
+      TOOL: 1.66.0
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Install the test tool outside the project
+        run: |
+          npm install --prefix "$RUNNER_TEMP/tool" --ignore-scripts --no-audit --no-fund "playwright@$TOOL"
+          node "$RUNNER_TEMP/tool/node_modules/playwright/cli.js" install --with-deps ${{ matrix.browser }}
+      - name: Use every part
+        run: PLAYWRIGHT="$RUNNER_TEMP/tool/node_modules/playwright" PICTURES="$RUNNER_TEMP/pictures" node tests/browsers.mjs ${{ matrix.browser }}
+      - name: Keep pictures of what failed
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: failed-${{ matrix.browser }}
+          path: ${{ runner.temp }}/pictures
+          if-no-files-found: ignore
+          retention-days: 7

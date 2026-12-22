@@ -8,6 +8,10 @@ Corrections that apply everywhere, newest first. This is how the system learns t
 
 | Date | Decision | Reason |
 |---|---|---|
+| 2026-12-22 | A photo spreads open from its small picture like a drop, and marks on it use the palette's mark colour | It shows where the photo came from. The mark means "look here", which is what a ring says |
+| 2026-12-22 | GitHub tests every push in Chromium, Firefox and WebKit. The test tool is installed outside the project | The parts must work in all three, and the system keeps having no dependencies |
+| 2026-12-22 | On the timeline, a task fills with ink as work gets done, and late work bleeds past its end to today | Progress and lateness can be seen without reading a date |
+| 2026-12-22 | New parts come before complete sample screens | The owner asked for components first |
 | 2026-12-22 | Graphite and yellow is the default palette. Copying pencil, Verdigris, and black and white are separate files, and choosing one recolours the whole page | The owner chose Graphite, and asked for each palette to be separate |
 | 2026-12-22 | Three palettes were dropped: Cyanotype, Newsprint and Walnut | They looked like the blue, green and amber of a status |
 | 2026-12-22 | Parts must work in Chrome, Firefox and Safari. `theme.js` gives a pressed button focus where the browser does not, and `fields.js` grows long text where CSS cannot | Safari and Firefox on a Mac leave focus behind on a click, which closes lists early |
@@ -15,7 +19,7 @@ Corrections that apply everywhere, newest first. This is how the system learns t
 | 2026-12-22 | A page without access is a full well behind a keyhole, and the ink runs out when access is given | It is not broken and not gone, and people can do something about it |
 | 2026-12-22 | Code cells are 36 by 44px, larger than other controls. Each digit lands as wet ink and dries, and all of them stay wet while the code is checked | People copy digits one by one from another screen, so they must be easy to compare |
 | 2026-12-22 | On a board, ink runs ahead of the card to the place where it will land, and a damp mark stays where it was | Both ends of a move are in view, so people can let go without guessing |
-| 2026-12-22 | The icon set grows to 216, with new groups for text, access, development, weather and health | The owner wants a library that covers real products |
+| 2026-12-22 | The icon set grows past 200, with new groups for text, access, development, weather and health | The owner wants a library that covers real products |
 | 2026-12-22 | Calendar events are brush strokes: your own in full ink, others in ink with water. You add one by painting over its days | The gesture is the picture, and whose it is shows without any new colour |
 | 2026-12-22 | Near something to press, the hero's ink wraps around it instead of lying behind it as a ball | The owner's idea. The ink then points at what to do, and never hides a button |
 | 2026-12-22 | Words you click get an ink outline and do not move. Leaving the field saves | Correcting one fact should feel like touching the paper, not like opening a form |
@@ -135,7 +139,10 @@ Corrections that apply everywhere, newest first. This is how the system learns t
 | 5n | Board | Done |
 | 5o | Number, tags and one-time code | Done |
 | 5p | No-access page and first-time guide | Done |
-| 6 | Palettes and choosing the ink | In review |
+| 6 | Palettes and choosing the ink | Done |
+| 7a | Timeline | Done |
+| 7b | Browser tests on GitHub | Done |
+| 7c | Photo and file viewer | Done |
 | 6 | Filter and tabs | Done |
 | 7 | Status and notice | Done |
 | 7a | Loader | Ink drops done; shape and line coming soon |

@@ -36,7 +36,10 @@
   {"name": "approval", "use": "Signing and the approval trail", "once": true, "needs": ["pressure", "fields"]},
   {"name": "inplace", "use": "Edit in place", "needs": ["fields", "dialogs"]},
   {"name": "board", "use": "Board with cards that move between stages", "once": true, "needs": ["dialogs", "notices"]},
-  {"name": "month", "use": "Month calendar", "once": true, "needs": ["fields", "notices"]},
+  {"name": "viewer", "use": "Photo and file viewer, with marks drawn on the picture", "needs": ["fields"]},
+  {"name": "brush", "use": "The flat brush behind calendar and timeline strokes"},
+  {"name": "month", "use": "Month calendar", "once": true, "needs": ["brush", "fields", "notices"]},
+  {"name": "timeline", "use": "Timeline of tasks across weeks", "once": true, "needs": ["brush", "notices"]},
   {"name": "thread", "use": "Comments and activity", "once": true, "needs": ["fields", "dialogs", "notices"]},
   {"name": "lost", "use": "Error pages, and asking for access", "once": true, "needs": ["ink", "fields", "loaders"]}
 ]

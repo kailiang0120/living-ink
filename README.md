@@ -5,7 +5,7 @@
 Living Ink is a design system for people and their coding agents. It has two halves:
 
 - **A skill**: the taste, visual rules, UX rules and wording an agent follows when it designs or reviews a screen.
-- **A library**: plain CSS and JavaScript with components, 216 animated icons and a font, ready to copy into any project.
+- **A library**: plain CSS and JavaScript with components, 218 animated icons and a font, ready to copy into any project.
 
 It has **no dependencies**: no framework, no icon set, no build step. Every part is our own, except the Google Sans font, which has an open licence.
 
@@ -77,7 +77,7 @@ The old copy moves to a `living-ink-backups` folder beside `skills`, so your own
 node path/to/living-ink/scripts/cli.mjs show
 ```
 
-Then open <http://localhost:4870>. Every part is there, by category. You can also double-click [`examples/index.html`](examples/index.html).
+Then open <http://localhost:4870>. Every part is there, by what it is for. Type "modal" or "gantt" in the sidebar to find one by the name you know. You can also double-click [`examples/index.html`](examples/index.html).
 
 ## Repo structure
 
@@ -130,7 +130,10 @@ living-ink/
 │   ├── approval.js         Signing on paper, and the approval trail
 │   ├── inplace.js          Changing words where they stand
 │   ├── board.js            Cards that move between stages, with ink running ahead
+│   ├── viewer.js           Photos that open like a drop, and a pen to circle what is wrong
+│   ├── brush.js            The flat brush that the calendar and the timeline share
 │   ├── month.js            Month calendar whose events are brush strokes
+│   ├── timeline.js         Tasks across weeks: strokes that fill as work gets done
 │   ├── thread.js           Comments and activity on one ink line
 │   ├── signin.js           A pen that signs while people sign in
 │   ├── lost.js             Error pages with a well of ink
@@ -151,14 +154,20 @@ living-ink/
 │   └── fonts/              Google Sans and its licence (keep them together)
 │
 ├── examples/               The sample display
-│   ├── index.html          Every part on one page, with a sidebar by category
+│   ├── index.html          Every part on one page, by what it is for, with a finder
 │   ├── index.js            Swatches, icon list and sidebar for that page
 │   ├── sign-in.html        Sample sign-in page
 │   ├── not-found.html      Sample error page
 │   ├── no-access.html      Sample page for asking for access, with no-access.js
 │   ├── pages.js            A pretend server for those two and for approval
+│   ├── photo-side.jpg      Rendered photos of a belt sander, made for this sample
+│   ├── photo-cord.jpg      The same, its cord
+│   ├── photo-bench.jpg     The same, on the bench
 │   ├── portrait.svg        A drawn stand-in for a photo
 │   └── examples.css        Layout for the sample pages only
+│
+├── tests/
+│   └── browsers.mjs        Uses every part in a real browser. GitHub runs it in three
 │
 └── scripts/
     ├── cli.mjs             The living-ink command: install, copy, parts, tags, show
@@ -176,7 +185,7 @@ Each fact has one home. `tokens.css` owns the values, `references/` explains whe
 
 ## Browsers
 
-The colours use CSS `light-dark()`, and menus use the browser's own popovers, so it needs a browser from mid-2024 or later. Every section and 25 interactions are tested in Chrome 159, Firefox 151 and WebKit 26.5, the engine of Safari, on Windows. It has not been tried on a real iPhone, iPad or Mac, or with a screen reader.
+The colours use CSS `light-dark()`, and menus use the browser's own popovers, so it needs a browser from mid-2024 or later. On every change, GitHub uses the parts for real in Chromium, Firefox and WebKit, the engine of Safari, on a Mac. It has not been tried on a real iPhone, iPad or Mac, or with a screen reader.
 
 ## Make it yours
 
