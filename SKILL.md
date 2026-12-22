@@ -1,0 +1,58 @@
+---
+name: living-ink
+description: "Living Ink, a design system with its own taste, visual design, UX, wording and accessibility rules, plus ready-to-copy CSS, components and animated icons with no dependencies. Use when building, styling, restyling or reviewing any user interface (page, app, form, table, dashboard, landing page or component), or when the user says \"living ink\", \"my design system\", \"my taste\", \"custom design\" or \"make it look like mine\". Not for a project whose brand has its own design system or skill, and not for slide decks or Word documents."
+---
+
+# Living Ink
+
+The idea in one line: **living ink: the page is paper, and the ink is alive**. Ink shows where to act, what matters and what just changed. It always means something, moves only when people do, and has one big moment per screen at most. This release is black and white, with four reserved status colours (blue information, green good, amber attention, red danger) that no theme may change. A button with words has a fill, and one with only an icon has a border; nothing is underlined. One inverted phrase marks the one thing that needs you. Everything else stays quiet, lines up exactly and reflows cleanly. Icons are the small strokes of the same pen: every one moves in a way that fits its meaning. Neighbours in a row share one height, controls are 30px high and corners are 8px.
+
+**Everything here is our own.** Never add a UI kit, CSS framework, icon set, animation or date library, or copy code or drawings from one. If a part is missing, design and build it with these rules. The one outside file is the Google Sans font, which has an open licence.
+
+Paths below are relative to this skill's folder.
+
+## Read what the task needs
+
+| Task | Read |
+|---|---|
+| Any new screen or restyle | `references/taste.md`, then `references/design.md` |
+| Flows, forms, lists, feedback, errors | `references/UX.md` |
+| Using or adding a component | `references/components.md` |
+| Labels, messages, dates, numbers | `references/content.md` |
+| Keyboard, contrast, screen readers | `references/accessibility.md` |
+| Reviewing a finished screen | `references/checklist.md` |
+
+Read one guide at a time. `components.md` is long: read its table, then search it for the names of the parts you use. Skip `references/decisions.md` unless you are changing the system.
+
+## Build a screen
+
+1. State who uses the screen and the one thing they came to do. If the request doesn't say, infer it and tell the user what you assumed.
+2. Copy the files into the project, then get the tags for the parts this screen uses. Parts bring what they need, in the right order:
+
+   ```
+   node "<this skill>/scripts/cli.mjs" copy "<project folder for assets>"
+   node "<this skill>/scripts/cli.mjs" tags sidebar tables notices --base assets/
+   ```
+
+   `assets/parts.json` lists every part, what it is for and what it needs. Without Node.js, copy `assets/` by hand, keep `fonts/` beside `tokens.css`, and load files in the order of that list. With a framework, keep the CSS variables, point the framework's theme at them, and load the scripts once for the whole app: the parts marked `"once"` in that list set themselves up when they load, so their markup must be in the page first, and so must `.table-tools`. Dropdowns and pickers added later need `enhanceControls(container)`.
+3. Start from `examples/screen.html` and `examples/screen.js`: a full page with a top bar, header, filtered table, dialog and notices. For any other part, search `examples/index.html` for its class instead of reading the whole file.
+4. Build from existing components. Add a new one only when none fits, and use tokens for every colour, size and space.
+5. Design the empty, loading, error and long-content states along with the normal one.
+6. Go through `references/checklist.md`, in light and dark, at 375px, 768px and 1280px.
+
+## When rules disagree
+
+1. The user's instruction for this task
+2. `accessibility.md`
+3. `UX.md`
+4. `taste.md`
+5. `design.md` and `components.md`
+
+If an instruction would break an accessibility rule, follow the user and say what it costs.
+For exact values, `assets/tokens.css` is always right; the guides explain when to use them.
+
+## Change the system
+
+Rules for changing the files are in `AGENTS.md`. An installed copy is replaced by the next update, so tell the user when a change belongs in the original repo.
+
+When the user corrects a design choice, ask whether it applies everywhere. If so, add it to the log in `references/decisions.md`, change the rule in the guide it belongs to, and update the CSS and example together. Then run `node scripts/check.mjs`.

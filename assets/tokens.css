@@ -1,0 +1,96 @@
+/* Design tokens: the only place raw values are allowed.
+   Colours are light-dark(light, dark). Usage rules: references/design.md */
+
+/* Latin characters only; others fall back to the next font in --font-sans */
+@font-face {
+  font-family: "Google Sans";
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("fonts/google-sans-latin.woff2") format("woff2");
+}
+
+:root {
+  color-scheme: light dark;
+
+  /* Surfaces */
+  --ground: light-dark(#ffffff, #111111);
+  --sunken: light-dark(#f5f5f5, #0a0a0a);
+  --raised: light-dark(#ffffff, #1b1b1b);
+
+  /* Text and lines */
+  --ink: light-dark(#111111, #f2f2f2);
+  --ink-2: light-dark(#575757, #a8a8a8);
+  --line: light-dark(#dedede, #333333);
+  --line-strong: light-dark(#808080, #7d7d7d);
+
+  /* Ink: things you can act on */
+  --accent: light-dark(#111111, #f5f5f5);
+  --accent-hover: light-dark(#444444, #ffffff);
+  --accent-soft: light-dark(#ededed, #2b2b2b);
+  --on-accent: light-dark(#ffffff, #111111);
+
+  /* Mark: the one thing that needs attention */
+  --mark: light-dark(#111111, #f5f5f5);
+  --on-mark: light-dark(#ffffff, #111111);
+
+  /* Status: reserved in every theme. A theme never changes these and never uses them for anything else.
+     Each has a strong colour for words, markers and fills, and a soft one to sit behind words. */
+  --info: light-dark(#1d5fbf, #8fbaff); /* good to know, or under way */
+  --info-soft: light-dark(#ebf2fd, #172335);
+  --ok: light-dark(#1a7340, #7fd6a0); /* done, or fine */
+  --ok-soft: light-dark(#e8f5ec, #15271c);
+  --warn: light-dark(#9c5700, #f2bd62); /* needs attention soon */
+  --warn-soft: light-dark(#fdf3df, #2b2112);
+  --danger: light-dark(#c5221f, #ff8a80); /* wrong, late, or about to be deleted */
+  --danger-soft: light-dark(#fdeeec, #331a18);
+  --danger-hover: light-dark(#9d1916, #ffaaa3);
+  --on-status: light-dark(#ffffff, #111111); /* words on a strong status colour */
+
+  /* Type */
+  --font-sans: "Google Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: "Cascadia Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --text-s: 0.8125rem;
+  --text-control: 0.875rem;
+  --text-m: 0.9375rem;
+  --text-l: 1.125rem;
+  --text-xl: clamp(1.375rem, 1.25rem + 0.6vw, 1.75rem);
+  --text-2xl: clamp(1.875rem, 1.5rem + 1.6vw, 2.75rem);
+  --cap-shift: 0.086em; /* Google Sans capitals sit high in their line; this centres them. Measure again if the font changes. */
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-strong: 650;
+  --leading: 1.55;
+  --leading-tight: 1.2;
+
+  /* Space */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4.5rem;
+
+  /* Layout */
+  --page: 75rem;
+  --gutter: clamp(1rem, 4vw, 3rem);
+  --section: clamp(2.5rem, 6vw, 5rem);
+  --measure: 68ch;
+  --control: 1.875rem; /* height of every control, so rows line up */
+
+  /* Shape and depth */
+  --radius: 8px;
+  --table-head: 2.5rem; /* fixed header height, so the scrollbar can start below it */
+  --shadow: 0 12px 40px light-dark(rgb(0 0 0 / 0.16), rgb(0 0 0 / 0.6));
+
+  /* Motion */
+  --fast: 120ms;
+  --slow: 200ms;
+  --icon-time: 600ms;
+  --collapse: 320ms;
+  --draw: 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }

@@ -1,0 +1,62 @@
+/* Layout for the sample pages only. Do not copy this into a project. */
+.category { margin-top: var(--section); padding-bottom: var(--space-3); border-bottom: 2px solid var(--ink); font-size: var(--text-2xl); }
+.intro + .category { margin-top: 0; }
+.sample { display: grid; gap: var(--space-4); padding-block: var(--space-6); scroll-margin-top: var(--space-7); }
+.sample + .sample { border-top: 1px solid var(--line); }
+#icon-groups { display: grid; gap: var(--space-4); }
+.sample > :not(.menu) { min-width: 0; }
+.sample > .bento + .bento { margin-top: calc(var(--space-5) - var(--space-4)); }
+.sample .topbar { position: static; border: 1px solid var(--line); border-radius: var(--radius); }
+.sample .topbar .inner { padding-inline: var(--space-4); }
+.sample-scroll { --gutter: var(--space-5); display: block; height: 19rem; overflow-y: auto; }
+.sample-items { display: grid; gap: 2px; max-width: 14rem; }
+@media (min-width: 64.01rem) { .narrow-only { display: none; } }
+@media (max-width: 64rem) { .wide-only { display: none; } }
+.intro { display: grid; gap: var(--space-4); padding-block: var(--space-5) var(--section); }
+/* The ink reaches a little past the words, so the frame does too; the words still line up with the page */
+.intro.hero { gap: var(--space-7); margin-inline: calc(-1 * var(--space-4)); padding-inline: var(--space-4); }
+.intro .points h2 { max-width: none; font-size: var(--text-m); font-weight: var(--weight-medium); line-height: 1.5rem; letter-spacing: 0; }
+.intro .points { position: relative; z-index: 2; }
+
+.swatches { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: var(--space-4); }
+.swatches li { display: grid; gap: var(--space-1); font-size: var(--text-s); }
+.swatches .swatch { height: 3.5rem; border: 1px solid var(--line); border-radius: var(--radius); }
+
+.type-row { display: grid; gap: var(--space-1) var(--space-5); grid-template-columns: 7rem minmax(0, 1fr); align-items: baseline; }
+.space-row { display: grid; grid-template-columns: 7rem auto; align-items: center; gap: var(--space-5); justify-content: start; }
+.space-row span { height: var(--space-3); background: var(--accent); }
+.bars { display: grid; gap: var(--space-2); }
+
+@media (max-width: 30rem) { .type-row { grid-template-columns: minmax(0, 1fr); } }
+
+.icon-list { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); gap: var(--space-3); }
+.icon-list button { display: grid; justify-items: center; gap: var(--space-3); width: 100%; background: none; color: inherit; font-family: inherit; cursor: pointer; padding: var(--space-4) var(--space-2); border: 1px solid var(--line); border-radius: var(--radius); font-size: var(--text-s); }
+
+/* On a real page the footer runs edge to edge; in this frame it gets the usual corners */
+.sample .footer { border-radius: 0 0 var(--radius) var(--radius); overflow: hidden; }
+
+/* The display has its own bar at the top on a phone; the drawn line stops below it */
+@media (max-width: 48rem) { .features-line { --bar: 2.875rem; } }
+
+.cut-sample { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tip-line { line-height: var(--control); }
+.pages-sample { display: grid; gap: var(--space-3); margin-bottom: var(--space-5); }
+.pages-sample > * { min-width: 0; }
+.people { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+.people li { display: flex; align-items: center; gap: var(--space-3); }
+.people p { flex: 1; min-width: 0; margin: 0; font-size: var(--text-control); }
+.story { display: grid; gap: var(--space-3); }
+.story p { margin: 0; font-size: var(--text-control); }
+.picture { height: 6rem; overflow: hidden; border-radius: var(--radius); }
+.picture svg { display: block; width: 100%; height: 100%; }
+#loading .bento { margin-bottom: var(--space-5); }
+#wait-table .table { table-layout: fixed; }
+.panel .lost { --lost-size: 6.5rem; }
+.lost-page { display: grid; align-content: center; min-height: calc(100dvh - 8rem); }
+.whole { display: grid; min-height: 100dvh; }
+.whole main { max-width: none; width: 100%; padding: 0; margin: 0; display: grid; }
+.whole .sign-in { min-height: 100dvh; border: 0; border-radius: 0; }
+@media (max-width: 48rem) { .whole .sign-in { grid-template-rows: 15rem 1fr; } .whole .sign-in > :first-child { align-content: start; } }
+
+/* Status colours: the strong one above the soft one */
+.tones .tone { display: grid; grid-template-rows: 3.5rem 1.5rem; border-radius: var(--radius); overflow: hidden; }

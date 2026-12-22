@@ -1,0 +1,47 @@
+{
+  "name": "living-ink",
+  "version": "0.1.0",
+  "description": "A design system for people and their coding agents: taste, rules, components and animated icons, with no dependencies.",
+  "keywords": [
+    "design-system",
+    "agent-skill",
+    "claude-code",
+    "skill",
+    "css",
+    "components",
+    "icons"
+  ],
+  "license": "(MIT AND OFL-1.1)",
+  "type": "module",
+  "bin": {
+    "living-ink": "scripts/cli.mjs"
+  },
+  "files": [
+    "SKILL.md",
+    "AGENTS.md",
+    "references",
+    "assets",
+    "examples",
+    "scripts"
+  ],
+  "scripts": {
+    "check": "node scripts/check.mjs",
+    "show": "node scripts/cli.mjs show",
+    "prepublishOnly": "node scripts/check.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "author": "Kai Liang",
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kailiang0120/living-ink.git"
+  },
+  "homepage": "https://github.com/kailiang0120/living-ink#readme",
+  "bugs": {
+    "url": "https://github.com/kailiang0120/living-ink/issues"
+  }
+}

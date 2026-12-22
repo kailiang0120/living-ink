@@ -1,0 +1,265 @@
+# Components
+
+Styles are in [`assets/components.css`](../assets/components.css). Working markup for each is in [`examples/index.html`](../examples/index.html).
+
+| Component | Class | Use it for | Not for |
+|---|---|---|---|
+| Button | `.button` | The one primary action | A second primary on the same view |
+| | `.button.secondary` | Other actions, Cancel | |
+| | `.button.light` | Low-priority and repeated row actions; also icon-only buttons | The only action on a page |
+| | `.button.danger` | Destructive actions | Cancel |
+| | `.button.icon` + `aria-label` and `title` | Actions whose icon everyone knows: close, more | Anything that needs explaining |
+| Link | `a`, with an arrow icon after the words | Going to another page; `external` icon for another site | Doing something: use a button |
+| Icon | `svg.glyph` + `use` | Helping people find an action or status faster | Decoration |
+| Text field | `.field` > `label`, `.input`, then `.hint` or `.error` | Short text, numbers, passwords | Choosing from a known list |
+| Text field with a part inside | `.input-wrap` around `.lead`, `.input`, `.trail` or a button | A search icon, a unit such as RM or days, clear, show password | A second action: put a button beside the field |
+| Long text | `textarea.input`, with `data-limit` for a counter | More than one sentence | A name or a number |
+| Dropdown | `select.input[data-control]` + `controls.js` | Choosing one of about 4 to 15 options | 2 or 3 options with room to show them all |
+| Dropdown with search | add `data-search` | More than about 10 options | A short list: the box is in the way |
+| Dropdown, choose several | add `multiple` and `data-placeholder` | Several from a list too long to show | Up to about 5 options with room: use checkboxes |
+| Date picker | `input[type="date"][data-control]` | Dates near today | A birthday: ask people to type it |
+| Date range | two date inputs in `.pair`; the second has `data-after="id-of-the-first"` | A start and an end | Two unrelated dates |
+| Time picker | `input[type="time"][data-control]` | A time of day. Hour and minute wheels that loop; `step` sets the gap between minutes | A length of time |
+| Checkbox | `.check` > `input[type="checkbox"]` + `span`. Add `data-all` for "select all" | Independent on or off choices, saved with the form | Choosing one of several: use radio |
+| Radio | `.check` > `input[type="radio"]` + `span` | One of 2 to 5 choices, all visible | More than 5: use a dropdown |
+| Choice tiles | `.choices` > `.choice` > input + `strong` + `.hint` | One of 2 to 4 choices that need explaining | Short, obvious choices: use radio |
+| Switch | `.check.end` > `span` + `input[type="checkbox"][role="switch"]` | A setting that works at once | Anything that waits for Save: use a checkbox |
+| Filter, one choice | `.filter` > `button[aria-pressed]` + `tabs.js` | 2 to 5 short ways to narrow a list; add `.count` for numbers | Moving between pages |
+| Filter, several choices | `.filter.several`, with `button[data-none]` to clear | Choices that can be combined | Only one can be true: use one choice |
+| Tabs | `.tabs[role="tablist"]` > `button[role="tab"]`, each with a `.tab-panel` | 2 to 5 views of the same thing | Steps in order, or content people need to compare |
+| Mark | `mark.mark` | The one thing that needs attention | Decoration, search hits, headings |
+| Status | `.status` + `.info` `.ok` `.warn` `.danger` | The state of an item, in one or two words | Counts or categories |
+| Status tag | add `.tag` | A status beside a heading, away from a table | Every row of a table: too many borders |
+| Badge | `.badge` inside a `.button.icon` | How many new things are waiting | A total that never changes |
+| Notice | `.notice` > icon + `div` + buttons; `.info` `.ok` `.warn` `.danger`; `data-close` to close | Something true about the page while people are on it | The result of a click: use a pop-up notice |
+| Pop-up notice | `notify("…", { tone, action, onAction })` from `notices.js` | The result of what someone just did, with Undo | Anything people must read or keep |
+| Panel | `.panel` | A group that must read as one object | Every section by habit |
+| Table | `.table-wrap` > `.table` | Comparing items by the same attributes | Page layout |
+| | `.table-wrap.scrolls` | Long tables: fixed header, scrollbar beside the data rows only. Set `--table-height` | Tables under about 10 rows |
+| | `.table.stacks` + `data-label` on each `td` | Lists with row actions; rows become blocks on phones, without headings or sorting | Comparing figures down a column |
+| | `th[data-sort]` + `tables.js` | Columns people look for a highest, latest or first in | Every column by habit |
+| | `table[data-selectable]` + `.table-bar` | Doing one thing to many rows | One action per row: use a button in the row. Not with `.stacks` |
+| Table with filter | `.table-block` > `.table-tools[data-for]` + `.table-wrap` + `.empty[data-for]` | A list people search or narrow again and again | More than 4 filters: put them in the headings |
+| Table with many filters | `th[data-filter="choice"]`, `"number"` or `"date"`; add `.pins` to keep the first column in sight | 5 or more columns people filter by. Keep search above, and one main filter if there is one | 1 to 4 filters: keep them above, where they are always seen |
+| Chart | `figure.chart[data-chart]` holding a `.table`, plus `charts.js`: `columns` over time, `rows` for a ranking, `line` for 2 or 3 things over time, `donut` for up to 4 parts of a whole | The shape matters more than each number | One or two numbers: write them. Exact values: use a table |
+| Loader | `.loader[data-loader]` + `loaders.js`: ink drops | A whole area is waiting for more than 1 second | A button that is working: use `aria-busy` |
+| Empty state | `.empty` > icon + `div` (heading, one line) + `.actions` | Nothing yet, nothing found, or nothing left to do | Loading: use the loader. Something failed: use a notice |
+| Dialog | `dialog.dialog` + `button[data-dialog]` + `dialogs.js` | A short task or a blocking decision | More than about five fields |
+| Long dialog | add `.long` | Text people must read to the end | A page's worth: make it a page |
+| Side panel | add `.side` | Details of one item, with the list still in sight | A decision that blocks the work |
+| Menu | `button[popovertarget]` + `.menu[popover][role="menu"]` | 3 to 8 more actions on one thing | The main action: show it as a button. Choosing a form value: use a dropdown |
+| Theme switch | empty `button[data-theme-toggle]` + `theme.js` | Light and dark | |
+| Bento | `.bento` with `--columns` > `.panel` | A set of equal tiles | One or two items: use a panel |
+| Sidebar | `nav.sidebar[popover]` in `.shell` + `sidebar.js`, plus `.menu-bar` for phones | More than about 7 destinations. Every item needs an icon | A few links: use the top bar |
+| Top bar | `.topbar` > `.inner`: `.name`, `nav`, `.tools`, plus `topbar.js` and `dialogs.js` | Up to about 7 main links, with search, notifications and account on the right | With a sidebar: leave the links out |
+| Bar search | `form.bar-search.input-wrap` in `.tools` | Search across the whole product | Searching one list: a field above that list |
+| Avatar | `.avatar`, with `.small` or `.large`; `.person` with a name; `.avatars` for a group of up to 4 and a `.more` | A person | A company, tool or file: use an icon |
+| Statistics | `.stats.drawn` > `.stat.panel`: name, `.figure`, `.change`, plus `stats.js`. `data-edge` over time, `data-level` for a share or goal, `data-tally` for a count up to 25. `.wide` leads the page, `.stats.plain` has no boxes | 2 to 4 numbers people check often | Numbers nobody acts on. More than 4: use a table |
+| Questions and answers | `.qa` > `header` + `.questions` > `details`, plus `questions.js` | 3 to 8 things people really ask | Steps people must follow, or anything they must not miss: write it on the page |
+| Footer | `footer.footer` > `.footer-name` > `span`, then `.footer-body` > `.footer-groups` + `.footer-end`, plus `ink.js` and `footer.js`. Inside an app: `footer.footer-line` | The end of a public page | Dialogs, and screens that scroll without end |
+| Hero | `.hero` > `.hero-text`: a heading with one `<mark>`, `.lead`, `.row` of buttons, plus `hero.js`. `.split` puts a `.hero-side.panel` beside it | The opening of a public page | Screens inside an app: use the page header |
+| Features | `.features` > `ol` > `li[data-picture]`, plus `features.js`. Small points: `ul.points` > `li` with an icon, a name and a sentence | 3 to 5 reasons to choose this. Up to 9 small points | Steps in order, and anything people must compare: use a table |
+| Call to action | `.action` > `.action-text` + `button.button[data-flood]`, plus `action.js`. `.slim` is one line | The last push on a public page, before the footer | Screens inside an app, and any page that already has a hero button in view |
+| File upload | `.field` > `label`, `.drop` around a real `input[type="file"]`, `.hint`, plus `ink.js` and `upload.js`. `.slim` for one line | Photos, receipts, documents | Pasting text or a link: use a text field |
+| Steps | `nav.steps` > `ol` > `li`, plus `steps.js`. `.down` for a record of what has happened. In `form.stepped` with a `[data-step]` for each, it runs the form | A form with 3 to 6 parts, or progress people wait for | Fewer than 6 questions: use one page |
+| Side panel | `.beside` > `.beside-list` + `dialog.beside-panel`, plus `beside.js` | Looking through records one after another | Creating or editing something long: use a page or a dialog |
+| Tooltip | `data-tip` on a control, plus `tips.js`. Icon-only buttons show their `aria-label` by themselves | The name of an icon, a shortcut, one short explanation | Anything people need to finish the task: write it on the page |
+| Page numbers | `nav.pages` with `data-total`, `data-per`, `data-page`, plus `pages.js` | Long lists people look things up in | Under about 50 rows: let the table scroll. A feed people browse: "Show more" |
+| Loading placeholder | `.waiting[data-wait]` with `data-scribble` parts, plus `writing.js` | Content whose shape is known: a list, a table, a card | Something people started, like saving: use the loader. Under 200ms nothing shows |
+| Slider | `input.slider` (range), or two in `.slider-pair`, plus `slider.js` | A value people feel their way to, or a range | An exact number: use a text field. Fewer than four choices: use a filter or radios |
+| Quick search | `quickSearch({ items })` in `quick.js`; `[data-quick-search]` opens it | Products with more than about ten places to go | The only way to reach something: it is a shortcut, so everything in it is also on a page |
+| Sign in | `.sign-in` > `form` with `[data-signs]` + `.sign-paper`, plus `signin.js` | The way into a product | Asking again inside the product: use a small dialog |
+| Approval | `.approval` > `.approval-ask` with `.approval-trail` + `.approval-sign` with `.sign-pad`, plus `pressure.js` and `approval.js` | Someone puts their name to a decision others rely on | Everyday confirmations: a button, or a dialog, is enough |
+| Error page | `.lost[data-lost="missing"]`, `"broken"` or `"offline"`, plus `ink.js` and `lost.js` | A whole page that cannot be shown | One part of a page failed: use a notice there |
+| Page header | `.page-header` > `.trail`, `.top` (`.name` and `.actions`), `.lead` or `.facts`; `data-follow` + `pageheader.js` | The top of every page. `data-follow` on pages longer than two screens | Inside a dialog or panel |
+| Notifications | bell button + `.menu.news[popover][role="dialog"]`; `data-new` on unread ones | Things that happened while the person was away | The result of what they just did: pop-up notice |
+
+Layout helpers: `.page`, `.stack`, `.row`, `.row.labelled`, `.spread`, `.grid`, `.bento`, `.pair`, `.actions`. Text helpers: `.quiet`, `.num`, `.visually-hidden`.
+
+## Markup that is easy to get wrong
+
+**Table with filter.** Parts: `tables tabs fields empty`, plus `controls` for a dropdown. `examples/screen.html` is a full page built this way. `tables.js` does the searching, counting and empty states, so do not write your own.
+
+```html
+<div class="table-block">
+  <div class="table-tools" data-for="loans" role="search" aria-label="Loans">
+    <div class="input-wrap"><svg class="glyph lead" aria-hidden="true"><use href="#icon-search"/></svg><input class="input" type="search" data-search placeholder="Find a tool" aria-label="Find a tool"><button type="button" data-clear aria-label="Clear search"><svg class="glyph" aria-hidden="true"><use href="#icon-close"/></svg></button></div>
+    <div class="filter" role="group" aria-label="Status" data-column="status">
+      <button type="button" data-value="" aria-pressed="true">All <span class="count"></span></button>
+      <button type="button" data-value="Overdue" aria-pressed="false">Overdue <span class="count"></span></button>
+    </div>
+    <p data-results data-one="loan" data-many="loans" role="status"></p>
+  </div>
+  <div class="table-wrap" role="region" aria-label="Loans" tabindex="0">
+    <table class="table" id="loans">
+      <thead><tr><th scope="col" data-sort="text">Tool</th><th scope="col" data-key="status">Status</th><th scope="col" class="num" data-sort="text">Due</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Belt sander</th><td data-group="Overdue"><span class="status danger">6 days late</span></td><td class="num" data-value="2026-12-16">16 Dec 2026</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="empty" data-for="loans" hidden>No loans match, with a button[data-clear-filters]</div>
+  <div class="empty" data-for="loans" data-none hidden>No loans yet, with a button that adds the first</div>
+</div>
+```
+
+- The filter's `data-column` matches the heading's `data-key`. A cell matches by its words, or by `data-group` when the words differ.
+- Just add or remove a `tr`: it is sorted, filtered and counted for you. Then the table sends `rowsadd`; when `detail.hidden` is not empty, say that the filter hides the new row and offer to show it.
+- With `.stacks`, phones have no headings, so people cannot sort there. Start in the most useful order.
+
+**A form in a dialog.** `form.reset()` also clears old messages. A `required` field with only spaces counts as empty, and a date that cannot be read stops the form. Dropdowns and pickers that a script adds later need `enhanceControls(container)`. Your own `submit` listener runs only when every field is right.
+
+**Field with an error**
+
+```html
+<div class="field">
+  <label for="due">Due date</label>
+  <input class="input" id="due" type="date" aria-describedby="due-hint due-error" aria-invalid="true">
+  <span class="hint" id="due-hint">Loans run up to 14 days.</span>
+  <span class="error" id="due-error">That date is in the past. Choose today or later.</span>
+</div>
+```
+
+**Text field parts.** Load `fields.js` after `icons.js`. It runs the clear and show-password buttons, the character counter, and error messages: write the rule with `required`, `pattern` or `type`, and the words in `data-error`.
+
+```html
+<div class="field">
+  <label for="deposit">Deposit</label>
+  <div class="input-wrap"><span class="lead" aria-hidden="true">RM</span><input class="input" id="deposit" inputmode="decimal" pattern="[0-9]+(\.[0-9]{2})?" data-error="Enter an amount, like 50.00."></div>
+</div>
+```
+
+In a form, submitting checks every field and moves to the first problem. The browser's own error bubbles are switched off.
+
+A unit inside the field is hidden from screen readers, so name it in the label or the hint too. Never use `type="number"`: scrolling can change it by accident. Use `inputmode`.
+
+**Table that scrolls on a phone.** The wrapper takes focus so keyboard users can scroll it.
+
+```html
+<div class="table-wrap" role="region" aria-label="Loans" tabindex="0">
+  <table class="table">…</table>
+</div>
+```
+
+**Panels in a row.** `.grid` makes them equal in height, and `.actions` lines up their buttons.
+
+```html
+<div class="grid" style="--column: 17rem">
+  <div class="panel"><h3>…</h3><p>…</p><div class="actions"><button class="button secondary">Reserve</button></div></div>
+  <div class="panel">…</div>
+</div>
+```
+
+**Icon.** Load `assets/icons.css` and `assets/icons.js` once. It plays by itself inside a link, button or label. Add `data-play` to play it as it appears, such as a tick on a success message. Hide the icon from screen readers when there is a word beside it; an icon-only button needs an `aria-label`.
+
+```html
+<svg class="glyph" aria-hidden="true"><use href="#icon-search"/></svg>
+```
+
+**Date options.** `min` and `max` set the limits. `data-closed="sat sun 2026-12-25"` blocks weekdays and single dates, and `data-closed-message` says why. In a range, choosing the first date opens the second.
+
+**Dropdown options.** Use `<optgroup label="…">` for headings, `data-note` for a second line, `data-icon` for an icon on every option, and `hidden` for a first line such as "Choose a branch". When an option cannot be chosen, disable it and say why in its note.
+
+**Dropdown, date and time.** Never show the browser's own list, calendar or clock. Write normal labelled controls with `data-control`, and load `icons.js` and then `controls.js`. The real control keeps the value, so forms and `change` events work as usual. People can also type dates and times; wrong text stays in the field with a message.
+
+```html
+<div class="field">
+  <label for="condition">Condition</label>
+  <select class="input" id="condition" data-control><option>Good</option><option>Needs repair</option></select>
+</div>
+<div class="field">
+  <label for="due">Due date</label>
+  <input class="input" id="due" type="date" min="2026-12-22" data-control>
+</div>
+```
+
+**Sidebar.** Load `sidebar.js` in the head. Each item is an icon followed by a `span`, so it can close to a square.
+
+```html
+<nav class="sidebar" id="menu" popover aria-label="Main">
+  <div class="sidebar-head"><span class="brand">Tool library</span><button class="button light icon" type="button" data-sidebar-toggle>…</button></div>
+  <div class="sidebar-scroll">
+    <h2>Desk</h2>
+    <ul><li><a class="sidebar-item" href="/loans"><svg class="glyph" aria-hidden="true"><use href="#icon-calendar"/></svg><span>Loans</span></a></li></ul>
+  </div>
+  <div class="sidebar-foot"><button type="button" data-theme-toggle></button></div>
+</nav>
+```
+
+A number goes in a second `span` after the name: `<span class="count">148</span>` for a total, `<span class="count new">3</span>` when something is waiting. Collapsed, a waiting one leaves a dot on its square.
+
+**Top bar.** Copy the one in `examples/screen.html`; `examples/index.html` also shows search inside it. Leave out any tool the product does not have. The tools keep this order: search, bell, theme, account. The bell's label says the number too, as in "Notifications, 2 new". Search must keep its `placeholder`, which is how the CSS knows it is empty.
+
+**Flowing ink.** The current page in a sidebar or top bar, and the row you are on in a menu, dropdown or quick search, are one block of ink from `flow.js`. Load it before the scripts that use it. It inverts what it covers, so style the item under it as if the ink were not there. In a sidebar it moves only when the page changes; in the top bar it also follows the pointer.
+
+**Empty state.** `empty.js` draws the frame once and stops 8px short of where it began, because something is still missing. Keep the gap that small: a wide one looks like a mistake. Do not close it, and do not use it around anything that has content.
+
+**Chart.** Columns are tubes of ink filled to the value, rows are brush strokes that end at it, and a line swells as its value grows. Only the look is loose: every level, end and centre sits exactly on the number. The table is the data, so write it first; the chart hides it behind a button. Say the finding in the caption, such as "May was the busiest month". Put `data-mark` on the one row that shows it. The four fills are black, grey, hatched and pale, in that order, and a series keeps its fill when others are filtered out. Never use two scales on one chart.
+
+**Statistics.** The tile is the drawing, so do not add a small chart or an arrow as well. Choose by the kind of number: its past matters (edge), it is part of a whole (level), or each one counts (tally). At most two levels in a row, so the ink stays special. Always say what the number is compared with, in words: "9% more than 2025", never a bare "+9%". A worse number is not an error, so it is not red. Put a link in the name when there is a list behind the number; the whole tile becomes the target. Change a number with `rollTo(figure, "1,183")`.
+
+**Questions and answers.** Write the question as people say it. Put the answer in the first sentence, and mark at most one phrase in it with `<mark class="mark">`. Several can be open at once, so people can compare.
+
+**Footer.** The name is the only big thing in it. At most three groups of links, three to five in each. The name repeats what the top bar says, so keep it short: over about 16 letters it gets small. One per page, and always last.
+
+**Hero.** Say what people get, in under ten words, and mark the two or three words that matter with `<mark>`. One mark, never two. One main button and at most one other. The ink follows the pointer over the hero only, and is still whenever the pointer is.
+
+**Features.** One line draws every picture, so never put icons or photos beside it. The name says what people get ("Keep it for 14 days"), not what we built ("Flexible loan periods"). A new picture is a single stroke that starts and ends on the ground: see the top of `features.js`.
+
+**Call to action.** One button, never two: the ink can only live in one place. The button says what happens ("Get a card"), not "Submit" or "Learn more". Say the cost and the time beside it, since that is what people wonder.
+
+**File upload.** Say the limits before people choose, in the hint: how many, how large, which kinds. A file that cannot be used stays in the list with its reason until people remove it. If one fails, the others carry on. `data-kinds` is the sentence that says which kinds work.
+
+**Steps.** Name each step in one to three words. Check a step's fields when people go on, never at the very end. Keep every answer when they go back. The last step shows all the answers, and nothing is sent before it. Call `form.finish()` only once the answer is saved.
+
+**Side panel.** It never covers the list on a wide screen, so people can keep choosing. Show the five or six facts people look up most (`dl.record`), and one main button. On a phone, columns marked `.in-panel` leave the list, since the panel shows them. Put a link to the full page in it when there is more. `.dialog.side` is different: it covers the page and must be closed first.
+
+**Tooltip.** One sentence at most, and never a link or button inside. Do not repeat words that are already on the control. For an explanation beside words, use `.info-tip`: `<span class="hinted">RM 12.00<button class="info-tip" type="button" aria-label="About late fees" data-tip="…">` + the info icon. It is 16px with no border, because it belongs to the words; never put a 30px button inside a sentence. It also works by touch and by keyboard.
+
+**Page numbers.** On a table, `data-per="10" data-name="Loans"` is all it needs: sorting, search and filters then cover every page and go back to the first, and ticks are kept from page to page. When a server sends one page at a time, use `nav.pages` and its "page" event. They go under the list, on the right, with what is showing on the left ("Loans 16 to 20 of 120"). Keep the list the same height from page to page, so the controls stay under the pointer. Call `nav.update({ total, page: 1 })` after every search or filter. They hide themselves when everything fits on one page.
+
+**Loading placeholder.** Build it from the same tags as the real content, so rows keep their height and nothing jumps. Give a table fixed columns for the same reason. Scribble only what will change; headings and column names that are already known stay as real words. At most about eight rows. If loading fails, replace it with a notice that says so and offers "Try again".
+
+**Slider.** Always give the unit (`data-after=" days"`), because the number stands alone in the handle. Use `data-ticks` up to about 20 steps. Show the result of the change straight away, or say when it takes effect. When the exact figure matters, put a text field beside it.
+
+**Quick search.** Name each entry the way people say it, and start actions with a verb. Put other words people might use in `words`. Anything that deletes or sends still asks first. Show the button with the shortcut somewhere on the page, or nobody will know it is there.
+
+**Sign in.** Set `autocomplete="username"` and `autocomplete="current-password"`, so password managers work, and let people paste. Never say which of the two was wrong. The signature uses only the part of the email before the @.
+
+**Approval.** Show what is being approved, with the amount, beside the paper, never on another page. Sending back always asks for a reason. Typing the name must stay possible, for the keyboard and for people who cannot draw. The drawing is a mark, not proof: on the server, record who was signed in, when, and exactly what they saw.
+
+**Error pages.** Say what happened, what it means for the person's work, and give one way on. Never blame them and never show a stack trace. The number is decoration: the heading carries the meaning.
+
+**Page header.** One `h1.page-title`. At most three buttons, the main one last; put the rest in a menu. The trail leaves out the current page, because the title says it, and its last link holds `<svg class="glyph back">` for phones. Use a `.lead` sentence for a list and `.facts` for one item, not both.
+
+**Loader.** Load `loaders.js` in the head. Always say what is loading. Use one loader per screen. Ink drops is the only one for now; shape and line versions are coming soon.
+
+```html
+<p class="loader" data-loader role="status">Loading loans…</p>
+```
+
+**Busy button.** `aria-busy="true"` adds small ink drops (`loaders.js`; without it, one drop that beats). Keep the button enabled so focus stays put, and ignore repeat clicks in code.
+
+```html
+<button class="button" type="submit" aria-busy="true">Saving…</button>
+```
+
+**Dialog.** `data-dialog` opens it from its button. `method="dialog"` closes it, and `returnValue` holds the value of the button pressed. `data-dismiss` closes without sending. Add `data-light` only when a stray click outside loses nothing. Put `autofocus` on the first field, or on the safe choice when something will be deleted.
+
+```html
+<button class="button" type="button" data-dialog="lend">Lend a tool</button>
+<dialog class="dialog" id="lend" aria-labelledby="lend-title">
+  <form method="dialog">
+    <div class="dialog-head"><h2 id="lend-title">Lend a tool</h2><!-- close button --></div>
+    <div class="dialog-body">…</div>
+    <div class="actions">…</div>
+  </form>
+</dialog>
+```
+
+## Adding a component
+
+1. Check that no existing component does the job.
+2. Style it in `assets/components.css` with tokens only.
+3. Add a row to the table above and an example to `examples/index.html`, including its states.
+4. Run `node scripts/check.mjs`.

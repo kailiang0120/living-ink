@@ -1,0 +1,222 @@
+// Animated icon set, drawn for this system. Load with icons.css. Rules: references/design.md, "Icons".
+//   <svg class="glyph" aria-hidden="true"><use href="#icon-bell"/></svg>
+// An icon plays once when its link, button or label is pointed at, tapped or reached by keyboard.
+// Add data-play to play it as it appears, or call playIcon(svg).
+// Grid 20 by 20, stroke 1.5, round ends. Closed shapes have one gap: the "pen lift".
+(() => {
+  const circle = "M16.06 6.5A7 7 0 1 1 13.5 3.94";
+  const square = "M14 3a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3h4.5";
+  const field = "M14.5 5a3 3 0 0 1 3 3v4a3 3 0 0 1-3 3h-9a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3H11";
+  const tray = "M3.5 13.5v.5a3 3 0 0 0 3 3h7a3 3 0 0 0 3-3v-.5";
+
+  // Each icon is one path, or named parts that icons.css moves separately
+  const groups = {
+    Actions: {
+      add: "M10 4v12M4 10h12",
+      minus: "M4 10h12",
+      close: "M5 5l10 10M15 5L5 15",
+      check: "M4 10.5l4 4 8-9",
+      search: "M14.45 9.77A5.5 5.5 0 1 0 12.89 12.89L17 17",
+      edit: "M10 7.5L4.5 13l-1 3.5 3.5-1 8-8a1.77 1.77 0 0 0-2.5-2.5",
+      delete: { lid: "M3.5 5.5h13M8 5.5V4a1.5 1.5 0 0 1 1.5-1.5h1A1.5 1.5 0 0 1 12 4v1.5", bin: "M5 5.5l.7 9.2A2.5 2.5 0 0 0 8.2 17h3.6a2.5 2.5 0 0 0 2.5-2.3l.42-5.5" },
+      copy: { back: "M4 12.2A3 3 0 0 1 3 10V6a3 3 0 0 1 3-3h4a3 3 0 0 1 2.2 1", front: "M10 7h4a3 3 0 0 1 3 3v4a3 3 0 0 1-3 3h-4a3 3 0 0 1-3-3v-4a3 3 0 0 1 3-3z" },
+      link: { one: "M8.5 11.5a3.5 3.5 0 0 0 5 0l2.5-2.5a3.54 3.54 0 0 0-5-5l-1 1", two: "M11.5 8.5a3.5 3.5 0 0 0-5 0L4 11a3.54 3.54 0 0 0 5 5l1-1" },
+      download: { arrow: "M10 3v9.5M6 8.5l4 4 4-4", tray },
+      upload: { arrow: "M10 12.5V3M6 7l4-4 4 4", tray },
+      undo: "M7 3.5L3.5 7 7 10.5M3.5 7H12a4.75 4.75 0 0 1 0 9.5H7",
+      refresh: "M16.5 10a6.5 6.5 0 1 1-2-4.7L16.5 7M16.5 3v4h-4",
+      // A funnel, open at the top and the spout so the grains can run through. They only show while it plays
+      filter: { funnel: "M8.5 3.5h-4a1 1 0 0 0-.77 1.64L8 10.25v6.25M11.5 3.5h4a1 1 0 0 1 .77 1.64L12 10.25v4.25", grain: "M10 1v.01", last: "M10 1v.01" },
+      sort: { down: "M6 4v12M3 13l3 3 3-3", up: "M14 16V4M11 7l3-3 3 3" },
+      settings: { one: "M3 6.5h6.25M13.75 6.5H17M9.25 6.5a2.25 2.25 0 1 0 4.5 0 2.25 2.25 0 1 0-4.5 0", two: "M3 13.5h2.25M9.75 13.5H17M5.25 13.5a2.25 2.25 0 1 0 4.5 0 2.25 2.25 0 1 0-4.5 0" },
+      redo: "M13 3.5L16.5 7 13 10.5M16.5 7H8a4.75 4.75 0 0 0 0 9.5h5",
+      cut: { one: "M3 6a2.25 2.25 0 1 0 4.5 0 2.25 2.25 0 1 0-4.5 0M7 7.4L16.5 15", two: "M3 14a2.25 2.25 0 1 0 4.5 0 2.25 2.25 0 1 0-4.5 0M7 12.6L16.5 5" },
+      save: { body: "M17 13.5V14a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3h6.75a2 2 0 0 1 1.4.6l2.25 2.25a2 2 0 0 1 .6 1.4V10M6.5 17v-4.5h7V17", shutter: "M7 3v3.5h5V3" },
+      share: { nodes: "M3 10a2 2 0 1 0 4 0 2 2 0 1 0-4 0M12.75 5a2 2 0 1 0 4 0 2 2 0 1 0-4 0M12.75 15a2 2 0 1 0 4 0 2 2 0 1 0-4 0", up: "M6.8 9.1L13 5.95", down: "M6.8 10.9L13 14.05" },
+      attach: "M15.47 9.7L11.14 14.87A4 4 0 0 1 5.01 9.73L9.99 3.79A2.75 2.75 0 0 1 14.2 7.33L9.54 12.88A1.4 1.4 0 0 1 7.4 11.08L11.09 6.67",
+      pin: { body: "M12 6.25V7.5l3 4.5H5l3-4.5V3M6.5 3h7", needle: "M10 12v5" },
+      star: "M12.2 7.62L17.23 8.3L13.57 11.81L14.47 16.8L10 14.4L5.53 16.8L6.43 11.81L2.77 8.3L7.8 7.62L10 3.05L10.62 4.33",
+      heart: "M13.3 3.97A3.7 3.7 0 0 0 10 6a3.7 3.7 0 0 0-7 1.7c0 3.2 3.2 6 7 8.8 3.8-2.8 7-5.6 7-8.8a3.7 3.7 0 0 0-.5-1.88",
+      flag: { pole: "M4.5 17V3", cloth: "M4.5 4c3-1.5 5 .8 7.5.7M15.5 7v4.5c-5 1.5-7-1.5-11 0" },
+      tag: "M9.6 3H5a2 2 0 0 0-2 2v4.6a2 2 0 0 0 .6 1.4l5.4 5.4a2 2 0 0 0 2.8 0l4.6-4.6a2 2 0 0 0 0-2.8L13.6 6.2M11 3.6A2 2 0 0 0 9.6 3M6.75 6.75v.01",
+      "zoom-in": "M14.45 9.77A5.5 5.5 0 1 0 12.89 12.89L17 17M9 6.75v4.5M6.75 9h4.5",
+      "zoom-out": "M14.45 9.77A5.5 5.5 0 1 0 12.89 12.89L17 17M6.75 9h4.5",
+      expand: { one: "M12 3h5v5M17 3l-5.5 5.5", two: "M8 17H3v-5M3 17l5.5-5.5" },
+      shrink: { one: "M16.75 8H12V3.25M12 8l5-5", two: "M3.25 12H8v4.75M8 12l-5 5" },
+      drag: { one: "M6.9 4.75a.6.6 0 1 0 1.2 0 .6.6 0 1 0-1.2 0M11.9 4.75a.6.6 0 1 0 1.2 0 .6.6 0 1 0-1.2 0", two: "M6.9 10a.6.6 0 1 0 1.2 0 .6.6 0 1 0-1.2 0M11.9 10a.6.6 0 1 0 1.2 0 .6.6 0 1 0-1.2 0", three: "M6.9 15.25a.6.6 0 1 0 1.2 0 .6.6 0 1 0-1.2 0M11.9 15.25a.6.6 0 1 0 1.2 0 .6.6 0 1 0-1.2 0" },
+      "filter-off": { funnel: "M12 10.25l4.27-5.11a1 1 0 0 0-.77-1.64h-11a1 1 0 0 0-.77 1.64L8 10.25v6.25", cross: "M12.75 13l4 4M16.75 13l-4 4" },
+    },
+    Navigation: {
+      menu: { one: "M3 6h14", two: "M3 10h14", three: "M3 14h9" },
+      more: { one: "M4.4 10a.6.6 0 1 0 1.2 0 .6.6 0 1 0-1.2 0", two: "M9.4 10a.6.6 0 1 0 1.2 0 .6.6 0 1 0-1.2 0", three: "M14.4 10a.6.6 0 1 0 1.2 0 .6.6 0 1 0-1.2 0" },
+      home: { house: "M12.5 5.08L10 2.9 3 9v5a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3V9l-1.8-1.6", door: "M8 17v-4h4v4" },
+      "arrow-left": "M16.5 10h-13M8.5 5l-5 5 5 5",
+      "arrow-right": "M3.5 10h13M11.5 5l5 5-5 5",
+      "arrow-up": "M10 16.5v-13M5 8.5l5-5 5 5",
+      "arrow-down": "M10 3.5v13M5 11.5l5 5 5-5",
+      "chevron-left": "M12.5 5l-5 5 5 5",
+      "chevron-right": "M7.5 5l5 5-5 5",
+      "chevron-up": "M5 12.5l5-5 5 5",
+      "chevron-down": "M5 7.5l5 5 5-5",
+      external: { box: "M15.5 11.5V14a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V7.5a3 3 0 0 1 3-3h2.5", arrow: "M12 3h5v5M17 3l-7 7" },
+      "sign-out": { box: "M8 3H6a3 3 0 0 0-3 3v8a3 3 0 0 0 3 3h2", arrow: "M8 10h9M13 6l4 4-4 4" },
+    },
+    Objects: {
+      user: { head: "M13.13 5.63A3.25 3.25 0 1 1 10.87 3.37", body: "M3.75 17a6.25 5 0 0 1 12.5 0" },
+      users: { one: "M4.75 7a2.75 2.75 0 1 0 5.5 0 2.75 2.75 0 1 0-5.5 0M2.5 16.5a5 4.5 0 0 1 10 0", two: "M13 4.5a2.75 2.75 0 0 1 0 5M15 12.4a5 4.5 0 0 1 2.5 4.1" },
+      calendar: { page: "M6 4.5h8a3 3 0 0 1 3 3V14a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V7.5a3 3 0 0 1 3-3z", pegs: "M7 2.5v4M13 2.5v4", line: "M3 9.5h10.5" },
+      // For waiting. The glass looks the same upside down, so it can turn over and stop there
+      hourglass: { glass: "M9.75 3H6.5a1 1 0 0 0-1 1v.6a3.5 3.5 0 0 0 1.1 2.55l6.8 5.7a3.5 3.5 0 0 1 1.1 2.55V16a1 1 0 0 1-1 1h-3.25M12 3h1.5a1 1 0 0 1 1 1v.6a3.5 3.5 0 0 1-1.1 2.55l-6.8 5.7a3.5 3.5 0 0 0-1.1 2.55V16a1 1 0 0 0 1 1H8", sand: "M8.5 14.25h3" },
+      clock: { ring: circle, minute: "M10 6v4", hour: "M10 10l2.5 2" },
+      bell: { body: "M3.5 14h13M5 14V9a5 5 0 0 1 7.27-4.46M14.64 7.13A5 5 0 0 1 15 9v5", clapper: "M8.25 16.75a2 2 0 0 0 3.5 0" },
+      mail: { box: "M14.5 4.5a3 3 0 0 1 3 3v5a3 3 0 0 1-3 3h-9a3 3 0 0 1-3-3v-5a3 3 0 0 1 3-3H11", flap: "M5.5 8l4.5 3.25L14.5 8" },
+      file: { page: "M11 2.5H7a3 3 0 0 0-3 3v9a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3V11M11 2.5l5 5h-3a2 2 0 0 1-2-2z", line: "M7.5 13.5h5" },
+      folder: "M14 6a3 3 0 0 1 3 3v4.5a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3v-7a3 3 0 0 1 3-3h1.6a2 2 0 0 1 1.5.7L10.5 6",
+      image: { frame: square, hill: "M3.2 14.5l3.6-3.6a1.5 1.5 0 0 1 2.1 0l5.9 5.9", sun: "M11.9 7.6a1.1 1.1 0 1 0 2.2 0 1.1 1.1 0 1 0-2.2 0" },
+      lock: { shackle: "M6.5 8.5v-2a3.5 3.5 0 0 1 7 0v2", body: "M6.5 8.5h7A2.5 2.5 0 0 1 16 11M16 14.5a2.5 2.5 0 0 1-2.5 2.5h-7A2.5 2.5 0 0 1 4 14.5V11a2.5 2.5 0 0 1 2.5-2.5" },
+      "eye-off": { eye: "M12.7 5.4c-.8-.4-1.7-.65-2.7-.65C5.5 4.75 2.5 10 2.5 10s3 5.25 7.5 5.25S17.5 10 17.5 10s-.6-1.4-1.9-2.8", slash: "M4 16.5l12-13" },
+      eye: "M12.7 5.4c-.8-.4-1.7-.65-2.7-.65C5.5 4.75 2.5 10 2.5 10s3 5.25 7.5 5.25S17.5 10 17.5 10s-.6-1.4-1.9-2.8M7.75 10a2.25 2.25 0 1 0 4.5 0 2.25 2.25 0 1 0-4.5 0",
+      key: "M3 13.5a3.5 3.5 0 1 0 7 0 3.5 3.5 0 1 0-7 0M9 11L17 3M12 8l2.25 2.25M15 5l2 2",
+      shield: { body: "M16 6.4v3.1c0 3.8-2.5 6.5-6 8-3.5-1.5-6-4.2-6-8V5.1l6-2.4 3.3 1.3", check: "M7.25 10l2 2 3.5-4" },
+      bulb: { glass: "M8 14.25v-.5c0-.9-.5-1.4-1-2a3.9 3.9 0 1 1 6 0c-.5.6-1 1.1-1 2v.5M8.5 17h3", one: "M4.25 9.25H2.75", two: "M5.9 5.15L4.85 4.1", three: "M10 3.5V2", four: "M14.1 5.15l1.05-1.05", five: "M15.75 9.25h1.5" },
+      bolt: "M10 8.5h5.5l-6.5 9 1-6H4.5L11 2.5l-.4 2.5",
+      target: { rings: "M14.66 8.36A6.25 6.25 0 1 1 11.64 5.34M11.41 10.35A2.5 2.5 0 1 1 9.65 8.59", arrow: "M9 11l8-8M14.25 2.75v3h3" },
+      wrench: "M15.1 3.3L12.6 5.8v1.6h1.6l2.5-2.5a4.4 4.4 0 0 1-5.6 5.7l-5.2 5.2a1.9 1.9 0 0 1-2.7-2.7l5.2-5.2a4.4 4.4 0 0 1 3.4-5.6",
+      box: { body: "M16.5 6.35v7.3L10 17.25l-6.5-3.6v-7.3L10 2.75l3.4 1.9", seam: "M3.5 6.35L10 10l6.5-3.65", edge: "M10 10v7.25" },
+      gift: { lid: "M3 6.75h14v3.5H3zM10 6.75C7.5 6.75 6 5.9 6 4.5S8.8 2.2 10 6.75c1.2-4.55 4-3.65 4-2.25s-1.5 2.25-4 2.25", box: "M4.25 10.25V14a3 3 0 0 0 3 3h5.5a3 3 0 0 0 3-3v-.25M10 10.25V17" },
+      cart: "M2.5 3.5h1.3a1.5 1.5 0 0 1 1.47 1.2L6.6 11.6a1.5 1.5 0 0 0 1.47 1.2h6.2a1.5 1.5 0 0 0 1.45-1.1L17 6.75H5.7M7.4 16.1a.6.6 0 1 0 1.2 0 .6.6 0 1 0-1.2 0M13.4 16.1a.6.6 0 1 0 1.2 0 .6.6 0 1 0-1.2 0",
+      truck: "M5 14.5H4A1.5 1.5 0 0 1 2.5 13V6.5A1.5 1.5 0 0 1 4 5h6.5a1 1 0 0 1 1 1v8.5H9M11.5 8h2.6a1.5 1.5 0 0 1 1.3.75l1.9 3.1a1.5 1.5 0 0 1 .2.75v.4a1.5 1.5 0 0 1-1.5 1.5M5.25 14.75a1.75 1.75 0 1 0 3.5 0 1.75 1.75 0 1 0-3.5 0M12.25 14.75a1.75 1.75 0 1 0 3.5 0 1.75 1.75 0 1 0-3.5 0",
+    },
+    Interface: {
+      sidebar: { frame: square, line: "M7.5 3v14" },
+      colour: { drop: "M10 2.8c2.2 2.4 5 5.7 5 8.9a5 5 0 0 1-10 0c0-1.9 1-3.9 2.2-5.7", shine: "M10 14.2a2.4 2.4 0 0 0 2.4-2.4" },
+      type: "M4.5 6.5v-2h11v2M10 4.5v11M7.5 15.5h5",
+      space: { left: "M3 4v12M8 8l-2 2 2 2M6 10h4", right: "M17 4v12M12 8l2 2-2 2M14 10h-4" },
+      shapes: { one: "M3.5 6.25a2.75 2.75 0 1 0 5.5 0 2.75 2.75 0 1 0-5.5 0", two: "M12 3.75h4.5v4.5H12z", three: "M6.25 11.5l3 5.25h-6z", four: "M14.25 11.75v5M11.75 14.25h5" },
+      button: { box: "M14 5h.5a3 3 0 0 1 3 3v1M9 14H5.5a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3h5", pointer: "M11 10.5l6.5 2.4-2.8 1.1-1.1 2.8z" },
+      "text-field": { box: field, caret: "M6 8v4" },
+      dropdown: { box: field, arrow: "M7.5 9l2.5 2.5L12.5 9" },
+      radio: { ring: circle, dot: "M12.5 10a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0" },
+      switch: { track: "M12 5h1a5 5 0 0 1 0 10H7A5 5 0 0 1 7 5h2", knob: "M14.75 10a1.75 1.75 0 1 1-3.5 0 1.75 1.75 0 1 1 3.5 0" },
+      tabs: { box: "M8.5 7.5H15a2 2 0 0 1 2 2V14a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V5.5a2 2 0 0 1 2-2h1.5a2 2 0 0 1 2 2z", next: "M11.5 4.5H13A1.5 1.5 0 0 1 14.5 6" },
+      checkbox: { box: square, tick: "M6.5 10.25L9 12.75l4.5-5" },
+      status: { ring: circle, dot: "M8.4 10a1.6 1.6 0 1 0 3.2 0 1.6 1.6 0 1 0-3.2 0" },
+      mark: { lines: "M3 4.5h14M3 15.5h8", block: "M3.75 8h9.5v4h-9.5z" },
+      window: { frame: square, line: "M3 7.5h14" },
+      tiles: { one: "M5 3h2.5A1.5 1.5 0 0 1 9 4.5v11A1.5 1.5 0 0 1 7.5 17H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z", two: "M13.5 3H15a2 2 0 0 1 2 2v2a1.5 1.5 0 0 1-1.5 1.5h-2A1.5 1.5 0 0 1 12 7V4.5A1.5 1.5 0 0 1 13.5 3z", three: "M13.5 11.5h2A1.5 1.5 0 0 1 17 13v2a2 2 0 0 1-2 2h-1.5a1.5 1.5 0 0 1-1.5-1.5V13a1.5 1.5 0 0 1 1.5-1.5z" },
+      rows: { one: "M3.5 7h5v6h-5z", two: "M11.5 7h5v6h-5z", line: "M3 3.5h14M3 16.5h14" },
+      table: { frame: square, line: "M3 7.75h14M3 12.25h14M8 7.75V17" },
+      grid: { one: "M4.5 3H7a1.5 1.5 0 0 1 1.5 1.5V7A1.5 1.5 0 0 1 7 8.5H4.5A1.5 1.5 0 0 1 3 7V4.5A1.5 1.5 0 0 1 4.5 3z", two: "M13 3h2.5A1.5 1.5 0 0 1 17 4.5V7a1.5 1.5 0 0 1-1.5 1.5H13A1.5 1.5 0 0 1 11.5 7V4.5A1.5 1.5 0 0 1 13 3z", three: "M4.5 11.5H7A1.5 1.5 0 0 1 8.5 13v2.5A1.5 1.5 0 0 1 7 17H4.5A1.5 1.5 0 0 1 3 15.5V13a1.5 1.5 0 0 1 1.5-1.5z", four: "M13 11.5h2.5A1.5 1.5 0 0 1 17 13v2.5a1.5 1.5 0 0 1-1.5 1.5H13a1.5 1.5 0 0 1-1.5-1.5V13a1.5 1.5 0 0 1 1.5-1.5z" },
+      list: { dots: "M3.4 5a.6.6 0 1 0 1.2 0 .6.6 0 1 0-1.2 0M3.4 10a.6.6 0 1 0 1.2 0 .6.6 0 1 0-1.2 0M3.4 15a.6.6 0 1 0 1.2 0 .6.6 0 1 0-1.2 0", one: "M8 5h9", two: "M8 10h9", three: "M8 15h9" },
+      layers: { top: "M17 6.75l-7 3.75-7-3.75L10 3l3.9 2.1", middle: "M3 10.25L10 14l7-3.75", bottom: "M3 13.5l7 3.75 7-3.75" },
+    },
+    Status: {
+      info: { ring: circle, mark: "M10 9.5v4M10 6.6v.01" },
+      help: { ring: circle, mark: "M8 8a2 2 0 1 1 2.9 1.8c-.6.3-.9.7-.9 1.3M10 13.6v.01" },
+      success: { ring: circle, check: "M6.75 10.25L9 12.5l4.25-4.75" },
+      warning: { frame: "M12.2 5.3l-.7-1.2a1.75 1.75 0 0 0-3 0L2.9 14a1.75 1.75 0 0 0 1.5 2.6h11.2a1.75 1.75 0 0 0 1.5-2.6L14 8.6", mark: "M10 8v3.5M10 13.9v.01" },
+      sun: { core: "M6.75 10a3.25 3.25 0 1 0 6.5 0 3.25 3.25 0 1 0-6.5 0", rays: "M10 4V2.5M14.24 5.76l1.06-1.06M16 10h1.5M14.24 14.24l1.06 1.06M10 16v1.5M5.76 14.24L4.7 15.3M4 10H2.5M5.76 5.76L4.7 4.7" },
+      moon: "M16.5 11.8A6.75 6.75 0 1 1 8.2 3.5a5.5 5.5 0 0 0 8.3 8.3z",
+    },
+    Business: {
+      briefcase: { handle: "M7 6.5V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1.5", body: "M17.32 8.47a3 3 0 0 1 .18 1.03V14a3 3 0 0 1-3 3h-9a3 3 0 0 1-3-3V9.5a3 3 0 0 1 3-3h8.7M2.5 11.5h15" },
+      building: { walls: "M14.94 4.5q.06.25.06.5V17M5 17V5a2 2 0 0 1 2-2h4.6M3 17h14M8.5 17v-3h3v3", low: "M8 10.5v.01M12 10.5v.01", high: "M8 6.75v.01M12 6.75v.01" },
+      "id-card": { card: field, person: "M5.75 8.5a1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0-3 0M5 12.5a2.25 1.75 0 0 1 4.5 0", one: "M12 8.5h2.75", two: "M12 11.5h2.75" },
+      wallet: { body: "M17 10v-.5a3 3 0 0 0-3-3H4.75a1.75 1.75 0 0 1 0-3.5H12a2 2 0 0 1 2 2v1.5M3 4.75V14a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3v-.5", strap: "M17 10h-2.75a1.75 1.75 0 0 0 0 3.5H17" },
+      card: "M14.5 4.5a3 3 0 0 1 3 3v5a3 3 0 0 1-3 3h-9a3 3 0 0 1-3-3v-5a3 3 0 0 1 3-3H11M2.5 8.25h15M5.75 12h2.5",
+      coins: { back: "M8.6 6.2A4.25 4.25 0 1 1 13.8 11.35", front: "M2.75 12.25a4.75 4.75 0 1 0 9.5 0 4.75 4.75 0 1 0-9.5 0M7.5 10.75v3" },
+      receipt: { paper: "M15.5 6.25V17l-1.83-1.5L11.84 17 10 15.5 8.16 17l-1.83-1.5L4.5 17V5a2 2 0 0 1 2-2h6.75", one: "M7.5 7.5h5", two: "M7.5 11h5" },
+      percent: { one: "M4 6a2 2 0 1 0 4 0 2 2 0 1 0-4 0", two: "M15 4.5l-10 11", three: "M12 14a2 2 0 1 0 4 0 2 2 0 1 0-4 0" },
+    },
+    Charts: {
+      "chart-bar": { axis: "M3 3v11a3 3 0 0 0 3 3h11", one: "M7.25 13.5v-3", two: "M11 13.5v-8", three: "M14.75 13.5V8.75" },
+      "chart-line": { axis: "M3 3v11a3 3 0 0 0 3 3h11", line: "M6.5 12.5l3-4 3 2.5L16.5 5" },
+      "chart-pie": { pie: "M8.75 5.25a6 6 0 1 0 6 6h-6z", slice: "M11.75 3a5.25 5.25 0 0 1 5.25 5.25h-5.25z" },
+      "trend-up": { line: "M3 14.5L7.5 10l3 3L17 6.5", head: "M12.5 6H17v4.5" },
+      "trend-down": { line: "M3 5.5L7.5 10l3-3 6.5 6.5", head: "M12.5 14H17V9.5" },
+    },
+    Documents: {
+      clipboard: { board: "M15.5 5.35A3 3 0 0 1 16 7v7.5a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3h.5M7.5 2.5h5v3h-5z", one: "M7.5 9.5h5", two: "M7.5 13h3" },
+      note: { page: "M16.5 4.35A3 3 0 0 1 17 6v5.5L11.5 17H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3h7M17 11.5h-2.5a3 3 0 0 0-3 3V17", one: "M6.5 7h6", two: "M6.5 10.5h3" },
+      signature: { name: "M3 12.5c1.5-3 4-8 5.5-7.25S7 13 5.75 13.25 8 8.75 9.5 8.75s-.5 3.75.75 3.75 1.5-2 2.5-2 .25 2 1.5 2S16 11.5 17 11.5", line: "M3 16.5h14" },
+      book: { cover: "M10 5.75C8 4.25 5.5 3.75 3 4v11c2.5-.25 5 0 7 1.5M10 5.75c1-.75 2.1-1.25 3.25-1.5M17 7v8c-2.5-.25-5 0-7 1.5V5.75", page: "M10 5.75c1-.75 2.1-1.25 3.25-1.5M17 7v8c-2.5-.25-5 0-7 1.5" },
+      bookmark: "M14.95 5q.05.25.05.5V17l-5-3.5L5 17V5.5A2.5 2.5 0 0 1 7.5 3h4.6",
+      archive: { lid: "M3 3.5h14v4H3z", box: "M4 7.5V14a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3v-3M8.25 11h3.5" },
+      print: { body: "M6.5 7V3h7v4M6.5 14H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-1.5", paper: "M6.5 11h7v6h-7z" },
+      scan: { corners: "M3 7V6a3 3 0 0 1 3-3h1M13 3h1a3 3 0 0 1 3 3v1M17 13v1a3 3 0 0 1-3 3h-1M7 17H6a3 3 0 0 1-3-3v-1", beam: "M5.5 10h9" },
+    },
+    Communication: {
+      chat: { bubble: "M17.3 5.5a3 3 0 0 1 .2 1V11a3 3 0 0 1-3 3H9.5L6 17v-3h-.5a3 3 0 0 1-3-3V6.5a3 3 0 0 1 3-3h8.7", one: "M6.5 8.75v.01", two: "M10 8.75v.01", three: "M13.5 8.75v.01" },
+      send: "M15.6 6.8l-3.8 10.4-3.3-5.7-5.7-3.3L17 3l-8.5 8.5",
+      phone: "M5.52 12.02A12.5 12.5 0 0 1 3 4.5 1.5 1.5 0 0 1 4.5 3h2a1.5 1.5 0 0 1 1.45 1.1l.6 2.2a1.5 1.5 0 0 1-.4 1.45L7 8.9a11 11 0 0 0 4.1 4.1l1.15-1.15a1.5 1.5 0 0 1 1.45-.4l2.2.6A1.5 1.5 0 0 1 17 13.5v2a1.5 1.5 0 0 1-1.5 1.5 12.5 12.5 0 0 1-7.52-2.52",
+      at: "M13 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0v1.25a2 2 0 0 0 4 0V10a7 7 0 1 0-2.9 5.7",
+      megaphone: { horn: "M13 8V4L7.25 7H5.5a2.75 2.75 0 0 0 0 5.5h1.75L13 15.5v-4M6.25 12.5v2.75a1.75 1.75 0 0 0 3.5 0V14", sound: "M15.75 7a4 4 0 0 1 0 5.5" },
+    },
+    "Places and time": {
+      "map-pin": "M15.4 6.5a5.75 5.75 0 0 1 .35 2c0 3.1-2.75 6-5.75 9-3-3-5.75-5.9-5.75-9a5.75 5.75 0 0 1 8.6-5M8 8.5a2 2 0 1 0 4 0 2 2 0 1 0-4 0",
+      globe: { ring: circle, equator: "M3 10h14", meridian: "M10 3a3 7 0 0 1 0 14 3 7 0 0 1 0-14" },
+      history: { ring: "M3.5 10a6.5 6.5 0 1 0 2-4.7L3.5 7M3.5 3v4h4", hands: "M10 6.5V10l2.5 1.5" },
+    },
+    "Devices and media": {
+      laptop: { screen: "M15.8 5.55q.2.45.2.95V13H4V6.5A2.5 2.5 0 0 1 6.5 4h6.25", base: "M2.5 16h15" },
+      mobile: "M14.4 5.25q.1.25.1.75v9a2.5 2.5 0 0 1-2.5 2.5H8A2.5 2.5 0 0 1 5.5 15V5A2.5 2.5 0 0 1 8 2.5h3.4M9.25 14.75h1.5",
+      database: { drum: "M4 5.5a6 2.5 0 1 0 12 0 6 2.5 0 1 0-12 0v9a6 2.5 0 0 0 12 0V9.25", ring: "M4 10a6 2.5 0 0 0 12 0" },
+      server: { racks: "M17 6.5V7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8.75M5 11h10a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 1 2-2zM10 6h3.5M10 14h3.5", one: "M6.25 6v.01", two: "M6.25 14v.01" },
+      cloud: "M14.6 8.55A3.5 3.5 0 0 1 14 15.5H6a3.5 3.5 0 0 1-.66-6.94A4.7 4.7 0 0 1 12.7 5.35",
+      code: { left: "M6.5 5.5L2.5 10l4 4.5", right: "M13.5 5.5l4 4.5-4 4.5", slash: "M11.5 4l-3 12" },
+      camera: { body: "M17.3 7.4a3 3 0 0 1 .2 1.1V13a3 3 0 0 1-3 3h-9a3 3 0 0 1-3-3V8.5a3 3 0 0 1 3-3h.4a1.5 1.5 0 0 0 1.25-.67l.55-.83a1.5 1.5 0 0 1 1.25-.67h3.1a1.5 1.5 0 0 1 1.25.67l.9 1.36", lens: "M7.25 10.5a2.75 2.75 0 1 0 5.5 0 2.75 2.75 0 1 0-5.5 0" },
+      video: { body: "M12.75 8.5V12a3 3 0 0 1-3 3H5.5a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3h4.25", lens: "M12.75 11.25l4.75 2.5v-7.5l-4.75 2.5" },
+      microphone: { head: "M12.75 6.1V10a2.75 2.75 0 0 1-5.5 0V5.75a2.75 2.75 0 0 1 4-2.45", cup: "M4.5 10a5.5 5.5 0 0 0 11 0", stem: "M10 15.5v2" },
+      play: "M12.9 7.75L16.5 10 6 16.5v-13l3.9 2.4",
+      pause: { left: "M7 4v12", right: "M13 4v12" },
+    },
+  };
+  const icons = Object.assign({}, ...Object.values(groups));
+  // Drawings whose visual middle is off the grid's middle: [right, down]. Corrected so all icons sit level.
+  const offset = { bell: [0, 0.9], edit: [-0.5, 0.5], users: [0, 0.4] };
+  const part = (name, d) => `<path class="i-${name}" pathLength="1" d="${d}"/>`;
+
+  function markup(name) {
+    // The theme switch: the sun's disc grows into the moon's edge while the rays go and the bite is drawn
+    if (name === "theme") return `<circle class="i-disc" cx="10" cy="10" r="3.25" pathLength="1"/>${part("rays", icons.sun.rays)}${part("bite", "M8.2 3.5a5.5 5.5 0 0 0 8.3 8.3")}`;
+    const icon = icons[name];
+    if (!icon) return "";
+    return typeof icon === "string" ? part("all", icon) : Object.entries(icon).map(([key, d]) => part(key, d)).join("");
+  }
+
+  function fill(svg) {
+    const name = svg.querySelector("use")?.getAttribute("href")?.replace("#icon-", "");
+    if (!name) return;
+    svg.dataset.icon = name;
+    svg.setAttribute("viewBox", `${(offset[name] ?? [0, 0]).join(" ")} 20 20`);
+    svg.innerHTML = markup(name);
+    if ("play" in svg.dataset) play(svg);
+  }
+
+  // Plays to the end even if the pointer leaves, so icons never snap back
+  function play(svg) {
+    if (svg.classList.contains("play")) return;
+    svg.classList.add("play");
+    Promise.allSettled(svg.getAnimations({ subtree: true }).map((animation) => animation.finished))
+      .then(() => svg.classList.remove("play"));
+  }
+
+  const triggers = ".empty, .points > li, .drop, .files li, .notice, .avatar, .input-wrap, .page-header li, [role=\"option\"], a, button, label, summary, [data-animate]";
+  const playIn = (trigger) => trigger?.querySelectorAll("svg[data-icon]").forEach((svg) => { if (svg.closest(triggers) === trigger) play(svg); }); // a button inside plays its own
+  document.addEventListener("pointerover", (event) => {
+    const trigger = event.target.closest(triggers);
+    if (trigger && !trigger.contains(event.relatedTarget)) playIn(trigger);
+  });
+  document.addEventListener("focusin", (event) => {
+    if (event.target.matches(":focus-visible")) playIn(event.target.closest(triggers));
+  });
+
+  const fillAll = (root) => root.querySelectorAll("svg:has(> use[href^='#icon-'])").forEach(fill);
+  fillAll(document);
+  new MutationObserver((changes) => {
+    for (const change of changes) for (const node of change.addedNodes) if (node.nodeType === 1 && node.isConnected) fillAll(node.parentNode);
+  }).observe(document.documentElement, { childList: true, subtree: true });
+
+  window.playIcon = play;
+  window.designIcons = Object.fromEntries(Object.entries(groups).map(([group, set]) => [group, Object.keys(set)]));
+})();

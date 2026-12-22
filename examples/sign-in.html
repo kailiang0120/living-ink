@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in: Tool library sample</title>
+  <link rel="stylesheet" href="../assets/tokens.css">
+  <link rel="stylesheet" href="../assets/components.css">
+  <link rel="stylesheet" href="../assets/icons.css">
+  <link rel="stylesheet" href="examples.css">
+  <script src="../assets/theme.js"></script>
+</head>
+<body class="whole">
+<!-- Sample page. For: a volunteer starting their shift. Job: get in quickly. -->
+<main>
+  <div class="sign-in" data-sample>
+    <form novalidate>
+      <h1>Sign in</h1>
+      <p class="quiet">This is a sample and nothing is sent, so please do not use a real password.</p>
+      <div class="field"><label for="page-email">Email</label><input class="input" id="page-email" type="email" data-signs autocomplete="off" spellcheck="false" required data-error="Enter your email, like mei@example.com."></div>
+      <div class="field"><label for="page-pass">Password</label><div class="input-wrap"><input class="input" id="page-pass" type="password" autocomplete="off" required data-error="Enter your password."><button type="button" data-reveal aria-label="Show password"><svg class="glyph" aria-hidden="true"><use href="#icon-eye"/></svg></button></div></div>
+      <label class="check"><input type="checkbox"><span>Stay signed in on this computer</span></label>
+      <button class="button" type="submit">Sign in</button>
+    </form>
+    <div class="sign-paper" aria-hidden="true"></div>
+  </div>
+</main>
+<script src="../assets/icons.js" defer></script>
+<script src="../assets/fields.js" defer></script>
+<script src="../assets/tips.js" defer></script>
+<script src="../assets/loaders.js" defer></script>
+<script src="../assets/pressure.js" defer></script>
+<script src="../assets/signin.js" defer></script>
+<script src="pages.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,192 @@
+# Design
+
+The visual foundations and when to use each one. Exact values live in [`assets/tokens.css`](../assets/tokens.css); see them rendered in [`examples/index.html`](../examples/index.html).
+
+## Colour
+
+Every colour has a job. Choose by job, never by how it looks.
+
+| Token | Job |
+|---|---|
+| `--ground` | Page background |
+| `--sunken` | Areas set back from the page: table headers, code, page margins |
+| `--raised` | Things that float: dialogs, menus |
+| `--ink` | Main text |
+| `--ink-2` | Supporting text. Still readable, so never use it for disabled only |
+| `--line` | Dividers and panel edges |
+| `--line-strong` | Edges of inputs and other controls |
+| `--accent` | Anything you can act on: links, primary button, focus, selection |
+| `--accent-soft` | Background of a selected or informational area |
+| `--mark` | The one thing that needs attention |
+| `--info`, `--ok`, `--warn`, `--danger` | Status only, see below. Each has a `-soft` background |
+| `--on-status` | Words on a strong status colour |
+
+Rules:
+
+- **Black, white and grey, plus the four status colours.** The theme comes in the next release. Do not add colour to a page to make up for it.
+- **One `--mark` per view.** It inverts a phrase inside a sentence. It is not a brand fill or a button.
+- `--accent` is the same black as the text, so shape shows what can be clicked: a fill for buttons with words, a border for buttons with only an icon, and heavier weight plus an arrow icon for links.
+- **No underlines anywhere**, on buttons, links or navigation. The current page is a block of ink (`flow.js`).
+- **A button with only an icon has a border. A button with words has a fill and no border.** Black fill for the main action, red for deleting, grey for the others, paler grey for the least important. The one exception is the info icon (`.info-tip`): always the icon alone, with no border and no fill.
+- Initials alone count as an icon. Small icons inside a field, such as clear, have no border because the field already has one.
+- Urgency shows through shape and weight: a hollow dot, a hollow square for information, a filled dot for good, a half-filled dot with medium text, then a diamond with bold text. Errors have a thicker edge and a "!".
+- Status always comes with a word.
+- Never write a raw hex value outside `tokens.css`.
+
+### Status colours
+
+These are global. They mean the same thing in every product and every theme.
+
+| Token | Colour | Means | Examples |
+|---|---|---|---|
+| none | Grey | Nothing to do | Reserved, draft |
+| `--info` | Blue | Good to know, or under way | On loan, closing hours |
+| `--ok` | Green | Done, or fine | Available, returned, saved |
+| `--warn` | Amber | Someone should act soon | Due today, in repair |
+| `--danger` | Red | Wrong, late, or about to be deleted | Overdue, a mistake in a field, Delete |
+
+- **A theme never changes them**, and never uses blue, green, amber or red from this list as its own colour. `check.mjs` fails if a palette does.
+- **Never as decoration**, and never for categories, chart series, links or selection.
+- Only attention and danger colour the word. Information and good colour the marker alone, so a table of good news stays quiet.
+- Words on a `-soft` background are `--ink`. Only the icon or marker takes the strong colour.
+- When unsure between two, use the calmer one.
+
+### Adding a theme in the next release
+
+Change only the values in `tokens.css`, starting with `--accent` and `--mark`. Leave the status colours alone. Keep the shapes and weights, because colour must never be the only signal. Then run `node scripts/check.mjs`.
+
+### Light and dark
+
+Each colour token holds both values through `light-dark()`. Pages follow the device setting; set `data-theme="light"` or `data-theme="dark"` on `<html>` to force one. In dark mode, layers get lighter as they rise, so shadows matter less.
+
+## Type
+
+**Google Sans** for everything, plus the device's own monospace for codes and IDs.
+
+- The font ships in `assets/fonts/`. Never load it from Google at run time, so pages work offline and visitors' addresses stay private.
+- Keep `OFL.txt` beside the font file wherever you copy it. The licence requires it.
+- The file covers Latin characters. For Chinese, Tamil or other scripts, add a matching font to `--font-sans` after Google Sans.
+
+| Token | Size | Use |
+|---|---|---|
+| `--text-s` | 13px | Table headers, hints, captions |
+| `--text-control` | 14px | Text inside buttons, inputs and filters |
+| `--text-m` | 15px | Body, tables |
+| `--text-l` | 18px | Panel and dialog headings, lead text |
+| `--text-xl` | 22 to 28px | Section headings |
+| `--text-2xl` | 30 to 44px | Page title, one per page |
+
+- The two largest sizes scale with the window by themselves. Do not add breakpoints for them.
+- Three weights: 400 for reading, 500 for buttons and filters, 650 for headings and labels. Never make a button bolder than 600.
+- Headings are left-aligned, in sentence case, with a tight line height.
+- Keep prose under 68 characters a line (`--measure`).
+- Figures that people compare use `.num`: right-aligned with equal-width digits.
+
+## Space
+
+`--space-1` to `--space-8`: 4, 8, 12, 16, 24, 32, 48, 72px.
+
+- Inside a component: 1 to 4. Between components: 5 to 6. Between sections: `--section`, which scales with the window.
+- Buttons are as wide as their text plus 12px on each side. Do not set a width, except to fill a row on a phone.
+- Space inside a group is always smaller than the space around it.
+- Set spacing on the parent with `gap`, so children carry no margins of their own.
+
+## Layout
+
+- Content width is `--page` (1200px), with `--gutter` at the sides. Prose is narrower, at `--measure`.
+- Align to a shared left edge. Every extra edge needs a reason.
+- Put the main action where reading ends: beside the title for a list, below the last field for a form.
+
+### Same row, same height
+
+Components side by side always share a height, so their top and bottom edges line up.
+
+- **Controls:** buttons, inputs, selects and filters are all exactly `--control` (30px) high. There is no small or large version.
+- **Controls with labels:** use `.row.labelled`, which lines up the controls instead of the labels.
+- **Panels:** use `.grid`, which stretches each one to match the tallest in its row. Put buttons in `.actions` so they sit on the same bottom line.
+- Never fix a panel's height in pixels. Let the longest content set it.
+- When a row wraps, the rule applies to each new row.
+
+### Bento tiles
+
+A bento grid looks messy when each tile arranges itself. Here the row decides, not the tile.
+
+- Use `.bento`. Each tile has up to three parts in this order: title, content, `.actions`. Every part starts on the same line as its neighbours, even when one title wraps.
+- **Everything starts at the top left.** Never centre a tile's content, so a tile with one component and a tile with two begin at the same point.
+- Put the same kind of thing in the same place across a row: fields with fields, text with text. Two short fields in one tile sit side by side in `.pair`, not stacked.
+- In a field, the order is label, control, then hint or error. Nothing goes between the label and its control, because that pushes the control out of line.
+- Fill the rows. Pick `--columns` so no tile is left alone: 6 tiles in 3 columns, 4 or 8 in 4 columns.
+- One idea per tile. If a tile needs a second title, it is two tiles.
+
+### Responsive
+
+- Design at 375px first, then check 768px and 1280px, and the widths in between.
+- **Reflow, don't shrink.** Use `.grid` so columns go from three to two to one as space runs out. Set `--column` to the narrowest width at which the content still reads well.
+- **Keep everything.** A phone gets the same content and actions as a desktop, in order of importance.
+- Margins and large type use `--gutter`, `--section` and the type tokens, which scale smoothly.
+- Add a breakpoint only when the layout must change shape. Use `40rem` for phones, `64rem` for the sidebar and `75rem` for bento columns, and avoid others.
+- The page never scrolls sideways. On phones, a table with row actions uses `.table.stacks`; a table for comparing figures scrolls inside its container.
+
+## Shape and depth
+
+- `--radius` (8px) for every component: buttons, inputs, panels, tables, notices and dialogs. Checkboxes, status markers and the mark keep their own shape, and avatars are round.
+- Panels use a line. Only floating things use `--shadow`.
+
+## Hover, click and selected
+
+- **Hover:** a button draws a border, or thickens the one it has, and grows by 3%, while its icon plays. A filled button shows a thin line inside. Moving by keyboard shows the same, because it has no hover.
+- **Click:** the button presses in slightly. Nothing stays behind afterwards.
+- **Selected field:** ink runs along the field's own border, from the left edge to the right, following the corners. It then thickens, stays for as long as the field is in use, and the field grows by 1%.
+- No ring, and corners stay at 8px in every state. The icon is what moves, so the shape does not need to.
+- The title and everything around the component stay still.
+- `components.css` does this for buttons, fields, filters and checkboxes; a new component needs it too.
+
+## Living ink
+
+The main idea of the system; the three rules are in `taste.md`. Ink does one of five things. Use the same one for the same meaning, so people learn to read it:
+
+| Ink | Means | Seen in |
+|---|---|---|
+| **Draws** a line | This is active, or this is how it went | Field borders, icons, charts, features |
+| **Fills** a shape | This is chosen, or this much of the whole | Checkbox, filter, statistics |
+| **Marks** words | This matters most | Mark, hero, answers |
+| **Pours** out of something | This is what happens if you act here | Call to action |
+| **Drops** | Something is on its way | Loader, a new gift added to a total |
+
+Whatever ink covers turns over, black to white, so words stay readable while it moves. Nothing is ever hidden behind it.
+
+## Motion
+
+- `--fast` (120ms) for hover and press, `--slow` (200ms) for things that open, `--draw` (260ms) for a component being selected.
+- Animate opacity, transform and drawn strokes only.
+- Nothing loops or waits for motion on page load. A drawing may draw itself once, the first time it is seen. All motion stops under `prefers-reduced-motion`.
+- A loader is the only thing that loops. It morphs from one form to the next without a jump, and with reduced motion it stays still beside its words.
+
+## Scrollbars
+
+- Avoid them: let content flow with the page, and make something scroll inside itself only when it must.
+- When one is needed, it is a thin pale line with no track or arrows. It darkens a little when used. `components.css` applies this everywhere; do not restyle it.
+- A table uses our own scrollbar (`tables.js`). It floats over the data rows and takes no space. The header stands alone: it runs the full width, and the scrollbar starts at the first data row.
+
+### Collapsing the sidebar
+
+- **Only the right edge moves.** Each item is a rectangle that closes to a 30px square around its icon. Items have no border: the current one is a block of ink, and hover is a pale grey fill. The name is clipped as the edge passes; it never fades first or wraps.
+- **Icons never move.** They share one centre line, open or collapsed. Group headings fade but keep their space, so nothing jumps up.
+- Everything runs on one clock, `--collapse` (320ms), with a soft start and finish.
+- Collapsed, an item shows its name beside it when pointed at or reached by keyboard.
+
+## Icons and images
+
+- Use an icon only when it is faster to recognise than its word. Otherwise use the word.
+- Use our own set in `assets/icons.js`; see it in `examples/index.html`. Do not mix in icons from another library.
+- 20px on its own or alone in a button, 19px in the sidebar, open or collapsed, and 16px beside words in any other control, always in the colour of the text beside it.
+- **Icon and text share one middle line.** Line the icon up with the middle of the capital letters, not the middle of the text's line. `components.css` does this with `--cap-shift`.
+- The motion happens inside the icon's fixed box and ends exactly where it began, so the text beside it never moves.
+- Drawing a new one: 20 by 20 grid with 2.5 clear at the edges, 1.5 stroke, round ends and corners. One idea per icon.
+- **Every icon moves.** This is the signature of the system, so a new icon is not finished until it has a motion in `assets/icons.css`.
+- **An icon plays when people point at the thing it belongs to,** such as a button, a row, a notice or a field. If a new part holds an icon, add it to `triggers` in `assets/icons.js`.
+- The motion shows the meaning: the bell rings, the bin lid lifts, the arrow goes where it points, a tick is drawn. Never just fade or bounce.
+- An icon plays once, in `--icon-time` (600ms), when its button is pointed at, tapped or reached by keyboard, or when it reports something new. It never loops and never plays because a page loaded.
+- Only one group of icons moves at a time. The motion is an extra: the icon must be clear when still.
+- **The pen lift:** each closed main shape has one gap of about 3.5 units, at the top right where possible. Open shapes such as arrows need none, and small inner details stay closed. Never put the gap where it changes the meaning, such as on a lock's shackle.
+- Images show the real thing. No stock photos of people pointing at laptops.

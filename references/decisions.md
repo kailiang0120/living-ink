@@ -1,0 +1,133 @@
+# Decisions
+
+For changing the system. To build a screen, you do not need this file: `taste.md`, `design.md` and `UX.md` hold the rules that came out of it.
+
+## Taste log
+
+Corrections that apply everywhere, newest first. This is how the system learns the owner's taste.
+
+| Date | Decision | Reason |
+|---|---|---|
+| 2026-12-22 | Four status colours are global: blue, green, amber and red. They come before any theme, and a theme never changes them | A late loan must look late in every product. The theme follows in the next release |
+| 2026-12-22 | On approval, the signature moves from the paper to its place in the trail | People see their name land on the record, so no "success" picture is needed |
+| 2026-12-22 | Tally marks share a top line, a bottom line and even gaps. The hand shows in the lean, the pressure and under a pixel of wobble | More wobble than that looked untidy, not handwritten |
+| 2026-12-22 | One block of ink marks where you are: sidebar, top bar, menus, dropdowns and quick search all move the same way | Navigation was still grey, apart from the ink idea |
+| 2026-12-22 | Columns are tubes of ink, rows are brush strokes and lines swell with their value | Charts looked like every other library. The numbers stay exact |
+| 2026-12-22 | An empty state has a frame a pen left open by a small gap, 8px; a busy button has ink drops, not a spinning ring | The frame says something is missing, and there is only one way to say "working" |
+| 2026-12-22 | Every letter is one line, capitals too: K, T, F and H turn in small loops, and only the dots of i and j lift the pen | Letters built from separate strokes looked printed, not signed |
+| 2026-12-22 | A signature is plain joined letters that can roughly be read, a little uneven, written with a small brush that lands wet and runs dry | The character belongs in the stroke (笔触), not in fancy letters. Tried and dropped: an even line, a thick-and-thin pen with loops, sharp calligraphy, and an initial with a plain line |
+| 2026-12-22 | Signing in draws a signature, and the paper floods with ink once people are in | Each person gets their own, and it says "you are in" without words |
+| 2026-12-22 | On error pages the zero is a well of ink: still there, leaking or dry | The ink says what kind of problem it is |
+| 2026-12-22 | In quick search one bar of ink flows from row to row, and the letters typed turn black | It shows where Enter goes and why each result is there |
+| 2026-12-22 | A slider is a stroke of ink that swells with the value; its handle holds the number | The thickness means something, and no separate read-out is needed |
+| 2026-12-22 | While loading, a pen draws one thick, slightly uneven line per line of words, as if by hand. No grey bars and no shimmer. Scribbled words and loops were tried and were too messy | It is ink doing real work, and it stops when the content arrives |
+| 2026-12-22 | Page numbers are the edge of a book, one line for each page. A line swells into the box with its number, the lines lean and flick past, and the old box thins back into a line. A version with a drawn border was tried and dropped | It shows how long the list is and where you are in it, and any page is one press away |
+| 2026-12-22 | An info icon is always the icon only: no border, no fill, 16px, 6px after the word and centred on its capitals | A 30px bordered button pushed the line out of place |
+| 2026-12-22 | A tooltip is a drop of ink that grows out of its button and flows to the next | Every icon button gets its name, without a grey box appearing from nowhere |
+| 2026-12-22 | A side panel's edge bulges towards the open row and flows to the next one | It shows which row you are looking at |
+| 2026-12-22 | Steps are one line that ties a knot at each finished one and ends as a tick | Numbered circles are everywhere |
+| 2026-12-22 | A file held over the upload box makes the ink rise, and each file fills with ink as it uploads | No dashed box and no thin progress bar |
+| 2026-12-22 | Living ink is the main point of the system; animated icons are part of it | Chosen by the owner. The strongest parts had all grown from it already |
+| 2026-12-22 | Ink drops change size every time they split, rest apart for a moment and morph slowly | With equal, faster drops the turning did not show |
+| 2026-12-22 | Long text grows as you type and has no drag handle | Our own look instead of the browser's |
+| 2026-12-22 | No libraries: every component, icon and motion is our own | The owner wants to build our own design system |
+| 2026-12-22 | Responsive layout follows Apple and Google | The owner likes how their sites adapt |
+| 2026-12-22 | Components in the same row have the same height | They look aligned |
+| 2026-12-22 | Corner radius is 8px | Changed from 10px, which looked too round on 30px buttons |
+| 2026-12-22 | Time is chosen on two spinning wheels, like the clock on an iPhone | The owner likes how it feels |
+| 2026-12-22 | Time wheels loop without an end, also when hours are limited | The owner asked for it; a wheel that stops feels stuck |
+| 2026-12-22 | Checkbox, radio and switch fill with ink from the edge, then the mark is drawn | Same motion as the fields, in a smaller size |
+| 2026-12-22 | Filters slide one block of ink to the choice; tabs join their panel with an open border | No underlines, and the motion shows where you went |
+| 2026-12-22 | The first tab lines up with the left side of its panel, and its icon with the text below | The owner wants edges aligned |
+| 2026-12-22 | A tab curves outward where it meets its panel | The owner asked for it; no hard corners |
+| 2026-12-22 | A pop-up notice opens from its icon, and its border runs down the time left | The icon is the star; the border does the work |
+| 2026-12-22 | An icon alone in a button is 20px, not 16px | At 16px it looked lost in the button |
+| 2026-12-22 | Sorted rows slide to their new places, and actions for ticked rows cover the header | People can follow a row, and nothing on the page jumps |
+| 2026-12-22 | A table header keeps its full width; the scrollbar never takes space from it | The owner: the header is independent |
+| 2026-12-22 | The search icon is one line, drawn round the lens and out along the handle | The owner prefers drawing to wandering |
+| 2026-12-22 | Dialogs and menus open out of the button that was pressed | It shows where they came from |
+| 2026-12-22 | Filter counts change with the other filters, and hidden rows are never ticked | A number should say what you will get |
+| 2026-12-22 | Up to 4 filters sit above a table; more go in the headings, and those in use always show above | A filter must never be on without people noticing |
+| 2026-12-22 | Every table heading reads word, sort arrow, filter, in number columns too | Icons on different sides look like a mistake |
+| 2026-12-22 | In a call to action the ink pours out of the button over the section | It shows where to press, and what the ink idea is for |
+| 2026-12-22 | Features are told by one ink line that bends into each picture | Three cards with icons look like every other site |
+| 2026-12-22 | The hero's mark is alive: it follows the pointer in drops, then runs back to its words | The mark, the ink and the loader's drops in one idea |
+| 2026-12-22 | The page's ink collects in the footer, with the name floating half under it | The ink idea, carried to the end of the page |
+| 2026-12-22 | A question mark straightens into an exclamation mark beside its answer | The part itself is the drawing, as with statistics |
+| 2026-12-22 | A statistic's tile is the drawing: its edge is the trend, ink fills it, or tally marks count it | Number, arrow and tiny chart looked like every other library |
+| 2026-12-22 | Big numbers roll into place, digit by digit | Same feeling as the time wheels |
+| 2026-12-22 | An icon with no obvious movement draws its own outline, like File and Search | Better than a made-up movement |
+| 2026-12-22 | Charts are ours, drawn from a table, and tell series apart by black, grey, hatching and pale grey | No library, and it works without colour or in print |
+| 2026-12-22 | The page title and its main button follow you down a long page, in a slim bar | The next step is always in reach |
+| 2026-12-22 | When a pop-up's text wraps, the icon stays on the first line and the buttons centre | Buttons at the top looked stuck there |
+| 2026-12-22 | Pop-up notices are plain: white, a thin border and a soft shadow | Black felt too bold for a routine message; the opening motion is enough to notice it |
+| 2026-12-22 | Avatars are round, the one exception to 8px corners | A person should stand apart from things you press |
+| 2026-12-22 | Buttons with only an icon have a border; buttons with words have a fill and none | Replaces "every button has a border". Words already make the shape clear |
+| 2026-12-22 | Top bar search is a square icon that opens into a field | Keeps the bar quiet until search is needed |
+| 2026-12-22 | Sidebar icons are 19px, 1px smaller than the collapse icon | At 16px they felt small |
+| 2026-12-22 | The hourglass icon means waiting, and nothing else | People already read it that way |
+| 2026-12-22 | The filter icon is a funnel with grains dropping through | Chosen over three shrinking lines and an hourglass, which reads as "waiting" |
+| 2026-12-22 | Errors are red | In black they looked the same as a selected field |
+| 2026-12-22 | Calendar months slide in from the side they come from | Motion should show direction |
+| 2026-12-22 | Every kind of dropdown is ours: search, several, groups, notes and icons | A grouped list still showed the browser default |
+| 2026-12-22 | Sidebar items have no border | Borders are for icon buttons; a list of them looks heavy |
+| 2026-12-22 | The sidebar collapses by shrinking each item to a square icon button, smoothly | Items keep their place, so people do not lose their bearings |
+| 2026-12-22 | No underlines on buttons or text | The owner does not like them |
+| 2026-12-22 | Buttons keep 12px each side of the text | Compact |
+| 2026-12-22 | Icons line up with the middle of the capitals | They looked lower than the text |
+| 2026-12-22 | Black and white only for now; colours come in the next release | Get the form right first |
+| 2026-12-22 | Bento tiles share the same lines and start at the top left; hints go below fields | Uneven tiles make a page look messy |
+| 2026-12-22 | The display is one page with a sidebar by category | Easier to see every component |
+| 2026-12-22 | Animated icons are the main feature of the system | The owner's star point |
+| 2026-12-22 | The theme switch is an icon, not text | A sun that turns into a moon |
+| 2026-12-22 | Scrollbars are barely visible, and start below a fixed table header | The owner dislikes scrollbars |
+| 2026-12-22 | No raise effect when selected | The owner did not like it |
+| 2026-12-22 | Field titles never move or change when a field is selected | Only the component itself should react |
+| 2026-12-22 | Dropdowns, date pickers and time pickers are our own, never the browser default | The defaults look out of place |
+| 2026-12-22 | Button text is weight 500 | Bold text is too heavy at this size |
+| 2026-12-22 | Ink drops, four drops that turn slowly, is the only loader for now | The shape and line versions were not good enough yet. Tried and dropped: circle to square to triangle, odd blobs, a wave, a running knot, a curling stroke |
+| 2026-12-22 | The border animation plays on hover; a click only presses in; corners never change | The animated icon is enough |
+| 2026-12-22 | A selected field draws its line along its own border, not just the bottom | The owner asked for it; it follows the rounded corners |
+| 2026-12-22 | No ring outside a selected component | Rings look common |
+| 2026-12-22 | We draw our own icons, with a "pen lift" gap | The owner asked for a brand new set |
+| 2026-12-22 | Colours are graphite and yellow | Chosen from six palettes. Replaced for now by black and white |
+| 2026-12-22 | Controls are 30px high | Shorter looks more premium |
+| 2026-12-22 | Google Sans is the system font | Chosen by the owner after comparing options |
+
+## Progress
+
+`examples/index.html` shows them all, by category. Agreed one at a time with the owner. "Draft" works today but has not been reviewed.
+
+| Order | Part | State |
+|---|---|---|
+| 1 | Button, icons and selected state | In review |
+| 2 | Dropdown | In review |
+| 3 | Date and time pickers | In review |
+| 4 | Text field and long text | In review |
+| 5 | Checkbox, radio, switch | In review |
+| 5a | File upload | In review |
+| 5b | Steps | In review |
+| 5c | Side panel | In review |
+| 5d | Tooltip | In review |
+| 5e | Page numbers | In review |
+| 5f | Loading placeholder | In review |
+| 5g | Slider | In review |
+| 5h | Quick search | In review |
+| 5i | Sign in and error pages | Done |
+| 5j | Approval | In review |
+| 6 | Filter and tabs | In review |
+| 7 | Status and notice | In review |
+| 7a | Loader | Ink drops in review; shape and line coming soon |
+| 8 | Panel and bento | In review |
+| 9 | Table and empty state | In review |
+| 9a | Charts | In review |
+| 10 | Dialog and menu | In review |
+| 10a | Avatar | In review |
+| 11 | Top bar and sidebar | In review |
+| 12 | Page header section | In review |
+| 13 | Hero section | In review |
+| 14 | Feature section | In review |
+| 15 | Statistics section | In review |
+| 16 | Questions and answers section | In review |
+| 17 | Call to action section | In review |
+| 18 | Footer | In review |
