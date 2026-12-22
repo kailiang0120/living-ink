@@ -11,13 +11,23 @@
   const changed = (input) => ["input", "change"].forEach((type) => input.dispatchEvent(new Event(type, { bubbles: true })));
   let count = 0;
 
+  // Long text grows with what is typed. Browsers without field-sizing get the height from here
+  const grows = CSS.supports("field-sizing", "content");
+  function fit(area) {
+    if (grows || !area.matches?.("textarea.input") || !area.offsetWidth) return;
+    area.style.setProperty("--grown", "auto");
+    area.style.setProperty("--grown", `${area.scrollHeight + area.offsetHeight - area.clientHeight}px`);
+  }
+  if (!grows) for (const type of ["input", "focusin", "focusout"]) document.addEventListener(type, ({ target }) => fit(target));
+
   // The clear button hides while :placeholder-shown matches, which needs a placeholder to exist
   const prepare = (root) => {
     for (const button of root.querySelectorAll(".input-wrap [data-clear]")) {
       const input = inputOf(button);
       if (!input.hasAttribute("placeholder")) input.placeholder = " ";
     }
-    root.querySelectorAll("[data-limit]").forEach(counter);
+    root.querySelectorAll(":is(textarea, input)[data-limit]").forEach(counter);
+    root.querySelectorAll("textarea.input").forEach(fit);
     root.querySelectorAll("[data-all]").forEach(syncAll);
     // Our messages replace the browser's own error bubbles
     root.querySelectorAll("[data-error]").forEach((input) => { if (input.form) input.form.noValidate = true; });
@@ -128,8 +138,9 @@
   }, true);
   // An emptied form starts again without old messages
   document.addEventListener("reset", ({ target }) => setTimeout(() => {
+    target.querySelectorAll("textarea.input").forEach(fit);
     for (const input of target.querySelectorAll("[data-error]")) { delete input.dataset.touched; showError(input, ""); }
-    target.querySelectorAll("[data-limit]").forEach(counter);
+    target.querySelectorAll(":is(textarea, input)[data-limit]").forEach(counter);
     target.querySelectorAll("[data-all]").forEach(syncAll);
   }));
 

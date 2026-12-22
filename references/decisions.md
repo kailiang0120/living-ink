@@ -8,6 +8,18 @@ Corrections that apply everywhere, newest first. This is how the system learns t
 
 | Date | Decision | Reason |
 |---|---|---|
+| 2026-12-22 | Parts must work in Chrome, Firefox and Safari. `theme.js` gives a pressed button focus where the browser does not, and `fields.js` grows long text where CSS cannot | Safari and Firefox on a Mac leave focus behind on a click, which closes lists early |
+| 2026-12-22 | The first-time guide does not darken the page. Ink draws around one thing and runs to the next, and the page keeps working | People learn by doing it, and a dark page hides what they came for |
+| 2026-12-22 | A page without access is a full well behind a keyhole, and the ink runs out when access is given | It is not broken and not gone, and people can do something about it |
+| 2026-12-22 | Code cells are 36 by 44px, larger than other controls. Each digit lands as wet ink and dries, and all of them stay wet while the code is checked | People copy digits one by one from another screen, so they must be easy to compare |
+| 2026-12-22 | On a board, ink runs ahead of the card to the place where it will land, and a damp mark stays where it was | Both ends of a move are in view, so people can let go without guessing |
+| 2026-12-22 | The icon set grows to 216, with new groups for text, access, development, weather and health | The owner wants a library that covers real products |
+| 2026-12-22 | Calendar events are brush strokes: your own in full ink, others in ink with water. You add one by painting over its days | The gesture is the picture, and whose it is shows without any new colour |
+| 2026-12-22 | Near something to press, the hero's ink wraps around it instead of lying behind it as a ball | The owner's idea. The ink then points at what to do, and never hides a button |
+| 2026-12-22 | Words you click get an ink outline and do not move. Leaving the field saves | Correcting one fact should feel like touching the paper, not like opening a form |
+| 2026-12-22 | Comments and activity share one ink line that ends at the person writing. Words are wet until saved | The history leads to the next thing said, and people can see at a glance whether theirs arrived |
+| 2026-12-22 | Paper gets the content only: black on white, every page of a table, no buttons or bars | People print to file or to hand over, not to use the screen |
+| 2026-12-22 | Chinese, Japanese and Korean use the device's own font, picked by the page's `lang`. Names our pen cannot write appear in a brush font | A Chinese font is several megabytes, and every device already has a good one |
 | 2026-12-22 | Four status colours are global: blue, green, amber and red. They come before any theme, and a theme never changes them | A late loan must look late in every product. The theme follows in the next release |
 | 2026-12-22 | On approval, the signature moves from the paper to its place in the trail | People see their name land on the record, so no "success" picture is needed |
 | 2026-12-22 | Tally marks share a top line, a bottom line and even gaps. The hand shows in the lean, the pressure and under a pixel of wobble | More wobble than that looked untidy, not handwritten |
@@ -96,38 +108,44 @@ Corrections that apply everywhere, newest first. This is how the system learns t
 
 ## Progress
 
-`examples/index.html` shows them all, by category. Agreed one at a time with the owner. "Draft" works today but has not been reviewed.
+`examples/index.html` shows them all, by category. Agreed one at a time with the owner. "Done" means the owner has seen it and moved on. It does not mean tested in every browser: so far only Chromium.
 
 | Order | Part | State |
 |---|---|---|
-| 1 | Button, icons and selected state | In review |
-| 2 | Dropdown | In review |
-| 3 | Date and time pickers | In review |
-| 4 | Text field and long text | In review |
-| 5 | Checkbox, radio, switch | In review |
-| 5a | File upload | In review |
-| 5b | Steps | In review |
-| 5c | Side panel | In review |
-| 5d | Tooltip | In review |
-| 5e | Page numbers | In review |
-| 5f | Loading placeholder | In review |
-| 5g | Slider | In review |
-| 5h | Quick search | In review |
+| 1 | Button, icons and selected state | Done |
+| 2 | Dropdown | Done |
+| 3 | Date and time pickers | Done |
+| 4 | Text field and long text | Done |
+| 5 | Checkbox, radio, switch | Done |
+| 5a | File upload | Done |
+| 5b | Steps | Done |
+| 5c | Side panel | Done |
+| 5d | Tooltip | Done |
+| 5e | Page numbers | Done |
+| 5f | Loading placeholder | Done |
+| 5g | Slider | Done |
+| 5h | Quick search | Done |
 | 5i | Sign in and error pages | Done |
-| 5j | Approval | In review |
-| 6 | Filter and tabs | In review |
-| 7 | Status and notice | In review |
-| 7a | Loader | Ink drops in review; shape and line coming soon |
-| 8 | Panel and bento | In review |
-| 9 | Table and empty state | In review |
-| 9a | Charts | In review |
-| 10 | Dialog and menu | In review |
-| 10a | Avatar | In review |
-| 11 | Top bar and sidebar | In review |
-| 12 | Page header section | In review |
-| 13 | Hero section | In review |
-| 14 | Feature section | In review |
-| 15 | Statistics section | In review |
-| 16 | Questions and answers section | In review |
-| 17 | Call to action section | In review |
-| 18 | Footer | In review |
+| 5j | Approval | Done |
+| 5k | Comments and activity | Done |
+| 5l | Edit in place | Done |
+| 5m | Month calendar | Done |
+| 5n | Board | Done |
+| 5o | Number, tags and one-time code | Done |
+| 5p | No-access page and first-time guide | Done |
+| 6 | Filter and tabs | Done |
+| 7 | Status and notice | Done |
+| 7a | Loader | Ink drops done; shape and line coming soon |
+| 8 | Panel and bento | Done |
+| 9 | Table and empty state | Done |
+| 9a | Charts | Done |
+| 10 | Dialog and menu | Done |
+| 10a | Avatar | Done |
+| 11 | Top bar and sidebar | Done |
+| 12 | Page header section | Done |
+| 13 | Hero section | Done |
+| 14 | Feature section | Done |
+| 15 | Statistics section | Done |
+| 16 | Questions and answers section | Done |
+| 17 | Call to action section | Done |
+| 18 | Footer | Done |

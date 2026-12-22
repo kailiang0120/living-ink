@@ -11,14 +11,14 @@
   const NS = "http://www.w3.org/2000/svg";
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
 
-  const { signature, trace, ribbon } = window.pressurePen;
+  const { signature, trace, ribbon, canWrite, brushWide } = window.pressurePen;
 
   function set(box) {
     const form = box.querySelector("form"), input = box.querySelector("[data-signs]"), paper = box.querySelector(".sign-paper"), password = box.querySelector('input[type="password"]');
     const svg = document.createElementNS(NS, "svg");
-    svg.innerHTML = '<g><path/></g>';
+    svg.innerHTML = '<g><path/><text/></g>';
     paper.append(svg);
-    const [group] = svg.children, [wet] = group.children;
+    const [group] = svg.children, [wet, brush] = group.children;
     let trail = [], next = [], written = "";
     let shown = 0, goal = 0, scale = 1, wantScale = 1, middle = 0, wantMiddle = 0, frame = 0, before = 0, done = false;
 
@@ -46,7 +46,9 @@
       else { frame = 0; before = 0; }
     }
     function write(finish = false) {
-      const text = input.value.trim(), { strokes, wide, letters } = signature(text, finish);
+      const typed = input.value.trim(), ours = canWrite(typed.split("@")[0]), text = ours ? typed : "";
+      const { strokes, wide: drawn, letters } = signature(text, finish), wide = ours ? drawn : brushWide(typed.split("@")[0]);
+      brush.textContent = ours ? "" : typed.split("@")[0];
       // When letters are taken away the pen goes back over the longer line, and only then forgets it
       next = letters ? trace(strokes, finish) : [];
       goal = next.at(-1)?.at ?? 0;
@@ -56,6 +58,7 @@
       if (same < text.length && same < written.length) { shown = Math.min(shown, trace(signature(text.slice(0, same)).strokes).at(-1)?.at ?? 0); trail = next; }
       written = text;
       if (goal >= shown) trail = next;
+      if (!ours) { trail = []; shown = 0; } // the brush takes over, so the pen leaves nothing behind
       const all = wide, { clientWidth: w, clientHeight: h } = paper;
       wantScale = w ? Math.min(h / 64, 3.4, (w - 48) / Math.max(50, all + 18)) : 1;
       wantMiddle = all / 2;

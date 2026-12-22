@@ -62,6 +62,11 @@ How things behave. Visual rules are in `design.md`.
 2. If not, confirm. Name the item and the consequence, and repeat the verb on the button: "Delete 3 files".
 3. Never put a destructive action next to the primary one without space between them.
 
+## Printing
+
+- Any page prints without extra work: `components.css` leaves out bars, buttons and filters, and prints every page of a table. Rows hidden by a filter stay hidden, so people print what they chose.
+- Add `.no-print` to anything else that only works on a screen, such as a column of row buttons, and `.only-print` for what paper needs, such as the date it was printed.
+
 ## Navigation
 
 - With one destination there is nothing to navigate: use a top bar with the product's name and no links.

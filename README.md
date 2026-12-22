@@ -5,7 +5,7 @@
 Living Ink is a design system for people and their coding agents. It has two halves:
 
 - **A skill**: the taste, visual rules, UX rules and wording an agent follows when it designs or reviews a screen.
-- **A library**: plain CSS and JavaScript with components, 136 animated icons and a font, ready to copy into any project.
+- **A library**: plain CSS and JavaScript with components, 216 animated icons and a font, ready to copy into any project.
 
 It has **no dependencies**: no framework, no icon set, no build step. Every part is our own, except the Google Sans font, which has an open licence.
 
@@ -77,7 +77,7 @@ The old copy moves to a `living-ink-backups` folder beside `skills`, so your own
 node path/to/living-ink/scripts/cli.mjs show
 ```
 
-Then open <http://localhost:4870>. Every part is there, by category. You can also double-click [`examples/index.html`](examples/index.html), or [`examples/screen.html`](examples/screen.html) for a complete working screen.
+Then open <http://localhost:4870>. Every part is there, by category. You can also double-click [`examples/index.html`](examples/index.html).
 
 ## Repo structure
 
@@ -117,12 +117,18 @@ living-ink/
 │   ├── tips.js             Tooltips that grow like a drop of ink
 │   ├── pages.js            Page numbers as the edge of a book
 │   ├── writing.js          Loading placeholder: a pen that scribbles
+│   ├── entry.js            Number with − and +, several tags, and a one-time code
+│   ├── guide.js            First-time guide that runs from one thing to the next
 │   ├── slider.js           Sliders whose ink swells with the value
 │   ├── quick.js            Quick search, opened with Ctrl+K
 │   ├── flow.js             The block of ink that flows to the current page or row
 │   ├── empty.js            The unfinished frame around an empty state
 │   ├── pressure.js         The pen behind every signature
 │   ├── approval.js         Signing on paper, and the approval trail
+│   ├── inplace.js          Changing words where they stand
+│   ├── board.js            Cards that move between stages, with ink running ahead
+│   ├── month.js            Month calendar whose events are brush strokes
+│   ├── thread.js           Comments and activity on one ink line
 │   ├── signin.js           A pen that signs while people sign in
 │   ├── lost.js             Error pages with a well of ink
 │   ├── stats.js            Rolling numbers, trend edges, ink levels and tally marks
@@ -144,10 +150,9 @@ living-ink/
 ├── examples/               The sample display
 │   ├── index.html          Every part on one page, with a sidebar by category
 │   ├── index.js            Swatches, icon list and sidebar for that page
-│   ├── screen.html         A full sample screen: loans at a tool library
-│   ├── screen.js           Its sample data and behaviour
 │   ├── sign-in.html        Sample sign-in page
-│   ├── not-found.html      Sample error pages
+│   ├── not-found.html      Sample error page
+│   ├── no-access.html      Sample page for asking for access, with no-access.js
 │   ├── pages.js            A pretend server for those two and for approval
 │   ├── palettes.html       Six themes to choose from, for the next release
 │   ├── palettes.data.js    Their colours
@@ -172,7 +177,7 @@ Each fact has one home. `tokens.css` owns the values, `references/` explains whe
 
 ## Browsers
 
-The colours use CSS `light-dark()`, and menus use the browser's own popovers, so it needs a browser from mid-2024 or later. So far it has been tested only in a Chromium browser, not in Safari or Firefox.
+The colours use CSS `light-dark()`, and menus use the browser's own popovers, so it needs a browser from mid-2024 or later. Every section and 25 interactions are tested in Chrome 159, Firefox 151 and WebKit 26.5, the engine of Safari, on Windows. It has not been tried on a real iPhone, iPad or Mac, or with a screen reader.
 
 ## Make it yours
 

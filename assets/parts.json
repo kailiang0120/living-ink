@@ -27,10 +27,16 @@
   {"name": "beside", "use": "A record beside its list", "once": true},
   {"name": "tips", "use": "Tooltips. Every icon-only button needs one", "always": true},
   {"name": "writing", "use": "Loading placeholder, for content that arrives after the page"},
+  {"name": "entry", "use": "Number with − and +, several tags, one-time code", "needs": ["fields"]},
+  {"name": "guide", "use": "First-time guide"},
   {"name": "slider", "use": "Slider", "once": true, "needs": ["fields"]},
   {"name": "quick", "use": "Quick search over everything, opened with Ctrl+K", "needs": ["flow"]},
   {"name": "pressure", "use": "The brush behind signatures"},
   {"name": "signin", "use": "Sign-in page", "once": true, "needs": ["pressure", "fields", "loaders"]},
   {"name": "approval", "use": "Signing and the approval trail", "once": true, "needs": ["pressure", "fields"]},
-  {"name": "lost", "use": "Error pages", "once": true, "needs": ["ink"]}
+  {"name": "inplace", "use": "Edit in place", "needs": ["fields", "dialogs"]},
+  {"name": "board", "use": "Board with cards that move between stages", "once": true, "needs": ["dialogs", "notices"]},
+  {"name": "month", "use": "Month calendar", "once": true, "needs": ["fields", "notices"]},
+  {"name": "thread", "use": "Comments and activity", "once": true, "needs": ["fields", "dialogs", "notices"]},
+  {"name": "lost", "use": "Error pages, and asking for access", "once": true, "needs": ["ink", "fields", "loaders"]}
 ]

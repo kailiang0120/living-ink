@@ -35,7 +35,7 @@ Read one guide at a time. `components.md` is long: read its table, then search i
    ```
 
    `assets/parts.json` lists every part, what it is for and what it needs. Without Node.js, copy `assets/` by hand, keep `fonts/` beside `tokens.css`, and load files in the order of that list. With a framework, keep the CSS variables, point the framework's theme at them, and load the scripts once for the whole app: the parts marked `"once"` in that list set themselves up when they load, so their markup must be in the page first, and so must `.table-tools`. Dropdowns and pickers added later need `enhanceControls(container)`.
-3. Start from `examples/screen.html` and `examples/screen.js`: a full page with a top bar, header, filtered table, dialog and notices. For any other part, search `examples/index.html` for its class instead of reading the whole file.
+3. Take the page shell (head, top bar, `main.page`, scripts) from `examples/no-access.html`. Then copy each part from its section in `examples/index.html`, and do not read the whole file: search for `id="page-header"`, `id="table-filter"`, `id="dialog-part"`, `id="top-bar"`, or the class of the part you need.
 4. Build from existing components. Add a new one only when none fits, and use tokens for every colour, size and space.
 5. Design the empty, loading, error and long-content states along with the normal one.
 6. Go through `references/checklist.md`, in light and dark, at 375px, 768px and 1280px.

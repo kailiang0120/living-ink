@@ -33,3 +33,12 @@
     refresh();
   });
 })();
+
+// Safari, and Firefox on a Mac, do not give a button focus when it is clicked. Lists then close too early, and focus is lost
+// after a dialog. Here a pressed button always takes focus, unless its part keeps focus somewhere else on purpose
+if (!navigator.userAgentData) addEventListener("mousedown", (event) => {
+  const button = event.button === 0 && !event.defaultPrevented && event.target.closest?.("button, summary");
+  if (!button || button.disabled || button.draggable) return;
+  button.focus({ preventScroll: true });
+  if (document.activeElement === button) event.preventDefault(); // or the browser takes it away again
+});

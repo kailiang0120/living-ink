@@ -433,6 +433,7 @@
       new MutationObserver(() => draw(figure, true)).observe(table, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["data-value", "data-mark"] });
       document.fonts?.ready.then(() => draw(figure));
     }, { threshold: 0.3 }).observe(plot);
+    addEventListener("beforeprint", () => draw(figure)); // also those nobody has scrolled to yet
   }
   document.querySelectorAll(".chart[data-chart]").forEach(set);
 })();

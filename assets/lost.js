@@ -2,6 +2,10 @@
 //   <div class="lost" data-lost="missing"> <p class="lost-code" aria-hidden="true">4<span class="well"></span>4</p> … </div>
 //   missing   (404) the ink is there and calm. It moves when people touch it
 //   broken    (500) one well leaks until it is empty.  box.mend() fills it again, for "Try again"
+//   locked    (403) the well is full and has a keyhole. A form[data-ask] inside sends "ask", so people can ask for access:
+//             box.addEventListener("ask", (event) => { …event.detail.reason… })   then event.detail.saved() shows [data-asked],
+//             and event.detail.failed("words") keeps what they wrote.  box.open() drains the well, and [data-open]
+//             replaces [data-locked], also inside the heading. Keep a text field in the form: it shows the message when asking fails
 //   offline   the well is empty, and fills by itself when the connection is back. The words in [data-back] then replace
 //             those in [data-gone], and "back" is sent, so a page can load again
 (() => {
@@ -29,7 +33,36 @@
       stop();
       if (kind === "missing") pools.forEach((pool) => { pool.fill(0.5); later(() => pool.poke(pool.offsetWidth * 0.3, 160), 500); });
       if (kind === "broken") { pools.forEach((pool) => pool.fill(0.62)); leak(); }
+      if (kind === "locked") pools.forEach((pool) => pool.fill(1, true, pool.offsetWidth * 0.5));
       if (kind === "offline") show(navigator.onLine === false);
+    }
+    function lock() {
+      const hole = '<svg class="well-key" viewBox="0 0 20 30" aria-hidden="true"><path d="M10 1a8 8 0 0 1 4.6 14.5L17.5 29h-15L5.4 15.5A8 8 0 0 1 10 1z"/></svg>';
+      box.querySelector(".well").insertAdjacentHTML("beforeend", hole);
+      const form = box.querySelector("form[data-ask]"), asked = box.querySelector("[data-asked]"), opened = box.querySelector(":scope > [data-open]"), all = (name) => box.querySelectorAll(`[${name}]`);
+      for (const one of all("data-open")) one.hidden = true;
+      for (const one of [asked, opened]) if (one) { one.hidden = true; one.tabIndex = -1; }
+      const swap = (from, to) => { const here = from.some((one) => one?.contains(document.activeElement)); for (const one of from) if (one) one.hidden = true; if (to) { to.hidden = false; if (here) to.focus({ preventScroll: true }); } };
+      const said = document.createElement("span");
+      said.className = "visually-hidden";
+      said.setAttribute("role", "status");
+      box.append(said);
+      form?.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const button = form.querySelector(".button:not(.secondary)"), text = form.querySelector("textarea, input");
+        if (button.getAttribute("aria-busy") === "true") return;
+        button.setAttribute("aria-busy", "true");
+        if (text) window.fieldError?.(text, "");
+        let over = false;
+        const answer = () => { if (over) return false; over = true; button.removeAttribute("aria-busy"); return true; };
+        box.dispatchEvent(new CustomEvent("ask", { detail: { reason: text?.value.trim() ?? "",
+          saved: () => { if (!answer()) return; swap([form], asked); said.textContent = (asked?.querySelector("p") ?? asked)?.textContent.trim() ?? "Asked."; pools[0].poke(pools[0].offsetWidth / 2, 200); },
+          failed: (words = "Not sent. Check your connection and try again.") => { if (!answer()) return; if (text) window.fieldError?.(text, words); said.textContent = words; } } }));
+      });
+      // The keyhole turns, and the ink runs out
+      box.open = () => { stop(); box.toggleAttribute("data-opened", true); later(() => pools[0].fill(0), calm.matches ? 0 : 420); for (const one of all("data-locked")) one.hidden = true;
+        for (const one of all("data-open")) if (one !== opened) one.hidden = false;
+        swap([form, asked], opened); said.textContent = (opened?.querySelector("p") ?? opened)?.textContent.trim() ?? "Open now."; };
     }
     function show(gone) {
       told = true;
@@ -39,6 +72,8 @@
     }
     box.mend = () => { stop(); pools.forEach((pool, i) => pool.fill(1, true, pool.offsetWidth * (0.4 + i * 0.2))); };
     box.again = start;
+    if (kind === "locked") lock();
+
     box.show = show; // for trying it out
     if (kind === "offline") {
       addEventListener("offline", () => show(true));

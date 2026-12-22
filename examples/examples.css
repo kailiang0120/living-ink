@@ -60,3 +60,11 @@
 
 /* Status colours: the strong one above the soft one */
 .tones .tone { display: grid; grid-template-rows: 3.5rem 1.5rem; border-radius: var(--radius); overflow: hidden; }
+
+/* Edit in place sample */
+.edit-title { font-size: var(--text-xl); }
+.edit-facts { display: grid; gap: var(--space-3); margin: 0; }
+.edit-facts > div { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: var(--space-4); }
+.edit-facts dt { color: var(--ink-2); }
+.edit-facts dd { margin: 0; }
+.between { justify-content: space-between; }

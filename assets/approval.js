@@ -18,7 +18,7 @@
 (() => {
   const NS = "http://www.w3.org/2000/svg";
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
-  const { signature, trace, ribbon, nameInk, LEAN } = window.pressurePen;
+  const { signature, trace, ribbon, nameInk, canWrite, brushWide, LEAN } = window.pressurePen;
   const icon = (name) => `<svg class="glyph" aria-hidden="true"><use href="#icon-${name}"/></svg>`;
   let count = 0;
 
@@ -109,10 +109,22 @@
       if (shown !== goal) frame = requestAnimationFrame(follow); else { frame = 0; before = 0; }
     }
     function type() {
-      const text = input.value.trim(), { strokes: name, wide } = signature(text, true);
+      const text = input.value.trim(), ours = canWrite(text), { strokes: name, wide } = ours ? signature(text, true) : { wide: brushWide(text) };
+      const had = all.textContent;
       all.replaceChildren();
       line = null;
-      if (text) {
+      if (text && !ours) {
+        const w = paper.clientWidth, h = paper.clientHeight, scale = Math.min(h / 64, 2.8, (w - 48) / (wide + 12));
+        svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+        const word = document.createElementNS(NS, "text");
+        word.setAttribute("transform", `translate(${w / 2 - (wide / 2) * scale} ${h * 0.62}) scale(${scale}) rotate(-4)`);
+        word.setAttribute("font-family", "KaiTi, STKaiti, serif"); // it is saved with the signature, for places without our CSS
+        word.setAttribute("font-size", 26);
+        word.textContent = text;
+        all.append(word);
+        shown = goal = 0;
+        if (!calm.matches && had !== text) word.animate([{ clipPath: `inset(-20% ${text.startsWith(had) && had ? 100 * (1 - had.length / text.length) : 100}% -20% 0)` }, { clipPath: "inset(-20% 0 -20% 0)" }], { duration: 420, easing: "ease-out" });
+      } else if (text) {
         const w = paper.clientWidth, h = paper.clientHeight, scale = Math.min(h / 64, 2.8, (w - 48) / (wide + 12));
         svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
         const lean = document.createElementNS(NS, "g");
@@ -148,7 +160,7 @@
       return ok;
     };
     host.read = () => {
-      if (how === "typed") { shown = goal; write(); }
+      if (line) { shown = goal; write(); }
       const { x, y, width, height } = all.getBBox();
       return { how, name: input.value.trim() || host.dataset.name, svg: `<svg xmlns="${NS}" class="ink-name" viewBox="${[x - 2, y - 2, width + 4, height + 4].map((n) => n.toFixed(1)).join(" ")}" aria-hidden="true">${all.innerHTML}</svg>`, from: all.getBoundingClientRect() };
     };

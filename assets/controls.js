@@ -881,8 +881,8 @@
     for (const control of root.querySelectorAll("[data-control]:not([data-ready])")) {
       control.dataset.ready = "true";
       if (control.matches("select")) dropdown(control);
-      else if (control.type === "date") datePicker(control);
-      else if (control.type === "time") timePicker(control);
+      else if (control.getAttribute("type") === "date") datePicker(control);
+      else if (control.getAttribute("type") === "time") timePicker(control);
     }
   };
   window.enhanceControls();

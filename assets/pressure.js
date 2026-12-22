@@ -4,6 +4,7 @@
 //   signature("Mei Tan", finish)     the strokes of a name; finish lets the line run out. The same name always looks the same
 //   trace(strokes, finish)           points along them, each with its direction and how hard the pen presses
 //   ribbon(points, { upTo, thin, thick })   the shape of the ink, as the d of an SVG path
+//   canWrite("陈美玲")               false: it has letters our pen does not know, so use a <text>; brushWide gives its width
 //   nameInk("Mei Tan")               a finished signature as <svg> text, cropped to the ink, for a list or a letter
 (() => {
   // Capitals, 24 high, standing on y 0: how wide, then one line that never leaves the paper. Where it turns
@@ -158,7 +159,21 @@
   }
 
   const LEAN = "rotate(-4) skewX(-9)";
+  // Our pen knows the Latin alphabet, with or without accents. Any other name is written in the device's own brush font
+  const canWrite = (text) => [...text.normalize("NFD")].every((one) => !/\p{L}/u.test(one) || /[a-z]/i.test(one));
+  let ruler = null;
+  function brushWide(text) {
+    ruler ??= document.createElement("canvas").getContext("2d");
+    ruler.font = `26px ${getComputedStyle(document.documentElement).getPropertyValue("--font-brush")}`;
+    return ruler.measureText(text).width;
+  }
   function nameInk(text) {
+    if (!canWrite(text)) {
+      const wide = brushWide(text), svg = new DOMParser().parseFromString('<svg xmlns="http://www.w3.org/2000/svg" class="ink-name" aria-hidden="true"><text transform="rotate(-4)" font-family="KaiTi, STKaiti, serif" font-size="26"/></svg>', "image/svg+xml").documentElement;
+      svg.setAttribute("viewBox", `-2 ${(-24 - wide * 0.07).toFixed(1)} ${(wide + 4).toFixed(1)} ${(32 + wide * 0.07).toFixed(1)}`);
+      svg.firstChild.textContent = text;
+      return svg.outerHTML;
+    }
     const points = trace(signature(text, true).strokes, true), turn = (-4 * Math.PI) / 180, slant = Math.tan((-9 * Math.PI) / 180);
     const xs = [], ys = [];
     for (const { x, y } of points) { const across = x + slant * y; xs.push(across * Math.cos(turn) - y * Math.sin(turn)); ys.push(across * Math.sin(turn) + y * Math.cos(turn)); }
@@ -166,5 +181,5 @@
     return `<svg class="ink-name" viewBox="${[left, top, Math.max(...xs) + 2 - left, Math.max(...ys) + 2 - top].map((n) => n.toFixed(1)).join(" ")}" aria-hidden="true"><g transform="${LEAN}"><path d="${ribbon(points, { thin: 0.2, thick: 0.9 })}"/></g></svg>`;
   }
 
-  window.pressurePen = { signature, trace, ribbon, nameInk, LEAN };
+  window.pressurePen = { signature, trace, ribbon, nameInk, canWrite, brushWide, LEAN };
 })();

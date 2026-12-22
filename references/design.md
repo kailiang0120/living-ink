@@ -65,7 +65,7 @@ Each colour token holds both values through `light-dark()`. Pages follow the dev
 
 - The font ships in `assets/fonts/`. Never load it from Google at run time, so pages work offline and visitors' addresses stay private.
 - Keep `OFL.txt` beside the font file wherever you copy it. The licence requires it.
-- The file covers Latin characters. For Chinese, Tamil or other scripts, add a matching font to `--font-sans` after Google Sans.
+- The file covers Latin characters. Chinese, Japanese and Korean use the device's own font. Set `lang` on `<html>` (`zh-Hans`, `zh-Hant`, `ja`, `ko`), because it decides which font, and so which form of a character, people see. For Tamil and other scripts the device chooses.
 
 | Token | Size | Use |
 |---|---|---|

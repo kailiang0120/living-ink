@@ -1,7 +1,7 @@
 /* Design tokens: the only place raw values are allowed.
    Colours are light-dark(light, dark). Usage rules: references/design.md */
 
-/* Latin characters only; others fall back to the next font in --font-sans */
+/* Latin characters only. Chinese, Japanese and Korean use the device's own font, chosen in --font-sans */
 @font-face {
   font-family: "Google Sans";
   font-weight: 400 700;
@@ -47,7 +47,8 @@
   --on-status: light-dark(#ffffff, #111111); /* words on a strong status colour */
 
   /* Type */
-  --font-sans: "Google Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-sans: "Google Sans", "Segoe UI", -apple-system, "PingFang SC", "Microsoft YaHei UI", "Noto Sans SC", "Noto Sans CJK SC", system-ui, sans-serif;
+  --font-brush: KaiTi, STKaiti, "Kaiti SC", "Kaiti TC", "BiauKai", serif; /* signatures our own pen cannot write */
   --font-mono: "Cascadia Mono", ui-monospace, "SF Mono", Menlo, monospace;
   --text-s: 0.8125rem;
   --text-control: 0.875rem;
@@ -91,6 +92,11 @@
   --collapse: 320ms;
   --draw: 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
+
+/* The same character is drawn differently in each of these languages, so the page's lang picks the font */
+:root:lang(zh-Hant, zh-TW, zh-HK, zh-MO) { --font-sans: "Google Sans", "Segoe UI", -apple-system, "PingFang TC", "Microsoft JhengHei UI", "Noto Sans TC", "Noto Sans CJK TC", system-ui, sans-serif; }
+:root:lang(ja) { --font-sans: "Google Sans", "Segoe UI", -apple-system, "Hiragino Sans", "Yu Gothic UI", "Noto Sans JP", "Noto Sans CJK JP", system-ui, sans-serif; }
+:root:lang(ko) { --font-sans: "Google Sans", "Segoe UI", -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "Noto Sans CJK KR", system-ui, sans-serif; }
 
 :root[data-theme="light"] { color-scheme: light; }
 :root[data-theme="dark"] { color-scheme: dark; }

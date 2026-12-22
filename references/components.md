@@ -13,6 +13,9 @@ Styles are in [`assets/components.css`](../assets/components.css). Working marku
 | Icon | `svg.glyph` + `use` | Helping people find an action or status faster | Decoration |
 | Text field | `.field` > `label`, `.input`, then `.hint` or `.error` | Short text, numbers, passwords | Choosing from a known list |
 | Text field with a part inside | `.input-wrap` around `.lead`, `.input`, `.trail` or a button | A search icon, a unit such as RM or days, clear, show password | A second action: put a button beside the field |
+| Number with − and + | `input.input[data-number]`, with `data-min`, `data-max`, `data-step`, `data-unit`, plus `entry.js` | A small count people adjust by a few | Money, a year, a phone number or anything large: use a text field |
+| Tags | `input.input[data-tags]`, with `data-most`, plus `entry.js` | Several short words that people make up | Known options: use checkboxes or a dropdown for several |
+| One-time code | `input.input[data-code="3-3"]`, plus `entry.js` | A code sent by email, message or an app | A password, or a code with letters |
 | Long text | `textarea.input`, with `data-limit` for a counter | More than one sentence | A name or a number |
 | Dropdown | `select.input[data-control]` + `controls.js` | Choosing one of about 4 to 15 options | 2 or 3 options with room to show them all |
 | Dropdown with search | add `data-search` | More than about 10 options | A short list: the box is in the way |
@@ -70,15 +73,21 @@ Styles are in [`assets/components.css`](../assets/components.css). Working marku
 | Quick search | `quickSearch({ items })` in `quick.js`; `[data-quick-search]` opens it | Products with more than about ten places to go | The only way to reach something: it is a shortcut, so everything in it is also on a page |
 | Sign in | `.sign-in` > `form` with `[data-signs]` + `.sign-paper`, plus `signin.js` | The way into a product | Asking again inside the product: use a small dialog |
 | Approval | `.approval` > `.approval-ask` with `.approval-trail` + `.approval-sign` with `.sign-pad`, plus `pressure.js` and `approval.js` | Someone puts their name to a decision others rely on | Everyday confirmations: a button, or a dialog, is enough |
+| Edit in place | `.edit[data-name][data-label]` around the words, plus `inplace.js`. `data-long`, `data-number` or `data-choices` for other kinds | Correcting one fact on a record or in a table | Several values that belong together, and anything that sends, pays or deletes: use a form |
+| Board | `.board` > `.board-column[data-id]` > a heading and `ul.board-cards` > `li.board-card[data-id]`, plus `board.js` | Work that goes through 3 to 5 stages | Comparing many facts, or more than about 40 cards: use a table with a status |
+| Month calendar | `.month[data-month]` > `ul.month-events` > `li[data-from][data-to]`, plus `month.js`, which draws the rest | Bookings, leave and due dates that last days | Choosing one date: use the date picker. A day planned by the hour: use a table |
+| Comments and activity | `.thread[data-me]` > `ol.thread-list` with `.event` and `.comment`, plus `thread.js`, which adds the writing box and buttons | Talk about one record, beside what happened to it | Live chat, and decisions that need a name: use approval |
+| No-access page | `.lost[data-lost="locked"]`, with `form[data-ask]`, `[data-asked]` and `[data-open]`, plus `ink.js` and `lost.js` | A page this person may not see | A button they may not use: leave it out, or say why beside it |
+| First-time guide | `inkGuide([{ on, title, words }])`, plus `guide.js` | 2 to 5 things a new person would miss | Explaining a confusing screen: fix the screen |
 | Error page | `.lost[data-lost="missing"]`, `"broken"` or `"offline"`, plus `ink.js` and `lost.js` | A whole page that cannot be shown | One part of a page failed: use a notice there |
 | Page header | `.page-header` > `.trail`, `.top` (`.name` and `.actions`), `.lead` or `.facts`; `data-follow` + `pageheader.js` | The top of every page. `data-follow` on pages longer than two screens | Inside a dialog or panel |
 | Notifications | bell button + `.menu.news[popover][role="dialog"]`; `data-new` on unread ones | Things that happened while the person was away | The result of what they just did: pop-up notice |
 
-Layout helpers: `.page`, `.stack`, `.row`, `.row.labelled`, `.spread`, `.grid`, `.bento`, `.pair`, `.actions`. Text helpers: `.quiet`, `.num`, `.visually-hidden`.
+Layout helpers: `.page`, `.stack`, `.row`, `.row.labelled`, `.spread`, `.grid`, `.bento`, `.pair`, `.actions`. Text helpers: `.quiet`, `.num`, `.visually-hidden`. For paper: `.no-print`, `.only-print`.
 
 ## Markup that is easy to get wrong
 
-**Table with filter.** Parts: `tables tabs fields empty`, plus `controls` for a dropdown. `examples/screen.html` is a full page built this way. `tables.js` does the searching, counting and empty states, so do not write your own.
+**Table with filter.** Parts: `tables tabs fields empty`, plus `controls` for a dropdown. Copy `id="table-filter"` in `examples/index.html`. `tables.js` does the searching, counting and empty states, so do not write your own.
 
 ```html
 <div class="table-block">
@@ -188,7 +197,7 @@ A unit inside the field is hidden from screen readers, so name it in the label o
 
 A number goes in a second `span` after the name: `<span class="count">148</span>` for a total, `<span class="count new">3</span>` when something is waiting. Collapsed, a waiting one leaves a dot on its square.
 
-**Top bar.** Copy the one in `examples/screen.html`; `examples/index.html` also shows search inside it. Leave out any tool the product does not have. The tools keep this order: search, bell, theme, account. The bell's label says the number too, as in "Notifications, 2 new". Search must keep its `placeholder`, which is how the CSS knows it is empty.
+**Top bar.** Copy the ones under `id="top-bar"` in `examples/index.html`, with and without search inside. Leave out any tool the product does not have. The tools keep this order: search, bell, theme, account. The bell's label says the number too, as in "Notifications, 2 new". Search must keep its `placeholder`, which is how the CSS knows it is empty.
 
 **Flowing ink.** The current page in a sidebar or top bar, and the row you are on in a menu, dropdown or quick search, are one block of ink from `flow.js`. Load it before the scripts that use it. It inverts what it covers, so style the item under it as if the ink were not there. In a sidebar it moves only when the page changes; in the top bar it also follows the pointer.
 
@@ -202,7 +211,7 @@ A number goes in a second `span` after the name: `<span class="count">148</span>
 
 **Footer.** The name is the only big thing in it. At most three groups of links, three to five in each. The name repeats what the top bar says, so keep it short: over about 16 letters it gets small. One per page, and always last.
 
-**Hero.** Say what people get, in under ten words, and mark the two or three words that matter with `<mark>`. One mark, never two. One main button and at most one other. The ink follows the pointer over the hero only, and is still whenever the pointer is.
+**Hero.** Say what people get, in under ten words, and mark the two or three words that matter with `<mark>`. One mark, never two. One main button and at most one other. The ink follows the pointer over the hero only, and is still whenever the pointer is. Near a button, a link or the `.hero-side` it wraps around that, so put nothing else to press in the hero.
 
 **Features.** One line draws every picture, so never put icons or photos beside it. The name says what people get ("Keep it for 14 days"), not what we built ("Flexible loan periods"). A new picture is a single stroke that starts and ends on the ground: see the top of `features.js`.
 
@@ -220,6 +229,8 @@ A number goes in a second `span` after the name: `<span class="count">148</span>
 
 **Loading placeholder.** Build it from the same tags as the real content, so rows keep their height and nothing jumps. Give a table fixed columns for the same reason. Scribble only what will change; headings and column names that are already known stay as real words. At most about eight rows. If loading fails, replace it with a notice that says so and offers "Try again".
 
+**Number, tags and code.** Say the limits in the hint, because a number out of range is an error and is never changed silently. The form sends tags as one text with commas, so a tag cannot hold a comma. A code checks itself after the last digit, so it needs no button, but always offer a way to get a new one and say how long it works. Check the code on the server, and limit the tries there.
+
 **Slider.** Always give the unit (`data-after=" days"`), because the number stands alone in the handle. Use `data-ticks` up to about 20 steps. Show the result of the change straight away, or say when it takes effect. When the exact figure matters, put a text field beside it.
 
 **Quick search.** Name each entry the way people say it, and start actions with a verb. Put other words people might use in `words`. Anything that deletes or sends still asks first. Show the button with the shortcut somewhere on the page, or nobody will know it is there.
@@ -227,6 +238,18 @@ A number goes in a second `span` after the name: `<span class="count">148</span>
 **Sign in.** Set `autocomplete="username"` and `autocomplete="current-password"`, so password managers work, and let people paste. Never say which of the two was wrong. The signature uses only the part of the email before the @.
 
 **Approval.** Show what is being approved, with the amount, beside the paper, never on another page. Sending back always asks for a reason. Typing the name must stay possible, for the keyboard and for people who cannot draw. The drawing is a mark, not proof: on the server, record who was signed in, when, and exactly what they saw.
+
+**Edit in place.** Leaving the field saves, so use it only where a wrong value is easy to put right. Give every one a `data-label`, because the words alone do not say what they are. Always answer with `saved()` or `failed()`, or the words stay wet. In a table, make only the columns people correct often editable. When the person may not change it, leave the class off instead of showing it disabled.
+
+**Board.** Name the stages after where the work is ("In repair"), and put them in the order work goes through them. A card holds a name, one line, and at most one status and one person. Dragging is never the only way: keep the move button. `data-limit` warns and does not stop anyone, so stop a move on the server when a rule forbids it, and say why in `failed()`. Moving a card must not send or pay anything by itself.
+
+**Month calendar.** Mark the signed-in person's own events with `data-mine`, because full ink means "yours". Use `data-tone` only for something that is wrong or needs attention. Keep names short: a one-day stroke shows about 14 letters. Listen for `month` and load what is needed, a week more on each side. Always answer `book` with `saved()` or `failed()`. Closed days stop an event from starting there, not from running across them, so check that on the server if it matters.
+
+**Comments and activity.** Oldest first, because the line leads down to the writing box. Write activity as a sentence: who, what, in the past. Put events in it only when they change something for people; opening the page is not one. Always call `saved()` or `failed()`, or the comment stays wet. A failed comment keeps its words and offers "Try again". Deleting is immediate with Undo, so do not ask first; delete on the server only when `remove` arrives, and be ready for `restore`. Use `data-fold` once there are more than about 8 entries. Replies go one level deep.
+
+**No access.** Name what the page is, who it is for, and which account is signed in, because the wrong account is the usual cause. Do not confirm that a secret thing exists: then use the "missing" page. Say who answers and how soon. The lock is only a picture, so the server must refuse the page itself.
+
+**First-time guide.** Show it once, with `once`, and keep a "Show me around" button in the help menu. One short title and one sentence for each step. Point at what people need today, never at everything. Start it after the page has loaded, and never on top of a dialog.
 
 **Error pages.** Say what happened, what it means for the person's work, and give one way on. Never blame them and never show a stack trace. The number is decoration: the heading carries the meaning.
 
