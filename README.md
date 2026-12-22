@@ -103,10 +103,13 @@ living-ink/
 ├── assets/                 The CSS, icons and font that projects copy
 │   ├── parts.json          Every script, what it is for and what it needs
 │   ├── tokens.css          Every colour, size and space, light and dark
+│   ├── ink-copying-pencil.css  Palette: violet ink
+│   ├── ink-verdigris.css   Palette: pale patina and deep teal
+│   ├── ink-black.css       Palette: black and white only
 │   ├── components.css      Buttons, fields, tables, dialogs and so on
 │   ├── icons.js            Our own animated icon set
 │   ├── icons.css           How each icon moves
-│   ├── theme.js            Light and dark switch
+│   ├── theme.js            Light and dark switch, and choosing the ink
 │   ├── sidebar.js          Collapsing sidebar
 │   ├── topbar.js           Top bar links, search and notifications
 │   ├── pageheader.js       Slim title bar that follows you down the page
@@ -154,10 +157,6 @@ living-ink/
 │   ├── not-found.html      Sample error page
 │   ├── no-access.html      Sample page for asking for access, with no-access.js
 │   ├── pages.js            A pretend server for those two and for approval
-│   ├── palettes.html       Six themes to choose from, for the next release
-│   ├── palettes.data.js    Their colours
-│   ├── palettes.js         Fills that page
-│   ├── palettes.css        Its layout
 │   ├── portrait.svg        A drawn stand-in for a photo
 │   └── examples.css        Layout for the sample pages only
 │
@@ -184,7 +183,7 @@ The colours use CSS `light-dark()`, and menus use the browser's own popovers, so
 Work on a copy of this repo, not on an installed skill, because an update replaces that. Change it in this order:
 
 1. **`references/taste.md`**: the point of view and the choices. This shapes everything else. Log each change in `references/decisions.md`.
-2. **`assets/tokens.css`**: the system is black and white in this release, with four status colours. To add a theme, change `--accent` and `--mark`, and leave the status colours as they are. To change the font, replace the file in `assets/fonts/`, the `@font-face` rule and `--font-sans`.
+2. **`assets/tokens.css`**: the default colours, Graphite. For another palette, load one of the `ink-….css` files after it and set `data-ink` on `<html>`. To make your own, copy one of those files, rename it, and change its values. `check.mjs` tells you when words become hard to read or a colour looks like a status. To change the font, replace the file in `assets/fonts/`, the `@font-face` rule and `--font-sans`.
 3. **`references/design.md`** and **`references/UX.md`**: any rule you disagree with.
 
 Then look at the sample display and run the check. It must say "All good":

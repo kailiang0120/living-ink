@@ -112,6 +112,20 @@ a .glyph { width: 1em; height: 1em; margin-left: 0.2em; vertical-align: -0.12em;
   .button:not([aria-busy="true"])::before, .filter.several > button::before { content: ""; position: absolute; inset: -6px 0; }
 }
 
+/* Ink in use has its own colour in some palettes: ticks, sliders, codes and the line around a field */
+:is(.input, .slider-box, .code-cells, .edit-box), :is(.check, .choice) input { --accent: var(--live); --on-accent: var(--on-live); }
+.choice:has(input:checked) { --accent: var(--live); }
+
+/* Choosing the ink (theme.js). Each drop wears its own palette */
+.inks { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); }
+.ink-choice { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--text-control); line-height: 1; cursor: pointer; }
+.ink-drop { position: relative; width: 2rem; height: 2rem; border: 1px solid var(--line-strong); border-radius: 50%; background: linear-gradient(var(--mark) 0 0) 0 100% / 100% 50% no-repeat, var(--accent); transition: border-radius var(--draw), rotate var(--draw); rotate: -45deg; }
+.ink-choice:has(input:checked) { font-weight: var(--weight-medium); }
+.ink-choice:has(input:checked) .ink-drop { border-radius: 50% 0 50% 50%; box-shadow: 0 0 0 2px var(--ground), 0 0 0 3.5px var(--accent); }
+.ink-choice:has(input:focus-visible) .ink-drop { box-shadow: 0 0 0 2px var(--ground), 0 0 0 5px var(--accent); }
+@media (hover: hover) { .ink-choice:hover .ink-drop { border-radius: 50% 12% 50% 50%; } }
+[data-inking]::view-transition-old(root), [data-inking]::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+
 /* Field */
 .field { display: grid; gap: var(--space-1); max-width: 26rem; }
 .field:has(textarea) { max-width: 40rem; }
@@ -521,7 +535,7 @@ fieldset.field:has(.choices) { max-width: none; }
 .table .select + th, .table .select + td { padding-left: var(--space-3); }
 .table tbody tr[data-picked] { background: var(--accent-soft); }
 /* The black runs under the tick box too, and its colours swap so it still shows */
-.table-wrap:has(> .table-bar:not([hidden])) thead .select { background: var(--accent); }
+.table-wrap:has(> .table-bar:not([hidden])) thead .select { --live: var(--accent); --on-live: var(--on-accent); background: var(--accent); }
 .table-wrap:has(> .table-bar:not([hidden])) thead .select input { --edge-ink: var(--on-accent); background-color: var(--accent); }
 .table-wrap:has(> .table-bar:not([hidden])) thead .select input::before { filter: invert(1); }
 .table-wrap:has(> .table-bar:not([hidden])) thead .check:has(input:focus-visible) { background: none; box-shadow: 0 0 0 5px var(--accent), 0 0 0 6px var(--on-accent); }
@@ -606,10 +620,11 @@ fieldset.field:has(.choices) { max-width: none; }
    is styled as if the ink were not there */
 [data-flows] { --flow-side: 0px; position: relative; isolation: isolate; background: var(--ground); }
 .flow-ink { position: absolute; top: 0; left: var(--flow-side); right: var(--flow-side); margin: 0; border-radius: var(--radius); background: #fff; mix-blend-mode: difference; list-style: none; pointer-events: none; }
-.flow-ink[hidden] { display: none; }
-.topbar nav > .flow-ink { left: 0; right: auto; }
+.flow-tone { position: absolute; top: 0; left: var(--flow-side); right: var(--flow-side); margin: 0; border-radius: var(--radius); background: light-dark(var(--accent), black); mix-blend-mode: lighten; list-style: none; pointer-events: none; }
+:is(.flow-ink, .flow-tone)[hidden] { display: none; }
+.topbar nav > :is(.flow-ink, .flow-tone) { left: 0; right: auto; }
 .menu[data-flows] { --flow-side: var(--space-1); position: fixed; background: var(--raised); }
-.menu > .flow-ink, .option-list > .flow-ink { border-radius: calc(var(--radius) - var(--space-1)); }
+:is(.menu, .option-list) > :is(.flow-ink, .flow-tone) { border-radius: calc(var(--radius) - var(--space-1)); }
 .option-list[data-flows] { background: var(--raised); }
 .sidebar-scroll[data-flows] { --flow-side: var(--pad); }
 .menu[data-flows] [role^="menuitem"]:is(:hover, :focus, :active), .option-list[data-flows] [role="option"].active,
@@ -830,14 +845,17 @@ html:has(> body > .topbar) { scroll-padding-top: 4rem; }
 .stat[data-edge]:focus-visible { outline: 2px solid transparent; }
 .stat[data-edge]:focus-visible .shape { stroke: var(--accent); stroke-width: 2; }
 
-/* Words turn over where the ink covers them: each is drawn as the difference from what is behind it */
+/* The big ink lies over the words. The first layer turns them over, only when they would be lost on the mark. The second
+   brings the colour: a light mark darkens the paper to itself, and a dark one lifts black to itself */
 .stat[data-level] { isolation: isolate; overflow: clip; /* hidden would break the shared lines in Firefox */ background: var(--ground); }
 .ink-pool { overflow: visible; position: absolute; inset: -1px; z-index: -1; fill: var(--accent); pointer-events: none; }
 .ink-pool circle { visibility: hidden; }
-.stat[data-level] > :not(svg) { --ink: white; color: white; mix-blend-mode: difference; }
-.stat[data-level] > :is(h3, h4, .change) { color: light-dark(rgb(168 168 168), rgb(185 185 185)); }
-.stat[data-level] strong { color: white; }
-@media (forced-colors: active) { .ink-pool { display: none; } .stat[data-level] > :not(svg) { mix-blend-mode: normal; } }
+.ink-pool:is(.ink-flip, .ink-tone) { z-index: 1; }
+.ink-flip { fill: white; mix-blend-mode: difference; }
+:root:not([data-flip]) .ink-flip { display: none; }
+.ink-tone { fill: var(--mark); mix-blend-mode: multiply; }
+:root[data-mark-dark] .ink-tone { mix-blend-mode: lighten; }
+@media (forced-colors: active) { .ink-pool { display: none; } }
 
 .stat-tally { position: absolute; top: 1.75rem; left: var(--space-5); width: 230px; height: 36px; overflow: visible; }
 .stat-tally path { fill: var(--ink); }
@@ -919,14 +937,24 @@ html:has(> body > .topbar) { scroll-padding-top: 4rem; }
 .hero-text { display: grid; gap: var(--space-5); justify-items: start; }
 .hero :is(h1, h2, h4) { max-width: 14ch; font-size: clamp(2.5rem, 9.5cqi, 8rem); font-weight: var(--weight-strong); line-height: 1.04; letter-spacing: -0.035em; text-wrap: balance; }
 .hero .lead { max-width: 34rem; color: var(--ink-2); font-size: var(--text-l); line-height: 1.5; text-wrap: pretty; }
-.hero mark { padding: 0 0.08em; margin: 0 0.04em; background: var(--ink); color: var(--ground); white-space: nowrap; }
+.hero mark { padding: 0 0.08em; margin: 0 0.04em; background: var(--mark); color: var(--on-mark); white-space: nowrap; }
 .hero[data-ink] mark { background: none; color: inherit; }
 /* White drops on black, blurred and sharpened again, run together like liquid. As a difference, black changes nothing */
 .hero-ink { position: absolute; inset: -60px; z-index: 1; background: black; filter: blur(var(--soft, 12px)) contrast(28); mix-blend-mode: difference; pointer-events: none; }
-.hero-ink i { position: absolute; top: -50px; left: -50px; width: 100px; height: 100px; border-radius: 50%; background: white; will-change: transform; }
+.hero-ink i, .hero-tone i { position: absolute; top: -50px; left: -50px; width: 100px; height: 100px; border-radius: 50%; background: white; will-change: transform; }
+:root:not([data-flip]) .hero-ink { display: none; }
+/* Black drops on white, tinted, then multiplied: only the drops colour the paper. For a dark mark, all of it the other way round */
+.hero-tone { position: absolute; inset: -60px; z-index: 1; mix-blend-mode: multiply; pointer-events: none; }
+.hero-tone > div { position: absolute; inset: 0; background: white; filter: blur(var(--soft, 12px)) contrast(28); }
+.hero-tone::after { content: ""; position: absolute; inset: 0; background: var(--mark); mix-blend-mode: screen; }
+.hero-tone i { background: black; }
+:root[data-mark-dark] .hero-tone { mix-blend-mode: lighten; }
+:root[data-mark-dark] .hero-tone > div { background: black; }
+:root[data-mark-dark] .hero-tone i { background: white; }
+:root[data-mark-dark] .hero-tone::after { mix-blend-mode: multiply; }
 .hero :is(.row, .hero-side) { position: relative; z-index: 2; }
 /* A button with ink around it turns over, or a black one would be lost in it */
-.hero .row .button[data-inked]:not(.secondary, .light) { border-color: var(--ground); background: var(--ground); color: var(--ink); }
+.hero .row .button[data-inked]:not(.secondary, .light) { border-color: var(--on-mark); background: var(--on-mark); color: var(--mark); }
 .hero .row .button[data-inked] { box-shadow: none; }
 .hero .row { gap: var(--space-4); }
 /* With something to use beside the words */
@@ -971,6 +999,7 @@ html:has(> body > .topbar) { scroll-padding-top: 4rem; }
 /* As a difference, white turns over whatever is under it, the button too */
 .action-ink { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; overflow: visible; mix-blend-mode: difference; pointer-events: none; }
 .action-ink path { fill: white; }
+.action::after { content: ""; position: absolute; inset: 0; z-index: 1; background: light-dark(var(--accent), black); mix-blend-mode: lighten; pointer-events: none; } /* the palette's own black */
 /* One line, between other things on a page */
 .action.slim { align-items: center; padding: var(--space-4) var(--space-5); }
 .action.slim :is(h2, h3, h4) { max-width: none; font-size: var(--text-l); font-weight: var(--weight-medium); line-height: 1.4; letter-spacing: 0; }
@@ -986,6 +1015,7 @@ html:has(> body > .topbar) { scroll-padding-top: 4rem; }
 .drop input { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; font-size: 0; }
 .drop:hover, .drop:has(:focus-visible), .drop[data-over] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
 .drop > :not(.ink-pool, input) { color: white; mix-blend-mode: difference; }
+.drop .ink-pool { fill: light-dark(rgb(17 17 17), var(--accent)); }
 .drop > .glyph { width: 1.5rem; height: 1.5rem; stroke-width: 1.4; }
 .drop strong { font-weight: var(--weight-medium); }
 .drop p { font-size: var(--text-control); line-height: 1.4; }
@@ -1483,19 +1513,19 @@ input.slider::-moz-range-thumb { width: var(--knob, 30px); height: var(--control
 .edit-failed .error { flex-basis: 100%; }
 
 /* Comments and activity (thread.js): one ink line runs down the history to the person writing */
-.thread { position: relative; isolation: isolate; display: grid; gap: var(--space-5); max-width: 44rem; --mark: var(--control); }
+.thread { position: relative; isolation: isolate; display: grid; gap: var(--space-5); max-width: 44rem; --rail-w: var(--control); }
 .thread p { margin: 0; }
 .thread :is(.thread-list, .replies) { display: grid; gap: var(--space-5); margin: 0; padding: 0; list-style: none; }
 .thread-line { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; overflow: visible; fill: none; stroke: var(--line-strong); stroke-width: 1.5; stroke-linecap: round; pointer-events: none; }
 .thread-line .folded { stroke-dasharray: 0.1 6; stroke-width: 2.5; }
 .thread-line .wet { stroke: var(--ink); stroke-width: 2.5; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; transition: stroke-dashoffset 300ms ease-out, opacity 150ms; }
-.thread :is(.event, .comment, .thread-more) { position: relative; display: grid; grid-template-columns: var(--mark) minmax(0, 1fr); column-gap: var(--space-3); }
+.thread :is(.event, .comment, .thread-more) { position: relative; display: grid; grid-template-columns: var(--rail-w) minmax(0, 1fr); column-gap: var(--space-3); }
 .thread [data-folded] { display: none; }
 .thread .avatar { box-shadow: 0 0 0 3px var(--ground); }
 .thread time { color: var(--ink-2); font-size: var(--text-s); }
 .event, .thread-more { align-items: center; }
 .event { min-height: 1.5rem; color: var(--ink-2); font-size: var(--text-control); }
-.thread .event { grid-template-columns: var(--mark) minmax(0, 1fr) auto; }
+.thread .event { grid-template-columns: var(--rail-w) minmax(0, 1fr) auto; }
 .event strong { color: var(--ink); font-weight: var(--weight-medium); }
 .event:focus, .comment:focus { outline: 2px solid transparent; }
 .dot, .thread-more-dot { justify-self: center; width: 0.5625rem; height: 0.5625rem; border-radius: 50%; }
@@ -1524,7 +1554,7 @@ input.slider::-moz-range-thumb { width: var(--knob, 30px); height: var(--control
 .comment[data-gone] > .comment-body > .comment-text { color: var(--ink-2); }
 .comment[data-gone] > .avatar { visibility: hidden; }
 .comment-body > :is(.replies, .thread-write) { width: 100%; margin-top: var(--space-3); }
-.replies .comment { --mark: 1.5rem; }
+.replies .comment { --rail-w: 1.5rem; }
 .replies .comment-body { padding-top: 0.0625rem; }
 .thread-write { display: flex; align-items: flex-start; gap: var(--space-3); }
 .thread-write .field { flex: 1; min-width: 0; max-width: none; }
@@ -1532,7 +1562,7 @@ input.slider::-moz-range-thumb { width: var(--knob, 30px); height: var(--control
 .thread-write .actions { flex-wrap: nowrap; gap: var(--space-2); }
 .comment-body > .thread-write > .avatar { margin-top: 3px; }
 @media (max-width: 36rem) {
-  .thread .event { grid-template-columns: var(--mark) minmax(0, 1fr); align-items: start; }
+  .thread .event { grid-template-columns: var(--rail-w) minmax(0, 1fr); align-items: start; }
   .event time { grid-column: 2; }
   .event .dot { margin-top: 0.4rem; }
   .thread-write { flex-wrap: wrap; justify-content: flex-end; }
@@ -1723,7 +1753,7 @@ a:not(.button):focus-visible { outline: 2px solid transparent; border-radius: 3p
   .board { overflow: visible; grid-auto-columns: minmax(0, 1fr); }
   .board-card { padding-right: var(--space-3); break-inside: avoid; }
   .thread [data-folded] { display: grid; }
-  .thread-list > li:not(:last-child)::before { content: ""; position: absolute; z-index: -1; top: 0.75rem; bottom: calc(var(--space-5) * -1 - 0.75rem); left: calc(var(--mark) / 2 - 0.75px); border-left: 1.5px solid var(--line-strong); } /* a plain line: the drawn one cannot follow the new layout */
+  .thread-list > li:not(:last-child)::before { content: ""; position: absolute; z-index: -1; top: 0.75rem; bottom: calc(var(--space-5) * -1 - 0.75rem); left: calc(var(--rail-w) / 2 - 0.75px); border-left: 1.5px solid var(--line-strong); } /* a plain line: the drawn one cannot follow the new layout */
   .chart figcaption > :first-child { flex-basis: 100%; }
   .questions details::details-content { display: block; block-size: auto; opacity: 1; content-visibility: visible; } /* paper cannot be opened */
   .shell, .beside { display: block; }

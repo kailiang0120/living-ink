@@ -8,7 +8,7 @@ What good looks like here, and why. `design.md` has the values; this file has th
 
 **Living ink.** The page is paper, and the ink is alive. It shows where to act, what matters and what just changed.
 
-Think of a well-set printed page that someone has gone over with a pen. The page is plain. Ink shows where you can act: filled, or bordered around an icon. One inverted phrase shows what needs attention. The only colours so far are for status, so the design has to work without a theme.
+Think of a well-set printed page that someone has gone over with a pen. The page is plain. Ink shows where you can act: filled, or bordered around an icon. One inverted phrase shows what needs attention. Colour is rare: one from the palette, for the mark and for ink in use, and four for status. The design has to work without any.
 
 ## Influences
 
@@ -50,7 +50,8 @@ Before designing a new part, ask what ink would do there. If the honest answer i
 Most of these are defaults that appear when nobody made a decision.
 
 - UI kits, icon sets and other design libraries. We design and build every part ourselves.
-- Any colour other than black, white and grey, until the theme arrives. The exceptions are the four status colours, and only for status.
+- Any colour besides the palette's own and the four status colours, and those only for status.
+- The palette's colour on more than the mark, ink in use and one big ink. It is rare, so it is noticed.
 - Gradients, glows and glass blur used as decoration.
 - A row of three identical cards with an icon, a heading and a sentence.
 - A big number with a small label when nobody acts on the number.

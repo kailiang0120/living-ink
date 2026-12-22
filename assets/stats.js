@@ -156,7 +156,7 @@
   }
 
   document.querySelectorAll(".stat[data-edge]").forEach(edge);
-  document.querySelectorAll(".stat[data-level]").forEach(inkPool);
+  document.querySelectorAll(".stat[data-level]").forEach((stat) => inkPool(stat, { mark: true }));
   document.querySelectorAll(".stat[data-tally]").forEach(tally);
 
   // One size for a row of numbers: the largest at which the widest still fits its tile

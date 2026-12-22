@@ -1,5 +1,5 @@
 // Checks that the system agrees with itself. Run: node scripts/check.mjs
-// 1. Text and control contrast, light and dark  2. Every var(--x) exists
+// 1. Contrast of every palette, light and dark  2. Every var(--x) exists
 // 3. No raw hex outside tokens.css              4. File links and paths in the docs exist
 // 5. Every icon used is in the set             6. No outside libraries, remote files or dependencies
 // 7. Every script is in parts.json, after what it needs, and every file is in the README
@@ -14,8 +14,10 @@ const problems = [];
 
 const tokens = read("assets/tokens.css");
 const defined = new Set([...tokens.matchAll(/^\s*(--[\w-]+):/gm)].map((m) => m[1]));
-const colours = Object.fromEntries(
-  [...tokens.matchAll(/(--[\w-]+):\s*light-dark\((#\w{6}),\s*(#\w{6})\)/g)].map((m) => [m[1], [m[2], m[3]]]));
+const coloursIn = (text) => Object.fromEntries([...text.matchAll(/(--[\w-]+):\s*light-dark\((#\w{6}),\s*(#\w{6})\)/g)].map((m) => [m[1], [m[2], m[3]]]));
+const colours = coloursIn(tokens);
+const inkFiles = list("assets").filter((file) => /^assets\/ink-[\w-]+\.css$/.test(file));
+const palettes = { graphite: colours, ...Object.fromEntries(inkFiles.map((file) => [file.slice(11, -4), { ...colours, ...coloursIn(read(file)) }])) };
 
 // Contrast
 const luminance = (hex) => [1, 3, 5]
@@ -36,14 +38,45 @@ pairs.push(["on-status", "danger-hover", 4.5]);
 for (const tone of ["accent", "info", "ok", "warn", "danger"]) {
   pairs.push(["ink", `${tone}-soft`, 4.5], ["accent", `${tone}-soft`, 4.5], [tone, `${tone}-soft`, 4.5]);
 }
-pairs.push(["on-accent", "accent", 4.5], ["on-accent", "accent-hover", 4.5], ["accent-hover", "accent-soft", 4.5], ["on-mark", "mark", 4.5]);
-for (const [front, back, minimum] of pairs) {
+pairs.push(["on-accent", "accent", 4.5], ["on-accent", "accent-hover", 4.5], ["accent-hover", "accent-soft", 4.5], ["on-mark", "mark", 4.5], ["on-live", "live", 4.5], ["live", "ground", 3], ["live", "raised", 3]);
+for (const [palette, colours] of Object.entries(palettes)) for (const [front, back, minimum] of pairs) {
   ["light", "dark"].forEach((mode, i) => {
     if (!colours[`--${front}`] || !colours[`--${back}`]) return problems.push(`Missing colour token: --${front} or --${back}`);
     const ratio = contrast(colours[`--${front}`][i], colours[`--${back}`][i]);
-    if (ratio < minimum) problems.push(`Contrast ${ratio.toFixed(2)} (needs ${minimum}): --${front} on --${back}, ${mode}`);
+    if (ratio < minimum) problems.push(`Contrast ${ratio.toFixed(2)} (needs ${minimum}): --${front} on --${back}, ${palette}, ${mode}`);
   });
 }
+
+// A palette sets every colour that Graphite sets, leaves the status colours alone, and does not look like one of them
+const status = ["--info", "--ok", "--warn", "--danger"];
+const own = Object.keys(coloursIn(tokens.slice(tokens.indexOf("[data-ink"), tokens.indexOf("color-scheme:"))));
+const lab = (hex) => {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+  const [l, m, s] = [0.4122 * r + 0.5363 * g + 0.0514 * b, 0.2119 * r + 0.6807 * g + 0.1074 * b, 0.0883 * r + 0.2817 * g + 0.63 * b].map(Math.cbrt);
+  return [0.2105 * l + 0.7936 * m - 0.0041 * s, 1.978 * l - 2.4286 * m + 0.4506 * s, 0.0259 * l + 0.7825 * m - 0.8087 * s];
+};
+const apart = (a, b) => 100 * Math.hypot(...lab(a).map((v, i) => v - lab(b)[i]));
+for (const file of inkFiles) {
+  const sets = Object.keys(coloursIn(read(file)));
+  for (const name of own) if (!sets.includes(name)) problems.push(`${file}: ${name} is missing`);
+  for (const name of sets) if (!own.includes(name)) problems.push(`${file}: ${name} is not for a palette to change`);
+  if (!read(file).includes(`[data-ink="${file.slice(11, -4)}"]`)) problems.push(`${file}: the data-ink name and the file name differ`);
+}
+for (const [palette, colours] of Object.entries(palettes)) for (const name of ["--mark", "--live"]) for (const tone of status) colours[name].forEach((hex, i) => {
+  if (apart(hex, colours[tone][i]) < 9.5) problems.push(`${palette}: ${name} looks like ${tone}, ${["light", "dark"][i]}`);
+});
+
+// Words under the big ink, drawn the way components.css blends them: turned over if they would be lost, then tinted by the mark
+const parse = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+const bright = ([r, g, b]) => (r * 0.299 + g * 0.587 + b * 0.114) / 255 > 0.5;
+for (const [palette, colours] of Object.entries(palettes)) ["light", "dark"].forEach((mode, i) => {
+  const mark = parse(colours["--mark"][i]), light = bright(mark), flip = light === bright(parse(colours["--ink"][i]));
+  const under = (name) => "#" + parse(colours[name][i]).map((v) => (flip ? 255 - v : v)).map((v, k) => (light ? Math.round((v * mark[k]) / 255) : Math.max(v, mark[k])).toString(16).padStart(2, "0")).join("");
+  for (const text of ["--ink", "--ink-2"]) {
+    const ratio = contrast(under(text), under("--ground"));
+    if (ratio < 4.5) problems.push(`Contrast ${ratio.toFixed(2)} (needs 4.5): ${text} under the big ink, ${palette}, ${mode}`);
+  }
+});
 
 const icons = new Set(["theme", ...[...read("assets/icons.js").matchAll(/^ {6}"?([\w-]+)"?: ["{]/gm)].map((m) => m[1])]);
 
@@ -58,7 +91,7 @@ for (const file of [...docs, ...code]) {
   for (const [, name] of text.matchAll(/#icon-([a-z][\w-]*)"\/>/g)) {
     if (!icons.has(name)) problems.push(`${file}: unknown icon ${name}`);
   }
-  if (code.includes(file) && file !== "assets/tokens.css") {
+  if (code.includes(file) && file !== "assets/tokens.css" && !inkFiles.includes(file)) {
     for (const [hex] of text.matchAll(/#[0-9a-f]{6}\b/gi)) problems.push(`${file}: raw colour ${hex}, use a token`);
   }
   if (code.includes(file)) {
@@ -75,10 +108,6 @@ for (const file of [...docs, ...code]) {
     }
   }
 }
-
-// Themes may change anything except the status colours
-const reserved = /"--(?:info|ok|warn|danger|on-status)(?:-\w+)?"/;
-if (reserved.test(read("examples/palettes.data.js"))) problems.push("examples/palettes.data.js: a palette changes a reserved status colour");
 
 const pack = JSON.parse(read("package.json"));
 for (const key of Object.keys(pack)) if (/dependencies$/i.test(key)) problems.push(`package.json: ${key}. This system has no dependencies`);
@@ -104,4 +133,4 @@ if (problems.length) {
   console.error(problems.join("\n"));
   process.exit(1);
 }
-console.log(`All good: ${pairs.length * 2} contrast checks, ${defined.size} tokens, ${icons.size} icons, ${docs.length} documents.`);
+console.log(`All good: ${pairs.length * 2 * Object.keys(palettes).length} contrast checks, ${Object.keys(palettes).length} palettes, ${defined.size} tokens, ${icons.size} icons, ${docs.length} documents.`);

@@ -20,7 +20,7 @@ Go through this before calling a screen done. When reviewing someone else's work
 
 ## Look
 - [ ] Every colour, size and space comes from a token.
-- [ ] Only black, white and grey are used, plus the four status colours, and those only for status.
+- [ ] Colour appears only on the mark, on ink in use and on one big ink, plus the four status colours, and those only for status.
 - [ ] Light and dark both checked.
 - [ ] 375px, 768px and 1280px checked, with no sideways page scroll and nothing missing on the phone.
 - [ ] Components in the same row have the same height, and their buttons line up.

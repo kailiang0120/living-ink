@@ -8,6 +8,8 @@ Corrections that apply everywhere, newest first. This is how the system learns t
 
 | Date | Decision | Reason |
 |---|---|---|
+| 2026-12-22 | Graphite and yellow is the default palette. Copying pencil, Verdigris, and black and white are separate files, and choosing one recolours the whole page | The owner chose Graphite, and asked for each palette to be separate |
+| 2026-12-22 | Three palettes were dropped: Cyanotype, Newsprint and Walnut | They looked like the blue, green and amber of a status |
 | 2026-12-22 | Parts must work in Chrome, Firefox and Safari. `theme.js` gives a pressed button focus where the browser does not, and `fields.js` grows long text where CSS cannot | Safari and Firefox on a Mac leave focus behind on a click, which closes lists early |
 | 2026-12-22 | The first-time guide does not darken the page. Ink draws around one thing and runs to the next, and the page keeps working | People learn by doing it, and a dark page hides what they came for |
 | 2026-12-22 | A page without access is a full well behind a keyhole, and the ink runs out when access is given | It is not broken and not gone, and people can do something about it |
@@ -133,6 +135,7 @@ Corrections that apply everywhere, newest first. This is how the system learns t
 | 5n | Board | Done |
 | 5o | Number, tags and one-time code | Done |
 | 5p | No-access page and first-time guide | Done |
+| 6 | Palettes and choosing the ink | In review |
 | 6 | Filter and tabs | Done |
 | 7 | Status and notice | Done |
 | 7a | Loader | Ink drops done; shape and line coming soon |

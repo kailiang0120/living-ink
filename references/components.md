@@ -51,6 +51,7 @@ Styles are in [`assets/components.css`](../assets/components.css). Working marku
 | Long dialog | add `.long` | Text people must read to the end | A page's worth: make it a page |
 | Side panel | add `.side` | Details of one item, with the list still in sight | A decision that blocks the work |
 | Menu | `button[popovertarget]` + `.menu[popover][role="menu"]` | 3 to 8 more actions on one thing | The main action: show it as a button. Choosing a form value: use a dropdown |
+| Ink choice | `div[data-inks="graphite:Graphite, verdigris:Verdigris"]` + `theme.js` and the `ink-….css` files | A personal tool, or showing the palettes | A company product: choose one palette for everyone |
 | Theme switch | empty `button[data-theme-toggle]` + `theme.js` | Light and dark | |
 | Bento | `.bento` with `--columns` > `.panel` | A set of equal tiles | One or two items: use a panel |
 | Sidebar | `nav.sidebar[popover]` in `.shell` + `sidebar.js`, plus `.menu-bar` for phones | More than about 7 destinations. Every item needs an icon | A few links: use the top bar |

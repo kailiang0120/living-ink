@@ -2,7 +2,7 @@
 //   <h1>Borrow a drill for the <mark>one hole</mark> you need.</h1>
 // The ink that marks the key words is alive. It falls onto them, leaves in drops to follow the pointer, and runs back
 // when the pointer rests or leaves. Near a button, a link or the .hero-side it wraps itself around that instead, and so it
-// does for the keyboard. Whatever it covers turns over, so every word stays readable. Without this file, with
+// does for the keyboard. Whatever it covers turns over, so every word stays readable in any palette. Without this file, with
 // reduced motion or in forced colours, the words carry a plain mark.
 (() => {
   if (matchMedia("(prefers-reduced-motion: reduce), (forced-colors: active)").matches) return;
@@ -15,6 +15,10 @@
     const layer = document.createElement("div");
     layer.className = "hero-ink";
     layer.setAttribute("aria-hidden", "true");
+    // The same drops twice: the first layer turns words over where the palette needs it, the second brings the colour
+    const tone = layer.cloneNode(), goo = document.createElement("div");
+    tone.className = "hero-tone";
+    tone.append(goo);
     let drops = [];
     let goal = null; // the pointer, or null when the ink belongs on the word
     let held = null; // the button the ink is wrapped around
@@ -24,15 +28,14 @@
     function rest() {
       const box = hero.getBoundingClientRect(), at = word.getBoundingClientRect();
       const high = at.height, r = high * 0.47;
-      layer.style.setProperty("--soft", `${(high * 0.11).toFixed(1)}px`); // how readily the drops run together
+      for (const one of [layer, tone]) one.style.setProperty("--soft", `${(high * 0.11).toFixed(1)}px`); // how readily the drops run together
       const count = Math.max(4, Math.ceil(at.width / (high * 0.34)));
       while (drops.length < count) {
-        const dot = document.createElement("i");
-        layer.append(dot);
-        drops.push({ dot, x: 0, y: 0, r: 0, vx: 0, vy: 0, fresh: true });
+        const dots = [layer, goo].map((one) => one.appendChild(document.createElement("i")));
+        drops.push({ dots, x: 0, y: 0, r: 0, vx: 0, vy: 0, fresh: true });
         if (drops.length === 1) Object.assign(drops[0], { w: 0, h: 0, c: 0, vw: 0, vh: 0 }); // the first one can change shape: half its width and height, and its corner
       }
-      while (drops.length > count) drops.pop().dot.remove();
+      while (drops.length > count) drops.pop().dots.forEach((dot) => dot.remove());
       const left = at.left - box.left + r * 0.84, wide = at.width - r * 1.68;
       drops.forEach((drop, i) => {
         drop.home = { x: left + (wide * i) / (count - 1), y: at.top - box.top + high / 2, r };
@@ -42,9 +45,9 @@
       });
     }
     function draw() {
-      const { dot: skin, x, y, w, h, c } = drops[0];
-      Object.assign(skin.style, { width: `${(w * 2).toFixed(1)}px`, height: `${(h * 2).toFixed(1)}px`, borderRadius: `${Math.min(c, w, h).toFixed(1)}px`, transform: `translate(${(x + EDGE + 50 - w).toFixed(1)}px, ${(y + EDGE + 50 - h).toFixed(1)}px)` });
-      for (const { dot, x, y, r } of drops.slice(1)) dot.style.transform = `translate(${(x + EDGE).toFixed(1)}px, ${(y + EDGE).toFixed(1)}px) scale(${(r / 50).toFixed(3)})`;
+      const { dots, x, y, w, h, c } = drops[0];
+      for (const skin of dots) Object.assign(skin.style, { width: `${(w * 2).toFixed(1)}px`, height: `${(h * 2).toFixed(1)}px`, borderRadius: `${Math.min(c, w, h).toFixed(1)}px`, transform: `translate(${(x + EDGE + 50 - w).toFixed(1)}px, ${(y + EDGE + 50 - h).toFixed(1)}px)` });
+      for (const { dots, x, y, r } of drops.slice(1)) for (const dot of dots) dot.style.transform = `translate(${(x + EDGE).toFixed(1)}px, ${(y + EDGE).toFixed(1)}px) scale(${(r / 50).toFixed(3)})`;
     }
     /* ---------- Around a button ---------- */
 
@@ -128,7 +131,7 @@
       if (!held) idle = setTimeout(home, 1400); // around a button it stays for as long as the pointer does
       wake();
     }
-    hero.append(layer);
+    hero.append(layer, tone);
     hero.dataset.ink = "";
     hero.addEventListener("pointermove", follow);
     hero.addEventListener("pointerdown", follow);

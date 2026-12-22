@@ -1,0 +1,28 @@
+/* Copying pencil: an old office pencil that writes grey and turns violet when it gets wet. Violet is ink in use.
+   Load after tokens.css, then: <html data-ink="copying-pencil"> */
+[data-ink="copying-pencil"] {
+  /* Surfaces */
+  --ground: light-dark(#fcfbfd, #131214);
+  --sunken: light-dark(#f3f2f4, #0b0a0b);
+  --raised: light-dark(#ffffff, #1d1c1e);
+
+  /* Text and lines */
+  --ink: light-dark(#1a171c, #efedf1);
+  --ink-2: light-dark(#4f4c52, #bab8bc);
+  --line: light-dark(#dad8da, #373638);
+  --line-strong: light-dark(#79767c, #827f84);
+
+  /* Ink: things you can act on */
+  --accent: light-dark(#1f1b21, #f1eff3);
+  --accent-hover: light-dark(#4a464d, #fefdfe);
+  --accent-soft: light-dark(#e8e7e9, #2c2b2d);
+  --on-accent: light-dark(#fcfbfc, #171519);
+
+  /* Live: ink in use, such as a tick, a slider and the line around a field */
+  --live: light-dark(#6d1a7a, #d977f0);
+  --on-live: light-dark(#fcfbfc, #171519);
+
+  /* Mark: the one thing that needs attention, and the one big ink of a page */
+  --mark: light-dark(#6d1a7a, #d977f0);
+  --on-mark: light-dark(#fcfbfc, #171519);
+}

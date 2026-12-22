@@ -1,0 +1,28 @@
+/* Verdigris: copper left out in the rain. Pale patina marks and fills, and its deep shade is ink in use.
+   Load after tokens.css, then: <html data-ink="verdigris"> */
+[data-ink="verdigris"] {
+  /* Surfaces */
+  --ground: light-dark(#f9fdfc, #111313);
+  --sunken: light-dark(#eff3f3, #080b0a);
+  --raised: light-dark(#ffffff, #1b1d1d);
+
+  /* Text and lines */
+  --ink: light-dark(#0e1a1d, #e8f0f2);
+  --ink-2: light-dark(#49585c, #a9b3b6);
+  --line: light-dark(#d5dada, #343737);
+  --line-strong: light-dark(#6b7b7f, #768386);
+
+  /* Ink: things you can act on */
+  --accent: light-dark(#102024, #eaf2f4);
+  --accent-hover: light-dark(#384b50, #fcfefe);
+  --accent-soft: light-dark(#e4e9e9, #292c2c);
+  --on-accent: light-dark(#fafcfc, #0c181b);
+
+  /* Live: ink in use, such as a tick, a slider and the line around a field */
+  --live: light-dark(#0b5563, #67e8f0);
+  --on-live: light-dark(#fafcfc, #0c181b);
+
+  /* Mark: the one thing that needs attention, and the one big ink of a page */
+  --mark: light-dark(#93e7d8, #67e8f0);
+  --on-mark: light-dark(#0c1e22, #0c1e22);
+}

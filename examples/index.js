@@ -3,7 +3,7 @@ const colours = {
   ground: "Page", sunken: "Set back", raised: "Floating",
   ink: "Text", "ink-2": "Supporting text", line: "Dividers", "line-strong": "Control edges",
   accent: "Act", "accent-hover": "Act, hover", "accent-soft": "Selected", "on-accent": "Text on accent",
-  mark: "Needs attention",
+  live: "Ink in use", "on-live": "Text on ink in use", mark: "Needs attention, big ink", "on-mark": "Text on the mark",
 };
 const toHex = (rgb) => "#" + rgb.match(/\d+/g).slice(0, 3).map((n) => Number(n).toString(16).padStart(2, "0")).join("");
 

@@ -17,13 +17,14 @@ Every colour has a job. Choose by job, never by how it looks.
 | `--line-strong` | Edges of inputs and other controls |
 | `--accent` | Anything you can act on: links, primary button, focus, selection |
 | `--accent-soft` | Background of a selected or informational area |
-| `--mark` | The one thing that needs attention |
+| `--live`, `--on-live` | Ink in use: a tick, a slider, a code, the line around a field |
+| `--mark`, `--on-mark` | The one thing that needs attention, and the one big ink of a page |
 | `--info`, `--ok`, `--warn`, `--danger` | Status only, see below. Each has a `-soft` background |
 | `--on-status` | Words on a strong status colour |
 
 Rules:
 
-- **Black, white and grey, plus the four status colours.** The theme comes in the next release. Do not add colour to a page to make up for it.
+- **Paper, ink, one palette colour, and the four status colours.** Nothing else has colour. The main button stays close to black in every palette.
 - **One `--mark` per view.** It inverts a phrase inside a sentence. It is not a brand fill or a button.
 - `--accent` is the same black as the text, so shape shows what can be clicked: a fill for buttons with words, a border for buttons with only an icon, and heavier weight plus an arrow icon for links.
 - **No underlines anywhere**, on buttons, links or navigation. The current page is a block of ink (`flow.js`).
@@ -45,15 +46,26 @@ These are global. They mean the same thing in every product and every theme.
 | `--warn` | Amber | Someone should act soon | Due today, in repair |
 | `--danger` | Red | Wrong, late, or about to be deleted | Overdue, a mistake in a field, Delete |
 
-- **A theme never changes them**, and never uses blue, green, amber or red from this list as its own colour. `check.mjs` fails if a palette does.
+- **A theme never changes them**, and never uses blue, green, amber or red from this list as its own colour. `check.mjs` fails if a palette does, or comes too close to one.
 - **Never as decoration**, and never for categories, chart series, links or selection.
 - Only attention and danger colour the word. Information and good colour the marker alone, so a table of good news stays quiet.
 - Words on a `-soft` background are `--ink`. Only the icon or marker takes the strong colour.
 - When unsure between two, use the calmer one.
 
-### Adding a theme in the next release
+### Palettes
 
-Change only the values in `tokens.css`, starting with `--accent` and `--mark`. Leave the status colours alone. Keep the shapes and weights, because colour must never be the only signal. Then run `node scripts/check.mjs`.
+| Palette | File | Where its colour goes |
+|---|---|---|
+| **Graphite**, the default | `assets/tokens.css` | Yellow on the mark and the big ink. Ink in use stays graphite |
+| **Copying pencil** | `assets/ink-copying-pencil.css` | Violet on ink in use, the mark and the big ink |
+| **Verdigris** | `assets/ink-verdigris.css` | Pale patina on the mark and the big ink, deep teal on ink in use |
+| **Black and white** | `assets/ink-black.css` | None |
+
+- **A product has one palette.** Load its file after `tokens.css`, set `data-ink` on `<html>`, and leave the other files out. Use Graphite unless the person asks for another.
+- Only let people choose the ink themselves when the product is personal to them. Then load every file and add `[data-inks]` (see `theme.js`).
+- **The big ink is the hero's mark and a filled statistic.** Navigation, menus, the footer and the call to action stay in the palette's black.
+- Never put words straight on `--mark` in the page's own colour: use `--on-mark`. Where living ink moves over words, `ink.js` and `hero.js` turn them over when needed.
+- **To make a new one**, copy a palette file and change every value. The mark should be clearly light or clearly dark, never in the middle. Then run `node scripts/check.mjs`: it checks contrast, and that nothing looks like a status colour.
 
 ### Light and dark
 

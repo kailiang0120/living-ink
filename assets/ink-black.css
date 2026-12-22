@@ -1,0 +1,28 @@
+/* Black and white: no colour at all, only the four status colours.
+   Load after tokens.css, then: <html data-ink="black"> */
+[data-ink="black"] {
+  /* Surfaces */
+  --ground: light-dark(#ffffff, #111111);
+  --sunken: light-dark(#f5f5f5, #0a0a0a);
+  --raised: light-dark(#ffffff, #1b1b1b);
+
+  /* Text and lines */
+  --ink: light-dark(#111111, #f2f2f2);
+  --ink-2: light-dark(#575757, #a8a8a8);
+  --line: light-dark(#dedede, #333333);
+  --line-strong: light-dark(#808080, #7d7d7d);
+
+  /* Ink: things you can act on */
+  --accent: light-dark(#111111, #f5f5f5);
+  --accent-hover: light-dark(#444444, #ffffff);
+  --accent-soft: light-dark(#ededed, #2b2b2b);
+  --on-accent: light-dark(#ffffff, #111111);
+
+  /* Live: ink in use, such as a tick, a slider and the line around a field */
+  --live: light-dark(#111111, #f5f5f5);
+  --on-live: light-dark(#ffffff, #111111);
+
+  /* Mark: the one thing that needs attention, and the one big ink of a page */
+  --mark: light-dark(#111111, #f5f5f5);
+  --on-mark: light-dark(#ffffff, #111111);
+}
