@@ -94,7 +94,7 @@
   const top = ["M7 10H36C41 10 44 10 47 10C47 13 47 16 47 19C44 19 41 19 38.3 19C35 19 32 19 29 19C27.4 19 26 19 24 19H7Z", "M7 10H33.4C37.2 10 40.3 10.9 42.6 12.6C43.2 13.2 42.8 14 41.8 13.7C40.4 13.3 39.2 13.1 37.8 13.1C33.8 13.1 31.4 15.7 28.8 17.4C27 18.5 25.3 19 22.8 19H7Z", "M7 10H33.4C37.2 10 40.1 11.3 42.2 13.4C42.8 14.1 42.4 14.9 41.4 14.6C40.2 14.2 39.2 14 37.8 14C33.8 14 31.4 15.7 28.8 17.4C27 18.5 25.3 19 22.8 19H7Z"];
   const mid = ["M7 27.5H19C19 30.5 19 33.5 19 36.5H7Z", "M7 27.5H21.6C19.2 29.8 17.8 32.8 15.9 36.5H7Z", "M7 27.5H22.2C19.8 29.7 18.2 32.8 16.3 36.5H7Z"];
   const line = ([flat, over, awake]) => `<path d="${awake}"><animate attributeName="d" begin="indefinite" dur="1.1s" calcMode="spline" values="${flat};${flat};${over};${awake}" keyTimes="0;0.18;0.72;1" keySplines="0 0 1 1;0.4 0 0.2 1;0.4 0 0.2 1"/></path>`;
-  const logo = `<svg class="logo" viewBox="-8.75 1 62 62" aria-hidden="true">${line(top)}${line(mid)}${line(low)}</svg>`;
+  const logo = `<svg class="logo" viewBox="-8.75 1 62 62" width="24" height="24" aria-hidden="true">${line(top)}${line(mid)}${line(low)}</svg>`;
   const wakes = new WeakMap();
   const wake = (mark) => { if (matchMedia("(prefers-reduced-motion: reduce)").matches || performance.now() - (wakes.get(mark) ?? -Infinity) < 1200) return; wakes.set(mark, performance.now()); for (const one of mark.querySelectorAll("animate")) one.beginElement(); };
   const icon = (name) => `<svg class="glyph" aria-hidden="true"><use href="#icon-${name}"/></svg>`;

@@ -1,8 +1,10 @@
-<picture><source media="(prefers-color-scheme: dark)" srcset="examples/pictures/logo-dark.svg"><img src="examples/pictures/logo.svg" width="72" height="72" alt=""></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="examples/pictures/logo-dark.svg"><img src="examples/pictures/logo.svg" width="88" height="88" alt="The Living Ink logo: three lines in an L, whose foot lifts off the paper"></picture>
 
 # Living Ink
 
 **The page is paper, and the ink is alive.** Ink shows where to act, what matters and what just changed.
+
+Version 0.1.1 · [npm](https://www.npmjs.com/package/living-ink) · [MIT licence](LICENSE)
 
 Living Ink is a design system for people and their coding agents. It has two halves:
 
@@ -11,30 +13,24 @@ Living Ink is a design system for people and their coding agents. It has two hal
 
 It has **no dependencies**: no framework, no icon set, no build step. Every part is our own, except the Google Sans font, which has an open licence.
 
+![A loans desk made with Living Ink: a table of tools on loan, with one loan open beside it](examples/pictures/screen-desk.png)
+
 ## Install
 
-You need [Node.js](https://nodejs.org) 18 or later and [Git](https://git-scm.com) for the installer only. The components run without them.
-
-First get the files:
-
-```
-git clone https://github.com/kailiang0120/living-ink.git
-```
-
-In the commands below, replace `path/to/living-ink` with the folder that made.
+You need [Node.js](https://nodejs.org) 18 or later for the commands only. The components run without it.
 
 ### For Claude Code
 
 Add it for yourself, in every project:
 
 ```
-node path/to/living-ink/scripts/cli.mjs install
+npx living-ink@latest install
 ```
 
 Or only for one project, so your team gets it too. Run this in the project's folder:
 
 ```
-node path/to/living-ink/scripts/cli.mjs install --project
+npx living-ink@latest install --project
 ```
 
 Then start a new session and ask for a page. Claude picks the skill up by itself, or you can say "use living ink".
@@ -44,7 +40,7 @@ Then start a new session and ask for a page. Claude picks the skill up by itself
 If it has a skills folder, install there:
 
 ```
-node path/to/living-ink/scripts/cli.mjs install --to path/to/skills
+npx living-ink@latest install --to path/to/skills
 ```
 
 If it does not, install the skill in the project as above, then add this line to the project's `AGENTS.md`:
@@ -56,30 +52,39 @@ If it does not, install the skill in the project as above, then add this line to
 Copy the files into your project, then print the tags for the parts you want:
 
 ```
-node path/to/living-ink/scripts/cli.mjs copy public/ink
-node path/to/living-ink/scripts/cli.mjs tags sidebar tables notices --base ink/
+npx living-ink@latest copy public/ink
+npx living-ink@latest tags sidebar tables notices --base ink/
 ```
 
-Paste the tags into your page. Each part brings what it needs, in the right order. `node path/to/living-ink/scripts/cli.mjs parts` lists them all, and the pages in [`examples/`](examples/index.html) show their markup, one page for each folder.
+Paste the tags into your page. Each part brings what it needs, in the right order. `npx living-ink@latest parts` lists them all, and the pages in [`examples/`](examples/index.html) show their markup, one page for each folder.
 
 ### Update or remove
 
-Get the newest files, then install over the old copy:
-
 ```
-git -C path/to/living-ink pull
-node path/to/living-ink/scripts/cli.mjs install --update
+npx living-ink@latest install --update
 ```
 
 The old copy moves to a `living-ink-backups` folder beside `skills`, so your own changes are never lost. Add `--project` or `--to` if you used it before. To remove the skill, delete its `living-ink` folder.
 
+**Coming from 0.1.0:** the scripts now sit in folders, such as `tables/tables.js`. If you used `copy`, copy into a new folder, print the tags again and paste them over the old ones.
+
+### From the source
+
+To try changes that are not on npm yet, use the repo. Every command above works the same way with `node path/to/living-ink/scripts/cli.mjs` in place of `npx living-ink@latest`:
+
+```
+git clone https://github.com/kailiang0120/living-ink.git
+```
+
 ## See it
 
 ```
-node path/to/living-ink/scripts/cli.mjs show
+npx living-ink@latest show
 ```
 
-Then open <http://localhost:4870>. Every part is there, by what it is for. Type "modal" or "gantt" in the sidebar to find one by the name you know. You can also double-click [`examples/index.html`](examples/index.html).
+Then open <http://localhost:4870>. Every part is there, by what it is for. Type "modal" or "gantt" in the sidebar to find one by the name you know.
+
+Three full screens show the parts working together: a loans desk, one tool, and a public website. Start from the nearest one when you make a page.
 
 ## Repo structure
 
@@ -195,9 +200,9 @@ living-ink/
 │   ├── shell.js            The sidebar on every page, and the list of what is where
 │   ├── display.js          What every page does: following, finding, quick search
 │   ├── examples.css        Layout for the sample pages only
-│   └── pictures/           The logo, rendered photos of a belt sander, and a drawn stand-in for a person
+│   └── pictures/           The logo, a picture of the loans desk, photos of a belt sander, and a stand-in for a person
 │                           logo.svg, logo-dark.svg, logo-tab.svg, logo-tab.png, logo-touch.png
-│                           photo-side.jpg, photo-cord.jpg, photo-bench.jpg, portrait.svg
+│                           screen-desk.png, photo-side.jpg, photo-cord.jpg, photo-bench.jpg, portrait.svg
 │
 ├── tests/
 │   └── browsers.mjs        Uses every part in a real browser. GitHub runs it in three
@@ -222,7 +227,7 @@ The colours use CSS `light-dark()`, and menus use the browser's own popovers, so
 
 ## Make it yours
 
-Work on a copy of this repo, not on an installed skill, because an update replaces that. Change it in this order:
+Work on a copy of the source, not on an installed skill, because an update replaces that. Change it in this order:
 
 1. **`references/taste.md`**: the point of view and the choices. This shapes everything else. Log each change in `references/decisions.md`.
 2. **`assets/tokens.css`**: the default colours, Graphite. For another palette, load one of the `ink-….css` files after it and set `data-ink` on `<html>`. To make your own, copy one of those files, rename it, and change its values. `check.mjs` tells you when words become hard to read or a colour looks like a status. To change the font, replace the file in `assets/fonts/`, the `@font-face` rule and `--font-sans`.

@@ -8,6 +8,7 @@ Corrections that apply everywhere, newest first. This is how the system learns t
 
 | Date | Decision | Reason |
 |---|---|---|
+| 2026-12-23 | The sample pages ask for each stylesheet and script by a mark made from its contents | After an update, the live site was drawn with stylesheets saved two versions earlier, and the logo filled the screen |
 | 2026-12-23 | 105 more icons: what most systems still lacked, then the objects of particular fields such as law, health, building, farming and energy. Left out are logos, second drawings of one meaning, and anything people would have to guess | Asked for by the owner. A field without its own objects ends up with a box or a star that says nothing |
 | 2026-12-23 | Three whole screens show the parts at work: a loans desk, one tool and the public site. Agents start from the nearest one | Parts that are right alone can still fit badly together. Building these found five such gaps |
 | 2026-12-23 | The logo is "the line that wakes": a page of three lines in an L for Living, where the L's foot lifts off the paper and the other two follow its curve. The right side is one smooth outline with one tip | Chosen by the owner from four. It is the main idea of the system in one drawing. It belongs to Living Ink, so `copy` leaves it out |

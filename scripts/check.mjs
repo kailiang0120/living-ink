@@ -4,7 +4,10 @@
 // 5. Every icon used is in the set             6. No outside libraries, remote files or dependencies
 // 7. Every script is in parts.json, after what it needs, and every file is in the README
 // 8. The display's pages load files that exist, and shell.js names the parts that are on them
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+// 9. Each page asks for its files by a mark made from their contents, so no browser mixes an old file with a new page.
+//    After changing a stylesheet or script, run: node scripts/check.mjs --stamp
+import { createHash } from "node:crypto";
+import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, extname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -123,8 +126,18 @@ for (const file of [...code, ...list("scripts"), ...list("tests")]) {
 
 // Every page of the display loads files that exist, and its links to other pages arrive
 const pages = list("examples").filter((file) => file.endsWith(".html"));
+const markOf = (path) => createHash("sha256").update(readFileSync(path, "utf8").replace(/\r/g, "")).digest("hex").slice(0, 8);
+for (const page of pages) {
+  const old = read(page);
+  const text = old.replace(/((?:src|href)=")([\w./-]+\.(?:css|js))(?:\?v=\w*)?"/g, (whole, start, path) => {
+    const file = resolve(root, dirname(page), path);
+    return existsSync(file) ? `${start}${path}?v=${markOf(file)}"` : whole;
+  });
+  if (text === old) continue;
+  if (process.argv.includes("--stamp")) writeFileSync(join(root, page), text); else problems.push(`${page}: a file it loads has changed. Run: node scripts/check.mjs --stamp`);
+}
 for (const file of pages) for (const [, link] of read(file).matchAll(/(?:src|href)="((?!#|https?:|mailto:|tel:|data:)[^"$]+)"/g)) {
-  const [path, id] = link.split("#"), to = join(root, "examples", path);
+  const path = link.split(/[?#]/)[0], id = link.split("#")[1], to = join(root, "examples", path);
   if (!/\.(?:html|js|css|jpg|png|svg)$/.test(path)) continue;
   if (!existsSync(to)) problems.push(`${file}: missing file ${path}`);
   else if (id && !readFileSync(to, "utf8").includes(`id="${id}"`)) problems.push(`${file}: ${link} has no such part`);
@@ -142,6 +155,8 @@ parts.forEach((part, i) => {
   for (const need of part.needs ?? []) if (!order.includes(need) || (order.indexOf(need) > i && !part.head)) problems.push(`assets/parts.json: ${part.name} needs ${need} before it`);
 });
 const readme = read("README.md");
+const { version } = JSON.parse(read("package.json"));
+if (!readme.includes(`Version ${version} `)) problems.push(`README.md: the version is not ${version}`);
 for (const file of [...list("references"), ...everything("assets"), ...everything("examples"), ...list("scripts"), ...list("tests")]) if (!/\/fonts\//.test(file) && !readme.includes(` ${file.split("/").pop()}`)) problems.push(`README.md: ${file} is not in the file list`);
 if (!read("SKILL.md").includes(`name: ${pack.name}\n`)) problems.push("SKILL.md and package.json have different names");
 

@@ -301,12 +301,15 @@ test("month calendar: moving and stretching an event", async (page) => {
   await page.evaluate(() => { window.moves = []; document.querySelector(".month").addEventListener("move", ({ detail: { id, from, to } }) => window.moves.push(`${id} ${from} ${to}`)); });
   await see(page, ".month-grid");
   const wide = (await page.locator(".month-cell").first().boundingBox()).width, moves = () => page.evaluate(() => window.moves);
+  const told = (many) => until(page, `move ${many} is told`, (n) => window.moves.length >= n, many); // it is told just after the hand lets go
   let at = await rest(page, '.month-stroke[data-id="3"]');
   await drag(page, at.x + 60, at.y + 10, at.x + 60 + wide * 2);
+  await told(1);
   same(await moves(), ["3 2026-12-12 2026-12-17"], "moved");
   await page.waitForTimeout(1200);
   at = await rest(page, '.month-stroke[data-id="2"]');
   await drag(page, at.x + at.width - 3, at.y + 10, at.x + at.width - 3 + wide * 2);
+  await told(2);
   same((await moves()).at(-1), "2 2026-12-03 2026-12-05", "stretched");
 }, { page: "planning" });
 test("activity heatmap: the arrow keys", async (page) => {
