@@ -15,7 +15,7 @@
         name.style.fontSize = `${size.toFixed(2)}px`;
         strip.style.height = `${Math.floor(name.offsetHeight)}px`; // a whole number, so no seam shows below it
       };
-      new ResizeObserver(() => { if (strip.clientWidth !== width) { width = strip.clientWidth; fit(); } }).observe(strip);
+      new ResizeObserver(() => { if (strip.clientWidth !== width) { width = strip.clientWidth; requestAnimationFrame(fit); } }).observe(strip);
       document.fonts?.ready.then(fit);
 
       const LEVEL = 0.5; // the middle of the small letters

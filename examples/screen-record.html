@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Belt sander: Tool library sample</title>
+  <link rel="icon" href="pictures/logo-tab.png" type="image/png" sizes="32x32">
+  <link rel="icon" href="pictures/logo-tab.svg" type="image/svg+xml" sizes="any">
+  <link rel="apple-touch-icon" href="pictures/logo-touch.png">
+  <link rel="stylesheet" href="../assets/tokens.css">
+  <link rel="stylesheet" href="../assets/ink-copying-pencil.css">
+  <link rel="stylesheet" href="../assets/ink-verdigris.css">
+  <link rel="stylesheet" href="../assets/ink-black.css">
+  <link rel="stylesheet" href="../assets/components.css">
+  <link rel="stylesheet" href="../assets/icons.css">
+  <script src="../assets/foundations/theme.js"></script>
+</head>
+<body>
+<!-- For: the workshop and the desk. Job: decide what happens to this tool. The facts can be changed where they stand; the talk is beside what happened. -->
+<header class="topbar"><div class="inner">
+  <a class="name" href="screen-desk.html">Tool library</a>
+  <nav aria-label="Main"><a href="screen-desk.html">Loans</a><a href="screen-record.html" aria-current="page">Tools</a><a href="screen-home.html">Public site</a></nav>
+  <div class="tools">
+    <button class="button light icon" type="button" popovertarget="news" aria-label="Notifications, 1 new"><svg aria-hidden="true"><use href="#icon-bell"/></svg><span class="badge" aria-hidden="true">1</span></button>
+    <div class="menu news" id="news" popover role="dialog" aria-label="Notifications"><h2>Notifications</h2><ul><li><a href="screen-record.html" data-new><strong>The belt sander is 7 days late</strong><time>Today, 09:00</time></a></li><li><a href="screen-desk.html"><strong>The lawn mower is back from repair</strong><time>Yesterday, 16:10</time></a></li></ul></div>
+    <button type="button" data-theme-toggle></button>
+    <button class="button light avatar" type="button" popovertarget="account" aria-label="Your account, Mei Tan">MT</button>
+    <div class="menu" id="account" popover role="menu" aria-label="Your account"><div class="who" role="none">Mei Tan<span>Bangsar desk</span></div><hr><a role="menuitem" href="sign-in.html"><svg class="glyph" aria-hidden="true"><use href="#icon-sign-out"/></svg><span>Sign out</span></a></div>
+  </div>
+</div></header>
+<main class="page">
+  <header class="page-header" data-follow>
+    <nav class="trail" aria-label="Where this is"><ol><li><a href="screen-desk.html"><svg class="glyph back" aria-hidden="true"><use href="#icon-arrow-left"/></svg>Loans</a></li></ol></nav>
+    <div class="top"><div class="name"><h1 class="page-title">Belt sander</h1><span class="status danger tag" id="state">7 days late</span></div><div class="actions"><button class="button light icon" type="button" popovertarget="more" aria-label="More actions"><svg aria-hidden="true"><use href="#icon-more"/></svg></button><div class="menu" id="more" popover role="menu" aria-label="More actions"><button type="button" role="menuitem" data-say="A reminder is on its way to Farah."><svg class="glyph" aria-hidden="true"><use href="#icon-mail"/></svg><span>Remind Farah</span></button><button type="button" role="menuitem" data-say="Labels sent to the printer."><svg class="glyph" aria-hidden="true"><use href="#icon-print"/></svg><span>Print a label</span></button></div><button class="button" type="button" id="return">Record return</button></div></div>
+    <ul class="facts"><li><svg class="glyph" aria-hidden="true"><use href="#icon-user"/></svg>Farah Idris</li><li><svg class="glyph" aria-hidden="true"><use href="#icon-calendar"/></svg>Due 16 Dec 2026</li><li><svg class="glyph" aria-hidden="true"><use href="#icon-home"/></svg>Bangsar, shelf 12</li></ul>
+  </header>
+  <div class="with-aside">
+    <aside aria-labelledby="details-title"><h2 id="details-title">Details</h2>
+      <dl class="edit-facts" id="details">
+        <div><dt>Belt</dt><dd><span class="edit" data-name="size" data-label="Belt" data-empty="Add a size">75 × 533 mm</span></dd></div>
+        <div><dt>Late fee each day</dt><dd><span class="edit" data-name="fee" data-label="Late fee each day" data-number data-decimals="2" data-min="0" data-max="50" data-before="RM " data-value="2">RM 2.00</span></dd></div>
+        <div><dt>Shelf</dt><dd><span class="edit" data-name="shelf" data-label="Shelf" data-empty="Add a shelf">12</span></dd></div>
+        <div><dt>Bought</dt><dd>4 Mar 2024, RM 489.00</dd></div>
+        <div><dt>Times lent</dt><dd>112</dd></div>
+        <div><dt>Note</dt><dd><span class="edit" data-name="note" data-label="Note" data-long data-empty="Add a note">Check the belt before each loan. Spare belts are in the second drawer.</span></dd></div>
+      </dl>
+    </aside>
+    <div class="stack">
+      <section aria-labelledby="photos-title"><h2 id="photos-title">Photos</h2><ul class="shots" data-mark aria-label="Photos of the belt sander">
+      <li><a href="pictures/photo-side.jpg" data-id="1" data-note="Farid Hassan, 18 Dec 2026"><img src="pictures/photo-side.jpg" alt="Belt sander from the side"></a></li>
+      <li><a href="pictures/photo-cord.jpg" data-id="2" data-note="Farid Hassan, 18 Dec 2026" data-marks='[{"points":[[0.57,0.46],[0.538,0.437],[0.499,0.431],[0.461,0.441],[0.427,0.456],[0.393,0.474],[0.367,0.504],[0.362,0.541],[0.372,0.577],[0.386,0.61],[0.405,0.642],[0.438,0.666],[0.48,0.671],[0.519,0.663],[0.557,0.652],[0.593,0.634],[0.619,0.602],[0.624,0.564],[0.617,0.527],[0.607,0.491],[0.588,0.456],[0.552,0.433],[0.51,0.428]],"note":"The cover has split and bare copper shows."}]'><img src="pictures/photo-cord.jpg" alt="Its cord, close up"></a></li>
+      <li><a href="pictures/photo-bench.jpg" data-id="3" data-note="Mei Tan, 21 Dec 2026"><img src="pictures/photo-bench.jpg" alt="On the repair bench"></a></li>
+      <li><a href="pictures/photo-side.jpg" data-id="4" data-name="Receipt for the new cord.pdf" data-note="Mei Tan, 21 Dec 2026">Receipt for the new cord.pdf</a></li>
+    </ul></section>
+      <section aria-labelledby="talk-title"><h2 id="talk-title">Comments and activity</h2><section class="thread" data-me="Mei Tan" data-fold="3" aria-label="Comments and activity, belt sander">
+      <script type="application/json" class="thread-people">[{"id":"1","name":"Farid Hassan","note":"Workshop"},{"id":"2","name":"Priya Raman","photo":"pictures/portrait.svg","note":"Front desk"},{"id":"3","name":"Mei Tan","note":"Manager"},{"id":"4","name":"Farah Idris","note":"Member"},{"id":"5","name":"陈伟明","note":"Ampang branch"}]</script>
+      <ol class="thread-list">
+        <li class="event"><p><strong>Priya Raman</strong> reported a fault.</p><time>18 Dec, 09:12</time></li>
+        <li class="event"><p><strong>Farid Hassan</strong> took the sander off the shelf.</p><time>18 Dec, 09:40</time></li>
+        <li class="event warn"><p><strong>Farid Hassan</strong> set the status to In repair.</p><time>18 Dec, 09:41</time></li>
+        <li class="comment" data-id="1"><span class="avatar" aria-hidden="true">FH</span><div class="comment-body"><header><strong>Farid Hassan</strong><time>18 Dec, 11:05</time></header><p class="comment-text">New belt fitted. It still pulls to the left.</p></div></li>
+        <li class="comment" data-id="2"><span class="avatar" aria-hidden="true">PR<img src="pictures/portrait.svg" alt="" onerror="this.remove()"></span><div class="comment-body"><header><strong>Priya Raman</strong><time>21 Dec, 10:20</time></header><p class="comment-text">The cord is loose where it meets the handle. Can we repair it, or do we need a new one?</p>
+          <ol class="replies">
+            <li class="comment" data-id="3"><span class="avatar small" aria-hidden="true">FH</span><div class="comment-body"><header><strong>Farid Hassan</strong><time>21 Dec, 14:02</time></header><p class="comment-text">I can repair the cord. The motor is the real problem. @Mei Tan, what do you think?</p></div></li>
+            <li class="comment" data-id="4" data-mine><span class="avatar small" aria-hidden="true">MT</span><div class="comment-body"><header><strong>Mei Tan</strong><time>21 Dec, 14:30</time></header><p class="comment-text">Then let us ask for a new one.</p></div></li>
+          </ol></div></li>
+        <li class="event ok"><p><strong>Mei Tan</strong> approved a new sander, RM 640.</p><time>22 Dec, 14:05</time></li>
+      </ol>
+    </section></section>
+    </div>
+  </div>
+</main>
+<footer class="page"><div class="footer-line"><small>© 2026 Tool library</small><nav aria-label="More"><a href="screen-home.html">Public site</a><a href="index.html">Living Ink</a></nav></div></footer>
+<script src="../assets/foundations/icons.js" defer></script>
+<script src="../assets/foundations/flow.js" defer></script>
+<script src="../assets/typing/fields.js" defer></script>
+<script src="../assets/messages/notices.js" defer></script>
+<script src="../assets/windows/dialogs.js" defer></script>
+<script src="../assets/finding/topbar.js" defer></script>
+<script src="../assets/finding/pageheader.js" defer></script>
+<script src="../assets/website/questions.js" defer></script>
+<script src="../assets/messages/tips.js" defer></script>
+<script src="../assets/foundations/links.js" defer></script>
+<script src="../assets/typing/inplace.js" defer></script>
+<script src="../assets/windows/viewer.js" defer></script>
+<script src="../assets/people/mentions.js" defer></script>
+<script src="../assets/people/thread.js" defer></script>
+<script src="screens.js" defer></script>
+</body>
+</html>

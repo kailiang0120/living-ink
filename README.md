@@ -7,7 +7,7 @@
 Living Ink is a design system for people and their coding agents. It has two halves:
 
 - **A skill**: the taste, visual rules, UX rules and wording an agent follows when it designs or reviews a screen.
-- **A library**: plain CSS and JavaScript with components, 219 animated icons and a font, ready to copy into any project.
+- **A library**: plain CSS and JavaScript with components, 324 animated icons and a font, ready to copy into any project.
 
 It has **no dependencies**: no framework, no icon set, no build step. Every part is our own, except the Google Sans font, which has an open licence.
 
@@ -185,9 +185,13 @@ living-ink/
 │   ├── windows.html        Dialogs, side panel and viewer, with windows.js
 │   ├── waiting.html        Loading, empty states and errors, with waiting.js
 │   ├── website.html        Hero, features, questions, call to action and footer
+│   ├── screen-desk.html    Full screen: a loans desk, where people work, with screens.js
+│   ├── screen-record.html  Full screen: one tool, its facts, photos and comments
+│   ├── screen-home.html    Full screen: the public website
 │   ├── sign-in.html        Sample sign-in page
 │   ├── not-found.html      Sample error page
 │   ├── no-access.html      Sample page for asking for access
+│   ├── screens.js          Makes the three full screens work
 │   ├── shell.js            The sidebar on every page, and the list of what is where
 │   ├── display.js          What every page does: following, finding, quick search
 │   ├── examples.css        Layout for the sample pages only

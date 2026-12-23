@@ -88,11 +88,15 @@
       ["footer", "layers", "Footer", ""],
     ] },
   ];
-  // The logo: a page of three lines. Two lie still; the third is alive, and lifts off the paper when people point at it
-  const flat = "M7 46H20C26 46 30 46 34 46C40 46 44 46 48.3 46C52 46 55 46 57 46C57 49 57 52 57 55C55 55 53 55 51.4 55C48 55 45 55 41.6 55C37 55 31.6 55 20 55H7Z", over = "M7 46H20C26 46 28.5 42.4 31.7 35.6C36.2 26.2 40.4 19.6 48.2 19.6C56.2 19.6 58.8 26 61.8 32.6C62.5 34.2 60.4 35 59.4 33.7C57.4 31 54.6 29.8 51.4 29.8C45.8 29.8 43.8 33.4 41.4 37.6C36.6 45.8 31.6 55 20 55H7Z", awake = "M7 46H20C26 46 28.7 43 32 36.6C36.6 27.6 40.6 21.3 48.3 21.3C56 21.3 58.3 27.6 61.2 34.8C61.8 36.4 59.8 37.2 58.8 35.8C56.9 33 54.4 31.5 51.4 31.5C46 31.5 44 34.6 41.6 38.5C36.8 46.2 31.6 55 20 55H7Z";
-  const logo = `<svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><path d="M7 8.5H57V17.5H7ZM7 26H29V35H7Z"/><path d="${awake}"><animate attributeName="d" begin="indefinite" dur="1.1s" calcMode="spline" values="${flat};${flat};${over};${awake}" keyTimes="0;0.18;0.72;1" keySplines="0 0 1 1;0.45 0 0.2 1;0.4 0 0.4 1"/></path></svg>`;
+  // The logo: a page of three lines, in an L for Living. The L's foot is alive, and lifts off the paper when people point at it.
+  // The other two make room: they end in its curve. Each is written lying, a little too far, and at rest
+  const low = ["M-7 10H2V45H10C16 45 20 45 24 45C30 45 34 45 38.3 45C42 45 45 45 47 45C47 48 47 51 47 54C45 54 43 54 41.4 54C38 54 35 54 31.6 54C27 54 21.6 54 10 54H-7Z", "M-7 10H2V45H10C16 45 18.7 41.8 22 35.2C26.3 24.7 30.2 16.2 38.2 16.2C46.3 16.2 48.4 22.8 51.8 30.6C52.5 32.2 50.4 33 49.4 31.7C47.3 29.6 44.6 27.2 41.4 27.2C35.8 27.2 34 32 31.6 36.5C26.8 44.5 21.6 54 10 54H-7Z", "M-7 10H2V45H10C16 45 18.7 41.8 22 35.2C26.5 25.3 30.4 17.2 38.2 17.2C46 17.2 47.9 24.4 51.2 32.8C51.8 34.4 49.8 35.2 48.8 33.8C46.9 31 44.4 28.2 41.4 28.2C36 28.2 34 32 31.6 36.5C26.8 44.5 21.6 54 10 54H-7Z"];
+  const top = ["M7 10H36C41 10 44 10 47 10C47 13 47 16 47 19C44 19 41 19 38.3 19C35 19 32 19 29 19C27.4 19 26 19 24 19H7Z", "M7 10H33.4C37.2 10 40.3 10.9 42.6 12.6C43.2 13.2 42.8 14 41.8 13.7C40.4 13.3 39.2 13.1 37.8 13.1C33.8 13.1 31.4 15.7 28.8 17.4C27 18.5 25.3 19 22.8 19H7Z", "M7 10H33.4C37.2 10 40.1 11.3 42.2 13.4C42.8 14.1 42.4 14.9 41.4 14.6C40.2 14.2 39.2 14 37.8 14C33.8 14 31.4 15.7 28.8 17.4C27 18.5 25.3 19 22.8 19H7Z"];
+  const mid = ["M7 27.5H19C19 30.5 19 33.5 19 36.5H7Z", "M7 27.5H21.6C19.2 29.8 17.8 32.8 15.9 36.5H7Z", "M7 27.5H22.2C19.8 29.7 18.2 32.8 16.3 36.5H7Z"];
+  const line = ([flat, over, awake]) => `<path d="${awake}"><animate attributeName="d" begin="indefinite" dur="1.1s" calcMode="spline" values="${flat};${flat};${over};${awake}" keyTimes="0;0.18;0.72;1" keySplines="0 0 1 1;0.4 0 0.2 1;0.4 0 0.2 1"/></path>`;
+  const logo = `<svg class="logo" viewBox="-8.75 1 62 62" aria-hidden="true">${line(top)}${line(mid)}${line(low)}</svg>`;
   const wakes = new WeakMap();
-  const wake = (mark) => { if (matchMedia("(prefers-reduced-motion: reduce)").matches || performance.now() - (wakes.get(mark) ?? -2000) < 1200) return; wakes.set(mark, performance.now()); mark.querySelector("animate").beginElement(); };
+  const wake = (mark) => { if (matchMedia("(prefers-reduced-motion: reduce)").matches || performance.now() - (wakes.get(mark) ?? -Infinity) < 1200) return; wakes.set(mark, performance.now()); for (const one of mark.querySelectorAll("animate")) one.beginElement(); };
   const icon = (name) => `<svg class="glyph" aria-hidden="true"><use href="#icon-${name}"/></svg>`;
   const here = location.pathname.split("/").pop().replace(/\.html$/, "") || "index"; // some hosts leave out .html
   const address = (page, id) => (page === here ? `#${id}` : `${page}.html#${id}`);

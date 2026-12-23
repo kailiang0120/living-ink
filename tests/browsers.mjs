@@ -9,7 +9,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const [name, ...words] = process.argv.slice(2), only = words.join(" ").toLowerCase(), port = 4900 + ["chromium", "firefox", "webkit"].indexOf(name);
+const [name, ...words] = process.argv.slice(2), only = words.join(" ").toLowerCase(), port = (Number(process.env.PORT_FROM) || 4900) + ["chromium", "firefox", "webkit"].indexOf(name);
 if (port < 4900 || !process.env.PLAYWRIGHT) { console.error("Say which browser: chromium, firefox or webkit. And set PLAYWRIGHT to the folder it is installed in."); process.exit(2); }
 const playwright = createRequire(import.meta.url)(resolve(process.env.PLAYWRIGHT));
 const address = `http://localhost:${port}/examples`;
@@ -276,6 +276,17 @@ test("AI chat: files and speaking", async (page) => {
   await page.getByRole("button", { name: "Send", exact: true }).click();
   same(await page.evaluate(() => window.asked), ["what does it cost", ["prices.pdf"]]);
 }, { page: "people" });
+test("loans desk: a return, undone, then a longer loan", async (page) => {
+  const says = (words) => until(page, words, (some) => document.querySelector("#summary").textContent.includes(some), words);
+  await page.locator('.open-row[data-key="418"]').click();
+  await page.locator("[data-return]").click();
+  await says("7 tools are out. None is late");
+  await page.getByRole("button", { name: "Undo" }).click();
+  await says("The belt sander is 7 days late");
+  await page.locator('.open-row[data-key="418"]').click();
+  await page.locator("[data-extend]").click();
+  await until(page, "the filter counts again", () => document.querySelector('[data-value="Overdue"] .count').textContent.trim() === "0");
+}, { page: "screen-desk" });
 test("comments: naming someone", async (page) => {
   await see(page, "#comments .thread-pen");
   await page.locator("#comments .thread-pen textarea").click();
@@ -464,8 +475,9 @@ test("asking for access", async (page) => {
   await page.locator("[data-ask] .button").first().click();
   await page.locator("[data-asked]").waitFor({ timeout: 5000 });
 }, { page: "no-access" });
+const screens = ["screen-desk", "screen-record", "screen-home"];
 const groups = ["foundations", "buttons", "typing", "choosing", "finding", "tables", "planning", "people", "messages", "windows", "waiting", "website"];
-for (const file of ["index", ...groups, "sign-in", "not-found", "no-access"]) for (const scheme of ["light", "dark"]) {
+for (const file of ["index", ...groups, ...screens, "sign-in", "not-found", "no-access"]) for (const scheme of ["light", "dark"]) {
   test(`${file} fits a phone, ${scheme}`, async (page) => {
     // Every section comes into view once, so everything that wakes up on scrolling does
     for (const part of await page.locator("section.sample").all()) { await part.evaluate((one) => one.scrollIntoView({ behavior: "instant" })); await page.waitForTimeout(30); }
@@ -475,7 +487,7 @@ for (const file of ["index", ...groups, "sign-in", "not-found", "no-access"]) fo
   }, { ...phone, page: file, scheme });
 }
 
-for (const file of ["index", ...groups, "sign-in", "no-access"]) test(`${file}: tapping a field does not zoom`, async (page) => {
+for (const file of ["index", ...groups, ...screens, "sign-in", "no-access"]) test(`${file}: tapping a field does not zoom`, async (page) => {
   if (!await page.evaluate(() => matchMedia("(pointer: coarse)").matches)) throw new Error("this browser is not acting as a touch screen");
   const small = await page.evaluate(() => [...document.querySelectorAll("input, textarea, select")].filter((one) => !/checkbox|radio|range|hidden|file/.test(one.type) && parseFloat(getComputedStyle(one).fontSize) < 16).map((one) => one.id || one.className || one.type));
   same(small, [], "below 16px");
@@ -516,6 +528,7 @@ await Promise.all(Array.from({ length: 2 }, async () => {
 }));
 console.log(`\n${name} ${browser.version()}: ${chosen.length - wrong.length} of ${chosen.length} passed in ${Math.round((Date.now() - began) / 1000)} seconds.`);
 if (shaky.length) console.log(`Passed only the second time:\n  ${shaky.join("\n  ")}`);
+if (process.env.GITHUB_ACTIONS) for (const one of wrong) console.log(`::error title=${name}::${one}`); // shown on the page of the run, without opening the log
 if (wrong.length) console.error(`Failed:\n  ${wrong.join("\n  ")}`);
 await browser.close();
 server.removeAllListeners("exit");

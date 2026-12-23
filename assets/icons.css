@@ -300,7 +300,11 @@
 .play[data-icon="leaf"] path { --turn: 10deg; transform-origin: 3.5px 17px; }
 .play[data-icon="unlock"] .i-shackle { --turn: -14deg; transform-origin: 6.5px 8.5px; }
 .play[data-icon="education"] .i-tassel { transform-origin: 17.5px 7.75px; animation: icon-ring var(--t); }
-.play[data-icon="alarm"] path, .play[data-icon="bug"] :is(.i-left, .i-right) { animation: icon-shake var(--t); }
+.play[data-icon="alarm"] path { animation: icon-shake var(--t); }
+/* The legs stay fixed to the body, and only their feet move */
+@keyframes icon-crawl { 20%, 60% { transform: skewY(18deg); } 40%, 80% { transform: skewY(-18deg); } }
+.play[data-icon="bug"] :is(.i-left, .i-right) { transform-origin: 6px 11.75px; animation: icon-crawl var(--t); }
+.play[data-icon="bug"] .i-right { transform-origin: 14px 11.75px; }
 
 /* The compass finds north; the gauge climbs from empty */
 .play[data-icon="compass"] .i-needle { animation: icon-seek var(--t); }
@@ -363,3 +367,104 @@
 .play:is([data-icon="list-numbers"], [data-icon="bank"], [data-icon="temperature"], [data-icon="rain"], [data-icon="snow"], [data-icon="password"], [data-icon="battery"]) .i-three { animation-delay: 160ms; }
 .play[data-icon="list-numbers"] .i-four { animation-delay: 240ms; }
 .play:is([data-icon="volume"], [data-icon="wifi"]) .i-far, .play:is([data-icon="calculator"], [data-icon="qr-code"]) .i-high, .play[data-icon="language"] .i-two { animation-delay: 150ms; }
+
+/* --- The set for particular fields, by motion --- */
+
+/* Drawn by the pen: outlines without a motion of their own, and the parts that get signed, ticked, wired or measured */
+.play:is([data-icon="hash"], [data-icon="tooth"]) .i-all, .play:is([data-icon="user-check"], [data-icon="file-check"]) .i-sign,
+.play:is([data-icon="eraser"], [data-icon="columns"], [data-icon="spreadsheet"], [data-icon="contract"], [data-icon="stamp"], [data-icon="presentation"], [data-icon="strikethrough"], [data-icon="flask"], [data-icon="crown"]) .i-line,
+.play:is([data-icon="checklist"], [data-icon="newspaper"], [data-icon="barcode"], [data-icon="shuffle"], [data-icon="captions"], [data-icon="align-justify"], [data-icon="fingerprint"], [data-icon="ruler"]) :is(.i-one, .i-two, .i-three, .i-four, .i-five),
+.play[data-icon="verified"] .i-check, .play[data-icon="wifi-off"] .i-slash, .play:is([data-icon="neutral"], [data-icon="sad"]) .i-mouth,
+.play[data-icon="headset"] .i-mic, .play[data-icon="workflow"] .i-wire, .play[data-icon="network"] .i-wires, .play[data-icon="merge"] .i-limb,
+.play[data-icon="gavel"] .i-base, .play[data-icon="stethoscope"] .i-tube, .play[data-icon="fuel"] .i-hose { animation: icon-draw var(--t); }
+.play:is([data-icon="checklist"], [data-icon="newspaper"], [data-icon="barcode"], [data-icon="captions"], [data-icon="align-justify"], [data-icon="fingerprint"], [data-icon="ruler"]) :is(.i-two, .i-three, .i-four, .i-five) { animation-name: icon-draw-late; }
+
+/* Move out and back */
+.play:is([data-icon="swap"], [data-icon="move"], [data-icon="rewind"], [data-icon="fast-forward"], [data-icon="reply-all"], [data-icon="braces"]) path,
+.play:is([data-icon="pointer"], [data-icon="forward"], [data-icon="bus"], [data-icon="bicycle"], [data-icon="plug"]) .i-all,
+.play:is([data-icon="unfold"], [data-icon="fold"], [data-icon="lift"]) :is(.i-up, .i-down), .play[data-icon="unlink"] :is(.i-one, .i-two),
+.play:is([data-icon="paste"], [data-icon="first"], [data-icon="last"], [data-icon="indent"], [data-icon="outdent"]) .i-arrow,
+.play:is([data-icon="superscript"], [data-icon="subscript"]) .i-two, .play[data-icon="contacts"] .i-head, .play[data-icon="headset"] :is(.i-left, .i-right),
+.play[data-icon="crown"] .i-crown, .play[data-icon="luggage"] .i-handle, .play[data-icon="savings"] path,
+.play[data-icon="file-search"] .i-glass, .play[data-icon="syringe"] .i-plunger, .play[data-icon="microscope"] .i-tube, .play[data-icon="room-service"] .i-dome,
+.play[data-icon="forklift"] .i-fork, .play[data-icon="sofa"] .i-back, .play[data-icon="tractor"] path { animation: icon-nudge var(--t); }
+.play:is([data-icon="swap"], [data-icon="unlink"]) .i-one { --x: 1.25px; }
+.play:is([data-icon="swap"], [data-icon="unlink"]) .i-two { --x: -1.25px; }
+.play[data-icon="unlink"] .i-one, .play:is([data-icon="move"], [data-icon="unfold"], [data-icon="lift"]) .i-up, .play[data-icon="fold"] .i-down { --y: -1.25px; }
+.play[data-icon="unlink"] .i-two, .play:is([data-icon="move"], [data-icon="unfold"], [data-icon="lift"]) .i-down, .play[data-icon="fold"] .i-up { --y: 1.25px; }
+.play:is([data-icon="move"], [data-icon="braces"]) .i-left, .play[data-icon="headset"] .i-right { --x: -1.25px; }
+.play:is([data-icon="move"], [data-icon="braces"]) .i-right, .play[data-icon="headset"] .i-left { --x: 1.25px; }
+.play:is([data-icon="rewind"], [data-icon="reply-all"], [data-icon="first"], [data-icon="outdent"]) { --x: -1.75px; }
+.play:is([data-icon="fast-forward"], [data-icon="forward"], [data-icon="last"], [data-icon="indent"], [data-icon="bus"], [data-icon="bicycle"], [data-icon="tractor"]) { --x: 1.75px; }
+.play[data-icon="pointer"] { --x: -1.75px; --y: -1.75px; }
+.play:is([data-icon="plug"], [data-icon="superscript"], [data-icon="crown"], [data-icon="luggage"], [data-icon="savings"], [data-icon="room-service"]) { --y: -1.5px; }
+.play:is([data-icon="paste"], [data-icon="subscript"], [data-icon="contacts"], [data-icon="microscope"], [data-icon="sofa"]) { --y: 1.25px; }
+.play[data-icon="forklift"] { --y: -5px; }
+.play[data-icon="file-search"] { --x: -2px; --y: -1.5px; }
+.play[data-icon="syringe"] { --x: -1.75px; --y: 1.75px; }
+
+/* Turn, swing and rock, each about its own hinge or middle */
+.play:is([data-icon="gear"], [data-icon="fan"]) path, .play[data-icon="wind-turbine"] .i-blades { --turn: 360deg; animation: icon-turn var(--t); }
+.play[data-icon="wind-turbine"] .i-blades { transform-origin: 10px 8px; }
+.play[data-icon="exchange"] path { --turn: 180deg; animation: icon-turn var(--t); }
+.play[data-icon="recycle"] .i-all { --turn: 120deg; transform-origin: 10.35px 11px; animation: icon-turn var(--t); }
+.play[data-icon="calendar-add"] .i-sign, .play[data-icon="safe"] .i-dial { --turn: 90deg; animation: icon-turn var(--t); }
+.play[data-icon="calendar-add"] .i-sign { transform-origin: 10px 11.5px; }
+.play[data-icon="safe"] .i-dial { transform-origin: 10px 9.25px; }
+.play:is([data-icon="brush"], [data-icon="hard-hat"]) .i-all, .play[data-icon="gavel"] .i-mallet, .play[data-icon="cctv"] .i-camera,
+.play[data-icon="scales"] .i-beam, .play[data-icon="ship"] .i-boat, .play[data-icon="tree"] .i-top { animation: icon-swing var(--t); }
+.play[data-icon="brush"] .i-all { --turn: 14deg; transform-origin: 16.5px 3.5px; }
+.play[data-icon="hard-hat"] .i-all { --turn: -12deg; transform-origin: 3px 15.75px; }
+.play[data-icon="gavel"] .i-mallet { --turn: 14deg; transform-origin: 16.75px 16.25px; }
+.play[data-icon="cctv"] .i-camera { --turn: 12deg; transform-origin: 7px 6.5px; }
+.play[data-icon="scales"] .i-beam { --turn: 9deg; transform-origin: 10px 5.5px; }
+.play[data-icon="ship"] .i-boat { --turn: -6deg; transform-origin: 10px 14.5px; }
+.play[data-icon="tree"] .i-top { --turn: 6deg; transform-origin: 10px 17.25px; }
+.play[data-icon="navigate"] .i-all { animation: icon-seek var(--t); }
+.play[data-icon="ticket"] path, .play[data-icon="wheat"] .i-all { animation: icon-ring var(--t); }
+.play[data-icon="wheat"] .i-all { transform-origin: 10px 17.25px; }
+.play[data-icon="eraser"] .i-block, .play[data-icon="train"] path:not(.i-track), .play[data-icon="flask"] .i-glass { animation: icon-shake var(--t); }
+
+/* Grow, shrink and beat; leaves open from the stem, an umbrella folds, a strand of DNA turns */
+.play[data-icon="money"] .i-coin, .play[data-icon="hospital"] .i-cross { animation: icon-beat var(--t); }
+.play[data-icon="hospital"] .i-cross { transform-origin: 10px 8.25px; }
+.play[data-icon="locate"] :is(.i-ring, .i-ticks) { --scale: 0.82; animation: icon-scale var(--t); }
+.play[data-icon="plant"] .i-leaves { transform-origin: 10px 12px; animation: icon-grow var(--t); }
+/* The paper goes into the box: what is below the slot is cut off, by as much as the paper has moved */
+@keyframes icon-cast { from, to { clip-path: inset(-2px -2px 0 -2px) fill-box; } 45%, 55% { transform: translateY(5.5px); clip-path: inset(-2px -2px 5.5px -2px) fill-box; } }
+.play[data-icon="vote"] .i-paper { animation: icon-cast var(--t); }
+@keyframes icon-grow { from { transform: scale(0.2); } 65% { transform: scale(1.06); } }
+.play[data-icon="umbrella"] .i-canopy { animation: icon-fold var(--t); }
+.play[data-icon="dna"] path { animation: icon-mirror var(--t); }
+.play[data-icon="warehouse"] .i-door { transform-origin: 10px 10.5px; animation: icon-unroll var(--t); }
+.play[data-icon="crane"] .i-hook { transform-origin: 14px 6px; animation: icon-unroll var(--t); }
+
+/* Lifted, then pressed down */
+.play[data-icon="stamp"] .i-stamp, .play[data-icon="certificate"] .i-seal, .play[data-icon="weight"] .i-all, .play[data-icon="stock"] .i-top, .play[data-icon="paw"] path { animation: icon-press var(--t); }
+
+/* Eyes shut for a moment */
+.play:is([data-icon="neutral"], [data-icon="sad"]) .i-eyes { transform-origin: 10px 8px; animation: icon-blink var(--t); }
+
+/* The rocket leaves and comes back in from below; the tap drips */
+.play[data-icon="rocket"] path { animation: icon-lift-off var(--t); }
+@keyframes icon-lift-off {
+  45% { transform: translateY(-6px); opacity: 0; }
+  46% { transform: translateY(6px); opacity: 0; }
+}
+.play[data-icon="tap"] .i-drop { animation: icon-fall var(--t); }
+
+/* The sun comes up over the panel */
+.play[data-icon="solar"] .i-sun { animation: icon-rise var(--t); }
+
+/* Lights, signals and keys go out and come back on */
+.play:is([data-icon="palette"], [data-icon="chart-scatter"]) :is(.i-one, .i-two, .i-three, .i-four, .i-five), .play[data-icon="broadcast"] :is(.i-near, .i-far),
+.play[data-icon="siren"] .i-rays, .play:is([data-icon="keyboard"], [data-icon="factory"]) :is(.i-low, .i-high), .play[data-icon="till"] .i-keys,
+.play[data-icon="chip"] :is(.i-across, .i-along) { animation: icon-light var(--icon-time) linear both; }
+
+/* Parts that wait their turn */
+.play:is([data-icon="checklist"], [data-icon="newspaper"], [data-icon="barcode"], [data-icon="captions"], [data-icon="align-justify"], [data-icon="fingerprint"], [data-icon="ruler"], [data-icon="palette"], [data-icon="chart-scatter"]) .i-two, .play:is([data-icon="fast-forward"], [data-icon="reply-all"], [data-icon="rewind"]) .i-one { animation-delay: 60ms; }
+.play:is([data-icon="checklist"], [data-icon="newspaper"], [data-icon="barcode"], [data-icon="align-justify"], [data-icon="fingerprint"], [data-icon="ruler"], [data-icon="palette"], [data-icon="chart-scatter"]) .i-three { animation-delay: 120ms; }
+.play:is([data-icon="barcode"], [data-icon="align-justify"], [data-icon="ruler"], [data-icon="chart-scatter"]) .i-four { animation-delay: 180ms; }
+.play:is([data-icon="barcode"], [data-icon="chart-scatter"]) .i-five { animation-delay: 240ms; }
+.play[data-icon="broadcast"] .i-far, .play[data-icon="keyboard"] .i-high, .play[data-icon="chip"] .i-along { animation-delay: 150ms; }
+.play:is([data-icon="stamp"], [data-icon="gavel"]) :is(.i-line, .i-base) { animation-name: icon-draw-late; animation-delay: 240ms; }

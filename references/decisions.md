@@ -8,7 +8,9 @@ Corrections that apply everywhere, newest first. This is how the system learns t
 
 | Date | Decision | Reason |
 |---|---|---|
-| 2026-12-23 | The logo is "the line that wakes": a page of three lines, where the third lifts off the paper | Chosen by the owner from four. It is the main idea of the system in one drawing. It belongs to Living Ink, so `copy` leaves it out |
+| 2026-12-23 | 105 more icons: what most systems still lacked, then the objects of particular fields such as law, health, building, farming and energy. Left out are logos, second drawings of one meaning, and anything people would have to guess | Asked for by the owner. A field without its own objects ends up with a box or a star that says nothing |
+| 2026-12-23 | Three whole screens show the parts at work: a loans desk, one tool and the public site. Agents start from the nearest one | Parts that are right alone can still fit badly together. Building these found five such gaps |
+| 2026-12-23 | The logo is "the line that wakes": a page of three lines in an L for Living, where the L's foot lifts off the paper and the other two follow its curve. The right side is one smooth outline with one tip | Chosen by the owner from four. It is the main idea of the system in one drawing. It belongs to Living Ink, so `copy` leaves it out |
 | 2026-12-23 | The AI in a chat is a solid drop of ink with one pen line; its edge stirs while it works. The button to ask is our send icon | Asked for by the owner. People are pale circles, so the machine is never mistaken for one |
 | 2026-12-23 | In a chat, speech is written into the box and waits to be sent. The button is not there when the browser cannot listen | People can correct what was heard, and no button does nothing |
 | 2026-12-23 | The display has one page for each group, and the scripts sit in folders with the same names | One page with 60 parts was hard to look through. Old addresses still arrive |

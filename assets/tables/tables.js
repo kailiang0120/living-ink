@@ -501,6 +501,13 @@
       filter(table, false);
       if (rows.length) table.dispatchEvent(new CustomEvent("rowsadd", { bubbles: true, detail: { rows, hidden: rows.filter((row) => row.hidden) } }));
     }).observe(table.tBodies[0], { childList: true });
+    // A cell that changes, such as a status, may move its row to another filter. Not while someone is typing in the table
+    let soon = 0;
+    new MutationObserver((changes) => {
+      if (!changes.some(({ target }) => (target.closest ? target : target.parentElement)?.closest("td, th"))) return;
+      clearTimeout(soon);
+      soon = setTimeout(function again() { if (table.tBodies[0].querySelector("input:not([data-row-select]):focus, textarea:focus")) soon = setTimeout(again, 400); else filter(table); }, 60);
+    }).observe(table.tBodies[0], { childList: true, characterData: true, subtree: true });
   }
   new MutationObserver((changes) => {
     for (const { addedNodes } of changes) for (const node of addedNodes) if (node.nodeType === 1 && !node.matches("tr")) prepare(node.parentElement ?? node);

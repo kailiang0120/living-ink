@@ -72,7 +72,7 @@
     });
     // Opened by the browser itself, such as when a search on the page finds words inside
     item.addEventListener("toggle", () => { if (item.open && open === 0 && !item.style.height) { open = 1; draw(); } });
-    new ResizeObserver(() => { if (!item.style.height) draw(); }).observe(item);
+    new ResizeObserver(() => { if (!item.style.height) requestAnimationFrame(draw); }).observe(item);
     draw();
   }
   document.querySelectorAll(".questions details").forEach(set);

@@ -68,7 +68,7 @@
     const svg = svgOf("stat-edge", '<path class="shape"/><path class="ink"/><circle r="4"/>');
     const [shape, ink, dot] = svg.children;
     stat.prepend(svg);
-    const title = stat.querySelector("h3, h4"), figure = stat.querySelector(".figure"), change = stat.querySelector(".change");
+    const title = stat.querySelector("h2, h3, h4"), figure = stat.querySelector(".figure"), change = stat.querySelector(".change");
     let points = [];
     let width = 0;
     let at = -1; // the moment being read, or -1
@@ -168,7 +168,7 @@
   }
   for (const group of document.querySelectorAll(".stats")) {
     let width = 0;
-    new ResizeObserver(() => { if (group.clientWidth !== width) { width = group.clientWidth; fit(group); } }).observe(group);
+    new ResizeObserver(() => { if (group.clientWidth !== width) { width = group.clientWidth; requestAnimationFrame(() => fit(group)); } }).observe(group);
     document.fonts?.ready.then(() => fit(group));
   }
 

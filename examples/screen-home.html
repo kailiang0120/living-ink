@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Borrow a tool: Tool library sample</title>
+  <link rel="icon" href="pictures/logo-tab.png" type="image/png" sizes="32x32">
+  <link rel="icon" href="pictures/logo-tab.svg" type="image/svg+xml" sizes="any">
+  <link rel="apple-touch-icon" href="pictures/logo-touch.png">
+  <link rel="stylesheet" href="../assets/tokens.css">
+  <link rel="stylesheet" href="../assets/ink-copying-pencil.css">
+  <link rel="stylesheet" href="../assets/ink-verdigris.css">
+  <link rel="stylesheet" href="../assets/ink-black.css">
+  <link rel="stylesheet" href="../assets/components.css">
+  <link rel="stylesheet" href="../assets/icons.css">
+  <script src="../assets/foundations/theme.js"></script>
+</head>
+<body>
+<!-- For: someone nearby who needs a tool this weekend. Job: find out whether we have it, then get a card. The hero's ink is the one big moment. -->
+<header class="topbar"><div class="inner">
+  <a class="name" href="screen-home.html">Tool library</a>
+  <nav aria-label="Main"><a href="#how">How it works</a><a href="#before">Questions</a><a href="screen-desk.html">For the desk</a></nav>
+  <div class="tools"><button type="button" data-theme-toggle></button><a class="button" href="sign-in.html">Sign in</a></div>
+</div></header>
+<main class="page public">
+    <div class="hero split">
+      <div class="hero-text">
+        <h1>What are you <mark>fixing</mark> today?</h1>
+        <p class="lead">Tell us the job, and we will find the tool and the nearest branch that has it.</p>
+        <form class="hero-side panel" id="find"><h2>Find a tool</h2><div class="field"><label for="hero-job">The job</label><input class="input" id="hero-job" autocomplete="off" aria-describedby="hero-job-hint"><span class="hint" id="hero-job-hint">Such as: hang a shelf</span></div><p class="found" role="status" hidden></p><div class="actions"><button class="button" type="submit">Search</button></div></form>
+      </div>
+    </div>
+    <div class="stats plain">
+      <div class="stat"><h2>Tools</h2><p class="figure">130</p><p class="change"><span>93 on the shelf today</span></p></div>
+      <div class="stat"><h2>Borrowers</h2><p class="figure">148</p><p class="change"><span>11 joined this month</span></p></div>
+      <div class="stat"><h2>Branches</h2><p class="figure">3</p><p class="change"><span>Ampang, Bangsar and Cheras</span></p></div>
+    </div>
+    <section id="how" aria-label="How it works"><div class="features">
+      <ol>
+        <li data-picture="find"><h3>Find it in seconds</h3><p>Search 130 tools by name or by the job you are doing.</p></li>
+        <li data-picture="time"><h3>Keep it for 14 days</h3><p>Long enough for a weekend that did not go to plan.</p></li>
+        <li data-picture="place"><h3>Bring it back to any branch</h3><p>Ampang, Bangsar or Cheras. We move it home for you.</p></li>
+        <li data-picture="idea"><h3>Learn before you start</h3><p>Ten minutes with someone who has used it, free with every loan.</p></li>
+      </ol>
+    </div></section>
+    <section id="before"><div class="qa">
+      <header><h2 class="page-title" style="font-size: var(--text-xl)">Before you borrow</h2><p class="quiet">The five things people ask at the desk.</p><a class="button secondary" href="people.html#chat"><svg aria-hidden="true"><use href="#icon-chat"/></svg>Ask something else</a></header>
+      <div class="questions">
+        <details><summary>How long can I keep a tool?</summary><div><p>Up to <mark class="mark">14 days</mark>. You can extend a loan once, for 7 more days, if nobody else is waiting for it.</p></div></details>
+        <details><summary>What happens if I bring it back late?</summary><div><p>You pay <mark class="mark">RM 2.00 for each day</mark>, up to the price of the tool. We send a message the day before it is due, so it should not come as a surprise.</p></div></details>
+        <details><summary>Do I need to know how to use it?</summary><div><p>For most tools, no. For saws and grinders, <mark class="mark">a 10-minute lesson comes first</mark>. Ask at the desk when you collect it.</p><p>We lend gloves and goggles with every power tool, and they are free.</p></div></details>
+        <details><summary>Something broke while I was using it. Now what?</summary><div><p>Stop, switch it off and <mark class="mark">tell us when you return it</mark>. Normal wear costs you nothing.</p></div></details>
+        <details><summary>Can someone else collect it for me?</summary><div><p>Yes, if they bring <mark class="mark">your card and their own ID</mark>.</p></div></details>
+      </div>
+    </div></section>
+    <section id="card"><div class="action">
+      <div class="action-text"><h2>Your next job starts with a card.</h2><p>It takes two minutes and costs nothing. Bring your ID when you collect your first tool.</p></div>
+      <a class="button" href="sign-in.html" data-flood>Get a card</a>
+    </div></section>
+</main>
+<footer class="footer">
+      <div class="footer-name"><span>Tool library</span></div>
+      <div class="footer-body">
+        <div class="footer-groups">
+          <div><h2>Borrow it. Fix it. Bring it back.</h2><address>12 Jalan Ampang, Kuala Lumpur<br>Open Tuesday to Sunday, 9 am to 6 pm</address></div>
+          <div><h2>Borrow</h2><ul><li><a href="screen-desk.html">All tools</a></li><li><a href="#how">How it works</a></li><li><a href="#before">Late fees</a></li></ul></div>
+          <div><h2>Take part</h2><ul><li><a href="#card">Give a tool</a></li><li><a href="#card">Volunteer</a></li><li><a href="#how">Workshops</a></li></ul></div>
+          <div><h2>Help</h2><ul><li><a href="#before">Questions</a></li><li><a href="people.html#chat">Contact us</a></li><li><a href="typing.html#steps">Report a fault</a></li></ul></div>
+        </div>
+        <div class="footer-end"><small>© 2026 Tool library</small><button class="button secondary icon" type="button" data-to-top aria-label="Back to the top"><svg aria-hidden="true"><use href="#icon-arrow-up"/></svg></button></div>
+      </div>
+    </footer>
+<script src="../assets/foundations/icons.js" defer></script>
+<script src="../assets/foundations/flow.js" defer></script>
+<script src="../assets/typing/fields.js" defer></script>
+<script src="../assets/windows/dialogs.js" defer></script>
+<script src="../assets/finding/topbar.js" defer></script>
+<script src="../assets/foundations/ink.js" defer></script>
+<script src="../assets/tables/stats.js" defer></script>
+<script src="../assets/website/questions.js" defer></script>
+<script src="../assets/website/footer.js" defer></script>
+<script src="../assets/website/hero.js" defer></script>
+<script src="../assets/website/features.js" defer></script>
+<script src="../assets/website/action.js" defer></script>
+<script src="../assets/messages/tips.js" defer></script>
+<script src="../assets/foundations/links.js" defer></script>
+<script src="screens.js" defer></script>
+</body>
+</html>

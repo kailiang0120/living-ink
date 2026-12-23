@@ -538,6 +538,7 @@ fieldset.field:has(.choices) { max-width: none; }
 /* position keeps .visually-hidden text inside from widening the page */
 .table-wrap { position: relative; isolation: isolate; overflow: auto hidden; border: 1px solid var(--line); border-radius: var(--radius); }
 .table { width: 100%; border-collapse: collapse; }
+.table time { white-space: nowrap; }
 .table th, .table td { padding: var(--space-3) var(--space-4); text-align: left; vertical-align: middle; }
 .table thead th { background: var(--sunken); color: var(--ink-2); font-size: var(--text-s); font-weight: var(--weight-strong); white-space: nowrap; }
 .table tbody tr { border-top: 1px solid var(--line); }
@@ -851,7 +852,7 @@ html:has(> body > .topbar) { scroll-padding-top: 4rem; }
 /* Statistics (stats.js). Every tile shares its lines with its row: name, number, change */
 .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: var(--space-5); }
 .stats > .stat { position: relative; display: grid; grid-row: span 3; grid-template: subgrid / minmax(0, 1fr); row-gap: var(--space-2); align-content: start; min-width: 0; }
-.stat > :is(h3, h4) { color: var(--ink-2); font-size: var(--text-control); font-weight: var(--weight-medium); line-height: 1.4; }
+.stat > :is(h2, h3, h4) { color: var(--ink-2); font-size: var(--text-control); font-weight: var(--weight-medium); line-height: 1.4; }
 /* stats.js sets --fit when a number is too wide, for the whole row, so they stay one size */
 .stat .figure { font-size: calc(2rem * var(--fit, 1)); }
 .stats.plain .figure { font-size: calc(var(--text-2xl) * var(--fit, 1)); }
@@ -1136,6 +1137,26 @@ html:has(> body > .topbar) { scroll-padding-top: 4rem; }
 }
 
 /* Side panel (beside.js): one record beside its list */
+/* A page with its details beside it. The details come first in the markup, so a phone shows them first */
+.with-aside { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6); }
+.with-aside > * { min-width: 0; }
+.with-aside > .stack { gap: var(--space-7); }
+.with-aside h2 { margin-bottom: var(--space-4); font-size: var(--text-l); }
+@media (min-width: 64.01rem) {
+  .with-aside { grid-template-columns: minmax(0, 1fr) 19rem; gap: var(--space-7); align-items: start; }
+  .with-aside > aside { grid-area: 1 / 2; padding-left: var(--space-6); border-left: 1px solid var(--line); }
+  .with-aside > :not(aside) { grid-area: 1 / 1; }
+}
+/* Names and values, which may be edited in place */
+.edit-facts { display: grid; gap: var(--space-3); margin: 0; }
+.edit-facts > div { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: var(--space-4); }
+.edit-facts dt { color: var(--ink-2); }
+.edit-facts dd { margin: 0; padding-right: 1.5rem; } /* room for the pencil */
+/* A public page: its sections stand far apart */
+.public { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--section); }
+.public > .hero { margin-inline: calc(-1 * var(--space-4)); padding-inline: var(--space-4); } /* the ink reaches past the words, and the words line up with the page */
+.public > section { min-width: 0; scroll-margin-top: var(--space-7); }
+
 .beside { position: relative; isolation: isolate; overflow: clip; display: grid; grid-template-columns: minmax(0, 1fr) 0rem; border: 1px solid var(--line); border-radius: var(--radius); transition: grid-template-columns 300ms cubic-bezier(0.3, 0.8, 0.2, 1); }
 .beside[data-beside] { grid-template-columns: minmax(0, 1fr) 21rem; }
 .beside-list { min-width: 0; }
@@ -1943,6 +1964,7 @@ a.chat-cite:is(:hover, :focus-visible) { background: var(--accent); color: var(-
 /* Page header: where this is, its title, the facts, and the main button on the title's line */
 .page-header { --title-line: calc(var(--text-2xl) * var(--leading-tight)); display: grid; gap: var(--space-3); min-width: 0; }
 .page-title { font-size: var(--text-2xl); font-weight: var(--weight-strong); line-height: var(--leading-tight); letter-spacing: -0.02em; text-wrap: balance; }
+.page > .page-header + * { margin-top: var(--space-6); }
 .page-header .top { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3) var(--space-5); }
 .page-header .name { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-4); min-width: 0; }
 .page-header .actions { flex: none; margin: calc((var(--title-line) - var(--control)) / 2) 0 0; padding: 0; }

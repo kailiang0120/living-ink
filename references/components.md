@@ -90,7 +90,7 @@ Styles are in [`assets/components.css`](../assets/components.css). Working marku
 | Page header | `.page-header` > `.trail`, `.top` (`.name` and `.actions`), `.lead` or `.facts`; `data-follow` + `pageheader.js` | The top of every page. `data-follow` on pages longer than two screens | Inside a dialog or panel |
 | Notifications | bell button + `.menu.news[popover][role="dialog"]`; `data-new` on unread ones | Things that happened while the person was away | The result of what they just did: pop-up notice |
 
-Layout helpers: `.page`, `.stack`, `.row`, `.row.labelled`, `.spread`, `.grid`, `.bento`, `.pair`, `.actions`. Text helpers: `.quiet`, `.num`, `.visually-hidden`. For paper: `.no-print`, `.only-print`.
+Layout helpers: `.page`, `.stack`, `.row`, `.row.labelled`, `.spread`, `.grid`, `.bento`, `.pair`, `.with-aside` (a main column with an `aside` of details, which comes first in the markup and on a phone), `.public` (a public page), `.actions`. For names with values that people edit: `dl.edit-facts`. Text helpers: `.quiet`, `.num`, `.visually-hidden`. For paper: `.no-print`, `.only-print`.
 
 ## Markup that is easy to get wrong
 
