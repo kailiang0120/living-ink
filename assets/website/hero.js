@@ -33,13 +33,14 @@
   function pour(hero) {
     const word = hero.querySelector("mark");
     if (!word) return;
-    const layer = document.createElement("div");
-    layer.className = "hero-ink";
-    layer.setAttribute("aria-hidden", "true");
+    const flip = document.createElement("div"), layer = document.createElement("div");
+    flip.className = "hero-ink";
+    flip.setAttribute("aria-hidden", "true");
     // The same drops twice: the first layer turns words over where the palette needs it, the second brings the colour
-    const tone = layer.cloneNode(), goo = document.createElement("div");
+    const tone = flip.cloneNode(), goo = document.createElement("div");
     tone.className = "hero-tone";
-    tone.append(goo);
+    // The limits keep the sharpened ink between black and white: an iPhone would go past both, and turn the whole hero grey
+    for (const [one, wet] of [[flip, layer], [tone, goo]]) one.append(wet, document.createElement("b"), document.createElement("b"));
     let drops = [];
     // The first drop is drawn as a line round it, so its edge can move
     const bodies = [layer, goo].map((one) => { const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"); svg.setAttribute("class", "hero-body"); svg.append(document.createElementNS("http://www.w3.org/2000/svg", "path")); one.append(svg); return svg.firstChild; });
@@ -113,7 +114,7 @@
       });
     }
     function draw() {
-      for (const one of [layer, tone]) one.style.setProperty("--soft", `${(high * (0.11 - 0.068 * soak)).toFixed(1)}px`); // how readily the ink runs together
+      for (const one of [flip, tone]) one.style.setProperty("--soft", `${(high * (0.11 - 0.068 * soak)).toFixed(1)}px`); // how readily the ink runs together
       for (const words of soaks) { words.style.display = soak < 0.02 ? "none" : ""; words.style.setProperty("--full", soak.toFixed(3)); }
       for (const { skins, now } of wet) for (const skin of skins) skin.style.setProperty("--soak", Math.max(0, now).toFixed(3));
       const { x, y, w, h, c } = drops[0];
@@ -304,7 +305,7 @@
       if (!held) idle = setTimeout(home, 5000); // around a button it stays for as long as the pointer does
       wake();
     }
-    hero.append(layer, tone);
+    hero.append(flip, tone);
     hero.dataset.ink = "";
     hero.addEventListener("pointermove", follow);
     hero.addEventListener("pointerdown", follow);

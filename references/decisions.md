@@ -8,6 +8,7 @@ Corrections that apply everywhere, newest first. This is how the system learns t
 
 | Date | Decision | Reason |
 |---|---|---|
+| 2026-12-23 | The hero's ink has two limiting layers, white with darken and black with lighten | Its strong contrast goes past black and white. Computers cut that off, an iPhone keeps it, and in the dark theme the whole hero turned grey |
 | 2026-12-23 | The footer's ink is light in the dark theme | Everywhere else the ink turns light on a dark page. A dark grey footer looked like a panel, not ink |
 | 2026-12-23 | The website sections show Living Ink itself. The full screens keep the made-up tool library | Those sections are the display's own footer and first words, so they should be true and their links should work |
 | 2026-12-23 | A timeline has four brushes: round, dry, pointed and slanted. The stroke is the same calm, solid one each time, and only the way it leaves the paper differs | Seven textures (dabs, waves, specks, loose dots) looked ugly side by side and drew the eye from the work |

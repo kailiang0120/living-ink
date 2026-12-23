@@ -64,7 +64,7 @@
     { page: "messages", title: "Messages", parts: [
       ["status", "status", "Status", "badge tag pill"],
       ["notice", "info", "Notice", "alert banner"],
-      ["pop-up", "bell", "Pop-up notice", "toast snackbar"],
+      ["pop-up", "bell", "Pop-up notice", "toast snackbar popup message"],
       ["mark", "mark", "Mark", "highlight"],
       ["tooltip", "chat", "Tooltip", "hint help info"],
       ["guide", "compass", "First-time guide", "onboarding tour"],

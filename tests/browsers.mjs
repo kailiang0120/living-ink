@@ -199,6 +199,40 @@ test("quick search", async (page) => {
   await page.keyboard.type("tool");
   await page.locator(".quick [role=option]:visible").first().waitFor({ timeout: 4000 });
 });
+test("AI chat: a pressed thumb is filled with ink", async (page) => {
+  const thumb = page.locator('#chat .chat-tools [aria-pressed]').first();
+  await see(page, ".chat");
+  await page.locator(".chat [data-ask]").first().tap();
+  await thumb.waitFor({ timeout: 20000 }); // once the answer is written
+  await thumb.tap();
+  await page.waitForTimeout(500);
+  same(await thumb.getAttribute("aria-pressed"), "true", "pressed");
+  // The icon and what lies behind it are far apart: one light, one dark
+  const [icon, behind] = await thumb.evaluate((one) => { const { color, backgroundColor } = getComputedStyle(one); return [color, backgroundColor].map((text) => { const [r, g, b, a = 1] = text.match(/[\d.]+/g).map(Number); return a ? (r + g + b) / 3 : 255; }); });
+  if (Math.abs(icon - behind) < 120) throw new Error(`the icon is lost: ${icon} on ${behind}`);
+}, { ...phone, page: "people", touch: true });
+test("phone: a tap opens the menu, and a tap beside it closes it", async (page) => {
+  await page.waitForTimeout(400);
+  const open = () => document.querySelector("#menu").matches(":popover-open"), at = await page.locator(".menu-bar button").first().boundingBox();
+  await page.touchscreen.tap(at.x + 15, at.y + 15);
+  await until(page, "the menu opens", open);
+  await page.waitForTimeout(500);
+  await page.touchscreen.tap(370, 500);
+  await until(page, "it closes", () => !document.querySelector("#menu").matches(":popover-open"));
+}, { ...phone, touch: true });
+test("hero: its search finds the part and goes there", async (page) => {
+  const rows = page.locator(".quick [role=option]"), find = async (words) => { await page.locator("#hero-need").fill(words); await page.keyboard.press("Enter"); await page.locator(".quick[open]").waitFor({ timeout: 4000 }); };
+  await find("zebra");
+  same(await rows.count(), 0, "for a word nobody uses");
+  await page.keyboard.press("Escape");
+  await find("I want to show a gantt chart");
+  same(await rows.first().locator(".quick-name").textContent(), "Timeline");
+  await page.keyboard.press("Escape");
+  await find("pick a date");
+  same(await rows.first().locator(".quick-name").textContent(), "Date and time");
+  await page.keyboard.press("Enter");
+  await page.waitForURL("**/choosing.html#date-time");
+}, { page: "website" });
 test("tooltip", async (page) => {
   await see(page, "#tooltip .button.icon");
   await page.locator("#tooltip .button.icon").first().hover();

@@ -139,7 +139,11 @@
     waiting = setTimeout(() => show(thing), open || performance.now() - last < 300 ? 40 : 380);
   });
   document.documentElement.addEventListener("pointerleave", hide);
-  document.addEventListener("focusin", (event) => { const thing = event.target.closest?.(SOME); if (thing && event.target.matches(":focus-visible")) show(thing); else if (open) hide(); });
+  // Focus shows a tip only when a key brought it. Safari also gives it on a tap, and the tip would then catch the tap itself
+  let pressing = false;
+  document.addEventListener("pointerdown", () => { pressing = true; }, true);
+  for (const type of ["click", "keydown", "pointercancel"]) document.addEventListener(type, () => { pressing = false; }, true);
+  document.addEventListener("focusin", (event) => { const thing = event.target.closest?.(SOME); if (thing && !pressing && event.target.matches(":focus-visible")) show(thing); else if (open) hide(); });
   document.addEventListener("focusout", (event) => { if (owner?.contains(event.target)) hide(); });
   document.addEventListener("pointerdown", (event) => { if (event.pointerType !== "touch" || !event.target.closest?.("[data-tip]")) hide(); }, true);
   // On a touch screen, a tap shows a tip that explains something; names of icon buttons stay out of the way

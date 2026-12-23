@@ -39,7 +39,7 @@ findPart.addEventListener("keydown", (event) => { if (event.key === "Enter") doc
 // Quick search: every part, some tools and members, and a few actions
 {
   const parts = [...document.querySelectorAll(".sidebar h2 + ul a")].map((link) => ({
-    name: link.querySelector("span").textContent, group: "Parts", detail: link.closest("ul").previousElementSibling.textContent,
+    name: link.querySelector("span").textContent, words: link.parentElement.dataset.also, group: "Parts", detail: link.closest("ul").previousElementSibling.textContent,
     icon: link.querySelector("svg").dataset.icon ?? link.querySelector("use").getAttribute("href").replace("#icon-", ""), run: () => link.click(),
   }));
   const table = document.querySelector('.sidebar a[href$="#table"]');
@@ -49,7 +49,19 @@ findPart.addEventListener("keydown", (event) => { if (event.key === "Enter") doc
     { name: "Show or hide the sidebar", group: "Actions", icon: "sidebar", words: "collapse menu", run: () => document.querySelector("[data-sidebar-toggle]").click() },
     { name: "Go to the top", group: "Actions", icon: "arrow-up", run: () => scrollTo({ top: 0 }) },
   ];
-  quickSearch({ items: [...actions, ...parts, ...tools], empty: "Try the name of a part, such as table, or an action, such as dark." });
+  const quick = quickSearch({ items: [...actions, ...parts, ...tools], empty: "Try the name of a part, such as table, or an action, such as dark." });
+
+  // The hero's search takes a whole sentence, such as "pick a date". It looks for the words of the part that fits it best:
+  // a word that few parts go by says more, and so does one that comes early
+  document.querySelector("#hero-find")?.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const typed = event.target.querySelector("input").value.trim(), names = parts.map((one) => `${one.name} ${one.words} ${one.detail}`.toLowerCase());
+    const words = typed.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((word) => word.length > 2 || word === "ai");
+    const worth = words.map((word, i) => 1 / (names.filter((name) => name.includes(word)).length || 1) - i / 1000);
+    const fits = names.map((name) => words.filter((word) => name.includes(word)));
+    const score = fits.map((some) => some.reduce((sum, word) => sum + worth[words.indexOf(word)], 0));
+    quick.open(fits[score.indexOf(Math.max(...score))].join(" ") || typed);
+  });
 }
 
 // What each dialog says when it is done

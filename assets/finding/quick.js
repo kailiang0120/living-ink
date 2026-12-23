@@ -5,6 +5,7 @@
 //     more: async (text) => [ …items from a server… ],     optional; asked 150ms after typing stops
 //     placeholder: "Search or type a command", empty: "Try the name of a tool or a member" });
 //   <button data-quick-search>                             opens it too
+//   const quick = quickSearch({ … }); quick.open("loans")    opens it with something typed already, such as from a form on the page
 // The letters that match turn black. The chosen row is a bar of ink that flows from one row to the next.
 (() => {
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
@@ -153,17 +154,18 @@
     }
     const quick = {
       items,
-      open() {
+      open(text = "") {
         if (dialog.open) return;
         done = false;
         for (const ink of layers) ink.getAnimations().forEach((one) => one.cancel()); // the flood from last time
         extra = [];
-        box.value = "";
+        box.value = text;
         dialog.showModal();
         room.style.height = "0px";
         room.getBoundingClientRect(); // so the box is seen to open
         show();
         box.focus();
+        if (text) ask();
       },
       close() { dialog.close(); },
     };

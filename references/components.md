@@ -247,7 +247,7 @@ A number goes in a second `span` after the name: `<span class="count">148</span>
 
 **Slider.** Always give the unit (`data-after=" days"`), because the number stands alone in the handle. Use `data-ticks` up to about 20 steps. Show the result of the change straight away, or say when it takes effect. When the exact figure matters, put a text field beside it.
 
-**Quick search.** Name each entry the way people say it, and start actions with a verb. Put other words people might use in `words`. Anything that deletes or sends still asks first. Show the button with the shortcut somewhere on the page, or nobody will know it is there.
+**Quick search.** Name each entry the way people say it, and start actions with a verb. Put other words people might use in `words`. Anything that deletes or sends still asks first. Show the button with the shortcut somewhere on the page, or nobody will know it is there. A search box elsewhere on the page can open it with `quick.open("their words")`, so there is one search to learn.
 
 **Sign in.** Set `autocomplete="username"` and `autocomplete="current-password"`, so password managers work, and let people paste. Never say which of the two was wrong. The signature uses only the part of the email before the @.
 

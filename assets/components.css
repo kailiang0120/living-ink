@@ -114,17 +114,17 @@ a .glyph { width: 1em; height: 1em; margin-left: 0.2em; vertical-align: -0.12em;
   text-decoration: none; white-space: nowrap; cursor: pointer;
   transition: background-color var(--fast), border-color var(--fast);
 }
-.button:hover { background: var(--accent-hover); color: var(--on-accent); }
+@media (hover: hover) { .button:hover { background: var(--accent-hover); color: var(--on-accent); } }
 /* A button with words has a fill and no border. A button with only an icon has a border and no fill.
    The clear border stays in place, so both are the same size and the hover border has somewhere to be drawn. */
 .button.secondary { background: var(--accent-soft); border-color: transparent; color: var(--ink); }
 .button.light { background: color-mix(in srgb, var(--accent-soft) 55%, transparent); border-color: transparent; color: var(--ink); }
-.button:is(.secondary, .light):hover { background: var(--accent-soft); }
+@media (hover: hover) { .button:is(.secondary, .light):hover { background: var(--accent-soft); } }
 .button:is(.secondary, .light).icon, .button.avatar { background: transparent; border-color: var(--line); }
 .button.secondary.icon { border-color: var(--line-strong); }
-.button:is(.secondary, .light).icon:hover, .button.avatar:hover { background: var(--sunken); }
+@media (hover: hover) { .button:is(.secondary, .light).icon:hover, .button.avatar:hover { background: var(--sunken); } }
 .button.danger { background: var(--danger); border-color: transparent; color: var(--on-status); }
-.button.danger:hover { background: var(--danger-hover); }
+@media (hover: hover) { .button.danger:hover { background: var(--danger-hover); } }
 .button:disabled { background: var(--sunken); border-color: transparent; color: var(--ink-2); cursor: not-allowed; }
 .button:disabled:active { scale: none; }
 .button svg { width: 1rem; height: 1rem; stroke-width: 1.75; }
@@ -271,7 +271,7 @@ textarea.input { display: block; height: auto; min-height: calc(var(--control) *
 .calendar { padding: var(--space-3); }
 .calendar-head, .calendar-foot { display: flex; align-items: center; justify-content: space-between; }
 .month-name { display: flex; align-items: center; gap: var(--space-1); height: var(--control); padding: 0 var(--space-2); border: 0; border-radius: var(--radius); background: none; color: var(--ink); font: var(--weight-strong) var(--text-control) / 1 var(--font-sans); cursor: pointer; }
-.month-name:hover { background: var(--accent-soft); }
+@media (hover: hover) { .month-name:hover { background: var(--accent-soft); } }
 .month-name:focus-visible { outline: 2px solid transparent; box-shadow: inset 0 0 0 1.5px var(--accent); }
 .month-name span { padding-top: var(--cap-shift); }
 .month-name .glyph { width: 0.875rem; height: 0.875rem; stroke-width: 2; transition: rotate var(--draw); }
@@ -280,7 +280,7 @@ textarea.input { display: block; height: auto; min-height: calc(var(--control) *
 /* Months take exactly the room of the days, so the panel keeps its size */
 .months { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-1); width: calc(7 * 2.25rem); height: calc(6 * 2.25rem + 1.75rem); margin-block: var(--space-2); }
 .months button { border: 0; border-radius: var(--radius); background: none; color: var(--ink); font: inherit; cursor: pointer; }
-.months button:hover { background: var(--accent-soft); }
+@media (hover: hover) { .months button:hover { background: var(--accent-soft); } }
 .months button[aria-current] { background: var(--accent); color: var(--on-accent); }
 .months button[aria-disabled="true"] { background: none; color: var(--line-strong); cursor: not-allowed; }
 .months button:focus-visible { outline: 2px solid transparent; box-shadow: inset 0 0 0 1.5px var(--accent); }
@@ -297,7 +297,7 @@ textarea.input { display: block; height: auto; min-height: calc(var(--control) *
   background: none; color: inherit; font: inherit; font-variant-numeric: tabular-nums; cursor: pointer;
   transition: background-color var(--fast), scale var(--draw);
 }
-.calendar td button:hover { background: var(--accent-soft); }
+@media (hover: hover) { .calendar td button:hover { background: var(--accent-soft); } }
 .calendar td button[aria-current="date"] { font-weight: var(--weight-strong); }
 .calendar td button[aria-current="date"]::before { content: ""; position: absolute; top: 5px; right: 5px; width: 4px; height: 4px; border-radius: 50%; background: currentColor; }
 .calendar td[aria-selected="true"] button { background: var(--accent); color: var(--on-accent); }
@@ -574,7 +574,7 @@ fieldset.field:has(.choices) { max-width: none; }
 .table-bar [data-selected] { margin-right: auto; font-variant-numeric: tabular-nums; }
 .table-bar .button { border-color: transparent; background: var(--ground); }
 .table-bar .button.icon { border-color: color-mix(in srgb, currentColor 45%, transparent); background: none; color: var(--on-accent); }
-.table-bar .button.icon:hover { border-color: currentColor; background: none; }
+@media (hover: hover) { .table-bar .button.icon:hover { border-color: currentColor; background: none; } }
 @keyframes bar-in { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
 
 /* Long table: the header stays and the scrollbar starts at the first data row */
@@ -783,7 +783,7 @@ html:has(> body > .topbar) { scroll-padding-top: 4rem; }
 .news [data-new] strong { font-weight: var(--weight-strong); }
 .news strong { font-weight: var(--weight-regular); }
 .news time { grid-column: 2; color: var(--ink-2); font-size: var(--text-s); }
-.news a:hover { background: var(--accent-soft); }
+@media (hover: hover) { .news a:hover { background: var(--accent-soft); } }
 .news a:focus-visible, .news a:focus-visible time { border-radius: calc(var(--radius) - var(--space-1)); color: var(--on-accent); }
 .news a:focus-visible::before { background: transparent; }
 
@@ -982,8 +982,12 @@ html:has(> body > .topbar) { scroll-padding-top: 4rem; }
 .hero mark:not(.mark) { padding: 0 0.08em; margin: 0 0.04em; background: var(--mark); color: var(--on-mark); white-space: nowrap; }
 .hero[data-ink] mark:not(.mark) { background: none; color: inherit; }
 /* White drops on black, blurred and sharpened again, run together like liquid. As a difference, black changes nothing */
-.hero-ink { position: absolute; inset: -60px; z-index: 1; background: black; filter: blur(var(--soft, 12px)) contrast(28); mix-blend-mode: difference; pointer-events: none; }
-:is(.hero-ink, .hero-tone > div) > i { position: absolute; top: -50px; left: -50px; width: 100px; height: 100px; border-radius: 50%; background: white; will-change: transform; }
+.hero-ink { position: absolute; inset: -60px; z-index: 1; mix-blend-mode: difference; pointer-events: none; }
+.hero-ink > div { position: absolute; inset: 0; background: black; filter: blur(var(--soft, 12px)) contrast(28); }
+/* Nothing whiter than white, then nothing blacker than black. An iPhone keeps what goes past them, and the hero turned grey */
+:is(.hero-ink, .hero-tone) > b { position: absolute; inset: 0; background: white; mix-blend-mode: darken; }
+:is(.hero-ink, .hero-tone) > b + b { background: black; mix-blend-mode: lighten; }
+:is(.hero-ink, .hero-tone) > div > i { position: absolute; top: -50px; left: -50px; width: 100px; height: 100px; border-radius: 50%; background: white; will-change: transform; }
 /* At rest the ink has soaked in around the letters: the words again, each letter as thick as its own bleed */
 .hero-soak { position: absolute; color: white; white-space: nowrap; line-height: 1; }
 .hero-soak > span > span { -webkit-text-stroke: calc(0.23em * var(--soak, 0) * var(--bleed, 1)) currentColor; paint-order: stroke fill; stroke-linejoin: round; }
@@ -1631,14 +1635,14 @@ input.slider::-moz-range-thumb { width: var(--knob, 30px); height: var(--control
 .month-steps > div { display: flex; align-items: center; gap: var(--space-2); }
 .month-steps span { flex: 1; }
 .month-more { padding: var(--cap-shift) 0.375rem 0; border-radius: 6px; color: var(--ink-2); }
-.month-more:hover { background: var(--accent-soft); color: var(--ink); }
+@media (hover: hover) { .month-more:hover { background: var(--accent-soft); color: var(--ink); } }
 .month-card { position: fixed; inset: auto; width: min(18rem, calc(100vw - 0.75rem)); margin: 0; padding: var(--space-4); border: 1px solid var(--line); border-radius: var(--radius); background: var(--raised); color: var(--ink); box-shadow: var(--shadow); }
 .month-card:popover-open, .month-card form { display: grid; gap: var(--space-2); }
 .month-card form { gap: var(--space-3); }
 .month-card .actions { justify-content: flex-end; margin-top: var(--space-1); gap: var(--space-2); }
 .month-list { display: grid; margin: 0 calc(var(--space-2) * -1); padding: 0; list-style: none; }
 .month-list button { display: flex; align-items: flex-start; gap: var(--space-3); width: 100%; padding: var(--space-2); border: 0; border-radius: var(--radius); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
-.month-list button:hover { background: var(--accent-soft); }
+@media (hover: hover) { .month-list button:hover { background: var(--accent-soft); } }
 .month-list button:focus-visible { outline: 2px solid transparent; box-shadow: inset 0 0 0 1.5px var(--accent); }
 .month-list button > span:last-child { display: grid; min-width: 0; }
 .month-list strong { font-weight: var(--weight-medium); }
@@ -1864,7 +1868,7 @@ a.chat-cite:is(:hover, :focus-visible) { background: var(--accent); color: var(-
 .chat-sources :is(a, small) { padding-top: var(--cap-shift); }
 .chat-sources small { color: var(--ink-2); font-size: inherit; }
 .chat-tools { display: flex; align-items: center; gap: var(--space-1); }
-.chat-tools [aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+.chat-tools .button.light.icon[aria-pressed="true"] { border-color: transparent; background: var(--accent); color: var(--on-accent); }
 .chat-follow { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .chat-stopped { font-size: var(--text-s); }
 .chat-write { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-2); padding: var(--space-3); border-top: 1px solid var(--line); }
@@ -2041,7 +2045,7 @@ a.chat-cite:is(:hover, :focus-visible) { background: var(--accent); color: var(-
 /* Something is waiting there: a black pill, and a dot on the square once collapsed */
 .sidebar-item .count.new { height: 1.125rem; padding: 0 5px; border-radius: 0.5625rem; background: var(--accent); color: var(--on-accent); font-size: 0.6875rem; font-weight: var(--weight-medium); line-height: 1.125rem; }
 .sidebar-item:focus-visible .count { background: none; color: inherit; }
-.sidebar-item:hover { background: color-mix(in srgb, var(--accent-soft) 55%, transparent); color: var(--ink); }
+@media (hover: hover) { .sidebar-item:hover { background: color-mix(in srgb, var(--accent-soft) 55%, transparent); color: var(--ink); } }
 .sidebar-item[aria-current] { background: var(--accent-soft); color: var(--accent); font-weight: var(--weight-medium); }
 a.sidebar-item:focus-visible, .sidebar-item:focus-visible { outline: 2px solid transparent; border-color: var(--accent); border-radius: var(--radius); background: var(--accent); color: var(--on-accent); }
 
