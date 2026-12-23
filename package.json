@@ -6,7 +6,10 @@
     "design-system",
     "agent-skill",
     "claude-code",
-    "skill",
+    "design-tokens",
+    "vanilla-js",
+    "animated-icons",
+    "ui-components",
     "css",
     "components",
     "icons"
@@ -49,7 +52,7 @@
     "type": "git",
     "url": "git+https://github.com/kailiang0120/living-ink.git"
   },
-  "homepage": "https://github.com/kailiang0120/living-ink#readme",
+  "homepage": "https://living-ink.kailiang.dev/",
   "bugs": {
     "url": "https://github.com/kailiang0120/living-ink/issues"
   }

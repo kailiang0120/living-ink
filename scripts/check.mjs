@@ -123,7 +123,11 @@ for (const key of Object.keys(pack)) if (/dependencies$/i.test(key)) problems.pu
 if (existsSync(join(root, "node_modules"))) problems.push("node_modules exists. This system has no dependencies");
 for (const file of [...code, ...list("scripts"), ...list("tests")]) {
   // A link that people press may lead away. Nothing a page loads by itself may
-  const text = read(file).replace(/<a\b[^>]*>/g, "");
+  let text = read(file).replace(/<a\b[^>]*>/g, "");
+  // Canonical and sharing metadata identify the published site without loading it.
+  if (/^examples\/[\w-]+\.html$/.test(file)) {
+    text = text.replace(/<(?:link rel="canonical" href|meta property="og:(?:url|image)" content)="https:\/\/living-ink\.kailiang\.dev\/[\w./-]*">/g, "");
+  }
   for (const [url] of text.matchAll(/https?:\/\/[\w.-]+/g)) if (!/^http:\/\/(?:www\.w3\.org|localhost)$/.test(url) && file !== "scripts/check.mjs") problems.push(`${file}: outside address ${url}`);
   if (file.endsWith(".mjs")) for (const [, still, asked, from = still ?? asked] of text.matchAll(/^\s*(?:import|export)\b[^"\n]*"([^"]+)"|\bimport\(\s*"([^"]+)"/gm)) if (!/^(?:node:|\.)/.test(from)) problems.push(`${file}: outside module ${from}`);
 }

@@ -1,12 +1,14 @@
 <picture><source media="(prefers-color-scheme: dark)" srcset="examples/pictures/logo-dark.svg"><img src="examples/pictures/logo.svg" width="88" height="88" alt="The Living Ink logo: the letters li, written in one line of ink"></picture>
 
-# Living Ink
+# Living Ink — a design system for AI coding agents and developers
 
 **The page is paper, and the ink is alive.** Ink shows where to act, what matters and what just changed.
 
+[Live component library](https://living-ink.kailiang.dev/) · [AI chat and voice](https://living-ink.kailiang.dev/ai) · [Icons and themes](https://living-ink.kailiang.dev/foundations)
+
 Version 0.1.1 · [npm](https://www.npmjs.com/package/living-ink) · [MIT licence](LICENSE)
 
-Living Ink is a design system for people and their coding agents. It has two halves:
+Living Ink pairs a Claude Code skill with a framework-free UI library. You can use either on its own.
 
 - **A skill**: the taste, visual rules, UX rules and wording an agent follows when it designs or reviews a screen.
 - **A library**: plain CSS and JavaScript with components, 325 animated icons and a font, ready to copy into any project.
@@ -221,6 +223,9 @@ living-ink/
 ├── import/                 For bundlers: import "living-ink/slider". Made from parts.json, one file for each part
 │
 ├── examples/               The sample display: one page for each group, named like the folders above
+│   ├── robots.txt          Points crawlers to the sitemap
+│   ├── sitemap.xml         Lists the component documentation pages
+│   ├── _headers            Keeps standalone code snippets out of search results
 │   ├── index.html          The start page, with every part by group
 │   ├── foundations.html    Ink, colour, type, space and icons, with foundations.js
 │   ├── actions.html        Buttons, joined buttons, links and menus
