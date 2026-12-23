@@ -8,7 +8,7 @@
 
 Version 0.1.1 · [npm](https://www.npmjs.com/package/living-ink) · [MIT licence](LICENSE)
 
-Living Ink pairs a Claude Code skill with a framework-free UI library. You can use either on its own.
+Living Ink pairs a coding agent skill with a framework-free UI library. You can use either on its own.
 
 - **A skill**: the taste, visual rules, UX rules and wording an agent follows when it designs or reviews a screen.
 - **A library**: plain CSS and JavaScript with components, 325 animated icons and a font, ready to copy into any project.
@@ -19,11 +19,30 @@ It has **no dependencies**: no framework, no icon set, no build step. Every part
 
 ## Install
 
-You need [Node.js](https://nodejs.org) 18 or later for the commands only. The components run without it.
+Living Ink's own commands need [Node.js](https://nodejs.org) 18 or later. The components run without it.
+
+### For coding agents
+
+Use the [Skills CLI](https://github.com/vercel-labs/skills) (Node.js 22.20 or later) to install the skill for Codex, Claude Code, Cursor and other supported agents. Run this in your project's folder:
+
+```sh
+npx skills add kailiang0120/living-ink --skill living-ink
+```
+
+Choose your agent when prompted. Add `-g` to install the skill for yourself across projects. Start a new session and ask for a page, or say "use living ink".
+
+If your project also uses the npm library, install it and sync the skill from the same package version instead:
+
+```sh
+npm install living-ink
+npx skills sync --include living-ink
+```
+
+This makes the skill available to your agent while keeping its rules and components aligned with the installed library. Run the sync command again after updating the package.
 
 ### For Claude Code
 
-Add it for yourself, in every project:
+With Living Ink's own installer, add it for yourself in every project:
 
 ```
 npx living-ink@latest install
@@ -66,6 +85,8 @@ Paste the tags into your page. Each part brings what it needs, in the right orde
 npm install living-ink
 ```
 
+If you work with a coding agent, also run `npx skills sync --include living-ink` to make the bundled skill available in this project.
+
 Then import the look once, and each part where you use it. A part brings what it needs, and sets itself up when its markup appears:
 
 ```html
@@ -84,6 +105,10 @@ import { notify } from "living-ink/notices";
 The **Code** button beside every part in the sample display gives you this, ready to copy. For another palette, add `import "living-ink/ink-verdigris.css"`.
 
 ### Update or remove
+
+If you installed with `skills add`, run `npx skills update living-ink` to update or `npx skills remove living-ink` to remove it. If you used `skills sync`, update or remove the npm package and run `npx skills sync --include living-ink` again.
+
+For Living Ink's own installer:
 
 ```
 npx living-ink@latest install --update
