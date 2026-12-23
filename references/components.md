@@ -9,7 +9,7 @@ Styles are in [`assets/components.css`](../assets/components.css). Working marku
 | | `.button.light` | Low-priority and repeated row actions; also icon-only buttons | The only action on a page |
 | | `.button.danger` | Destructive actions | Cancel |
 | | `.button.icon` + `aria-label` and `title` | Actions whose icon everyone knows: close, more | Anything that needs explaining |
-| Link | `a`, with an arrow icon after the words, plus `links.js` for the line under it | Going to another page; `external` icon for another site | Doing something: use a button |
+| Link | `a`, with an arrow icon after the words, plus `links.js` for the line under it and the glide to a place on the same page | Going to another page; `external` icon for another site | Doing something: use a button |
 | Icon | `svg.glyph` + `use` | Helping people find an action or status faster | Decoration |
 | Text field | `.field` > `label`, `.input`, then `.hint` or `.error` | Short text, numbers, passwords | Choosing from a known list |
 | Text field with a part inside | `.input-wrap` around `.lead`, `.input`, `.trail` or a button | A search icon, a unit such as RM or days, clear, show password | A second action: put a button beside the field |

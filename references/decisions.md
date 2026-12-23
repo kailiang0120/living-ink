@@ -8,6 +8,7 @@ Corrections that apply everywhere, newest first. This is how the system learns t
 
 | Date | Decision | Reason |
 |---|---|---|
+| 2026-12-23 | A link to a place on the same page glides there. Arriving from another page and going back stay instant, and the wheel and the finger are never touched | The glide shows where you went. On arrival it was a second of waiting, and a page that takes over scrolling feels broken |
 | 2026-12-23 | The hero's ink is sharpened to match its blur and the screen, not by a fixed amount | On a phone-size heading the edge was thinner than a pixel and turned into steps |
 | 2026-12-23 | The hero's ink has two limiting layers, white with darken and black with lighten | Its strong contrast goes past black and white. Computers cut that off, an iPhone keeps it, and in the dark theme the whole hero turned grey |
 | 2026-12-23 | The footer's ink is light in the dark theme | Everywhere else the ink turns light on a dark page. A dark grey footer looked like a panel, not ink |

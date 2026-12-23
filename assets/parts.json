@@ -26,7 +26,7 @@
   {"name": "steps", "in": "typing", "use": "A long form in steps", "once": true, "needs": ["fields"]},
   {"name": "beside", "in": "windows", "use": "A record beside its list", "once": true},
   {"name": "tips", "in": "messages", "use": "Tooltips. Every icon-only button needs one", "always": true},
-  {"name": "links", "in": "foundations", "use": "The handwritten line under a link you point at", "always": true},
+  {"name": "links", "in": "foundations", "use": "The handwritten line under a link you point at, and the glide to a place on the same page", "always": true},
   {"name": "writing", "in": "waiting", "use": "Loading placeholder, for content that arrives after the page"},
   {"name": "entry", "in": "typing", "use": "Number with − and +, several tags, one-time code", "needs": ["fields"]},
   {"name": "guide", "in": "messages", "use": "First-time guide"},

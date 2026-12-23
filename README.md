@@ -121,7 +121,7 @@ living-ink/
 │   │   ├── icons.js        Our own animated icon set
 │   │   ├── flow.js         The block of ink that flows to the current page or row
 │   │   ├── ink.js          Ink that fills a shape and moves like a liquid
-│   │   ├── links.js        A handwritten line under a link you point at
+│   │   ├── links.js        A handwritten line under a link, and the glide to a place on the page
 │   │   ├── pressure.js     The pen behind every signature
 │   │   ├── brush.js        The flat brush that the calendar and the timeline share
 │   ├── typing/             Typing and uploading

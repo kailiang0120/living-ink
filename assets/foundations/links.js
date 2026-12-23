@@ -74,3 +74,18 @@
   });
   document.documentElement.addEventListener("pointerleave", () => { if (on) lift(on); on = null; });
 })();
+
+// A link to a place on the same page glides there. Only the link does: arriving from another page, going back and moving
+// with the keyboard are at once, and the wheel and the finger stay the browser's own
+(() => {
+  const calm = matchMedia("(prefers-reduced-motion: reduce)"), page = document.documentElement;
+  let timer = 0;
+  document.addEventListener("click", (event) => {
+    const link = event.target.closest?.("a[href]");
+    if (!link || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || (link.target && link.target !== "_self") || calm.matches) return;
+    if (!link.hash || link.href.split("#")[0] !== location.href.split("#")[0]) return;
+    page.style.scrollBehavior = "smooth";
+    clearTimeout(timer);
+    timer = setTimeout(() => { page.style.scrollBehavior = ""; }, 100); // it has set off by then, and keeps going
+  });
+})();

@@ -47,7 +47,7 @@ findPart.addEventListener("keydown", (event) => { if (event.key === "Enter") doc
   const actions = [
     { name: "Switch between light and dark", group: "Actions", icon: "theme", words: "theme night day", run: () => document.querySelector("[data-theme-toggle]").click() },
     { name: "Show or hide the sidebar", group: "Actions", icon: "sidebar", words: "collapse menu", run: () => document.querySelector("[data-sidebar-toggle]").click() },
-    { name: "Go to the top", group: "Actions", icon: "arrow-up", run: () => scrollTo({ top: 0 }) },
+    { name: "Go to the top", group: "Actions", icon: "arrow-up", run: () => scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }) },
   ];
   const quick = quickSearch({ items: [...actions, ...parts, ...tools], empty: "Try the name of a part, such as table, or an action, such as dark." });
 
