@@ -114,7 +114,10 @@
       });
     }
     function draw() {
-      for (const one of [flip, tone]) one.style.setProperty("--soft", `${(high * (0.11 - 0.068 * soak)).toFixed(1)}px`); // how readily the ink runs together
+      const soft = high * (0.11 - 0.068 * soak); // how readily the ink runs together
+      // Sharpened just enough for an edge about one pixel wide. More than that, and the edge turns into steps
+      const sharp = Math.max(3, Math.min(28, (soft * 2.5) / (devicePixelRatio > 1.5 ? 0.8 : 1.2)));
+      for (const one of [flip, tone]) { one.style.setProperty("--soft", `${soft.toFixed(2)}px`); one.style.setProperty("--sharp", sharp.toFixed(1)); }
       for (const words of soaks) { words.style.display = soak < 0.02 ? "none" : ""; words.style.setProperty("--full", soak.toFixed(3)); }
       for (const { skins, now } of wet) for (const skin of skins) skin.style.setProperty("--soak", Math.max(0, now).toFixed(3));
       const { x, y, w, h, c } = drops[0];

@@ -983,7 +983,7 @@ html:has(> body > .topbar) { scroll-padding-top: 4rem; }
 .hero[data-ink] mark:not(.mark) { background: none; color: inherit; }
 /* White drops on black, blurred and sharpened again, run together like liquid. As a difference, black changes nothing */
 .hero-ink { position: absolute; inset: -60px; z-index: 1; mix-blend-mode: difference; pointer-events: none; }
-.hero-ink > div { position: absolute; inset: 0; background: black; filter: blur(var(--soft, 12px)) contrast(28); }
+.hero-ink > div { position: absolute; inset: 0; background: black; filter: blur(var(--soft, 12px)) contrast(var(--sharp, 28)); }
 /* Nothing whiter than white, then nothing blacker than black. An iPhone keeps what goes past them, and the hero turned grey */
 :is(.hero-ink, .hero-tone) > b { position: absolute; inset: 0; background: white; mix-blend-mode: darken; }
 :is(.hero-ink, .hero-tone) > b + b { background: black; mix-blend-mode: lighten; }
@@ -1003,7 +1003,7 @@ html:has(> body > .topbar) { scroll-padding-top: 4rem; }
 :root:not([data-flip]) .hero-ink { display: none; }
 /* Black drops on white, tinted, then multiplied: only the drops colour the paper. For a dark mark, all of it the other way round */
 .hero-tone { position: absolute; inset: -60px; z-index: 1; mix-blend-mode: multiply; pointer-events: none; }
-.hero-tone > div { position: absolute; inset: 0; background: white; filter: blur(var(--soft, 12px)) contrast(28); }
+.hero-tone > div { position: absolute; inset: 0; background: white; filter: blur(var(--soft, 12px)) contrast(var(--sharp, 28)); }
 .hero-tone::after { content: ""; position: absolute; inset: 0; background: var(--mark); mix-blend-mode: screen; }
 .hero-tone > div > i { background: black; }
 :root[data-mark-dark] .hero-tone { mix-blend-mode: lighten; }
