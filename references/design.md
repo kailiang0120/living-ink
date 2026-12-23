@@ -63,7 +63,7 @@ These are global. They mean the same thing in every product and every theme.
 
 - **A product has one palette.** Load its file after `tokens.css`, set `data-ink` on `<html>`, and leave the other files out. Use Graphite unless the person asks for another.
 - Only let people choose the ink themselves when the product is personal to them. Then load every file and add `[data-inks]` (see `theme.js`).
-- **The big ink is the hero's mark and a filled statistic.** Navigation, menus, the footer and the call to action stay in the palette's black.
+- **The big ink is the hero's mark and a filled statistic.** Navigation, menus, the footer and the call to action stay in the palette's black, which turns light in the dark theme.
 - Never put words straight on `--mark` in the page's own colour: use `--on-mark`. Where living ink moves over words, `ink.js` and `hero.js` turn them over when needed.
 - **To make a new one**, copy a palette file and change every value. The mark should be clearly light or clearly dark, never in the middle. Then run `node scripts/check.mjs`: it checks contrast, and that nothing looks like a status colour.
 

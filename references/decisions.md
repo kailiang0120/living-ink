@@ -8,6 +8,9 @@ Corrections that apply everywhere, newest first. This is how the system learns t
 
 | Date | Decision | Reason |
 |---|---|---|
+| 2026-12-23 | The footer's ink is light in the dark theme | Everywhere else the ink turns light on a dark page. A dark grey footer looked like a panel, not ink |
+| 2026-12-23 | The website sections show Living Ink itself. The full screens keep the made-up tool library | Those sections are the display's own footer and first words, so they should be true and their links should work |
+| 2026-12-23 | A timeline has four brushes: round, dry, pointed and slanted. The stroke is the same calm, solid one each time, and only the way it leaves the paper differs | Seven textures (dabs, waves, specks, loose dots) looked ugly side by side and drew the eye from the work |
 | 2026-12-23 | The sample pages ask for each stylesheet and script by a mark made from its contents | After an update, the live site was drawn with stylesheets saved two versions earlier, and the logo filled the screen |
 | 2026-12-23 | 105 more icons: what most systems still lacked, then the objects of particular fields such as law, health, building, farming and energy. Left out are logos, second drawings of one meaning, and anything people would have to guess | Asked for by the owner. A field without its own objects ends up with a box or a star that says nothing |
 | 2026-12-23 | Three whole screens show the parts at work: a loans desk, one tool and the public site. Agents start from the nearest one | Parts that are right alone can still fit badly together. Building these found five such gaps |

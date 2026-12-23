@@ -10,7 +10,7 @@
 //   On the timeline: data-closed="sun 2026-12-25", data-from and data-to for the days shown, data-fit to start with all of it in view,
 //   data-read when nothing may be changed.
 //   Each group of tasks gets its own brush, worked out from the timeline's name, so it is the same on every visit. data-brush="full",
-//   "dry", "dabs", "swell", "bleed", "split" or "grain" sets it by hand: on the timeline for its first group, or on one task.
+//   "dry", "lift" or "slant" sets it by hand: on the timeline for its first group, or on one task.
 // Drag a stroke to move it, or an end to change how long it takes. Shift with ← → moves it, and Ctrl Shift with ← → moves
 // its end. A press opens a card with buttons for the same, so a finger can do it all.
 //   box.addEventListener("plan", (event) => { …event.detail.id, .from, .to, .done… })     then
@@ -20,7 +20,7 @@
 (() => {
   const NS = "http://www.w3.org/2000/svg", HIGH = 22, DAY = 32;
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
-  const brush = window.brushStroke, fills = window.brushFills, KINDS = Object.keys(fills);
+  const fills = window.brushFills, KINDS = Object.keys(fills);
   const icon = (name) => `<svg class="glyph" aria-hidden="true"><use href="#icon-${name}"/></svg>`;
   const make = (tag, className = "", text = "") => { const one = document.createElement(tag); if (className) one.className = className; one.textContent = text; return one; };
   // Days are words like 2026-12-07, counted in UTC, so no time zone can move one
@@ -97,7 +97,7 @@
       if (one.drop) one.button.style.left = `${((a + 0.5) * unit - 12).toFixed(1)}px`;
       else {
         Object.assign(one.button.style, { left: `${x.toFixed(1)}px`, width: `${w.toFixed(1)}px` });
-        one.wash.setAttribute("d", brush(w, HIGH, seed, true, true));
+        one.wash.setAttribute("d", fills.full(w, HIGH, seed));
         // The filled part has its own wet tip
         one.ink.setAttribute("d", d * w < 3 ? "" : fills[one.kind](d * w, HIGH, seed));
         one.run.setAttribute("d", run < 2 ? "" : bleed(w - 5, run + 5, HIGH, seed));

@@ -15,68 +15,46 @@
     return `M${first[0].toFixed(1)} ${first[1].toFixed(2)}${through(top)}${tip}${through(back)}${heel}Z`;
   };
 
-  // Seven brushes. Each leaves a solid body of ink and lets the paper through in its own way. Each covers exactly w, from the
-  // left, and what is already there stays put while w grows. Fill them with evenodd.
-  //   brushFills[name](w, h, seed)       full, dry, dabs, swell, bleed, split or grain
+  // Four ways one brush leaves the paper. The stroke itself is always the same: it lands round and wet, and stays solid.
+  // Each reaches exactly w, from the left.
+  //   brushFills[name](w, h, seed)       full, dry, lift or slant
   const some = (n, seed) => { const x = Math.sin((n + seed * 7.3) * 12.9898) * 43758.5453; return x - Math.floor(x); };
-  const wave = (x, seed, long) => Math.sin(x / long + seed * 1.9) * 0.6 + Math.sin(x / (long * 0.43) + seed * 3.1) * 0.4; // -1 to 1
-  // A body with its middle and its upper and lower thickness given along the way. Its ends are round
-  function body(w, middle, above, below = above) {
-    const top = [], low = [], many = Math.max(6, Math.round(w / 3));
-    for (let i = 0; i <= many; i++) {
-      const x = (w * i) / many, k = Math.min(1, Math.sqrt(x / 5), Math.sqrt((w - x) / 7));
-      top.push(`${x.toFixed(1)} ${(middle(x) - above(x) * k).toFixed(2)}`);
-      low.unshift(`${x.toFixed(1)} ${(middle(x) + below(x) * k).toFixed(2)}`);
-    }
-    return `M${top.join("L")}L${low.join("L")}Z`;
+  const at = (x, y) => `${x.toFixed(1)} ${y.toFixed(2)}`;
+  // The long edges are nearly straight: a steady hand, breathing a little
+  const sway = (x, seed) => Math.sin(x / 58 + seed * 1.9) * 0.55 + Math.sin(x / 23 + seed * 3.1) * 0.2;
+  // The start and the two edges are the same for all. `end` draws from the upper edge at x = turn to the lower edge there
+  function stroke(w, h, seed, turn, end) {
+    const upper = (x) => h * 0.07 + sway(x, seed), lower = (x) => h * 0.93 + sway(x, seed + 4), r = Math.min(9, turn), top = [], low = [];
+    const many = Math.max(1, Math.round((turn - r) / 12));
+    for (let i = 0; i <= many; i++) { const x = r + ((turn - r) * i) / many; top.push(at(x, upper(x))); low.unshift(at(x, lower(x))); }
+    return `M${top.join("L")}${end(upper(turn), lower(turn))}L${low.join("L")}C${at(r * 0.35, lower(r))} ${at(0, h * 0.78)} ${at(0, h * 0.52)}C${at(0, h * 0.24)} ${at(r * 0.4, upper(r))} ${at(r, upper(r))}Z`;
   }
-  // A thin gap in the ink, from one point to another
-  function gap(x1, y1, x2, y2, fat) {
-    const long = Math.hypot(x2 - x1, y2 - y1) || 1, nx = (-(y2 - y1) / long) * fat, ny = ((x2 - x1) / long) * fat, mx = (x1 + x2) / 2, my = (y1 + y2) / 2, at = (x, y) => `${x.toFixed(1)} ${y.toFixed(2)}`;
-    return `M${at(x1, y1)}Q${at(mx + nx, my + ny)} ${at(x2, y2)}Q${at(mx - nx, my - ny)} ${at(x1, y1)}Z`;
-  }
-  const spot = (x, y, r, flat = 1) => `M${(x - r).toFixed(1)} ${y.toFixed(1)}a${r.toFixed(2)} ${(r * flat).toFixed(2)} 0 1 0 ${(r * 2).toFixed(2)} 0a${r.toFixed(2)} ${(r * flat).toFixed(2)} 0 1 0 ${(-r * 2).toFixed(2)} 0Z`;
-  const plain = (w, h, seed) => body(w, () => h / 2, (x) => h * 0.44 + wave(x, seed, 21) * 0.9, (x) => h * 0.44 + wave(x, seed + 4, 17) * 0.9);
-
-  const fills = {
-    full: (w, h, seed) => window.brushStroke(w, h, seed, true, true),
-    // Little ink left: long hairs of paper
-    dry(w, h, seed) {
-      let path = plain(w, h, seed);
-      for (let k = 0; k < 6; k++) for (let x = 6 + some(k, seed) * 30, i = 0; x < w - 14; i++) {
-        const long = 26 + some(k * 20 + i, seed) * 60, y = h * (0.2 + k * 0.12) + (some(k * 9 + i, seed) - 0.5) * 1.2;
-        path += gap(x, y, Math.min(w - 5, x + long), y + (some(i + 70, seed) - 0.5) * 0.8, 0.9 + some(k + i * 3, seed) * 1.1);
-        x += long + 5 + some(k * 31 + i, seed) * 30;
+  // The hairs part: each runs dry at its own place, and one of them at w
+  function parted(w, h, seed, long, hairs) {
+    const turn = w - long;
+    return stroke(w, h, seed, turn, (a, b) => {
+      const band = (b - a) / hairs, best = 1 + Math.floor(some(3, seed) * (hairs - 2));
+      let path = "";
+      for (let k = 0; k < hairs; k++) {
+        const y = a + band * k, mid = y + band * (0.35 + some(k + 5, seed) * 0.3), edge = k === 0 || k === hairs - 1;
+        const tip = k === best ? w : w - long * (edge ? 0.3 + some(k + 11, seed) * 0.3 : 0.04 + some(k + 11, seed) * 0.42);
+        path += `C${at((turn + tip) / 2, y + band * 0.04)} ${at(tip - long * 0.12, mid - band * 0.3)} ${at(tip, mid)}`;
+        if (k === hairs - 1) { path += `C${at(tip - long * 0.12, mid + band * 0.3)} ${at((turn + tip) / 2, b)} ${at(turn, b)}`; break; }
+        const root = turn + long * (0.02 + some(k + 23, seed) * 0.34);
+        path += `C${at(tip - long * 0.12, mid + band * 0.32)} ${at((root + tip) / 2, y + band * 0.96)} ${at(root, y + band)}`;
       }
       return path;
-    },
-    // Pressed down again and again, each time a little further
-    dabs(w, h, seed) {
-      const step = 25, at = (i) => i * step + (some(i, seed) - 0.5) * 17;
-      const near = (x) => { const i = Math.round(x / step); return Math.max(0, 1 - Math.min(...[i - 1, i, i + 1].filter((n) => n > 0).map((n) => Math.abs(x - at(n)))) / 6); };
-      let path = body(w, () => h / 2, (x) => h * 0.45 - near(x) * 2.8 + wave(x, seed, 19) * 0.8, (x) => h * 0.44 - near(x + 4) * 1.8 + wave(x, seed + 3, 23) * 0.8);
-      for (let i = 1; at(i) < w - 9; i++) path += gap(at(i), h * 0.19, at(i) - 2 - some(i + 60, seed) * 7, h * (0.36 + some(i + 30, seed) * 0.45), 0.8 + some(i + 90, seed) * 1.1);
-      return path;
-    },
-    // Pressed and lifted along the way, like a signature
-    swell: (w, h, seed) => body(w, (x) => h / 2 + Math.sin(x / 31 + seed) * h * 0.07, (x) => h * (0.3 + 0.16 * Math.sin(x / 15 + seed * 2.1) * (0.75 + 0.25 * Math.sin(x / 47)))),
-    // Too wet: the edge creeps into the paper, with specks beyond it
-    bleed(w, h, seed) {
-      let path = body(w, () => h / 2, (x) => h * 0.38 + (wave(x, seed, 13) + wave(x, seed + 2, 4.2) * 0.45) * 2, (x) => h * 0.39 + (wave(x, seed + 5, 10) + wave(x, seed + 7, 3.7) * 0.45) * 2);
-      for (let i = 0, x = 9; x < w - 8; i++, x += 13 + some(i, seed) * 26) path += spot(x, some(i + 20, seed) > 0.5 ? -0.6 : h + 0.6, 0.6 + some(i + 40, seed) * 0.8);
-      return path;
-    },
-    // The hairs part: one heavy track and one light
-    split(w, h, seed) {
-      const short = Math.max(6, w - 9);
-      return body(w, (x) => h * 0.35 + wave(x, seed, 33) * 0.5, (x) => h * 0.27 + wave(x, seed + 2, 15) * 0.7) + body(short, (x) => h * 0.83 + wave(x, seed, 33) * 0.5, (x) => h * 0.1 + wave(x, seed + 6, 12) * 0.6);
-    },
-    // Rough paper: the ink misses its hollows
-    grain(w, h, seed) {
-      let path = plain(w, h, seed);
-      for (let i = 0, x = 6; x < w - 7; i++, x += 2.6 + some(i, seed) * 3) path += spot(x, h * (0.16 + some(i + 200, seed) * 0.68), 0.45 + some(i + 400, seed) ** 2 * 1.35, 0.55 + some(i + 600, seed) * 0.4);
-      return path;
-    },
+    });
+  }
+  const fills = {
+    // Lifted straight up: a round end
+    full: (w, h, seed) => { const r = Math.min(9, w / 2); return stroke(w, h, seed, w - r, (a, b) => `C${at(w - r * 0.35, a)} ${at(w, h * 0.24)} ${at(w, h * 0.48)}C${at(w, h * 0.78)} ${at(w - r * 0.4, b)} ${at(w - r, b)}`); },
+    // Out of ink: a long tail of hairs
+    dry: (w, h, seed) => parted(w, h, seed, Math.min(w * 0.5, 72), 6),
+    // Lifted while it moves: a fine point
+    lift: (w, h, seed) => { const long = Math.min(w * 0.6, 64); return stroke(w, h, seed, w - long, (a, b) => `C${at(w - long * 0.45, a)} ${at(w - long * 0.2, h * 0.3)} ${at(w, h * 0.36)}C${at(w - long * 0.3, h * 0.6)} ${at(w - long * 0.5, b)} ${at(w - long, b)}`); },
+    // A flat brush held at an angle: a clean slanted end
+    slant: (w, h, seed) => { const lean = Math.min(w * 0.4, 11); return stroke(w, h, seed, w - lean - 3, (a, b) => `L${at(w - 2.5, a)}Q${at(w + 0.4, a)} ${at(w - 0.6, a + 2.6)}L${at(w - lean + 0.6, b - 2.4)}Q${at(w - lean - 0.6, b)} ${at(w - lean - 3, b)}`); },
   };
   window.brushFills = Object.fromEntries(Object.entries(fills).map(([name, fill]) => [name, (w, h, seed) => fill(Math.max(9, w), h, seed)]));
 })();

@@ -944,12 +944,14 @@ html:has(> body > .topbar) { scroll-padding-top: 4rem; }
 }
 
 /* Footer (ink.js, footer.js). The page's ink collects at the bottom, and the name floats half under it */
-.footer { background: light-dark(rgb(17 17 17), rgb(38 38 38)); }
+.footer { background: light-dark(rgb(17 17 17), rgb(238 238 238)); }
 .footer-name { position: relative; isolation: isolate; overflow: hidden; background: var(--ground); }
 .footer-name > span { display: block; width: max-content; padding: 0 0.08em 0.1em 0.02em; font-size: 14vw; font-weight: var(--weight-strong); line-height: 1; letter-spacing: -0.04em; white-space: nowrap; color: white; mix-blend-mode: difference; user-select: none; -webkit-user-select: none; }
-.footer-name .ink-pool { inset: 0; fill: light-dark(rgb(17 17 17), rgb(38 38 38)); }
-/* On the ink, everything takes its dark-mode colours, whatever the page's theme */
+.footer-name .ink-pool { inset: 0; fill: light-dark(rgb(17 17 17), rgb(238 238 238)); }
+/* The ink is dark on a light page and light on a dark one, so what lies on it takes the colours of the other theme */
 .footer-body { position: relative; margin-top: -2px; background: inherit; color-scheme: dark; display: grid; gap: var(--space-6); padding: var(--space-5); color: var(--ink); }
+:root[data-theme="dark"] .footer-body { color-scheme: light; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) .footer-body { color-scheme: light; } }
 .footer-groups { display: grid; grid-template-columns: minmax(0, 2fr) repeat(auto-fit, minmax(8rem, 1fr)); gap: var(--space-5); }
 .footer-groups > * { display: grid; gap: var(--space-2); align-content: start; }
 .footer-groups h2, .footer-groups h3, .footer-groups h4 { font-size: var(--text-control); font-weight: var(--weight-medium); line-height: 1.4; }
@@ -1701,7 +1703,7 @@ input.slider::-moz-range-thumb { width: var(--knob, 30px); height: var(--control
 .timeline-lane[data-blank] > * { opacity: 0; }
 .timeline-stroke, .timeline-drop { position: absolute; top: calc((var(--row) - 22px) / 2); height: 22px; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--ink); cursor: pointer; }
 .timeline-stroke > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-.timeline-stroke .wash { fill: color-mix(in srgb, var(--accent-soft), var(--ink) 12%); transition: fill var(--fast); }
+.timeline-stroke .wash { fill: color-mix(in srgb, var(--accent-soft), var(--ink) 5%); transition: fill var(--fast); }
 .timeline-stroke .ink { fill: var(--live); fill-rule: evenodd; }
 .timeline-stroke .run { fill: var(--danger-soft); stroke: color-mix(in srgb, var(--danger) 45%, transparent); }
 .timeline-stroke::before { content: ""; position: absolute; inset: -9px -4px; } /* the whole row takes the press */
@@ -1714,7 +1716,7 @@ input.slider::-moz-range-thumb { width: var(--knob, 30px); height: var(--control
 @media (hover: hover) {
   .timeline-stroke:hover > i::before { opacity: 0.45; }
   .timeline-stroke > i:hover::before { opacity: 1; }
-  .timeline-stroke:hover .wash { fill: color-mix(in srgb, var(--accent-soft), var(--ink) 20%); }
+  .timeline-stroke:hover .wash { fill: color-mix(in srgb, var(--accent-soft), var(--ink) 13%); }
 }
 @media (pointer: coarse) { .timeline-stroke > i { display: none; } }
 .timeline-drop { top: calc((var(--row) - 24px) / 2); width: 24px; height: 24px; border-radius: 50%; }

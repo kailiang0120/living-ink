@@ -119,7 +119,8 @@ const pack = JSON.parse(read("package.json"));
 for (const key of Object.keys(pack)) if (/dependencies$/i.test(key)) problems.push(`package.json: ${key}. This system has no dependencies`);
 if (existsSync(join(root, "node_modules"))) problems.push("node_modules exists. This system has no dependencies");
 for (const file of [...code, ...list("scripts"), ...list("tests")]) {
-  const text = read(file);
+  // A link that people press may lead away. Nothing a page loads by itself may
+  const text = read(file).replace(/<a\b[^>]*>/g, "");
   for (const [url] of text.matchAll(/https?:\/\/[\w.-]+/g)) if (!/^http:\/\/(?:www\.w3\.org|localhost)$/.test(url) && file !== "scripts/check.mjs") problems.push(`${file}: outside address ${url}`);
   if (file.endsWith(".mjs")) for (const [, from] of text.matchAll(/\b(?:from|import)\s*\(?\s*"([^"]+)"/g)) if (!/^(?:node:|\.)/.test(from)) problems.push(`${file}: outside module ${from}`);
 }

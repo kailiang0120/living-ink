@@ -26,13 +26,14 @@ async function until(page, what, check, arg) {
 }
 const see = (page, part) => page.locator(part).first().evaluate((one) => one.scrollIntoView({ block: "center", behavior: "instant" }));
 const focused = (page) => page.evaluate(() => { const one = document.activeElement; return one.id || one.getAttribute("aria-label") || one.textContent.trim().slice(0, 20); });
-// Where something is, once it has stopped moving
+// Where something is, once it has stopped moving and is drawn in full: a press goes through what is not drawn yet
 async function rest(page, part) {
   let was = await page.locator(part).first().boundingBox();
   for (let i = 0; i < 40; i++) {
     await page.waitForTimeout(100);
     const now = await page.locator(part).first().boundingBox();
-    if (Math.abs(now.x - was.x) + Math.abs(now.y - was.y) + Math.abs(now.width - was.width) < 0.05) return now;
+    const drawn = await page.locator(part).first().evaluate((one) => one.getAnimations().every((move) => move.playState === "finished" || move.effect.getComputedTiming().endTime === Infinity));
+    if (drawn && Math.abs(now.x - was.x) + Math.abs(now.y - was.y) + Math.abs(now.width - was.width) < 0.05) return now;
     was = now;
   }
   throw new Error(`${part} never stops moving`);
@@ -509,10 +510,11 @@ for (const file of ["index", ...groups, ...screens, "sign-in", "no-access"]) tes
 
 const server = spawn(process.execPath, [join(root, "scripts/serve.mjs")], { env: { ...process.env, PORT: String(port) }, stdio: ["ignore", "pipe", "inherit"] });
 await new Promise((ready, stop) => { server.stdout.once("data", ready); server.once("exit", () => stop(new Error("The sample display did not start."))); });
-const browser = await playwright[name].launch({ executablePath: process.env.BROWSER || undefined });
+// Two tests run at once, each in a browser of its own: in Firefox, a click in one test ends a drag in the other when they share
+const browsers = await Promise.all([1, 2].map(() => playwright[name].launch({ executablePath: process.env.BROWSER || undefined }))), [browser] = browsers;
 const chosen = tests.filter((one) => one.title.toLowerCase().includes(only)), wrong = [], shaky = [], began = Date.now();
 
-async function run(one) {
+async function run(one, browser) {
   const context = await browser.newContext({ viewport: one.size ?? { width: 1280, height: 900 }, colorScheme: one.scheme ?? "light", hasTouch: one.touch ?? false });
   const page = await context.newPage(), errors = [];
   page.setDefaultTimeout(8000);
@@ -529,11 +531,11 @@ async function run(one) {
   } finally { await context.close(); }
 }
 const queue = [...chosen];
-await Promise.all(Array.from({ length: 2 }, async () => {
+await Promise.all(browsers.map(async (browser) => {
   for (let one; (one = queue.shift());) {
-    let fault = await run(one);
+    let fault = await run(one, browser);
     // A second try tells a slow machine from a real fault. It is still reported
-    if (fault) { const again = await run(one); if (!again) shaky.push(`${one.title}: ${fault}`); fault = again; }
+    if (fault) { const again = await run(one, browser); if (!again) shaky.push(`${one.title}: ${fault}`); fault = again; }
     if (fault) wrong.push(`${one.title}: ${fault}`);
     console.log(`${fault ? "FAILED" : "ok    "} ${one.title}`);
   }
@@ -542,7 +544,7 @@ console.log(`\n${name} ${browser.version()}: ${chosen.length - wrong.length} of 
 if (shaky.length) console.log(`Passed only the second time:\n  ${shaky.join("\n  ")}`);
 if (process.env.GITHUB_ACTIONS) for (const one of wrong) console.log(`::error title=${name}::${one}`); // shown on the page of the run, without opening the log
 if (wrong.length) console.error(`Failed:\n  ${wrong.join("\n  ")}`);
-await browser.close();
+await Promise.all(browsers.map((one) => one.close()));
 server.removeAllListeners("exit");
 server.kill();
 process.exitCode = wrong.length || !chosen.length ? 1 : 0;
