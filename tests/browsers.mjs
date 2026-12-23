@@ -303,8 +303,17 @@ test("month calendar: moving and stretching an event", async (page) => {
   const wide = (await page.locator(".month-cell").first().boundingBox()).width, moves = () => page.evaluate(() => window.moves);
   const told = (many) => until(page, `move ${many} is told`, (n) => window.moves.length >= n, many); // it is told just after the hand lets go
   let at = await rest(page, '.month-stroke[data-id="3"]');
+  // What the mouse really touched, for when this fails on a machine nobody can look at
+  await page.evaluate(() => {
+    const name = (one) => one?.closest?.("[data-id]")?.dataset.id ?? `${one?.tagName} ${one?.className?.baseVal ?? one?.className ?? ""}`;
+    window.touched = [];
+    for (const type of ["pointerdown", "pointerup", "pointercancel", "lostpointercapture", "gotpointercapture", "dragstart", "scroll", "resize"]) addEventListener(type, (event) => window.touched.push(`${type} ${event.pointerType ?? ""} ${Math.round(event.clientX ?? 0)},${Math.round(event.clientY ?? 0)} ${name(event.target)}`), true);
+  });
   await drag(page, at.x + 60, at.y + 10, at.x + 60 + wide * 2);
-  await told(1);
+  try { await told(1); } catch (error) {
+    const now = await page.locator('.month-stroke[data-id="3"]').first().boundingBox();
+    throw new Error(`${error.message}. Was at ${JSON.stringify(at)}, now ${JSON.stringify(now)}, a day is ${wide}. ${await page.evaluate(() => window.touched.join("; "))}`);
+  }
   same(await moves(), ["3 2026-12-12 2026-12-17"], "moved");
   await page.waitForTimeout(1200);
   at = await rest(page, '.month-stroke[data-id="2"]');
