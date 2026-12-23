@@ -2,7 +2,7 @@
 // shows. Add an empty button where the switch should go: <button type="button" data-theme-toggle></button>
 // Needs icons.js and icons.css. Fires "themechange" on document.
 // To let people choose the ink, load the ink-….css files and add
-//   <div data-inks="graphite:Graphite, copying-pencil:Copying pencil, verdigris:Verdigris, black:Black and white" aria-label="Ink"></div>
+//   <div data-inks="graphite:Graphite, copying-pencil:Copying pencil, verdigris:Verdigris, black:Black and white, water-lily:Water lily, harbour:Harbour, poolside:Poolside, parasol:Parasol, terrace:Terrace, bouquet:Bouquet, meadow:Meadow" aria-label="Ink"></div>
 // The new ink spreads over the page from where it was chosen. chooseInk("verdigris") does it from code.
 // It also tells the CSS how words turn over under the mark's colour, on <html>: data-mark-dark when the mark is dark, and
 // data-flip when the page's words would be lost on it.
@@ -30,15 +30,17 @@
   }
   measure();
 
-  document.addEventListener("DOMContentLoaded", () => {
-    const buttons = document.querySelectorAll("[data-theme-toggle]");
+  const begin = () => {
+    if (!window.inkReady) return; // the page was left before it had loaded
+    const buttons = new Set();
+    function name(button) {
+      button.dataset.mode = mode();
+      button.setAttribute("aria-label", mode() === "dark" ? "Use light theme" : "Use dark theme");
+      const label = button.querySelector("span");
+      if (label) label.textContent = mode() === "dark" ? "Dark theme" : "Light theme";
+    }
     function refresh() {
-      for (const button of buttons) {
-        button.dataset.mode = mode();
-        button.setAttribute("aria-label", mode() === "dark" ? "Use light theme" : "Use dark theme");
-        const label = button.querySelector("span");
-        if (label) label.textContent = mode() === "dark" ? "Dark theme" : "Light theme";
-      }
+      for (const button of buttons) if (button.isConnected) name(button); else buttons.delete(button);
       measure();
       document.dispatchEvent(new Event("themechange"));
     }
@@ -57,7 +59,9 @@
       moving.ready.then(() => page.animate({ clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${far}px at ${x}px ${y}px)`] }, { duration: 620, easing: "cubic-bezier(0.4, 0, 0.2, 1)", pseudoElement: "::view-transition-new(root)" })).catch(() => {});
       moving.finished.finally(() => page.removeAttribute("data-inking"));
     };
-    document.querySelectorAll("[data-inks]").forEach((box, i) => {
+    let boxes = 0;
+    window.inkReady("[data-inks]", (box) => {
+      const i = boxes++;
       box.classList.add("inks");
       box.setAttribute("role", "radiogroup");
       for (const [name, label] of box.dataset.inks.split(",").map((one) => one.split(":").map((word) => word.trim()))) {
@@ -71,7 +75,8 @@
         box.append(choice);
       }
     });
-    for (const button of buttons) {
+    window.inkReady("[data-theme-toggle]", (button) => {
+      buttons.add(button);
       const inSidebar = button.closest(".sidebar");
       button.classList.add(...(inSidebar ? ["sidebar-item"] : ["button", "light", "icon"]));
       button.innerHTML = '<svg class="glyph" aria-hidden="true"><use href="#icon-theme"/></svg>' + (inSidebar ? "<span></span>" : "");
@@ -80,14 +85,16 @@
         saved.set(page.dataset.theme);
         refresh();
       });
-    }
+      name(button);
+    });
     // Paper is always light, so the ink has to be ready for light words and marks too
     let was;
     addEventListener("beforeprint", () => { was = page.dataset.theme; page.dataset.theme = "light"; measure(); });
     addEventListener("afterprint", () => { if (was) page.dataset.theme = was; else delete page.dataset.theme; measure(); });
     system.addEventListener("change", refresh);
     refresh();
-  });
+  };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", begin); else begin();
 })();
 
 // Safari, and Firefox on a Mac, do not give a button focus when it is clicked. Lists then close too early, and focus is lost

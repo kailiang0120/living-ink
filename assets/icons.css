@@ -20,7 +20,7 @@
 .play[data-icon="eye-off"] .i-slash, .play[data-icon="checkbox"] .i-tick, .play[data-icon="colour"] .i-shine, .play[data-icon="mark"] .i-block { animation: icon-draw var(--t); }
 
 /* Lines written one after another */
-.play[data-icon="menu"] path { animation: icon-draw var(--t); }
+.play:is([data-icon="menu"], [data-icon="voice"]) path { animation: icon-draw var(--t); }
 .play:is([data-icon="menu"], [data-icon="more"]) .i-two { animation-delay: 80ms; }
 .play:is([data-icon="menu"], [data-icon="more"]) .i-three { animation-delay: 160ms; }
 

@@ -283,5 +283,5 @@
     box.refresh = () => { box.querySelectorAll(".board-card").forEach(dress); tally(); };
     box.refresh();
   }
-  document.querySelectorAll(".board").forEach(set);
+  window.inkReady(".board", set);
 })();

@@ -1,0 +1,48 @@
+<!-- parts: approval -->
+<section class="approval" id="purchase">
+  <div class="approval-ask">
+    <h2>Buy a new belt sander</h2>
+    <p>RM 640 from the tools budget.</p>
+    <ol class="approval-trail" aria-label="Who has signed">
+      <li data-signed="Priya Raman">
+        <span class="approval-role">Asked by</span>
+        <strong>Priya Raman</strong>
+        <time>20 Dec 2026, 09:12</time>
+      </li>
+      <li data-here>
+        <span class="approval-role">Approval</span>
+        <strong>Mei Tan</strong>
+        <time></time>
+      </li>
+    </ol>
+  </div>
+  <form class="approval-sign" novalidate>
+    <div class="sign-pad" data-name="Mei Tan"></div>
+    <div class="field" data-reason hidden>
+      <label for="reason">What needs to change?</label>
+      <textarea
+        class="input"
+        id="reason"
+        rows="4"
+        required
+        data-error="Say what needs to change."
+      ></textarea>
+    </div>
+    <div class="actions">
+      <button class="button secondary" type="button" data-send-back>Send back</button>
+      <button class="button" type="submit">Approve</button>
+    </div>
+  </form>
+</section>
+
+<script>
+const purchase = document.querySelector("#purchase");
+purchase.addEventListener("approve", async ({ detail }) => {
+  await Promise.resolve(); // save detail.svg, the signature
+  purchase.finish("22 Dec 2026, 14:05", "<h3>Approved</h3><p>Priya can order it now.</p>");
+});
+purchase.addEventListener("sendback", ({ detail }) => {
+  console.log(detail.reason);
+  purchase.finish(null, "<h3>Sent back</h3><p>Priya has your note.</p>");
+});
+</script>

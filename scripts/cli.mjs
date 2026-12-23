@@ -66,7 +66,7 @@ function install() {
     renameSync(target, backup);
   }
   mkdirSync(target, { recursive: true });
-  for (const item of ["SKILL.md", "AGENTS.md", "README.md", "LICENSE", "package.json", "references", "assets", "examples", "scripts"]) cpSync(join(root, item), join(target, item), { recursive: true });
+  for (const item of ["SKILL.md", "AGENTS.md", "README.md", "LICENSE", "package.json", "references", "assets", "import", "examples", "scripts"]) cpSync(join(root, item), join(target, item), { recursive: true });
   console.log(`Installed ${name} ${version} in ${target}`);
   if (backup) console.log(`The old copy is in ${backup}\nIf you had changed it, copy your changes back from there, such as references/taste.md.`);
   console.log(`Start a new session, then ask for a page or say "use ${name}".`);
@@ -111,10 +111,10 @@ function tags() {
 
 function list() {
   options([]);
-  console.log('"Set up once" means the markup must be in the page before the script runs.\n');
+  console.log(`In a project with a bundler: npm install ${name}, then import "${name}/<part>".\n`);
   for (const folder of new Set(parts.map((part) => part.in))) {
     console.log(`${folder}/`);
-    for (const part of parts.filter((one) => one.in === folder)) console.log(`  ${part.name.padEnd(11)} ${part.use}${part.always ? " (always)" : ""}${part.once ? " (set up once)" : ""}${part.needs ? `. Needs ${part.needs.join(", ")}` : ""}`);
+    for (const part of parts.filter((one) => one.in === folder)) console.log(`  ${part.name.padEnd(11)} ${part.use}${part.always ? " (always)" : ""}${part.needs ? `. Needs ${part.needs.join(", ")}` : ""}`);
   }
 }
 

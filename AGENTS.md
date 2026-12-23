@@ -11,6 +11,8 @@ This folder is a design system written for agents. It works with any agent that 
 - No dependencies, ever: no library, framework, icon set, remote file or build step. Design it here instead.
 - One home for each fact: values in `assets/tokens.css`, reasons in `references/`, markup in `examples/`.
 - A new part needs its script in the folder of its group in `assets/`, a line in `assets/parts.json` and in the README's file list, a row in `references/components.md`, a sample on its group's page in `examples/`, and a line in `examples/shell.js`.
+- Its smallest working code goes in `examples/code/<id>.html`, and its sample gets `data-code`. The first line names the scripts it needs. Write it to be read: whatever is inside something goes on its own line, two spaces in, and no line is longer than 96 characters. Words with one marked among them stay one line, and an icon does too.
+- Set a part up with `inkReady(".name", set)`, never with `querySelectorAll` at the end of the script: its markup may come later. Name the functions it offers under `"gives"` in `parts.json`; `--stamp` then writes its file in `import/`.
 - Record each design decision in the log in `references/decisions.md`.
 - A part that people press, type in or drag needs a test in `tests/browsers.mjs`. GitHub runs them in Chromium, Firefox and WebKit on every push. The test tool stays outside this folder.
 - After changing a stylesheet or script, run `node scripts/check.mjs --stamp`. It marks the sample pages, so browsers fetch the new file.

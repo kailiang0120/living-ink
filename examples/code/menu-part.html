@@ -1,0 +1,32 @@
+<!-- parts: dialogs -->
+<button
+  class="button secondary icon"
+  type="button"
+  popovertarget="more"
+  aria-haspopup="menu"
+  aria-label="More actions"
+>
+  <svg aria-hidden="true"><use href="#icon-more"/></svg>
+</button>
+<div class="menu" id="more" popover role="menu" aria-label="More actions">
+  <button type="button" role="menuitem" data-do="edit">
+    <svg class="glyph" aria-hidden="true"><use href="#icon-edit"/></svg>
+    <span>Edit</span>
+  </button>
+  <button type="button" role="menuitem" data-do="copy">
+    <svg class="glyph" aria-hidden="true"><use href="#icon-copy"/></svg>
+    <span>Make a copy</span>
+  </button>
+  <hr>
+  <button type="button" role="menuitem" data-do="delete">
+    <svg class="glyph" aria-hidden="true"><use href="#icon-delete"/></svg>
+    <span>Delete</span>
+  </button>
+</div>
+
+<script>
+document.querySelector("#more").addEventListener("click", (event) => {
+  const item = event.target.closest("[data-do]");
+  if (item) console.log(item.dataset.do);
+});
+</script>

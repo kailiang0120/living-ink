@@ -1,0 +1,30 @@
+<!-- parts: controls fields -->
+<div class="field">
+  <label for="due">Due date</label>
+  <input
+    class="input"
+    id="due"
+    name="due"
+    type="date"
+    value="2026-12-22"
+    min="2026-12-01"
+    data-control
+  >
+</div>
+
+<div class="field">
+  <label for="pickup">Pick-up time</label>
+  <input class="input" id="pickup" name="pickup" type="time" value="10:30" data-control>
+</div>
+
+<!-- A range: data-after names the field that comes first -->
+<div class="pair">
+  <div class="field">
+    <label for="from">From</label>
+    <input class="input" id="from" name="from" type="date" data-control>
+  </div>
+  <div class="field">
+    <label for="until">Until</label>
+    <input class="input" id="until" name="until" type="date" data-control data-after="from">
+  </div>
+</div>

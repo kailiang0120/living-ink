@@ -1,0 +1,32 @@
+<!-- parts: chat -->
+<section
+  class="chat"
+  id="helper"
+  data-name="Tool helper"
+  data-placeholder="Ask about any tool"
+  aria-label="Ask the tool library"
+>
+  <div class="chat-start">
+    <h2>What do you need to know?</h2>
+    <button class="button secondary" type="button" data-ask>
+      Which tools are late today?
+    </button>
+  </div>
+</section>
+
+<script>
+document.querySelector("#helper").addEventListener("ask", async ({ detail }) => {
+  // In place of this, ask your AI. Pass it detail.signal, so Stop works
+  const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+  const step = detail.step("Reading the loan list");
+  await wait(900);
+  step.done("6 loans");
+
+  const answer = ["The **belt sander** ", "is ==6 days late==. ", "Two more are due today."];
+  for (const words of answer) {
+    detail.write(words); // as often as they arrive
+    await wait(200);
+  }
+  detail.done({ follow: ["Remind everyone who is late"] });
+});
+</script>

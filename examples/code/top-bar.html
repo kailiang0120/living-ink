@@ -1,0 +1,33 @@
+<!-- parts: topbar -->
+<header class="topbar">
+  <div class="inner">
+    <span class="name">Tool library</span>
+    <nav aria-label="Main">
+      <a href="#loans" aria-current="page">Loans</a>
+      <a href="#tools">Tools</a>
+      <a href="#people">Borrowers</a>
+    </nav>
+    <div class="tools">
+      <button type="button" data-theme-toggle></button>
+      <button
+        class="button light icon"
+        type="button"
+        popovertarget="account"
+        aria-haspopup="menu"
+        aria-label="Your account, Mei Tan"
+      >
+        <span class="avatar" aria-hidden="true">MT</span>
+      </button>
+      <div class="menu" id="account" popover role="menu" aria-label="Your account">
+        <button type="button" role="menuitem">
+          <svg class="glyph" aria-hidden="true"><use href="#icon-settings"/></svg>
+          <span>Settings</span>
+        </button>
+        <button type="button" role="menuitem">
+          <svg class="glyph" aria-hidden="true"><use href="#icon-sign-out"/></svg>
+          <span>Sign out</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</header>

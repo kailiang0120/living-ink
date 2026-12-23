@@ -24,7 +24,7 @@ Every colour has a job. Choose by job, never by how it looks.
 
 Rules:
 
-- **Paper, ink, one palette colour, and the four status colours.** Nothing else has colour. The main button stays close to black in every palette.
+- **Paper, ink, one palette colour, and the four status colours.** Nothing else has colour. The main button is the darkest shade of its palette, close to black.
 - **One `--mark` per view.** It inverts a phrase inside a sentence. It is not a brand fill or a button.
 - `--accent` is the same black as the text, so shape shows what can be clicked: a fill for buttons with words, a border for buttons with only an icon, and heavier weight plus an arrow icon for links.
 - **No underlines at rest**, on buttons, links or navigation. The one exception is the line a pen writes under a text link while it is pointed at (`links.js`). The current page is a block of ink (`flow.js`).
@@ -60,6 +60,13 @@ These are global. They mean the same thing in every product and every theme.
 | **Copying pencil** | `assets/ink-copying-pencil.css` | Violet on ink in use, the mark and the big ink |
 | **Verdigris** | `assets/ink-verdigris.css` | Pale patina on the mark and the big ink, deep teal on ink in use |
 | **Black and white** | `assets/ink-black.css` | None |
+| **Water lily** | `assets/ink-water-lily.css` | Cream paper, midnight teal on ink in use, rose on the mark |
+| **Harbour** | `assets/ink-harbour.css` | Bone paper, navy on the main button, brown on ink in use, camel on the mark |
+| **Poolside** | `assets/ink-poolside.css` | Petal paper, deep teal on ink in use, blush on the mark with iron red on it |
+| **Parasol** | `assets/ink-parasol.css` | Alabaster paper, midnight blue on ink in use, maroon on the mark, pale sky in the dark |
+| **Terrace** | `assets/ink-terrace.css` | Linen paper, coffee on the main button, cerulean on ink in use, clay on the mark |
+| **Bouquet** | `assets/ink-bouquet.css` | Antique white paper, olive on ink in use, chestnut on the mark, buff in the dark |
+| **Meadow** | `assets/ink-meadow.css` | Champagne paper, Brunswick green on the main button, Payne's grey on ink in use, moss on the mark |
 
 - **A product has one palette.** Load its file after `tokens.css`, set `data-ink` on `<html>`, and leave the other files out. Use Graphite unless the person asks for another.
 - Only let people choose the ink themselves when the product is personal to them. Then load every file and add `[data-inks]` (see `theme.js`).
@@ -108,6 +115,19 @@ Each colour token holds both values through `light-dark()`. Pages follow the dev
 - Content width is `--page` (1200px), with `--gutter` at the sides. Prose is narrower, at `--measure`.
 - Align to a shared left edge. Every extra edge needs a reason.
 - Put the main action where reading ends: beside the title for a list, below the last field for a form.
+
+### Lined up, measured
+
+These mistakes look small and make a whole screen feel careless. They are the first thing people notice, so measure; do not judge by eye.
+
+- **A box of one line centres what is in it.** A button, icon or status beside one line of words stands at the same distance from the top and the bottom. In a flex row that is `align-items: center`; for a button placed over a box, `inset-block: 0; margin-block: auto`.
+- **A taller box holds its buttons at the top.** Then the button lines up with the first line of the words, and is the same distance from the top as from the side.
+- **Joined things touch.** A tab and its panel, a field and the button inside it, joined buttons: no gap, one shared line, and the same background on both sides of the join. A parent with `gap` pulls them apart, so give the pair a parent of its own without one.
+- **One frame, not three.** A box inside a panel inside a section shows three borders for one thing. Keep the one that means something.
+- **Words that float over other words get their own background**, and enough room is kept free under a button that stays in place.
+- **The first and last child touch the padding, not a margin of their own.** Otherwise the space above and below differ.
+
+`scripts/layout.js` measures these on a real page and lists what is wrong.
 
 ### Same row, same height
 
@@ -165,14 +185,29 @@ The main idea of the system; the three rules are in `taste.md`. Ink does one of 
 | **Pours** out of something | This is what happens if you act here | Call to action |
 | **Drops** | Something is on its way | Loader, a new gift added to a total |
 
+**How much at once.** Ink that is everywhere says nothing, and it tires people who work with it all day.
+
+| On one screen | At most |
+|---|---|
+| Big ink: a hero, a call to action, a footer | 1 moving in sight on a public page, none on a work screen |
+| Ink that moves by itself: a loader, a working AI | 1. When three areas load, use placeholders and one loader |
+| Small ink answering one press | 1 place, for under a second |
+| Drawings that draw themselves the first time | 1 group together, not one after another down the page |
+| Wet ink at rest, such as an unsaved line | As many as there are unsaved things, but it never moves |
+
+When there is too much, take away in this order: ink that decorates, ink that repeats what words already say, then ink that measures. Keep what shows a choice or an unsaved change until last.
+
 Whatever ink covers turns over, black to white, so words stay readable while it moves. Nothing is ever hidden behind it.
 
 ## Motion
 
+How long and with what is here. Where motion starts, how it ends and what it may never do is in `UX.md`, "Opening, folding and moving".
+
 - `--fast` (120ms) for hover and press, `--slow` (200ms) for things that open, `--draw` (260ms) for a component being selected.
 - Animate opacity, transform and drawn strokes only.
 - Nothing loops or waits for motion on page load. A drawing may draw itself once, the first time it is seen. All motion stops under `prefers-reduced-motion`.
-- A loader is the only thing that loops. It morphs from one form to the next without a jump, and with reduced motion it stays still beside its words.
+- Only two kinds of ink go on by themselves, and both stop when out of sight: something at work (a loader, an AI answering, a microphone listening), and the hero's ink while it follows the cursor.
+- A loader morphs from one form to the next without a jump, and with reduced motion it stays still beside its words.
 
 ## Scrollbars
 
@@ -183,7 +218,9 @@ Whatever ink covers turns over, black to white, so words stay readable while it 
 ### Collapsing the sidebar
 
 - **Only the right edge moves.** Each item is a rectangle that closes to a 30px square around its icon. Items have no border: the current one is a block of ink, and hover is a pale grey fill. The name is clipped as the edge passes; it never fades first or wraps.
-- **Icons never move.** They share one centre line, open or collapsed. Group headings fade but keep their space, so nothing jumps up.
+- **Every group has its own icon,** beside its name when open and alone when collapsed. A group without one keeps its items in sight, under a short line.
+- **Items step in under their group,** on pale lines from its icon, as in the folder tree. Ink runs down from the icon to the current one, then fills it. Collapsed, the lines go, and all icons share one centre line, with an open group's items on a tinted strip.
+- **A folding group takes its ink along.** The ink runs back up into the icon while the list closes. The heading is then marked, because the current page is inside.
 - Everything runs on one clock, `--collapse` (320ms), with a soft start and finish.
 - Collapsed, an item shows its name beside it when pointed at or reached by keyboard.
 

@@ -1,0 +1,136 @@
+// Chat with an AI: answers from a script, sent in small pieces the way a server does
+for (const box of document.querySelectorAll(".chat[data-sample]")) {
+  const wait = (ms, signal) => new Promise((done, stopped) => { const timer = setTimeout(done, ms); signal.addEventListener("abort", () => { clearTimeout(timer); stopped(new Error("stopped")); }); });
+  const answers = [
+    [/late|overdue/i, ["Reading the loan list", "Checking today's returns"], "Three tools are late today:\n\n1. **Belt sander**, borrowed by Farah Idris, ==6 days late== [1]\n2. **Tile cutter**, borrowed by Daniel Wong, 2 days late [1]\n3. **Extension ladder**, due this morning and not back yet [1]\n\nFarah has not answered two messages, so I would call her first. The sander is booked again for Saturday [2].", { sources: [{ title: "Loans due today", href: "data.html#table", note: "just now" }, { title: "Workshop bookings", href: "planning.html#month" }], follow: ["Write a message to Farah", "Who has booked the sander next?"] }],
+    [/sander|safe/i, ["Reading the maker's guide"], "Go through these with the borrower before they leave:\n\n- Unplug it before changing the belt [1]\n- The arrow inside the belt must point the way it turns\n- Wear a mask and glasses, and keep sleeves tight\n\n==Start the motor before it touches the wood==, and lift it off before stopping. Most of the damage we see comes from doing it the other way round [2].\n\n### Before you hand it over\n\nCheck that the cord is firm where it meets the handle. That was repaired in December.", { sources: [{ title: "Belt sander guide", href: "feedback.html#guide", note: "page 4" }, { title: "Repair notes, 21 Dec", href: "#comments" }], follow: ["Which grit for old paint?"] }],
+    [/compare|washer/i, ["Comparing two tools"], "The **K5** suits most people. The **K2** is lighter, and enough for a car.\n\n| | K2 | K5 |\n|---|---|---|\n| Pressure | 110 bar | 145 bar |\n| Weight | 4 kg | 13 kg |\n| Hose | 4 m | 8 m |\n| Each day | RM 15 | RM 28 |\n\nTo see which one is free, search the shelf for `washer`:\n\n```sql\nselect name, shelf from tools\nwhere name like '%washer%' and lent_to is null;\n```", { sources: [{ title: "Tool list", href: "data.html#table" }] }],
+    [/message|write/i, [], "Here is a short one:\n\nHi Farah, the belt sander was due back on 17 December and someone has booked it for Saturday. Could you bring it in by Friday evening? If something is wrong with it, tell us and we will sort it out.\n\nIt gives a day and leaves room for a reason. Shall I make it firmer?", { follow: ["Make it firmer"] }],
+  ];
+  const seen = [["Reading your files"], "I have your files, but this sample cannot look inside them.\n\nIn your product, they arrive with the question, ready to send to your own model.", {}];
+  const other = [[], "I can only answer the questions this sample knows, such as which tools are late, how to lend the belt sander safely, or how the pressure washers compare.\n\nIn your product, this is where the words of your own model arrive.", { follow: ["Which tools are late today?"] }];
+  // The one that does something: it looks, asks, and only then sends
+  async function remind({ step, allow, choose, write, done, signal }) {
+    const list = step("Reading the loan list");
+    await wait(1100, signal);
+    list.detail("Farah Idris, belt sander: 6 days late\nDaniel Wong, tile cutter: 2 days late\nMei Tan, extension ladder: due this morning").done("3 late");
+    step("Looking up how to reach them");
+    await wait(1200, signal);
+    const how = await choose({ title: "How should I write to them?", options: [{ value: "friendly", label: "Friendly", hint: "“Could you bring it in this week?”" }, { value: "firm", label: "Firm", hint: "“Please bring it back by Friday.”" }], other: "Or say it in your own words" });
+    step("Writing the messages");
+    await wait(1300, signal);
+    if (!(await allow({ title: "Send 3 reminders?", words: "By text message, from the library’s number. They cannot be taken back.", list: ["Farah Idris, belt sander", "Daniel Wong, tile cutter", "Mei Tan, extension ladder"], yes: "Send 3 messages", no: "Do not send" }))) return [write("Nothing was sent. The three messages are kept as drafts."), done({ follow: ["Which tools are late today?"] })];
+    const send = step("Sending");
+    for (const name of ["Farah Idris", "Daniel Wong", "Mei Tan"]) { await wait(600, signal); send.write(`${name}: sent\n`); }
+    send.done("3 sent");
+    await wait(400, signal);
+    write(`All three have a ${how === "firm" ? "firm" : how === "friendly" ? "friendly" : "short"} reminder now. ==Farah’s sander is booked for Saturday==, so I would call if there is no answer by tomorrow.`);
+    done({ follow: ["Which tools are late today?"] });
+  }
+  let failed = false;
+  box.addEventListener("ask", async ({ detail }) => {
+    const [steps, text, end] = answers.find(([words]) => words.test(detail.text))?.slice(1) ?? (detail.files.length ? seen : other);
+    try {
+      if (/remind/i.test(detail.text)) return await remind(detail);
+      for (const words of steps) { detail.step(words); await wait(1100, detail.signal); }
+      await wait(500, detail.signal);
+      const fails = /offline/i.test(detail.text) && !failed;
+      failed = fails;
+      for (let i = 0; i < text.length; ) { const size = 4 + Math.round(Math.random() * 22); if (fails && i > 60) return detail.failed(); detail.write(text.slice(i, i + size)); i += size; await wait(30 + Math.random() * 70, detail.signal); }
+      detail.done(end);
+    } catch { /* stopped */ }
+  });
+}
+
+// Agent steps: one from this morning, and the same check run again
+const stock = document.querySelector("#stock-check"), counts = "Shelf A   12 of 12\nShelf B    9 of 10   jigsaw missing\nShelf C   21 of 21";
+inkAgent(stock).show([{ title: "Reading the shelf counts", note: "43 tools", detail: counts }, { title: "Comparing with the loan list", note: "1 does not match" }, { title: "Printing the shelf labels", state: "failed", note: "The printer did not answer" }, { title: "Mark the jigsaw as missing?", state: "yes", note: "You allowed it" }, { title: "Writing the report", note: "Saved to Reports" }], { open: true });
+document.querySelector("#agent-play").addEventListener("click", async ({ currentTarget: button }) => {
+  const run = inkAgent(stock), wait = (ms) => new Promise((done) => setTimeout(done, ms));
+  button.disabled = true;
+  const read = run.step("Reading the shelf counts");
+  for (const line of counts.split("\n")) { await wait(500); read.write(`${line}\n`); }
+  read.done("43 tools");
+  const compare = run.step("Comparing with the loan list");
+  await wait(1100);
+  compare.done("1 does not match");
+  const print = run.step("Printing the shelf labels");
+  await wait(1300);
+  print.failed("The printer did not answer");
+  await run.allow({ title: "Mark the jigsaw as missing?", words: "Nobody has borrowed it and it is not on its shelf. People can no longer book it until it is found.", yes: "Mark as missing", no: "Leave it" });
+  run.step("Writing the report");
+  await wait(1200);
+  run.done({ stay: true });
+  button.disabled = false;
+});
+
+// Voice: the browser itself stands in for a model. It hears words where it can (not in Firefox), and reads the answer aloud
+{
+  const wait = (ms, signal) => new Promise((done, stopped) => { const timer = setTimeout(done, ms); signal.addEventListener("abort", () => { clearTimeout(timer); stopped(new Error("stopped")); }); });
+  const answers = [
+    [/late|overdue/i, "Three tools are late. The belt sander is the one to call about: it is six days late, and someone has booked it for Saturday."],
+    [/sander|safe/i, "Unplug it before you change the belt, and start the motor before it touches the wood. Do you want the whole list by message?"],
+    [/open|time|hour/i, "Bangsar is open until six today, and Petaling Jaya until eight."],
+    [/thank|bye/i, "You are welcome. Press End whenever you are done."],
+  ];
+  // Syllables, for sounds that cannot be measured here
+  const babble = () => { const t = performance.now() / 1000; return Math.max(0, 0.42 + 0.34 * Math.sin(t * 17) + 0.2 * Math.sin(t * 7.3)) * (Math.sin(t * 2.1) > -0.75 ? 1 : 0.1); };
+
+  function connect(call) {
+    const Ears = window.SpeechRecognition ?? window.webkitSpeechRecognition;
+    let words = "", ears = null, busy = false;
+    const hear = () => {
+      words = "";
+      busy = false;
+      call.listening();
+      if (!Ears) return;
+      ears = new Ears();
+      ears.lang = "en";
+      ears.interimResults = ears.continuous = true;
+      ears.onresult = ({ results }) => { if (!busy) { words = [...results].map((one) => one[0].transcript.trim()).join(" "); call.heard(words); } };
+      try { ears.start(); } catch { /* it is still stopping */ }
+    };
+    const hush = () => { speechSynthesis.cancel(); ears?.abort(); };
+    call.signal.addEventListener("abort", hush);
+    call.on.interrupt = () => { hush(); hear(); };
+    call.on.quiet = async () => {
+      if (busy || (Ears && !words)) return;
+      busy = true;
+      ears?.abort();
+      call.thinking();
+      const text = Ears ? answers.find(([known]) => known.test(words))?.[1] ?? "I only know a few answers here. Ask which tools are late, how to use the sander, or when we are open." : "I heard you, but this browser cannot turn speech into words. In your product, your own model listens.";
+      try { await wait(1100, call.signal); } catch { return; }
+      const voice = new SpeechSynthesisUtterance(text);
+      let told = 0;
+      const tell = (to) => { if (busy && to > told) { call.say(text.slice(told, to)); told = to; } };
+      voice.lang = "en-GB";
+      voice.onboundary = ({ charIndex, charLength }) => tell(charIndex + (charLength || text.slice(charIndex).search(/\s|$/)));
+      voice.onend = () => { if (busy) { tell(text.length); hear(); } };
+      voice.onerror = ({ error }) => { if (busy && error !== "interrupted" && error !== "canceled") { tell(text.length); hear(); } };
+      call.speaking(() => (speechSynthesis.speaking ? babble() : 0));
+      setTimeout(() => { if (!told) tell(text.length); }, 900); // some voices do not say where they are
+      speechSynthesis.speak(voice);
+    };
+    hear();
+  }
+  // Both sides from a script, with no microphone and no sound
+  async function play(call) {
+    const script = [["you", "Which tools are late today?"], ["ai", answers[0][1]], ["you", "Send Farah a message, please."], ["ai", "I have written one. Shall I read it to you before it goes?"]];
+    try {
+      for (const [from, text] of script) {
+        if (from === "you") { call.listening(); await wait(700, call.signal); talking = true; } else { call.thinking(); await wait(1700, call.signal); call.speaking(babble); }
+        let so = "";
+        for (const word of text.split(" ")) { so += `${word} `; if (from === "you") call.heard(so.trim()); else call.say(`${word} `); await wait(130 + word.length * 38, call.signal); }
+        talking = false;
+        await wait(700, call.signal);
+      }
+      call.listening();
+    } catch { talking = false; }
+  }
+  let demo = false, talking = false;
+  const box = document.querySelector("#voice .voice");
+  box.addEventListener("talk", ({ detail }) => (demo ? play : connect)(detail));
+  box.addEventListener("talkend", () => { demo = false; });
+  document.querySelector("#voice-demo").addEventListener("click", () => { box.end(); demo = true; box.start({ sound: () => (talking ? babble() : 0.02) }); });
+  document.querySelector("#chat .chat").addEventListener("talk", ({ detail }) => connect(detail));
+}

@@ -1,0 +1,28 @@
+/* Meadow: clouds over fast green fields. Champagne paper, Brunswick green ink, Payne's grey in use and a moss mark.
+   Load after tokens.css, then: <html data-ink="meadow"> */
+[data-ink="meadow"] {
+  /* Surfaces */
+  --ground: light-dark(#fcf0dc, #0e251d);
+  --sunken: light-dark(#f8e8cd, #071711);
+  --raised: light-dark(#fff9ef, #17342a);
+
+  /* Text and lines */
+  --ink: light-dark(#15372c, #f9e4c5);
+  --ink-2: light-dark(#3a5243, #c5c3a3);
+  --line: light-dark(#e6d3b0, #27473a);
+  --line-strong: light-dark(#7a765c, #7f9484);
+
+  /* Ink: things you can act on */
+  --accent: light-dark(#1b4436, #f9e4c5);
+  --accent-hover: light-dark(#2e5d4c, #fff6e6);
+  --accent-soft: light-dark(#f1e7d4, #1f4033);
+  --on-accent: light-dark(#fcf0dc, #12342a);
+
+  /* Live: ink in use, such as a tick, a slider and the line around a field */
+  --live: light-dark(#465f75, #e9cfc4);
+  --on-live: light-dark(#fcf0dc, #12251f);
+
+  /* Mark: the one thing that needs attention, and the one big ink of a page */
+  --mark: light-dark(#9cb648, #9cb648);
+  --on-mark: light-dark(#10291f, #10291f);
+}

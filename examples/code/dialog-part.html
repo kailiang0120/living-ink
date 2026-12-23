@@ -1,0 +1,22 @@
+<!-- parts: dialogs notices -->
+<button class="button secondary" type="button" data-dialog="delete-tool">
+  Delete a tool
+</button>
+
+<dialog class="dialog" id="delete-tool" aria-labelledby="delete-title">
+  <form method="dialog">
+    <h2 id="delete-title">Delete the belt sander?</h2>
+    <p>Its 112 loans are deleted too. You cannot undo this.</p>
+    <div class="actions">
+      <button class="button secondary" value="cancel">Cancel</button>
+      <button class="button danger" value="delete">Delete tool</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+// The value of the pressed button says how it ended
+document.querySelector("#delete-tool").addEventListener("close", (event) => {
+  if (event.target.returnValue === "delete") notify("Belt sander deleted.", { tone: "ok" });
+});
+</script>

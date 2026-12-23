@@ -1,0 +1,28 @@
+<!-- parts: voice -->
+<section
+  class="voice"
+  data-name="Tool helper"
+  data-note="Your voice is sent to our AI while you talk. Nothing is kept."
+  aria-label="Talk to the tool library"
+></section>
+
+<script>
+document.querySelector(".voice").addEventListener("talk", ({ detail: call }) => {
+  // call.sound is the microphone. Send it to your model.
+  // call.signal ends that connection.
+  const player = new Audio(); // plays the voice of your model
+
+  // They stopped talking. Leave this out if your model notices it by itself
+  call.on.quiet = async () => {
+    call.thinking();
+    await new Promise((done) => setTimeout(done, 1200)); // your model
+    call.speaking(player); // the line in the drop moves with this sound
+    call.say("Three tools are late today.");
+    await new Promise((done) => setTimeout(done, 2500));
+    call.listening();
+  };
+
+  // They talk over it, or press the drop
+  call.on.interrupt = () => player.pause();
+});
+</script>

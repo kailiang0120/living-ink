@@ -1,0 +1,39 @@
+<!-- parts: entry -->
+<div class="field">
+  <label for="days">Loan length</label>
+  <input
+    class="input"
+    id="days"
+    name="days"
+    value="7"
+    data-number
+    data-min="1"
+    data-max="14"
+    data-unit="days"
+  >
+</div>
+
+<div class="field">
+  <label for="skills">Skills</label>
+  <input
+    class="input"
+    id="skills"
+    name="skills"
+    value="Woodwork, Metal"
+    data-tags
+    data-most="6"
+  >
+</div>
+
+<div class="field">
+  <label for="code">Code from your email</label>
+  <input class="input" id="code" name="code" data-code="3-3">
+</div>
+
+<script>
+document.querySelector("#code").addEventListener("code", async ({ detail }) => {
+  const right = detail.code === "123456"; // ask your server
+  if (right) detail.saved();
+  else detail.failed("That code is not right. Check the newest email.");
+});
+</script>

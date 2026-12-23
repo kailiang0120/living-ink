@@ -1,0 +1,25 @@
+<!-- parts: writer -->
+<div class="field">
+  <label for="note">Repair note</label>
+  <textarea
+    class="input"
+    id="note"
+    name="note"
+    rows="6"
+    data-writer
+  >The **cord is loose**. ==Do not lend it== until it is checked.</textarea>
+</div>
+
+<h3>How it reads</h3>
+<div id="shown"></div>
+
+<script>
+// The field holds plain text with a few signs, never HTML.
+// written() turns it into headings, lists and links
+document.addEventListener("DOMContentLoaded", () => {
+  const note = document.querySelector("#note"), shown = document.querySelector("#shown");
+  const show = () => shown.replaceChildren(written(note.value));
+  note.addEventListener("input", show);
+  show();
+});
+</script>

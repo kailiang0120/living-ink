@@ -11,20 +11,27 @@
   <link rel="stylesheet" href="../assets/ink-copying-pencil.css?v=d5bb2f90">
   <link rel="stylesheet" href="../assets/ink-verdigris.css?v=3ae2db5b">
   <link rel="stylesheet" href="../assets/ink-black.css?v=12b5c8c1">
-  <link rel="stylesheet" href="../assets/components.css?v=e4ae6a93">
-  <link rel="stylesheet" href="../assets/icons.css?v=09a13630">
-  <link rel="stylesheet" href="examples.css?v=4d5b0aad">
-  <script src="../assets/foundations/theme.js?v=b9c0937b"></script>
-  <script src="../assets/finding/sidebar.js?v=940a8998"></script>
-  <script src="../assets/waiting/loaders.js?v=82d049a1"></script>
+  <link rel="stylesheet" href="../assets/ink-water-lily.css?v=dfbd7d3f">
+  <link rel="stylesheet" href="../assets/ink-harbour.css?v=26225775">
+  <link rel="stylesheet" href="../assets/ink-poolside.css?v=7c676439">
+  <link rel="stylesheet" href="../assets/ink-parasol.css?v=76e350d6">
+  <link rel="stylesheet" href="../assets/ink-terrace.css?v=8a85201a">
+  <link rel="stylesheet" href="../assets/ink-bouquet.css?v=b1e1921c">
+  <link rel="stylesheet" href="../assets/ink-meadow.css?v=32b0673e">
+  <link rel="stylesheet" href="../assets/components.css?v=8e1a4119">
+  <link rel="stylesheet" href="../assets/icons.css?v=fc0c2f63">
+  <link rel="stylesheet" href="examples.css?v=9847ff68">
+  <script src="../assets/foundations/theme.js?v=289c3f3a"></script>
+  <script src="../assets/navigation/sidebar.js?v=38e7696f"></script>
+  <script src="../assets/states/loaders.js?v=82d049a1"></script>
 </head>
 <body>
 <div class="shell">
-<script src="shell.js?v=1a745bae"></script>
+<script src="shell.js?v=a6fb3a88"></script>
 <main class="page">
   <h1 class="visually-hidden">Living Ink: People</h1>
   <h2 class="category">People</h2>
-  <section class="sample" id="sign-in" aria-labelledby="sign-in-title">
+  <section class="sample" id="sign-in" data-code aria-labelledby="sign-in-title">
     <h3 id="sign-in-title">Sign in</h3>
     <p class="quiet">Type an email and a pen signs for you. Use the password “wrong” to see an error; anything else gets in. <a href="sign-in.html">See it as a full page</a></p>
     <div class="sign-in" data-sample>
@@ -39,7 +46,7 @@
       <div class="sign-paper" aria-hidden="true"></div>
     </div>
   </section>
-  <section class="sample" id="avatar" aria-labelledby="avatar-title">
+  <section class="sample" id="avatar" data-code aria-labelledby="avatar-title">
     <h3 id="avatar-title">Avatar</h3>
     <p class="quiet">The only round part of the system, so a person never looks like a button or a tool.</p>
     <div class="bento" style="--columns: 4">
@@ -53,14 +60,7 @@
       <div class="panel"><h4>Button</h4><p class="quiet">Opens the account menu.</p><div class="actions" style="min-height: 3.5rem"><button class="button light avatar" type="button" popovertarget="avatar-menu" aria-label="Your account, Mei Tan">MT</button><div class="menu" id="avatar-menu" popover role="menu" aria-label="Your account"><button type="button" role="menuitem"><svg class="glyph" aria-hidden="true"><use href="#icon-user"/></svg><span>Your details</span></button><button type="button" role="menuitem"><svg class="glyph" aria-hidden="true"><use href="#icon-sign-out"/></svg><span>Sign out</span></button></div></div></div>
     </div>
   </section>
-  <section class="sample" id="chat" aria-labelledby="chat-title">
-    <h3 id="chat-title">AI chat</h3>
-    <p class="quiet">The answer is written in wet ink that dries as it goes. Add files with the clip, by dropping or by pasting, or speak instead of typing. Stop it, try again, or ask something with “offline” in it to see one fail.</p>
-    <section class="chat" data-sample data-name="Tool helper" data-files="image/*,.pdf,.txt,.csv,.xlsx,.docx" data-voice data-placeholder="Ask about any tool" data-note="Answers can be wrong. Check the source before you act." aria-label="Ask the tool library">
-      <div class="chat-start"><h4>What do you need to know?</h4><button class="button secondary" type="button" data-ask>Which tools are late today?</button><button class="button secondary" type="button" data-ask>How do I lend the belt sander safely?</button><button class="button secondary" type="button" data-ask>Compare our two pressure washers</button></div>
-    </section>
-  </section>
-  <section class="sample" id="comments" aria-labelledby="comments-title">
+  <section class="sample" id="comments" data-code aria-labelledby="comments-title">
     <h3 id="comments-title">Comments and activity</h3>
     <p class="quiet">One ink line runs down the history to you, and fills as you write. Your words stay wet until they are saved. Write “offline” to see one fail.</p>
     <section class="thread" data-me="Mei Tan" data-fold="3" data-sample aria-label="Comments and activity, belt sander">
@@ -80,7 +80,7 @@
     </section>
     <div class="actions"><button class="button light" type="button" data-visitor>Let someone else comment</button></div>
   </section>
-  <section class="sample" id="approval" aria-labelledby="approval-title">
+  <section class="sample" id="approval" data-code aria-labelledby="approval-title">
     <h3 id="approval-title">Approval</h3>
     <p class="quiet">Sign with your mouse, finger or pen. When you approve, the signature moves to its place in the trail.</p>
     <div class="approval" data-sample>
@@ -102,21 +102,24 @@
   </section>
 </main>
 </div>
-<script src="../assets/foundations/icons.js?v=7188d28a" defer></script>
-<script src="../assets/foundations/flow.js?v=e370182f" defer></script>
-<script src="../assets/typing/fields.js?v=06b2e137" defer></script>
-<script src="../assets/messages/notices.js?v=962d0126" defer></script>
-<script src="../assets/windows/dialogs.js?v=feeacdbd" defer></script>
-<script src="../assets/messages/tips.js?v=793b9fe9" defer></script>
+<script src="../assets/foundations/ready.js?v=57c3cda0" defer></script>
+<script src="../assets/foundations/icons.js?v=9403612e" defer></script>
+<script src="../assets/foundations/flow.js?v=3df547b9" defer></script>
+<script src="../assets/inputs/fields.js?v=51fadb65" defer></script>
+<script src="../assets/feedback/notices.js?v=962d0126" defer></script>
+<script src="../assets/overlays/dialogs.js?v=3bef843d" defer></script>
+<script src="../assets/feedback/tips.js?v=3401e24a" defer></script>
 <script src="../assets/foundations/links.js?v=fbdf1aed" defer></script>
-<script src="../assets/finding/quick.js?v=b5fd4072" defer></script>
+<script src="../assets/navigation/quick.js?v=b5fd4072" defer></script>
 <script src="../assets/foundations/pressure.js?v=e7708eb8" defer></script>
-<script src="../assets/people/signin.js?v=9c39d595" defer></script>
-<script src="../assets/people/approval.js?v=65e1f005" defer></script>
+<script src="../assets/people/signin.js?v=b28043e8" defer></script>
+<script src="../assets/people/approval.js?v=5640444d" defer></script>
 <script src="../assets/people/mentions.js?v=57513de6" defer></script>
-<script src="../assets/people/thread.js?v=84647614" defer></script>
-<script src="../assets/people/chat.js?v=81e8d70a" defer></script>
-<script src="display.js?v=b5340b9f" defer></script>
-<script src="people.js?v=d6ab8335" defer></script>
+<script src="../assets/people/thread.js?v=2557a136" defer></script>
+<script src="../assets/navigation/tabs.js?v=bfed1422" defer></script>
+<script src="../assets/data/code.js?v=ea66fb94" defer></script>
+<script src="code.js?v=c7487e05" defer></script>
+<script src="display.js?v=dd0daf5b" defer></script>
+<script src="people.js?v=7f9dbfd3" defer></script>
 </body>
 </html>

@@ -1,0 +1,26 @@
+<!-- parts: agent -->
+<div class="agent" id="work" role="group" aria-label="Weekly stock check"></div>
+
+<script>
+document.addEventListener("DOMContentLoaded", async () => {
+  const wait = (ms) => new Promise((done) => setTimeout(done, ms)); // your AI
+  const run = inkAgent(document.querySelector("#work"));
+
+  const read = run.step("Reading the shelf counts");
+  await wait(1200);
+  read.detail("Shelf A: 12 of 12\nShelf B: 9 of 10, jigsaw missing").done("22 tools");
+
+  // The line stops here until someone answers
+  const allowed = await run.allow({
+    title: "Mark the jigsaw as missing?",
+    words: "People can no longer book it until it is found.",
+    yes: "Mark as missing",
+    no: "Leave it",
+  });
+
+  const report = run.step("Writing the report");
+  await wait(1200);
+  report.done(allowed ? "1 tool marked as missing" : "Nothing was changed");
+  run.done();
+});
+</script>

@@ -338,5 +338,5 @@
     new ResizeObserver(draw).observe(box);
     document.fonts?.ready.then(draw);
   }
-  document.querySelectorAll(".thread").forEach(set);
+  window.inkReady(".thread", set);
 })();

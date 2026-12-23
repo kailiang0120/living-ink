@@ -1,0 +1,28 @@
+/* Water lily: a pond at dusk. Cream paper, deep green ink, midnight teal in use, and a rose mark.
+   Load after tokens.css, then: <html data-ink="water-lily"> */
+[data-ink="water-lily"] {
+  /* Surfaces */
+  --ground: light-dark(#f7f4d5, #081f16);
+  --sunken: light-dark(#eeebc9, #04130d);
+  --raised: light-dark(#fcfbec, #0f2b1f);
+
+  /* Text and lines */
+  --ink: light-dark(#0a3323, #f7f4d5);
+  --ink-2: light-dark(#40594a, #bfc6a3);
+  --line: light-dark(#d8d8b2, #234231);
+  --line-strong: light-dark(#66773f, #839958);
+
+  /* Ink: things you can act on */
+  --accent: light-dark(#0a3323, #f7f4d5);
+  --accent-hover: light-dark(#105666, #fffef0);
+  --accent-soft: light-dark(#e9e9d3, #17382a);
+  --on-accent: light-dark(#f7f4d5, #0a3323);
+
+  /* Live: ink in use, such as a tick, a slider and the line around a field */
+  --live: light-dark(#105666, #d8ddb4);
+  --on-live: light-dark(#f7f4d5, #0a3323);
+
+  /* Mark: the one thing that needs attention, and the one big ink of a page */
+  --mark: light-dark(#d3968c, #e9b9b0);
+  --on-mark: light-dark(#0a3323, #0a3323);
+}

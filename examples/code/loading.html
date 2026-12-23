@@ -1,0 +1,17 @@
+<!-- parts: writing -->
+<!-- Use the same tags as the real content, so nothing jumps -->
+<div class="waiting" id="member" data-wait="Loading the member">
+  <p>
+    <span data-scribble="14"></span>
+    <br>
+    <span data-scribble="24"></span>
+  </p>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", async () => {
+  await new Promise((done) => setTimeout(done, 1500)); // ask your server
+  const member = document.querySelector("#member");
+  pen.write(member, "<p>Farid Hassan<br>Member since May 2023</p>");
+});
+</script>

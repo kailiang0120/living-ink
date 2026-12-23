@@ -533,7 +533,7 @@
 
     box.show = (list) => { events = list.map(clean); strokes(true); };
     let width = 0;
-    new ResizeObserver(() => {
+    new ResizeObserver(() => requestAnimationFrame(() => {
       if (sheet.clientWidth === width || !sheet.clientWidth) return;
       const was = narrow, begun = width;
       width = sheet.clientWidth;
@@ -541,8 +541,8 @@
       box.toggleAttribute("data-narrow", narrow);
       if (was !== narrow) shut();
       strokes(!begun);
-    }).observe(sheet);
+    })).observe(sheet);
     days(null);
   }
-  document.querySelectorAll(".month").forEach(set);
+  window.inkReady(".month", set);
 })();

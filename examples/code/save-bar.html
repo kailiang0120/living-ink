@@ -1,0 +1,32 @@
+<!-- parts: saving -->
+<form class="stack" id="shop" data-save>
+  <div class="field">
+    <label for="name">Shop name</label>
+    <input
+      class="input"
+      id="name"
+      name="name"
+      value="Bangsar Tool Library"
+      required
+      data-error="Give the shop a name."
+    >
+  </div>
+  <div class="field">
+    <label for="phone">Phone</label>
+    <input class="input" id="phone" name="phone" type="tel" value="03-2282 0000">
+  </div>
+  <div class="save-bar">
+    <button class="button">Save changes</button>
+  </div>
+</form>
+
+<script>
+document.querySelector("#shop").addEventListener("savechanges", async ({ detail }) => {
+  try {
+    await Promise.resolve(); // send detail.changes to your server
+    detail.saved();
+  } catch {
+    detail.failed("It was not saved. Your changes are still here.");
+  }
+});
+</script>

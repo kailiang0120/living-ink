@@ -1,0 +1,12 @@
+<!-- parts: -->
+<!-- A switch works at once. If people must press Save, use a checkbox -->
+<label class="check end">
+  <span>Reminders<span class="hint">The day before a loan ends.</span></span>
+  <input type="checkbox" role="switch" id="reminders" checked>
+</label>
+
+<script>
+document.querySelector("#reminders").addEventListener("change", (event) => {
+  console.log(event.target.checked);
+});
+</script>

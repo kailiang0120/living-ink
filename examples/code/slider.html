@@ -1,0 +1,44 @@
+<!-- parts: slider -->
+<div class="field">
+  <label for="length">Loan length</label>
+  <input
+    type="range"
+    class="slider"
+    id="length"
+    name="length"
+    min="1"
+    max="14"
+    value="7"
+    data-after=" days"
+    data-one=" day"
+    data-ticks
+    data-ends
+  >
+</div>
+
+<!-- Two handles, for a range -->
+<div class="field" role="group" aria-labelledby="price">
+  <span class="label" id="price">Price of the tool</span>
+  <div class="slider-pair" data-before="RM " data-ends data-exact>
+    <input
+      type="range"
+      class="slider"
+      name="least"
+      aria-label="From"
+      min="0"
+      max="800"
+      step="10"
+      value="150"
+    >
+    <input
+      type="range"
+      class="slider"
+      name="most"
+      aria-label="To"
+      min="0"
+      max="800"
+      step="10"
+      value="540"
+    >
+  </div>
+</div>

@@ -1,0 +1,12 @@
+<!-- parts: notices -->
+<button class="button secondary" type="button" id="record">Record a return</button>
+
+<script>
+document.querySelector("#record").addEventListener("click", () => {
+  notify("Return recorded.", {
+    tone: "ok",
+    action: "Undo",
+    onAction: () => console.log("Undone"),
+  });
+});
+</script>

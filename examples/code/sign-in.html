@@ -1,0 +1,51 @@
+<!-- parts: signin -->
+<div class="sign-in" id="door">
+  <form novalidate>
+    <h1>Sign in</h1>
+    <div class="field">
+      <label for="email">Email</label>
+      <input
+        class="input"
+        id="email"
+        name="email"
+        type="email"
+        data-signs
+        autocomplete="username"
+        required
+        data-error="Enter your email, like mei@example.com."
+      >
+    </div>
+    <div class="field">
+      <label for="password">Password</label>
+      <div class="input-wrap">
+        <input
+          class="input"
+          id="password"
+          name="password"
+          type="password"
+          autocomplete="current-password"
+          required
+          data-error="Enter your password."
+        >
+        <button type="button" data-reveal aria-label="Show password">
+          <svg class="glyph" aria-hidden="true"><use href="#icon-eye"/></svg>
+        </button>
+      </div>
+    </div>
+    <button class="button" type="submit">Sign in</button>
+  </form>
+  <div class="sign-paper" aria-hidden="true"></div>
+</div>
+
+<script>
+const door = document.querySelector("#door");
+door.addEventListener("signin", async ({ detail }) => {
+  // Your server
+  const answer = await fetch("/sign-in", {
+    method: "POST",
+    body: new FormData(detail.form),
+  });
+  if (answer.ok) door.accept("<h1>Welcome back</h1>");
+  else door.refuse("The email or the password is not right.");
+});
+</script>

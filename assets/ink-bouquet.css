@@ -1,0 +1,28 @@
+/* Bouquet: pressed flowers on a dark cloth. Antique white paper, near-black ink, olive in use and a chestnut mark.
+   Load after tokens.css, then: <html data-ink="bouquet"> */
+[data-ink="bouquet"] {
+  /* Surfaces */
+  --ground: light-dark(#faf5ec, #161712);
+  --sunken: light-dark(#f2e9da, #0c0d0a);
+  --raised: light-dark(#fffdf9, #24251d);
+
+  /* Text and lines */
+  --ink: light-dark(#1c1d18, #f2e7d6);
+  --ink-2: light-dark(#36382a, #bdbda6);
+  --line: light-dark(#e2d5c1, #3a3c2e);
+  --line-strong: light-dark(#7c7d65, #86886a);
+
+  /* Ink: things you can act on */
+  --accent: light-dark(#1c1d18, #f2e7d6);
+  --accent-hover: light-dark(#45462f, #fffaf0);
+  --accent-soft: light-dark(#eee7db, #2e2f24);
+  --on-accent: light-dark(#faf5ec, #1c1d18);
+
+  /* Live: ink in use, such as a tick, a slider and the line around a field */
+  --live: light-dark(#55543a, #cc9c71);
+  --on-live: light-dark(#faf5ec, #1c1d18);
+
+  /* Mark: the one thing that needs attention, and the one big ink of a page */
+  --mark: light-dark(#7c3526, #cc9c71);
+  --on-mark: light-dark(#f2e7d6, #1c1d18);
+}

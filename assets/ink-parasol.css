@@ -1,0 +1,28 @@
+/* Parasol: a striped umbrella on the sand. Alabaster paper, midnight blue ink and a maroon mark, which turns pale sky at night.
+   Load after tokens.css, then: <html data-ink="parasol"> */
+[data-ink="parasol"] {
+  /* Surfaces */
+  --ground: light-dark(#f6f2ec, #0a2127);
+  --sunken: light-dark(#eee7de, #051418);
+  --raised: light-dark(#fdfbf8, #123039);
+
+  /* Text and lines */
+  --ink: light-dark(#102f36, #efe8df);
+  --ink-2: light-dark(#3b555d, #a9c3ca);
+  --line: light-dark(#ddd3c6, #21434c);
+  --line-strong: light-dark(#6d7a7c, #6f98a5);
+
+  /* Ink: things you can act on */
+  --accent: light-dark(#0f414a, #d8ba98);
+  --accent-hover: light-dark(#25565f, #efe8df);
+  --accent-soft: light-dark(#ece7e0, #183942);
+  --on-accent: light-dark(#efe8df, #0f2b31);
+
+  /* Live: ink in use, such as a tick, a slider and the line around a field */
+  --live: light-dark(#0f414a, #e6d9cc);
+  --on-live: light-dark(#efe8df, #0f2b31);
+
+  /* Mark: the one thing that needs attention, and the one big ink of a page */
+  --mark: light-dark(#7f0303, #bcdbe4);
+  --on-mark: light-dark(#efe8df, #0f2b31);
+}

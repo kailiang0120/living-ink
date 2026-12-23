@@ -1,0 +1,17 @@
+<!-- parts: controls fields -->
+<div class="field">
+  <label for="collect">Collect from</label>
+  <select class="input" id="collect" name="collect" data-control>
+    <option value="" hidden>Choose a branch</option>
+    <option value="bangsar" data-note="Open until 18:00">Bangsar</option>
+    <option value="pj" data-note="Open until 20:00">Petaling Jaya</option>
+    <option value="klang" data-note="Closed for repairs" disabled>Klang</option>
+  </select>
+</div>
+
+<script>
+// It is still a real <select>, so forms and events work as always
+document.querySelector("#collect").addEventListener("change", (event) => {
+  console.log(event.target.value);
+});
+</script>

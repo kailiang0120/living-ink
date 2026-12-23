@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI: Living Ink</title>
+  <link rel="icon" href="pictures/logo-tab.png" type="image/png" sizes="32x32">
+  <link rel="icon" href="pictures/logo-tab.svg" type="image/svg+xml" sizes="any">
+  <link rel="apple-touch-icon" href="pictures/logo-touch.png">
+  <link rel="stylesheet" href="../assets/tokens.css?v=6df7dfce">
+  <link rel="stylesheet" href="../assets/ink-copying-pencil.css?v=d5bb2f90">
+  <link rel="stylesheet" href="../assets/ink-verdigris.css?v=3ae2db5b">
+  <link rel="stylesheet" href="../assets/ink-black.css?v=12b5c8c1">
+  <link rel="stylesheet" href="../assets/ink-water-lily.css?v=dfbd7d3f">
+  <link rel="stylesheet" href="../assets/ink-harbour.css?v=26225775">
+  <link rel="stylesheet" href="../assets/ink-poolside.css?v=7c676439">
+  <link rel="stylesheet" href="../assets/ink-parasol.css?v=76e350d6">
+  <link rel="stylesheet" href="../assets/ink-terrace.css?v=8a85201a">
+  <link rel="stylesheet" href="../assets/ink-bouquet.css?v=b1e1921c">
+  <link rel="stylesheet" href="../assets/ink-meadow.css?v=32b0673e">
+  <link rel="stylesheet" href="../assets/components.css?v=8e1a4119">
+  <link rel="stylesheet" href="../assets/icons.css?v=fc0c2f63">
+  <link rel="stylesheet" href="examples.css?v=9847ff68">
+  <script src="../assets/foundations/theme.js?v=289c3f3a"></script>
+  <script src="../assets/navigation/sidebar.js?v=38e7696f"></script>
+  <script src="../assets/states/loaders.js?v=82d049a1"></script>
+</head>
+<body>
+<div class="shell">
+<script src="shell.js?v=a6fb3a88"></script>
+<main class="page">
+  <h1 class="visually-hidden">Living Ink: AI</h1>
+  <h2 class="category">AI</h2>
+  <section class="sample" id="chat" data-code aria-labelledby="chat-title">
+    <h3 id="chat-title">Chat</h3>
+    <p class="quiet">The answer is written in wet ink that dries as it goes. Add files with the clip, by dropping or by pasting, or speak instead of typing. Stop it, try again, or ask something with “offline” in it to see one fail.</p>
+    <section class="chat" data-sample data-name="Tool helper" data-files="image/*,.pdf,.txt,.csv,.xlsx,.docx" data-voice data-talk="In this sample your browser turns speech into words, and may send the sound to its maker for that." data-placeholder="Ask about any tool" data-note="Answers can be wrong. Check the source before you act." aria-label="Ask the tool library">
+      <div class="chat-start"><h4>What do you need to know?</h4><button class="button secondary" type="button" data-ask>Which tools are late today?</button><button class="button secondary" type="button" data-ask>Remind everyone who is late</button><button class="button secondary" type="button" data-ask>How do I lend the belt sander safely?</button><button class="button secondary" type="button" data-ask>Compare our two pressure washers</button></div>
+    </section>
+  </section>
+  <section class="sample" id="voice" data-code aria-labelledby="voice-title">
+    <h3 id="voice-title">Voice</h3>
+    <p class="quiet">Talk instead of typing. Your voice moves the edge of the drop, and the answer is written inside it, so it is always clear whose turn it is. Talk over it, or press the drop, and it stops to listen. In the chat above, the send button becomes “Talk” while the box is empty.</p>
+    <div class="row"><button class="button secondary" type="button" id="voice-demo"><svg aria-hidden="true"><use href="#icon-play"/></svg>Play a demo, without a microphone</button></div>
+    <section class="voice" data-name="Tool helper" data-note="In this sample your browser turns speech into words, and may send the sound to its maker for that." aria-label="Talk to the tool library"></section>
+  </section>
+  <section class="sample" id="agent" data-code aria-labelledby="agent-title">
+    <h3 id="agent-title">Agent steps</h3>
+    <p class="quiet">What an AI is doing, on one line of ink. The drop is wet at the step it is on, and dries to a knot behind it. Before it sends, spends or deletes anything, the line stops and asks. The chat above uses it too: try “Remind everyone who is late”.</p>
+    <div class="row"><button class="button secondary" type="button" id="agent-play"><svg aria-hidden="true"><use href="#icon-refresh"/></svg>Run the stock check</button></div>
+    <div class="panel"><div class="agent" id="stock-check" role="group" aria-label="Weekly stock check"></div></div>
+  </section>
+</main>
+</div>
+<script src="../assets/foundations/ready.js?v=57c3cda0" defer></script>
+<script src="../assets/foundations/icons.js?v=9403612e" defer></script>
+<script src="../assets/foundations/flow.js?v=3df547b9" defer></script>
+<script src="../assets/inputs/fields.js?v=51fadb65" defer></script>
+<script src="../assets/feedback/notices.js?v=962d0126" defer></script>
+<script src="../assets/overlays/dialogs.js?v=3bef843d" defer></script>
+<script src="../assets/feedback/tips.js?v=3401e24a" defer></script>
+<script src="../assets/foundations/links.js?v=fbdf1aed" defer></script>
+<script src="../assets/navigation/quick.js?v=b5fd4072" defer></script>
+<script src="../assets/ai/agent.js?v=b7ee4364" defer></script>
+<script src="../assets/ai/voice.js?v=2ffccf57" defer></script>
+<script src="../assets/ai/chat.js?v=0cf1dd11" defer></script>
+<script src="../assets/navigation/tabs.js?v=bfed1422" defer></script>
+<script src="../assets/data/code.js?v=ea66fb94" defer></script>
+<script src="display.js?v=dd0daf5b" defer></script>
+<script src="code.js?v=c7487e05" defer></script>
+<script src="ai.js?v=a35454ac" defer></script>
+</body>
+</html>

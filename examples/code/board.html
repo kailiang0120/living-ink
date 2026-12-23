@@ -1,0 +1,31 @@
+<!-- parts: board -->
+<section class="board" id="repairs" aria-label="Repairs">
+  <div class="board-column" data-id="waiting">
+    <h3>Waiting</h3>
+    <ul class="board-cards" data-none="Nothing is waiting.">
+      <li class="board-card" data-id="7">
+        <strong>Belt sander</strong>
+        <p>The cord is loose.</p>
+      </li>
+      <li class="board-card" data-id="8">
+        <strong>Heat gun</strong>
+        <p>It does not get warm.</p>
+      </li>
+    </ul>
+  </div>
+  <div class="board-column" data-id="doing" data-limit="3">
+    <h3>In repair</h3>
+    <ul class="board-cards" data-none="Nothing in repair."></ul>
+  </div>
+</section>
+
+<script>
+document.querySelector("#repairs").addEventListener("move", async ({ detail }) => {
+  try {
+    await Promise.resolve(); // save detail.id, detail.to and detail.index
+    detail.saved();
+  } catch {
+    detail.failed("The card was not moved.");
+  }
+});
+</script>

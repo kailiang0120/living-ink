@@ -1,4 +1,4 @@
-<picture><source media="(prefers-color-scheme: dark)" srcset="examples/pictures/logo-dark.svg"><img src="examples/pictures/logo.svg" width="88" height="88" alt="The Living Ink logo: three lines in an L, whose foot lifts off the paper"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="examples/pictures/logo-dark.svg"><img src="examples/pictures/logo.svg" width="88" height="88" alt="The Living Ink logo: the letters li, written in one line of ink"></picture>
 
 # Living Ink
 
@@ -9,7 +9,7 @@ Version 0.1.1 · [npm](https://www.npmjs.com/package/living-ink) · [MIT licence
 Living Ink is a design system for people and their coding agents. It has two halves:
 
 - **A skill**: the taste, visual rules, UX rules and wording an agent follows when it designs or reviews a screen.
-- **A library**: plain CSS and JavaScript with components, 324 animated icons and a font, ready to copy into any project.
+- **A library**: plain CSS and JavaScript with components, 325 animated icons and a font, ready to copy into any project.
 
 It has **no dependencies**: no framework, no icon set, no build step. Every part is our own, except the Google Sans font, which has an open licence.
 
@@ -58,6 +58,29 @@ npx living-ink@latest tags sidebar tables notices --base ink/
 
 Paste the tags into your page. Each part brings what it needs, in the right order. `npx living-ink@latest parts` lists them all, and the pages in [`examples/`](examples/index.html) show their markup, one page for each folder.
 
+### In a project with a bundler
+
+```
+npm install living-ink
+```
+
+Then import the look once, and each part where you use it. A part brings what it needs, and sets itself up when its markup appears:
+
+```html
+<script type="module">
+import "living-ink/css";
+import "living-ink/slider";
+import { notify } from "living-ink/notices";
+</script>
+
+<div class="field">
+  <label for="days">Loan length</label>
+  <input type="range" class="slider" id="days" min="1" max="14" value="7" data-after=" days">
+</div>
+```
+
+The **Code** button beside every part in the sample display gives you this, ready to copy. For another palette, add `import "living-ink/ink-verdigris.css"`.
+
 ### Update or remove
 
 ```
@@ -66,7 +89,7 @@ npx living-ink@latest install --update
 
 The old copy moves to a `living-ink-backups` folder beside `skills`, so your own changes are never lost. Add `--project` or `--to` if you used it before. To remove the skill, delete its `living-ink` folder.
 
-**Coming from 0.1.0:** the scripts now sit in folders, such as `tables/tables.js`. If you used `copy`, copy into a new folder, print the tags again and paste them over the old ones.
+**Coming from 0.1.0:** the scripts now sit in folders, such as `data/tables.js`. If you used `copy`, copy into a new folder, print the tags again and paste them over the old ones.
 
 ### From the source
 
@@ -109,86 +132,108 @@ living-ink/
 │
 ├── assets/                 The CSS, scripts, icons and font that projects copy
 │   ├── parts.json          Every script, its folder, what it is for and what it needs
+│   ├── living-ink.css      The three stylesheets in one, for bundlers
 │   ├── tokens.css          Every colour, size and space, light and dark
 │   ├── ink-copying-pencil.css  Palette: violet ink
 │   ├── ink-verdigris.css   Palette: pale patina and deep teal
 │   ├── ink-black.css       Palette: black and white only
+│   ├── ink-water-lily.css    Palette: cream, deep green and rose
+│   ├── ink-harbour.css       Palette: bone, navy and camel
+│   ├── ink-poolside.css      Palette: petal, deep teal and blush
+│   ├── ink-parasol.css       Palette: alabaster, midnight blue and maroon
+│   ├── ink-terrace.css       Palette: linen, coffee and clay
+│   ├── ink-bouquet.css       Palette: antique white, olive and chestnut
+│   ├── ink-meadow.css        Palette: champagne, green and moss
 │   ├── components.css      Buttons, fields, tables, dialogs and so on
 │   ├── icons.css           How each icon moves
 │   ├── fonts/              Google Sans and its licence (keep them together)
 │   ├── foundations/        What the others stand on: icons, themes, brushes, links
 │   │   ├── theme.js        Light and dark switch, and choosing the ink
+│   │   ├── ready.js        Sets up a part whenever its markup appears
 │   │   ├── icons.js        Our own animated icon set
 │   │   ├── flow.js         The block of ink that flows to the current page or row
 │   │   ├── ink.js          Ink that fills a shape and moves like a liquid
 │   │   ├── links.js        A handwritten line under a link, and the glide to a place on the page
 │   │   ├── pressure.js     The pen behind every signature
 │   │   ├── brush.js        The flat brush that the calendar and the timeline share
-│   ├── typing/             Typing and uploading
+│   ├── inputs/             Fields, uploads, writing and saving
 │   │   ├── fields.js       Clear, show password, counter and error messages
 │   │   ├── upload.js       File upload: checks, progress, trying again
 │   │   ├── steps.js        A long form in steps, joined by one knotted line
 │   │   ├── entry.js        Number with − and +, several tags, and a one-time code
 │   │   ├── inplace.js      Changing words where they stand
-│   ├── choosing/           Choosing
+│   │   ├── writer.js       Writing editor, stored as plain text with a few signs
+│   │   ├── saving.js       Save bar: a line that stays wet until everything is saved
+│   ├── selection/          Dropdown, dates and slider
 │   │   ├── controls.js     Our dropdown, date picker and time picker
 │   │   ├── slider.js       Sliders whose ink swells with the value
-│   ├── finding/            Finding and moving around
+│   ├── navigation/         Bars, tabs, search and folders
 │   │   ├── sidebar.js      Collapsing sidebar, with groups that fold
 │   │   ├── tabs.js         Sliding block for filters and tabs
+│   │   ├── folds.js        Folding sections, whose arrow unrolls into a line
 │   │   ├── topbar.js       Top bar links, search and notifications
 │   │   ├── pageheader.js   Slim title bar that follows you down the page
 │   │   ├── quick.js        Quick search, opened with Ctrl+K
 │   │   ├── tree.js         Folder tree: one line of ink runs to the chosen file
-│   ├── tables/             Tables and numbers
+│   ├── data/               Tables, charts, statistics and heatmap
 │   │   ├── pages.js        Page numbers as the edge of a book
 │   │   ├── tables.js       Table scrollbar, sorting, ticking and filtering
 │   │   ├── charts.js       Columns, rows, line and donut, drawn from a table
 │   │   ├── stats.js        Rolling numbers, trend edges, ink levels and tally marks
-│   │   ├── heat.js         Activity heatmap, a drop of ink for each day
-│   ├── planning/           Planning
+│   │   ├── code.js         Code, logs and differences, in one ink
+│   │   ├── heat.js         Activity heatmap: drops, strokes, a year ring and hours
+│   ├── planning/           Board, calendar and timeline
 │   │   ├── board.js        Cards that move between stages, with ink running ahead
 │   │   ├── month.js        Month calendar whose events are brush strokes
 │   │   ├── timeline.js     Tasks across weeks: strokes that fill as work gets done
-│   ├── people/             People
+│   ├── people/             Sign-in, comments and approval
 │   │   ├── signin.js       A pen that signs while people sign in
 │   │   ├── approval.js     Signing on paper, and the approval trail
 │   │   ├── mentions.js     Naming people with @
 │   │   ├── thread.js       Comments and activity on one ink line
-│   │   ├── chat.js         AI chat whose answers are written in wet ink
-│   ├── messages/           Messages
+│   ├── ai/                 Chat, voice, and what an AI is doing
+│   │   ├── voice.js        Talking with an AI: a drop of ink that listens and speaks
+│   │   ├── chat.js         Chat with an AI, whose answers are written in wet ink
+│   │   ├── agent.js        What an AI is doing, on one line of ink, and asking first
+│   ├── feedback/           Notices, tooltips and the first-time guide
 │   │   ├── notices.js      Pop-up notices, and closing a notice in the page
 │   │   ├── tips.js         Tooltips that grow like a drop of ink
 │   │   ├── guide.js        First-time guide that runs from one thing to the next
-│   ├── windows/            Windows and viewers
+│   ├── overlays/           Dialogs, side panel and viewer
 │   │   ├── dialogs.js      Opening dialogs, side panels and menus
+│   │   ├── context.js      The same menus with the right button, a long press or the keyboard
+│   │   ├── peek.js         A short look at the person or record behind a link
 │   │   ├── beside.js       A record beside its list, joined by a flowing edge
 │   │   ├── viewer.js       Photos that open like a drop, and a pen to circle what is wrong
-│   ├── waiting/            Loading, empty and errors
+│   ├── states/             Loading, empty and errors
 │   │   ├── loaders.js      Loader: a drop of ink that falls and soaks in
+│   │   ├── progress.js     Progress bar: ink that soaks forward along a strip of paper
 │   │   ├── empty.js        The unfinished frame around an empty state
 │   │   ├── writing.js      Loading placeholder: a pen that scribbles
 │   │   ├── lost.js         Error pages with a well of ink
-│   ├── website/            Website sections
+│   ├── website/            Sections of a public page
 │   │   ├── questions.js    Question marks that uncurl beside their answers
 │   │   ├── footer.js       Fits the big name and floats it in the ink
 │   │   ├── hero.js         The mark that leaves its words to follow the pointer
 │   │   ├── features.js     One line that bends into a picture for each point
 │   │   ├── action.js       Ink that pours out of the main button
 │
+├── import/                 For bundlers: import "living-ink/slider". Made from parts.json, one file for each part
+│
 ├── examples/               The sample display: one page for each group, named like the folders above
 │   ├── index.html          The start page, with every part by group
 │   ├── foundations.html    Ink, colour, type, space and icons, with foundations.js
-│   ├── buttons.html        Buttons, links and menus
-│   ├── typing.html         Text fields, tags, codes, uploads and long forms, with typing.js
-│   ├── choosing.html       Dropdown, dates, checkbox, radio, switch and slider
-│   ├── finding.html        Bars, tabs, filters, quick search and folders, with finding.js
-│   ├── tables.html         Tables, page numbers, statistics, charts and heatmap, with tables.js
+│   ├── actions.html        Buttons, joined buttons, links and menus
+│   ├── inputs.html         Text fields, tags, codes, uploads and long forms, with inputs.js
+│   ├── selection.html      Dropdown, dates, checkbox, radio, switch and slider
+│   ├── navigation.html     Bars, tabs, folding sections, filters, search and folders, with navigation.js
+│   ├── data.html           Tables, page numbers, statistics, charts and heatmap, with data.js
 │   ├── planning.html       Board, calendar and timeline, with planning.js
-│   ├── people.html         Sign-in, avatars, AI chat, comments and approval, with people.js
-│   ├── messages.html       Status, notices, mark, tooltip and guide, with messages.js
-│   ├── windows.html        Dialogs, side panel and viewer, with windows.js
-│   ├── waiting.html        Loading, empty states and errors, with waiting.js
+│   ├── people.html         Sign-in, avatars, comments and approval, with people.js
+│   ├── ai.html             Chat, voice and agent steps, with ai.js
+│   ├── feedback.html       Status, notices, mark, tooltip and guide, with feedback.js
+│   ├── overlays.html       Dialogs, hover card, right-click menu and viewer, with overlays.js
+│   ├── states.html         Loading, progress, empty states and errors, with states.js
 │   ├── website.html        Hero, features, questions, call to action and footer
 │   ├── screen-desk.html    Full screen: a loans desk, where people work, with screens.js
 │   ├── screen-record.html  Full screen: one tool, its facts, photos and comments
@@ -198,6 +243,8 @@ living-ink/
 │   ├── no-access.html      Sample page for asking for access
 │   ├── screens.js          Makes the three full screens work
 │   ├── shell.js            The sidebar on every page, and the list of what is where
+│   ├── code/               The smallest working code of a part, one file each. Copy from here
+│   ├── code.js             Shows that code beside the part, on every page
 │   ├── display.js          What every page does: following, finding, quick search
 │   ├── examples.css        Layout for the sample pages only
 │   └── pictures/           The logo, a picture of the loans desk, photos of a belt sander, and a stand-in for a person
@@ -209,6 +256,7 @@ living-ink/
 │
 └── scripts/
     ├── cli.mjs             The living-ink command: install, copy, parts, tags, show
+    ├── layout.js           Run in a page: finds what is not centred, not joined or cut off
     ├── check.mjs           Checks contrast, tokens, icons, links, and that nothing outside is used
     └── serve.mjs           Serves the sample display at http://localhost:4870
 ```

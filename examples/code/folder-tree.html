@@ -1,0 +1,30 @@
+<!-- parts: tree -->
+<ul class="tree" id="files" aria-label="Workshop files">
+  <li data-open>
+    <span>Repairs</span>
+    <ul>
+      <li data-icon-name="image" aria-current="true">
+        <span>Loose cord.jpg</span>
+        <small>0.9 MB</small>
+      </li>
+      <li>
+        <span>Receipt.pdf</span>
+        <small>84 KB</small>
+      </li>
+    </ul>
+  </li>
+  <li data-load>
+    <span>Old loans</span>
+  </li>
+</ul>
+
+<script>
+const files = document.querySelector("#files");
+files.addEventListener("pick", ({ detail }) => console.log(detail.path.join(" / ")));
+
+// data-load: what is inside is fetched when the folder opens
+files.addEventListener("open", async ({ detail }) => {
+  await Promise.resolve(); // ask your server
+  detail.fill("<li><span>Loans 2025.pdf</span><small>310 KB</small></li>");
+});
+</script>

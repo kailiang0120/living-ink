@@ -2,6 +2,15 @@
 
 // Sidebar: mark the part being read, keep its link in view, and close the phone menu after a choice
 const menu = document.querySelector("#menu"), scroller = menu.querySelector(".sidebar-scroll");
+// Parts above the one in the address may still be drawn and push it down. Keep it in place until the reader moves
+const target = performance.getEntriesByType("navigation")[0]?.type === "navigate" && location.hash && document.getElementById(location.hash.slice(1));
+if (target) {
+  const settle = new ResizeObserver(() => requestAnimationFrame(() => { if (!done) target.scrollIntoView({ behavior: "instant" }); })), stop = () => { done = true; settle.disconnect(); };
+  let done = false;
+  settle.observe(document.body);
+  setTimeout(stop, 2000);
+  for (const type of ["wheel", "touchstart", "pointerdown", "keydown"]) addEventListener(type, stop, { once: true, passive: true });
+}
 const links = [...menu.querySelectorAll('.sidebar-scroll a[href^="#"]')], parts = links.map((link) => document.querySelector(link.hash));
 let chosen = links.findIndex((link) => link.hash === location.hash); // a chosen link stays marked until the reader scrolls on their own
 function follow() {

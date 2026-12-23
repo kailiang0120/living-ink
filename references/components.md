@@ -9,6 +9,7 @@ Styles are in [`assets/components.css`](../assets/components.css). Working marku
 | | `.button.light` | Low-priority and repeated row actions; also icon-only buttons | The only action on a page |
 | | `.button.danger` | Destructive actions | Cancel |
 | | `.button.icon` + `aria-label` and `title` | Actions whose icon everyone knows: close, more | Anything that needs explaining |
+| Joined buttons | `.joined[role="group"][aria-label]` around 2 to 4 `.button`. Add `.split` for a main action with a small arrow button, whose `.menu` goes inside it too | An action with a few variants, or a few actions on one thing | Choosing one of several: use a filter. Actions that have nothing to do with each other |
 | Link | `a`, with an arrow icon after the words, plus `links.js` for the line under it and the glide to a place on the same page | Going to another page; `external` icon for another site | Doing something: use a button |
 | Icon | `svg.glyph` + `use` | Helping people find an action or status faster | Decoration |
 | Text field | `.field` > `label`, `.input`, then `.hint` or `.error` | Short text, numbers, passwords | Choosing from a known list |
@@ -27,6 +28,7 @@ Styles are in [`assets/components.css`](../assets/components.css). Working marku
 | Radio | `.check` > `input[type="radio"]` + `span` | One of 2 to 5 choices, all visible | More than 5: use a dropdown |
 | Choice tiles | `.choices` > `.choice` > input + `strong` + `.hint` | One of 2 to 4 choices that need explaining | Short, obvious choices: use radio |
 | Switch | `.check.end` > `span` + `input[type="checkbox"][role="switch"]` | A setting that works at once | Anything that waits for Save: use a checkbox |
+| Folding section | `.folds` > `details` > `summary` (icon, name, and `small` for how it stands) and one `div`. The same `name` on each lets only one be open. Plus `folds.js` | Settings and long forms, where people open one part at a time | Questions on a public page: use questions and answers. Anything they must not miss. Views to switch between: use tabs |
 | Filter, one choice | `.filter` > `button[aria-pressed]` + `tabs.js` | 2 to 5 short ways to narrow a list; add `.count` for numbers | Moving between pages |
 | Filter, several choices | `.filter.several`, with `button[data-none]` to clear | Choices that can be combined | Only one can be true: use one choice |
 | Tabs | `.tabs[role="tablist"]` > `button[role="tab"]`, each with a `.tab-panel` | 2 to 5 views of the same thing | Steps in order, or content people need to compare |
@@ -45,12 +47,15 @@ Styles are in [`assets/components.css`](../assets/components.css). Working marku
 | Table with filter | `.table-block` > `.table-tools[data-for]` + `.table-wrap` + `.empty[data-for]` | A list people search or narrow again and again | More than 4 filters: put them in the headings |
 | Table with many filters | `th[data-filter="choice"]`, `"number"` or `"date"`; add `.pins` to keep the first column in sight | 5 or more columns people filter by. Keep search above, and one main filter if there is one | 1 to 4 filters: keep them above, where they are always seen |
 | Chart | `figure.chart[data-chart]` holding a `.table`, plus `charts.js`: `columns` over time, `rows` for a ranking, `line` for 2 or 3 things over time, `donut` for up to 4 parts of a whole | The shape matters more than each number | One or two numbers: write them. Exact values: use a table |
+| Progress bar | `.progress` > `.progress-head` (`label` and `.progress-words`), a real `progress`, `.progress-note`, plus `progress.js`. `data-many="rows"` writes the amount | A job of more than 10 seconds with a real amount | A short wait: use the loader or a busy button. A share that is not a job: use statistics |
 | Loader | `.loader[data-loader]` + `loaders.js`: a drop that falls, soaks in and gathers itself | A whole area is waiting for more than 1 second | A button that is working: use `aria-busy` |
 | Empty state | `.empty` > icon + `div` (heading, one line) + `.actions` | Nothing yet, nothing found, or nothing left to do | Loading: use the loader. Something failed: use a notice |
 | Dialog | `dialog.dialog` + `button[data-dialog]` + `dialogs.js` | A short task or a blocking decision | More than about five fields |
 | Long dialog | add `.long` | Text people must read to the end | A page's worth: make it a page |
 | Side panel | add `.side` | Details of one item, with the list still in sight | A decision that blocks the work |
 | Menu | `button[popovertarget]` + `.menu[popover][role="menu"]` | 3 to 8 more actions on one thing | The main action: show it as a button. Choosing a form value: use a dropdown |
+| Right-click menu | `data-context="menu-id"` on a row, file or card, plus `context.js`. The menu is the same `.menu` that the row's button opens | A faster way to a row's actions, for people who know it | The only way to an action: there is always a button in sight |
+| Hover card | `a[data-peek="template-id"]` and a `<template>`, or an empty `data-peek` and the `peek` event, plus `peek.js` | A short look at the person or record behind a link | Anything people need, or must press: put it on the page. The name of an icon: use a tooltip |
 | Ink choice | `div[data-inks="graphite:Graphite, verdigris:Verdigris"]` + `theme.js` and the `ink-….css` files | A personal tool, or showing the palettes | A company product: choose one palette for everyone |
 | Theme switch | empty `button[data-theme-toggle]` + `theme.js` | Light and dark | |
 | Bento | `.bento` with `--columns` > `.panel` | A set of equal tiles | One or two items: use a panel |
@@ -72,18 +77,23 @@ Styles are in [`assets/components.css`](../assets/components.css). Working marku
 | Tooltip | `data-tip` on a control, plus `tips.js`. Icon-only buttons show their `aria-label` by themselves | The name of an icon, a shortcut, one short explanation | Anything people need to finish the task: write it on the page |
 | Page numbers | `nav.pages` with `data-total`, `data-per`, `data-page`, plus `pages.js` | Long lists people look things up in | Under about 50 rows: let the table scroll. A feed people browse: "Show more" |
 | Loading placeholder | `.waiting[data-wait]` with `data-scribble` parts, plus `writing.js` | Content whose shape is known: a list, a table, a card | Something people started, like saving: use the loader. Under 200ms nothing shows |
-| Slider | `input.slider` (range), or two in `.slider-pair`, plus `slider.js` | A value people feel their way to, or a range | An exact number: use a text field. Fewer than four choices: use a filter or radios |
+| Slider | `input.slider` (range), or two in `.slider-pair`, plus `slider.js` | A value people feel their way to, or a range | A number people already know: use a text field. Fewer than four choices: use a filter or radios |
 | Quick search | `quickSearch({ items })` in `quick.js`; `[data-quick-search]` opens it | Products with more than about ten places to go | The only way to reach something: it is a shortcut, so everything in it is also on a page |
 | Sign in | `.sign-in` > `form` with `[data-signs]` + `.sign-paper`, plus `signin.js` | The way into a product | Asking again inside the product: use a small dialog |
 | Approval | `.approval` > `.approval-ask` with `.approval-trail` + `.approval-sign` with `.sign-pad`, plus `pressure.js` and `approval.js` | Someone puts their name to a decision others rely on | Everyday confirmations: a button, or a dialog, is enough |
 | Edit in place | `.edit[data-name][data-label]` around the words, plus `inplace.js`. `data-long`, `data-number` or `data-choices` for other kinds | Correcting one fact on a record or in a table | Several values that belong together, and anything that sends, pays or deletes: use a form |
+| Writing editor | `textarea.input[data-writer]` in a `.field`, plus `writer.js`. `data-saves` saves by itself. Show the words elsewhere with `written(text)` | Notes, guides and answers that need headings, lists or links | A sentence or two: use long text. Whole documents with pictures and tables |
+| Save bar | `form[data-save]` with a `name` on every field, ending in `.save-bar` > `button.button`, plus `saving.js`. `data-draft` keeps changes on phones too | Settings and records with several fields that are saved together | One fact: edit in place. Creating something new in a dialog: its own button is enough |
 | Board | `.board` > `.board-column[data-id]` > a heading and `ul.board-cards` > `li.board-card[data-id]`, plus `board.js` | Work that goes through 3 to 5 stages | Comparing many facts, or more than about 40 cards: use a table with a status |
 | Month calendar | `.month[data-month]` > `ul.month-events` > `li[data-from][data-to]`, plus `month.js`, which draws the rest | Bookings, leave and due dates that last days | Choosing one date: use the date picker. A day planned by the hour: use a table |
 | Timeline | `.timeline` > `ul.timeline-tasks` > `li[data-id][data-from][data-to][data-done]`, or `li[data-on]` for one moment, plus `brush.js` and `timeline.js` | A plan where tasks overlap or wait for each other, over 2 weeks to 6 months | Bookings: use the month calendar. Stages without dates: use a board |
-| Comments and activity | `.thread[data-me]` > `ol.thread-list` with `.event` and `.comment`, plus `thread.js`, which adds the writing box and buttons | Talk about one record, beside what happened to it | Live chat: use AI chat for a machine. Decisions that need a name: use approval |
+| Comments and activity | `.thread[data-me]` > `ol.thread-list` with `.event` and `.comment`, plus `thread.js`, which adds the writing box and buttons | Talk about one record, beside what happened to it | Live chat: use chat for a machine. Decisions that need a name: use approval |
 | Mentions | `inkMentions(textarea, people)`, plus `mentions.js`. Comments do it by themselves | People need to call someone in while they write | Choosing people as data: use tags |
-| AI chat | `.chat` with a `.chat-start`, plus `chat.js`, which draws the rest | Questions in a person's own words, over your own data | A fixed set of answers: use questions. Finding one record: use search |
-| Activity heatmap | `figure.heat` with its numbers as JSON, plus `heat.js` | How regular something is over 3 to 12 months | Exact numbers or comparing months: use a chart |
+| Chat | `.chat` with a `.chat-start`, plus `chat.js`, which draws the rest | Questions in a person's own words, over your own data | A fixed set of answers: use questions. Finding one record: use search |
+| Voice | `.voice[data-name][data-note]`, plus `voice.js`. In the chat: `data-talk`, and the same event `talk` | Hands are busy, or a question is easier said than typed | Exact numbers, names and codes. The only way to do something: typing must always work too |
+| Agent steps | `.agent[role="group"]` and `inkAgent(box)`, plus `agent.js`. The chat has it built in: `detail.step()`, `.allow()`, `.choose()` | An AI that looks things up or does things for people, over more than a second or two | One quick answer: the chat's own "Thinking". Steps that people go through: use steps |
+| Code block | `figure.listing[data-lang]` > `pre` > `code`, plus `code.js`. `data-title`, `data-numbers`, `data-mark="3, 5-7"`, `data-lang="diff"` | Code, commands, logs and what changed in them | A word in a sentence: use `code`. Text that people change: use long text |
+| Activity heatmap | `figure.heat` with its numbers as JSON, plus `heat.js`. `data-form`: none for drops, `strokes`, `ring` or `hours` | How regular something is over 3 to 12 months | Exact numbers or comparing months: use a chart |
 | No-access page | `.lost[data-lost="locked"]`, with `form[data-ask]`, `[data-asked]` and `[data-open]`, plus `ink.js` and `lost.js` | A page this person may not see | A button they may not use: leave it out, or say why beside it |
 | First-time guide | `inkGuide([{ on, title, words }])`, plus `guide.js` | 2 to 5 things a new person would miss | Explaining a confusing screen: fix the screen |
 | Error page | `.lost[data-lost="missing"]`, `"broken"` or `"offline"`, plus `ink.js` and `lost.js` | A whole page that cannot be shown | One part of a page failed: use a notice there |
@@ -94,7 +104,7 @@ Layout helpers: `.page`, `.stack`, `.row`, `.row.labelled`, `.spread`, `.grid`, 
 
 ## Markup that is easy to get wrong
 
-**Table with filter.** Parts: `tables tabs fields empty`, plus `controls` for a dropdown. Copy `id="table-filter"` in `examples/tables.html`. `tables.js` does the searching, counting and empty states, so do not write your own.
+**Table with filter.** Parts: `tables tabs fields empty`, plus `controls` for a dropdown. Copy `id="table-filter"` in `examples/data.html`. `tables.js` does the searching, counting and empty states, so do not write your own.
 
 ```html
 <div class="table-block">
@@ -122,6 +132,30 @@ Layout helpers: `.page`, `.stack`, `.row`, `.row.labelled`, `.spread`, `.grid`, 
 - The filter's `data-column` matches the heading's `data-key`. A cell matches by its words, or by `data-group` when the words differ.
 - Just add or remove a `tr`: it is sorted, filtered and counted for you. Then the table sends `rowsadd`; when `detail.hidden` is not empty, say that the filter hides the new row and offer to show it.
 - With `.stacks`, phones have no headings, so people cannot sort there. Start in the most useful order.
+
+**Joined buttons.** The arrow button needs a name of its own that says what is behind it ("Other ways to lend"), never "More". The words do the usual thing at once; the menu holds only variants of that same action. Give all the buttons in one group the same look.
+
+```html
+<div class="joined split" role="group" aria-label="Lend the belt sander">
+  <button class="button" type="button">Lend for 14 days</button>
+  <button class="button icon" type="button" popovertarget="lend-ways" aria-haspopup="menu" aria-label="Other ways to lend"><svg aria-hidden="true"><use href="#icon-chevron-down"/></svg></button>
+  <div class="menu" id="lend-ways" popover role="menu" aria-label="Other ways to lend">…</div>
+</div>
+```
+
+**Folding section.** The arrow unrolls into a line beside what is open. It is the calm sibling of questions and answers. For sections a script adds later, call `foldSections(container)`. Say on the right how each part stands ("3 of 5 set", "Not set"), and change it when the values change, so people need not open it to know. Name a part in one to three words. Open the one people most likely came for. Browsers that can look inside open the right one when people search the page, and they print them all. When a form is sent, `fields.js` opens the part that holds the first mistake.
+
+```html
+<div class="folds">
+  <details open><summary><svg class="glyph" aria-hidden="true"><use href="#icon-chevron-right"/></svg><span>Reminders</span><small>2 of 4 on</small></summary><div>…</div></details>
+</div>
+```
+
+**Hover card.** The link goes to the full page, and everything in the card is there too: a phone never shows the card, and the keyboard cannot go into it. So show two to four facts, and no links or buttons. For cards from your server, answer the link's `peek` event with `detail.fill()` or `detail.failed()`. Escape words from your data first, because `fill()` takes HTML.
+
+**Right-click menu.** Nobody can see it, so every action in it is also behind a button in sight, and that button opens the very same menu. Read `menu.about` to know which row it is for; it is right however the menu was opened. Links, fields and selected text keep the browser's own menu. On touch screens a long press opens it, so words inside cannot be selected there.
+
+**Progress bar.** Count in things people know ("340 of 1,200 rows"). When nobody knows how much there is, leave out `value` or call `box.unknown("Counting rows")`: never make up a percentage. Say in the note that people may leave the page, if they may. `box.failed()` keeps what was reached, so say what is saved, why it stopped, and offer "Try again". Screen readers hear a quarter, a half and three quarters at most, and the end.
 
 **A form in a dialog.** `form.reset()` also clears old messages. A `required` field with only spaces counts as empty, and a date that cannot be read stops the form. Dropdowns and pickers that a script adds later need `enhanceControls(container)`. Your own `submit` listener runs only when every field is right.
 
@@ -203,11 +237,11 @@ A unit inside the field is hidden from screen readers, so name it in the label o
 </nav>
 ```
 
-With more than about four groups, add `data-folds` to `.sidebar-scroll`: each heading then folds its group, and what people fold is remembered. `data-folds="closed"` starts with only the group of the current page open. Put `<script>foldSidebar()</script>` right after the sidebar, so the list does not jump as the page opens. A search field above the list still finds what is folded.
+With more than about four groups, add `data-folds` to `.sidebar-scroll`: each heading then folds its group, and what people fold is remembered. `data-folds="closed"` starts with only the group of the current page open. Put `<script>foldSidebar()</script>` right after the sidebar, so the list does not jump as the page opens. A search field above the list still finds what is folded. Collapsed, it is an icon: pressing it opens the sidebar with the cursor in the field, and the sidebar collapses again after the search. Give each heading its own icon too, `<h2 data-icon-name="users">`: collapsed, the group is then one square that opens its items under it. Open, its items step in on lines from the icon, and ink runs down to the current one. Pick icons that no item uses. A group without one keeps all its items in sight, under a short line.
 
 A number goes in a second `span` after the name: `<span class="count">148</span>` for a total, `<span class="count new">3</span>` when something is waiting. Collapsed, a waiting one leaves a dot on its square.
 
-**Top bar.** Copy the ones under `id="top-bar"` in `examples/finding.html`, with and without search inside. Leave out any tool the product does not have. The tools keep this order: search, bell, theme, account. The bell's label says the number too, as in "Notifications, 2 new". Search must keep its `placeholder`, which is how the CSS knows it is empty.
+**Top bar.** Copy the ones under `id="top-bar"` in `examples/navigation.html`, with and without search inside. Leave out any tool the product does not have. The tools keep this order: search, bell, theme, account. The bell's label says the number too, as in "Notifications, 2 new". Search must keep its `placeholder`, which is how the CSS knows it is empty.
 
 **Flowing ink.** The current page in a sidebar or top bar, and the row you are on in a menu, dropdown or quick search, are one block of ink from `flow.js`. Load it before the scripts that use it. It inverts what it covers, so style the item under it as if the ink were not there. In a sidebar it moves only when the page changes; in the top bar it also follows the pointer.
 
@@ -245,13 +279,17 @@ A number goes in a second `span` after the name: `<span class="count">148</span>
 
 **Number, tags and code.** Say the limits in the hint, because a number out of range is an error and is never changed silently. The form sends tags as one text with commas, so a tag cannot hold a comma. A code checks itself after the last digit, so it needs no button, but always offer a way to get a new one and say how long it works. Check the code on the server, and limit the tries there.
 
-**Slider.** Always give the unit (`data-after=" days"`), because the number stands alone in the handle. Use `data-ticks` up to about 20 steps. Show the result of the change straight away, or say when it takes effect. When the exact figure matters, put a text field beside it.
+**Slider.** Always give the unit (`data-after=" days"`), because the number stands alone in the handle. Use `data-ticks` up to about 20 steps. Show the result of the change straight away, or say when it takes effect. People can press the number, or type a digit, to write it. What they write goes to the nearest step; with `data-exact` any whole number is kept, so use that only when the server takes one. Up to about five `data-names` all stand under the line, and pressing one goes there.
 
 **Quick search.** Name each entry the way people say it, and start actions with a verb. Put other words people might use in `words`. Anything that deletes or sends still asks first. Show the button with the shortcut somewhere on the page, or nobody will know it is there. A search box elsewhere on the page can open it with `quick.open("their words")`, so there is one search to learn.
 
 **Sign in.** Set `autocomplete="username"` and `autocomplete="current-password"`, so password managers work, and let people paste. Never say which of the two was wrong. The signature uses only the part of the email before the @.
 
 **Approval.** Show what is being approved, with the amount, beside the paper, never on another page. Sending back always asks for a reason. Typing the name must stay possible, for the keyboard and for people who cannot draw. The drawing is a mark, not proof: on the server, record who was signed in, when, and exactly what they saw.
+
+**Writing editor.** The textarea stays the real field and holds plain text with a few signs (`**bold**`, `==marked==`, `- item`), so it works with forms, the save bar and search, and nothing pasted can run. Always show it with `written(text)`, which builds the page itself; never put the text into `innerHTML`. Give `written(text, { level: 2 })` the heading level that fits the page. With `data-saves`, answer every `autosave` event with `detail.saved()` or `detail.failed()`; do not also put it in a form with a save bar. It has two sizes of heading and no colours, fonts or sizes to choose: the page decides how words look. Tab leaves the editor, so nobody using a keyboard gets stuck in it. Pictures, tables, lists inside lists and `@` names are not in it yet. Drafts in `localStorage` and limits on length count the signs too.
+
+**Save bar.** One for each form, at its end. It holds on to the bottom of the window only while something is not saved. Listen for `savechanges` on the form and always answer with `detail.saved()`, `detail.failed()` or `detail.conflict("Mei Ling changed Opens at to 10:00 while you were writing.", { opens: "10:00" })`, or it stays on Saving. Send the version you loaded along with the changes, so your server can see that someone was first; after Keep mine, `detail.again` is true. Give `data-draft` a name that includes the record, such as `tool-118`, or one record's draft turns up in another. Passwords, codes and files are never kept; add `data-private` to any other field that should not be. In a page that changes without loading, check `form.unsaved` before you leave.
 
 **Edit in place.** Leaving the field saves, so use it only where a wrong value is easy to put right. Give every one a `data-label`, because the words alone do not say what they are. Always answer with `saved()` or `failed()`, or the words stay wet. In a table, make only the columns people correct often editable. When the person may not change it, leave the class off instead of showing it disabled.
 
@@ -263,9 +301,13 @@ A number goes in a second `span` after the name: `<span class="count">148</span>
 
 **Comments and activity.** Oldest first, because the line leads down to the writing box. Write activity as a sentence: who, what, in the past. Put events in it only when they change something for people; opening the page is not one. Always call `saved()` or `failed()`, or the comment stays wet. A failed comment keeps its words and offers "Try again". Deleting is immediate with Undo, so do not ask first; delete on the server only when `remove` arrives, and be ready for `restore`. Use `data-fold` once there are more than about 8 entries. Replies go one level deep. Give `box.people` the people who can see the record, and nobody else, so @ never names someone who cannot read it. Tell the people in `detail.mentions` that they were named.
 
-**AI chat.** Offer two to four real questions to start with, each one something the product can answer. Answer `ask` with `step()` while your server looks things up, `write()` for each piece as it arrives, then `done()` or `failed()`. Say in `step()` what is happening ("Reading the loan list"), never "Thinking" for more than a second or two. Pass `detail.signal` to `fetch`, so Stop also stops the cost. Give the sources whenever the answer comes from your data, and put their numbers, `[1]`, in the text. Ask the model for short answers and at most one `==marked==` phrase. `data-note` says that answers can be wrong; keep it. The AI has its own avatar, a solid drop of ink that stirs while it works; people keep pale circles, so nobody mistakes one for the other. Give it a name for screen readers with `data-name`, and never a person's name or face. Add `data-files` only when your model can read files, and list just the kinds it can. `data-voice` writes speech into the box and never sends by itself, so people can correct it. The browser's own service may send the sound to the browser's maker, and Firefox has none, so for private work set `box.listen` to your own. Never let an answer change data by itself: offer a button outside the chat that a person presses.
+**Chat.** Offer two to four real questions to start with, each one something the product can answer. Answer `ask` with `step()` while your server looks things up, `write()` for each piece as it arrives, then `done()` or `failed()`. Say in `step()` what is happening ("Reading the loan list"), never "Thinking" for more than a second or two. Pass `detail.signal` to `fetch`, so Stop also stops the cost. Give the sources whenever the answer comes from your data, and put their numbers, `[1]`, in the text. Ask the model for short answers and at most one `==marked==` phrase. `data-note` says that answers can be wrong; keep it. The AI has its own avatar, a solid drop of ink that stirs while it works; people keep pale circles, so nobody mistakes one for the other. Give it a name for screen readers with `data-name`, and never a person's name or face. Add `data-files` only when your model can read files, and list just the kinds it can. `data-voice` writes speech into the box and never sends by itself, so people can correct it. The browser's own service may send the sound to the browser's maker, and Firefox has none, so for private work set `box.listen` to your own. Never let an answer change data by itself: offer a button outside the chat that a person presses.
 
-**Activity heatmap.** For rhythm, not for exact numbers, so say the total and the busiest day in words too; the part does that. Compare like with like by setting `data-top` to the same number on two of them. Never use it to watch how busy one employee is.
+**Voice.** Answer the event `talk` by sending `call.sound` to your model, then say whose turn it is with `listening()`, `thinking()` and `speaking(source)`. Give `speaking()` the sound itself, so the line in the drop is the real voice. Always pass on the words of both sides with `heard()` and `say()`: people read them in a loud room, and some cannot hear. Let people interrupt: stop the sound in `on.interrupt` at once. Keep spoken answers to two or three sentences, and never read out a table or an address on the web. Before it sends, spends or deletes, it says exactly what and waits for a clear yes; for anything that cannot be undone, ask on the screen as well. `data-note` says where the sound goes and whether it is kept. The microphone starts only when someone presses the button, never with the page.
+
+**Agent steps.** Name each step by what it does for the person ("Reading the loan list"), never by the name of a function. End it with what it found ("3 late"), and put the long part in `detail()`. Say what did not work and carry on; do not hide it. Use `allow()` before anything that sends, spends, deletes or is seen by others, and not for reading. Its title is the whole question with the number in it ("Send 3 reminders?"), `list` names what it touches, and the button says the action ("Send 3 messages"), never "OK". Ask once for ten things, not ten times. `choose()` is for when a guess would waste the person's time: two to four options, and `other` for their own words. Stop rejects a question that is still open, so catch it as you do for `fetch`. It is only the asking: your server must refuse what this person or this AI may not do.
+
+**Activity heatmap.** Choose the form by the question. Drops (no `data-form`): which weekdays are busy? `strokes`: how do the months compare, and which days stood out? `ring`: what does the year look like, on a report or a public page? `hours`: when in the week are we busy? Show one form for one question, not the same numbers twice. For rhythm, not for exact numbers, so say the total and the busiest day in words too; the part does that. Compare like with like by setting `data-top` to the same number on two of them. Never use it to watch how busy one employee is.
 
 **No access.** Name what the page is, who it is for, and which account is signed in, because the wrong account is the usual cause. Do not confirm that a secret thing exists: then use the "missing" page. Say who answers and how soon. The lock is only a picture, so the server must refuse the page itself.
 

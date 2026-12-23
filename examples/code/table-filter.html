@@ -1,0 +1,60 @@
+<!-- parts: fields tabs empty tables -->
+<div class="table-block">
+  <div class="table-tools" data-for="loans" role="search" aria-label="Loans">
+    <div class="input-wrap">
+      <svg class="glyph lead" aria-hidden="true"><use href="#icon-search"/></svg>
+      <input
+        class="input"
+        type="search"
+        data-search
+        placeholder="Find a tool"
+        aria-label="Find a tool"
+      >
+      <button type="button" data-clear aria-label="Clear search">
+        <svg class="glyph" aria-hidden="true"><use href="#icon-close"/></svg>
+      </button>
+    </div>
+    <div class="filter" role="group" aria-label="Status" data-column="status">
+      <button type="button" data-value="" aria-pressed="true">
+        All <span class="count"></span>
+      </button>
+      <button type="button" data-value="Overdue" aria-pressed="false">
+        Overdue <span class="count"></span>
+      </button>
+    </div>
+    <p data-results data-one="loan" data-many="loans" role="status"></p>
+  </div>
+  <div class="table-wrap" role="region" aria-label="Loans" tabindex="0">
+    <table class="table" id="loans">
+      <thead>
+        <tr>
+          <th scope="col" data-sort="text">Tool</th>
+          <th scope="col" data-key="status">Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Belt sander</th>
+          <td data-group="Overdue">
+            <span class="status danger">6 days late</span>
+          </td>
+        </tr>
+        <tr>
+          <th scope="row">Cordless drill</th>
+          <td>
+            <span class="status info">On loan</span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="empty" data-for="loans" hidden>
+    <svg class="glyph" aria-hidden="true"><use href="#icon-search"/></svg>
+    <div>
+      <h3>No loans match</h3>
+    </div>
+    <div class="actions">
+      <button class="button light" type="button" data-clear-filters>Show all loans</button>
+    </div>
+  </div>
+</div>

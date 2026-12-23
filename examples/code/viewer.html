@@ -1,0 +1,21 @@
+<!-- parts: viewer -->
+<!-- data-mark lets people circle what is wrong -->
+<ul class="shots" id="damage" data-mark aria-label="Photos of the damage">
+  <li>
+    <a href="pictures/photo-side.jpg" data-id="1" data-note="Farid Hassan, 18 Dec 2026">
+      <img src="pictures/photo-side.jpg" alt="Belt sander from the side">
+    </a>
+  </li>
+  <li>
+    <a href="pictures/photo-cord.jpg" data-id="2" data-note="Farid Hassan, 18 Dec 2026">
+      <img src="pictures/photo-cord.jpg" alt="The cord">
+    </a>
+  </li>
+</ul>
+
+<script>
+document.querySelector("#damage").addEventListener("mark", async ({ detail }) => {
+  await Promise.resolve(); // save detail.id, detail.points and detail.note
+  detail.saved();
+});
+</script>

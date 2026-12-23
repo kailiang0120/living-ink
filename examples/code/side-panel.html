@@ -1,0 +1,70 @@
+<!-- parts: beside -->
+<div class="beside" id="loan-list">
+  <div class="beside-list">
+    <table class="table">
+      <thead>
+        <tr>
+          <th scope="col">Tool</th>
+          <th scope="col">Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">
+            <button class="open-row" type="button" data-key="418">Belt sander</button>
+          </th>
+          <td>
+            <span class="status danger">Overdue</span>
+          </td>
+        </tr>
+        <tr>
+          <th scope="row">
+            <button class="open-row" type="button" data-key="421">Cordless drill</button>
+          </th>
+          <td>
+            <span class="status warn">Due today</span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <dialog class="beside-panel">
+    <div class="beside-inner">
+      <header>
+        <h3></h3>
+        <button
+          class="button secondary icon"
+          type="button"
+          data-previous
+          aria-label="Previous loan"
+        >
+          <svg aria-hidden="true"><use href="#icon-chevron-up"/></svg>
+        </button>
+        <button
+          class="button secondary icon"
+          type="button"
+          data-next
+          aria-label="Next loan"
+        >
+          <svg aria-hidden="true"><use href="#icon-chevron-down"/></svg>
+        </button>
+        <button class="button secondary icon" type="button" data-close aria-label="Close">
+          <svg aria-hidden="true"><use href="#icon-close"/></svg>
+        </button>
+      </header>
+      <div class="beside-body"></div>
+    </div>
+  </dialog>
+</div>
+
+<script>
+const loans = {
+  418: ["Belt sander", "Lent to Farid Hassan."],
+  421: ["Cordless drill", "Lent to Mei Ling Tan."],
+};
+document.querySelector("#loan-list").fill = (key, panel) => {
+  const [name, words] = loans[key];
+  panel.querySelector("h3").textContent = name;
+  panel.querySelector(".beside-body").textContent = words;
+};
+</script>

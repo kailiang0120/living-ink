@@ -1,0 +1,23 @@
+<!-- parts: dialogs -->
+<div class="joined split" role="group" aria-label="Lend the belt sander">
+  <button class="button" type="button">Lend for 14 days</button>
+  <button
+    class="button icon"
+    type="button"
+    popovertarget="lend-ways"
+    aria-haspopup="menu"
+    aria-label="Other ways to lend"
+  >
+    <svg aria-hidden="true"><use href="#icon-chevron-down"/></svg>
+  </button>
+  <div class="menu" id="lend-ways" popover role="menu" aria-label="Other ways to lend">
+    <button type="button" role="menuitem">
+      <svg class="glyph" aria-hidden="true"><use href="#icon-calendar"/></svg>
+      <span>Lend for 7 days</span>
+    </button>
+    <button type="button" role="menuitem">
+      <svg class="glyph" aria-hidden="true"><use href="#icon-users"/></svg>
+      <span>Lend to a group</span>
+    </button>
+  </div>
+</div>

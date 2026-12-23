@@ -1,0 +1,33 @@
+<!-- parts: timeline -->
+<section class="timeline" id="plan" data-closed="sun" aria-label="New branch in Cheras">
+  <ul class="timeline-tasks">
+    <li data-group>Building</li>
+    <li
+      data-id="1"
+      data-from="2026-12-14"
+      data-to="2026-12-18"
+      data-done="100"
+      data-by="Mei Tan"
+    >
+      Clear the room
+    </li>
+    <li
+      data-id="2"
+      data-from="2026-12-19"
+      data-to="2026-12-29"
+      data-done="40"
+      data-by="Farid Hassan"
+      data-after="1"
+    >
+      Repair the floor
+    </li>
+    <li data-id="3" data-on="2027-01-16" data-after="2">Opening day</li>
+  </ul>
+</section>
+
+<script>
+document.querySelector("#plan").addEventListener("plan", async ({ detail }) => {
+  await Promise.resolve(); // save detail.id, detail.from, detail.to and detail.done
+  detail.saved();
+});
+</script>

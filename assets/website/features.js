@@ -85,7 +85,7 @@
     }, { passive: true });
 
     show(items[0]);
-    new IntersectionObserver(([{ isIntersecting }], watcher) => {
+    new IntersectionObserver((news, watcher) => { const { isIntersecting } = news.at(-1);
       if (!isIntersecting) return;
       watcher.disconnect();
       drawn = true;
@@ -94,5 +94,5 @@
       line.animate([{ strokeDasharray: `${all} ${all}`, strokeDashoffset: all }, { strokeDasharray: `${all} ${all}`, strokeDashoffset: 0 }], { duration: 1400, easing: "cubic-bezier(0.5, 0, 0.2, 1)" });
     }, { threshold: 0.5 }).observe(stage);
   }
-  document.querySelectorAll(".features").forEach(set);
+  window.inkReady(".features", set);
 })();

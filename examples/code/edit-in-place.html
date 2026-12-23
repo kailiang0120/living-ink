@@ -1,0 +1,54 @@
+<!-- parts: inplace -->
+<h2>
+  <span
+    class="edit"
+    data-name="title"
+    data-label="Tool name"
+    data-required="Give the tool a name."
+  >
+    Belt sander
+  </span>
+</h2>
+<dl class="edit-facts">
+  <div>
+    <dt>Status</dt>
+    <dd>
+      <span
+        class="edit"
+        data-name="status"
+        data-label="Status"
+        data-choices="Available:ok|On loan:info|In repair:warn"
+      >
+        Available
+      </span>
+    </dd>
+  </div>
+  <div>
+    <dt>Deposit</dt>
+    <dd>
+      <span
+        class="edit"
+        data-name="deposit"
+        data-label="Deposit"
+        data-number
+        data-min="0"
+        data-before="RM "
+        data-value="50"
+      >
+        RM 50
+      </span>
+    </dd>
+  </div>
+</dl>
+
+<script>
+// One listener for every field. The words stay wet until you answer
+document.addEventListener("inplace", async ({ detail }) => {
+  try {
+    await Promise.resolve(); // send detail.name and detail.value to your server
+    detail.saved();
+  } catch {
+    detail.failed("It was not saved. Check your connection.");
+  }
+});
+</script>

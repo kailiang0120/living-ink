@@ -2,8 +2,8 @@
 //   node tests/browsers.mjs chromium|firefox|webkit [only these words in the name]
 // It needs Playwright, which is never installed in this folder. Say where it is:
 //   PLAYWRIGHT=/somewhere/node_modules/playwright     BROWSER=/path/to/a/browser (optional)     PICTURES=/folder for failures (optional)
-import { spawn } from "node:child_process";
-import { mkdirSync } from "node:fs";
+import { execFileSync, spawn } from "node:child_process";
+import { mkdirSync, readdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -63,7 +63,7 @@ test("nothing keeps moving out of sight", async (page) => {
   await atRest(page);
   same(await page.evaluate(() => [...document.querySelectorAll("svg:has(animate)")].filter((svg) => { const { top, bottom } = svg.getBoundingClientRect(); return (bottom < -60 || top > innerHeight + 60) && !svg.animationsPaused(); }).length), 0, "loaders still running");
   same(await page.evaluate(() => [...document.querySelectorAll(".loader-ink")].filter((ink) => { const { top, bottom } = ink.getBoundingClientRect(); return (bottom < -60 || top > innerHeight + 60) && ink.firstElementChild.getAnimations().some((one) => one.playState === "running"); }).length), 0, "loaders running out of sight");
-}, { page: "waiting" });
+}, { page: "states" });
 test("timeline: each group has its own brush, the same every time", async (page) => {
   const brushes = () => page.evaluate(() => [...document.querySelectorAll(".timeline-stroke")].map((one) => one.dataset.kind).join(" "));
   await page.locator(".timeline-stroke").first().waitFor({ state: "attached" });
@@ -84,21 +84,21 @@ test("dropdown: choosing, and closing again", async (page) => {
   same(await button.getAttribute("aria-expanded"), "true", "open");
   await button.click();
   await until(page, "a second press closes it", () => document.querySelector("#dropdown .dropdown > .input").getAttribute("aria-expanded") === "false");
-}, { page: "choosing" });
+}, { page: "selection" });
 test("date picker", async (page) => {
   await see(page, "#start");
   await page.locator("#date-time .picker button").first().click();
   const day = page.locator("#date-time td button:visible:not([disabled])").nth(9), number = await day.innerText();
   await day.click();
   same(Number((await page.inputValue("#start")).slice(-2)), Number(number), "day");
-}, { page: "choosing" });
+}, { page: "selection" });
 test("number: the + button", async (page) => {
   await see(page, "#loan-days");
   const before = Number(await page.inputValue("#loan-days")), more = page.locator(".number:has(#loan-days) button").last();
   await more.click();
   await more.click();
   same(Number(await page.inputValue("#loan-days")), before + 2);
-}, { page: "typing" });
+}, { page: "inputs" });
 test("tags: typing two and removing one", async (page) => {
   await see(page, "#skills");
   await page.click("#skills");
@@ -108,7 +108,7 @@ test("tags: typing two and removing one", async (page) => {
   const many = await page.evaluate(() => document.querySelector("#skills").tags.length);
   await page.locator(".tag-chip").first().click();
   await until(page, "one tag less", (n) => document.querySelector("#skills").tags.length === n - 1, many);
-}, { page: "typing" });
+}, { page: "inputs" });
 test("one-time code: wrong, then right", async (page) => {
   await see(page, "#otp");
   await page.click("#otp");
@@ -116,7 +116,266 @@ test("one-time code: wrong, then right", async (page) => {
   await until(page, "an error", () => document.querySelector("#otp").closest(".field").querySelector(".error")?.textContent);
   await page.keyboard.type("123456");
   await until(page, "accepted", () => document.querySelector("#otp").parentElement.dataset.state === "done");
-}, { page: "typing" });
+}, { page: "inputs" });
+const site = "https:/".concat("/example.com"); // no page here may lead outside, so the rules check looks for whole addresses
+const noteText = (page) => page.evaluate(() => document.querySelector("#tool-note").value);
+// An empty editor with the caret in it, and saving by itself still going on
+async function blankNote(page, text = "") {
+  await page.locator(".writer-page").waitFor();
+  await see(page, ".writer-page");
+  await page.evaluate((words) => { const area = document.querySelector("#tool-note"); area.value = words; area.dispatchEvent(new Event("input", { bubbles: true })); }, text);
+  await page.locator(".writer-page > *").last().click();
+  await page.keyboard.press("ControlOrMeta+End");
+}
+const paste = (page, html, text) => page.evaluate(([rich, plain]) => { const data = new DataTransfer(); if (rich) data.setData("text/html", rich); data.setData("text/plain", plain); const event = new ClipboardEvent("paste", { bubbles: true, cancelable: true, clipboardData: data }); if (!event.clipboardData?.types.length) Object.defineProperty(event, "clipboardData", { value: data }); document.querySelector(".writer-page").dispatchEvent(event); }, [html, text]);
+const tool = (page, words) => page.locator(".writer-tools").getByRole("button", { name: words }).click();
+test("writing editor: what is stored comes back the same", async (page) => {
+  await page.locator(".writer-page").waitFor();
+  const odd = await page.evaluate((site) => {
+    const area = document.querySelector("#tool-note"), wrong = [];
+    for (const text of [area.defaultValue, "**a***b*", "*x***y**", "One ==**both** of it== here", "2 \\* 3 \\* 4", "\\- not a list", "1\\. not a list", `[a **bold** link](${site}/a%28b%29)`, "- one\n  still one\n- two", "> said\n> twice", "a \\[note] and \\\\ a slash", "你好 **世界**"]) {
+      area.value = text;
+      area.dispatchEvent(new Event("input", { bubbles: true }));
+      // Any change makes the editor write the text out again
+      const page = document.querySelector(".writer-page");
+      page.dispatchEvent(new InputEvent("input", { bubbles: true }));
+      if (area.value !== text) wrong.push([text, area.value]);
+    }
+    return wrong;
+  }, site);
+  same(odd, []);
+}, { page: "inputs" });
+test("writing editor: typing, lists, Enter and Backspace", async (page) => {
+  await blankNote(page);
+  await page.keyboard.type("# Title");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("Some words");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("- one");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("two");
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("after");
+  same(await noteText(page), "# Title\n\nSome words\n\n- one\n- two\n\nafter");
+  for (let i = 0; i < 6; i++) await page.keyboard.press("Backspace");
+  await page.keyboard.type("!");
+  same(await noteText(page), "# Title\n\nSome words\n\n- one\n- two!", "joined to the list");
+  await page.keyboard.press("Shift+Enter");
+  await page.keyboard.type("more");
+  same(await noteText(page), "# Title\n\nSome words\n\n- one\n- two!\n  more", "a line in the same item");
+}, { page: "inputs" });
+test("writing editor: bold, mark and undo", async (page) => {
+  await blankNote(page, "Check the belt now");
+  await page.keyboard.press("Shift+ControlOrMeta+ArrowLeft").catch(() => {});
+  await page.evaluate(() => { const text = document.querySelector(".writer-page p").firstChild; getSelection().setBaseAndExtent(text, 10, text, 14); });
+  await page.waitForTimeout(60);
+  await page.keyboard.press("ControlOrMeta+b");
+  same(await noteText(page), "Check the **belt** now");
+  await tool(page, "Mark");
+  same(await noteText(page), "Check the ==**belt**== now");
+  await until(page, "both buttons are pressed", () => [...document.querySelectorAll(".writer-tools [aria-pressed=true]")].length === 2);
+  await page.keyboard.press("ControlOrMeta+z");
+  await page.keyboard.press("ControlOrMeta+z");
+  same(await noteText(page), "Check the belt now", "undone");
+  await tool(page, "Redo");
+  same(await noteText(page), "Check the **belt** now", "done again");
+  await page.keyboard.press("ControlOrMeta+End");
+  await page.keyboard.type(" ");
+  await page.keyboard.press("ControlOrMeta+i");
+  await page.keyboard.type("soon");
+  await page.keyboard.press("ControlOrMeta+i");
+  await page.keyboard.type(" ok");
+  same(await noteText(page), "Check the **belt** now *soon* ok", "italic from here on");
+}, { page: "inputs" });
+test("writing editor: pasting keeps the shape, not the look, and nothing that runs", async (page) => {
+  await blankNote(page);
+  await paste(page, `<div style="color:red"><h2><b>Rules</b></h2><p>Be <b>kind</b>, <a href="javascript:alert(1)">bad</a> <a href="${site}/">good</a></p><script>window.ran = 1</script><img src=x onerror="window.ran = 1"><ul><li>one</li><li>two</li></ul></div>`, "x");
+  same(await noteText(page), `# Rules\n\nBe **kind**, bad [good](${site}/)\n\n- one\n- two`);
+  await page.keyboard.type(" three");
+  same((await noteText(page)).slice(-11), "- two three", "the caret is after it");
+  same(await page.evaluate(() => [window.ran ?? 0, document.querySelectorAll(".writer-page :is([style], img, script, h2)").length]), [0, 0]);
+  await page.keyboard.press("ControlOrMeta+a");
+  await page.keyboard.press("Backspace");
+  same(await noteText(page), "", "all gone");
+  await paste(page, "", "first\nsame\n\nsecond");
+  same(await noteText(page), "first\nsame\n\nsecond", "plain words");
+}, { page: "inputs" });
+test("writing editor: every button says its name", async (page) => {
+  await page.locator(".writer-page").waitFor();
+  await see(page, ".writer-tools");
+  const buttons = page.locator(".writer-tools button"), found = [];
+  for (let i = 0; i < await buttons.count(); i++) {
+    const name = await buttons.nth(i).getAttribute("aria-label");
+    await buttons.nth(i).hover();
+    await until(page, `a tip for ${name}`, (words) => document.querySelector(".tip").matches(":popover-open") && document.querySelector("#tip-words").innerText.startsWith(words), name);
+    found.push(name);
+  }
+  same(found.join(), "Heading,Bold,Italic,Mark,Link,List,Numbered list,Quote,Undo,Redo");
+}, { page: "inputs" });
+test("writing editor: a link", async (page) => {
+  await blankNote(page, "See the desk");
+  await page.evaluate(() => { const text = document.querySelector(".writer-page p").firstChild; getSelection().setBaseAndExtent(text, 8, text, 12); });
+  await page.waitForTimeout(60);
+  await tool(page, "Link");
+  await page.keyboard.type("javascript:alert(1)");
+  await page.keyboard.press("Enter");
+  await until(page, "a bad address is refused", () => document.querySelector(".writer-link .error")?.textContent.includes("example.com"));
+  await page.keyboard.press("ControlOrMeta+a");
+  await page.keyboard.type("example.com");
+  await page.keyboard.press("Enter");
+  same(await noteText(page), `See the [desk](${site}/)`);
+  await page.keyboard.type(" now");
+  same(await noteText(page), `See the [desk](${site}/) now`, "the link ends where it ended");
+  await page.evaluate(() => { const text = document.querySelector(".writer-page a").firstChild; getSelection().setBaseAndExtent(text, 2, text, 2); });
+  await page.waitForTimeout(60);
+  await tool(page, "Link");
+  same(await page.inputValue(".writer-link input"), `${site}/`, "its address");
+  await page.locator(".writer-link").getByText("Remove link").click();
+  same(await noteText(page), "See the desk now", "removed");
+}, { page: "inputs" });
+test("writing editor on a phone: the buttons stay in sight", async (page) => {
+  await blankNote(page, Array.from({ length: 30 }, (_, i) => `Line ${i}`).join("\n\n"));
+  const at = await rest(page, ".writer-tools"), bar = await page.locator(".menu-bar").boundingBox();
+  if (Math.abs(at.y - bar.y - bar.height) > 2) throw new Error(`the buttons are at ${at.y}, under the bar at ${bar.y + bar.height}`);
+  if (at.height > 50) throw new Error("the buttons take two rows");
+}, { page: "inputs", ...phone });
+test("writing editor: saves by itself, and says when it cannot", async (page) => {
+  await blankNote(page, "Ready");
+  const foot = (words) => until(page, words, (text) => document.querySelector(".writer-foot").innerText.includes(text), words);
+  await page.keyboard.type(" offline");
+  await foot("Not saved yet");
+  same(await blocked(page), true, "leaving before it is saved");
+  await foot("Not saved. Your words are still here.");
+  await page.locator(".writer-foot button").click();
+  await foot("Saved at");
+  same(await blocked(page), false, "leaving after");
+}, { page: "inputs" });
+const heat = (form) => `#activity [data-form=${form}]`;
+test("heatmap: never blank when a page opens straight at it", async (page) => {
+  for (let i = 0; i < 4; i++) {
+    await page.goto("about:blank");
+    await page.goto(`${address}/data.html#activity`);
+    await until(page, "the drops and strokes are drawn", () => { const all = [...document.querySelectorAll("#activity .heat")].filter((one) => { const { top, bottom } = one.getBoundingClientRect(); return top >= 0 && bottom <= innerHeight; }); return all.length && all.every((one) => !one.hasAttribute("data-waiting")); });
+  }
+}, { page: "data" });
+test("heatmap strokes: a tip, and the arrow keys", async (page) => {
+  await see(page, heat("strokes"));
+  await rest(page, heat("strokes"));
+  const said = () => page.evaluate(() => document.activeElement.getAttribute("aria-label"));
+  await page.locator(`${heat("strokes")} [data-best]`).hover();
+  await until(page, "the tip of the busiest day", () => document.querySelector(".tip").matches(":popover-open") && document.querySelector("#tip-words").innerText.startsWith("17 loans, Sat, 2 May"));
+  await page.locator(`${heat("strokes")} [tabindex="0"]`).focus();
+  if (!(await said()).includes("23 Dec")) throw new Error(`starts at ${await said()}`);
+  await page.keyboard.press("ArrowUp");
+  if (!(await said()).includes("23 Nov")) throw new Error(`up goes to ${await said()}`);
+  await page.keyboard.press("Home");
+  if (!(await said()).includes("1 Jan")) throw new Error(`Home goes to ${await said()}`);
+}, { page: "data" });
+test("heatmap ring: a month says its number", async (page) => {
+  await see(page, heat("ring"));
+  const middle = (words) => until(page, words, ([form, text]) => document.querySelector(`${form} .heat-middle`).innerText.replace(/\s+/g, " ") === text, [heat("ring"), words]);
+  await middle("961 loans in 12 months");
+  await page.locator(`${heat("ring")} .heat-month`).nth(5).hover();
+  await middle("161 loans in June");
+  await page.mouse.move(2, 2);
+  await middle("961 loans in 12 months");
+  await page.locator(`${heat("ring")} [tabindex="0"]`).focus();
+  await page.keyboard.press("ArrowRight");
+  await middle("48 loans in February");
+}, { page: "data" });
+test("heatmap hours: closed days are passed over", async (page) => {
+  await see(page, heat("hours"));
+  await page.locator(`${heat("hours")} [tabindex="0"]`).focus();
+  await page.keyboard.press("End");
+  same(await page.evaluate(() => document.activeElement.getAttribute("aria-label")), "2 visits, Saturday 19:00 to 20:00");
+  await page.keyboard.press("ArrowDown");
+  same(await page.evaluate(() => document.activeElement.getAttribute("aria-label")), "2 visits, Saturday 19:00 to 20:00", "Sunday is closed");
+}, { page: "data" });
+const saveBar = "#shop-form .save-bar", saveWords = (page, words) => until(page, words, ([bar, text]) => document.querySelector(`${bar} .save-words`).innerText.includes(text), [saveBar, words]);
+const blocked = (page) => page.evaluate(() => !window.dispatchEvent(new Event("beforeunload", { cancelable: true })));
+const saveHow = (page, how) => page.click(`[data-save-how] [value=${how}]`);
+test("save bar: counts, warns, saves and dries", async (page) => {
+  await see(page, "#shop-name");
+  await saveWords(page, "Nothing to save");
+  same(await blocked(page), false, "leaving a clean page");
+  await page.fill("#shop-name", "Ampang Tools");
+  await page.locator("#shop-form [name=remind]").uncheck();
+  await saveWords(page, "2 changes not saved");
+  same(await page.locator("#shop-form [data-changed]").count(), 2, "drops");
+  same(await blocked(page), true, "leaving with changes");
+  await page.fill("#shop-name", "Bangsar Tool Library");
+  await saveWords(page, "1 change not saved");
+  await page.locator(`${saveBar} button:not([type])`).click();
+  await saveWords(page, "Saved");
+  same(await page.locator("#shop-form [data-changed]").count(), 0, "drops after saving");
+  same(await blocked(page), false, "leaving after saving");
+}, { page: "inputs" });
+test("a message never pushes away the button being pressed", async (page) => {
+  await see(page, saveBar);
+  await page.fill("#shop-note", "Bring it back dry.");
+  await page.fill("#shop-name", "");
+  const at = await rest(page, `${saveBar} button:not([type])`);
+  await page.mouse.move(at.x + at.width / 2, at.y + 4);
+  await page.mouse.down();
+  await page.waitForTimeout(80);
+  await page.mouse.up();
+  await until(page, "it goes to the empty field", () => document.activeElement.id === "shop-name" && document.querySelector("#shop-name").getAttribute("aria-invalid") === "true");
+}, { page: "inputs" });
+test("save bar: discard and undo, with every kind of field", async (page) => {
+  await see(page, "#shop-kinds");
+  await page.click("#shop-kinds");
+  await page.keyboard.type("Garden,");
+  await page.locator("#shop-form .number button, #shop-form .stepper button, #shop-days ~ button").last().click();
+  await page.locator("#shop-form .dropdown > .input").click();
+  await page.locator("[role=option]:visible").nth(1).click();
+  await saveWords(page, "3 changes not saved");
+  const now = () => page.evaluate(() => Object.fromEntries(new FormData(document.querySelector("#shop-form")))), changed = await now();
+  same([changed.branch, changed.days, changed.kinds], ["Ampang", "8", "Wood, Metal, Garden"], "changed");
+  await page.locator(`${saveBar} button`, { hasText: "Discard" }).click();
+  await saveWords(page, "Nothing to save");
+  const back = await now();
+  same([back.branch, back.days, back.kinds], ["Bangsar", "7", "Wood, Metal"], "discarded");
+  await page.locator(".toast-action").click();
+  await saveWords(page, "3 changes not saved");
+  same(await now(), changed, "undone");
+}, { page: "inputs" });
+test("save bar: failing keeps everything, and someone was first", async (page) => {
+  await see(page, "#shop-name");
+  await page.fill("#shop-name", "Ampang Tools");
+  await saveHow(page, "failed");
+  await page.locator("#shop-name").focus();
+  await page.keyboard.press("ControlOrMeta+s");
+  await saveWords(page, "Not saved.");
+  same(await page.inputValue("#shop-name"), "Ampang Tools", "still there");
+  await saveHow(page, "conflict");
+  await page.locator(saveBar).getByText("Try again").click();
+  await saveWords(page, "Mei Ling changed");
+  await page.locator(saveBar).getByText("Use theirs").click();
+  await saveWords(page, "1 change not saved");
+  same(await page.inputValue("#shop-form [name=opens]"), "10:00", "theirs");
+  await page.locator(`${saveBar} button:not([type])`).click();
+  await saveWords(page, "Mei Ling changed");
+  await page.locator(saveBar).getByText("Keep mine").click();
+  await saveWords(page, "Saved");
+  same(await page.inputValue("#shop-name"), "Ampang Tools", "mine");
+}, { page: "inputs" });
+test("save bar on a phone: in sight, and a draft survives", async (page) => {
+  await see(page, "#shop-name");
+  await page.fill("#shop-name", "Ampang Tools");
+  await saveWords(page, "1 change not saved");
+  await see(page, "#shop-name");
+  const at = await rest(page, saveBar);
+  if (at.y + at.height > 813 || at.y > 780) throw new Error(`the bar is out of sight: ${at.y}`);
+  page.on("dialog", (one) => one.accept());
+  await page.reload();
+  await saveWords(page, "We kept your changes");
+  same(await page.inputValue("#shop-name"), "Ampang Tools", "draft");
+  await page.locator(`${saveBar} button:not([type])`).click();
+  await saveWords(page, "Saved");
+  const done = await page.locator(saveBar).boundingBox();
+  if (done.y > 780) throw new Error("Saved is out of sight");
+}, { page: "inputs", ...phone });
 test("edit in place", async (page) => {
   const part = "#edit-in-place .edit[data-name=title]";
   await see(page, part);
@@ -125,14 +384,14 @@ test("edit in place", async (page) => {
   await page.keyboard.type("New name");
   await page.keyboard.press("Enter");
   await until(page, "the new words", (one) => document.querySelector(one).innerText.trim() === "New name", part);
-}, { page: "typing" });
+}, { page: "inputs" });
 test("edit in place: long text grows", async (page) => {
   await see(page, "#edit-in-place .edit[data-name=note]");
   await page.locator("#edit-in-place .edit[data-name=note] button").first().click();
   const high = () => page.evaluate(() => document.querySelector(".edit-box textarea").offsetHeight), before = await high();
   await page.keyboard.type("Many long words here and there. ".repeat(12));
   if (await high() <= before) throw new Error("the box did not grow");
-}, { page: "typing" });
+}, { page: "inputs" });
 test("slider: keys and dragging", async (page) => {
   await see(page, "#slide-days");
   const value = async () => Number(await page.inputValue("#slide-days")), before = await value();
@@ -142,12 +401,56 @@ test("slider: keys and dragging", async (page) => {
   const at = await page.locator("#slide-days").boundingBox(), knob = await page.evaluate(() => { const one = document.querySelector("#slide-days").closest(".slider-box").querySelector(".slider-knob").getBoundingClientRect(); return one.x + one.width / 2; });
   await drag(page, knob, at.y + at.height / 2, at.x + at.width - 4);
   if (await value() <= before + 1) throw new Error("dragging changed nothing");
-}, { page: "choosing" });
+}, { page: "selection" });
+test("slider: the number can be typed, and names pressed", async (page) => {
+  await see(page, "#slide-days");
+  const value = (id) => page.inputValue(id), knob = async (id) => { await page.waitForTimeout(500); const one = await page.evaluate((id) => { const input = document.querySelector(id), all = [...input.closest(".slider-box").querySelectorAll("input[type=range]")], box = input.closest(".slider-box").querySelectorAll(".slider-knob")[all.indexOf(input)].getBoundingClientRect(); return [box.x + box.width / 2, box.y + box.height / 2]; }, id); return one; };
+  await page.mouse.click(...await knob("#slide-days"));
+  await page.locator(".slider-type").waitFor({ timeout: 2000 });
+  await page.keyboard.type("12");
+  await page.keyboard.press("Enter");
+  same([await value("#slide-days"), await page.locator(".slider-type").count(), await page.evaluate(() => document.activeElement.id)], ["12", 0, "slide-days"], "typed");
+  await page.keyboard.press("9");
+  await page.keyboard.press("9");
+  await page.keyboard.press("Escape");
+  same(await value("#slide-days"), "12", "Escape keeps the old one");
+  await page.keyboard.press("9");
+  await page.keyboard.press("9");
+  await page.keyboard.press("Enter");
+  same(await value("#slide-days"), "14", "too much goes to the end");
+  const to = '#slider .slider-pair input[aria-label="To"]';
+  await page.mouse.click(...await knob(to));
+  await page.keyboard.type("545");
+  await page.keyboard.press("Enter");
+  same(await value(to), "545", "between two steps");
+  await page.keyboard.press("ArrowRight");
+  same(Number(await value(to)) % 10, 0, "the arrows go back to the steps");
+  await page.locator("#slider .slider-ends button", { hasText: "Daily" }).click();
+  same(await value("#slide-remind"), "3", "pressed a name");
+}, { page: "selection" });
+for (const page of ["foundations", "actions", "inputs", "selection", "navigation", "data", "planning", "people", "ai", "feedback", "overlays", "states", "website"]) test(`nothing on ${page} grows by itself`, async (view) => {
+  const sizes = () => view.evaluate(() => [...document.querySelectorAll(".sample .panel, .sample .field, .sample .slider-box, .sample > *")].map((one) => one.offsetWidth));
+  await view.waitForTimeout(800);
+  const before = await sizes();
+  await view.waitForTimeout(700);
+  same(await sizes(), before, "widths");
+}, { page });
+test("slider: the number rises above a finger", async (page) => {
+  await see(page, "#slide-days");
+  const above = () => page.evaluate(() => { const knob = document.querySelector("#slide-days").closest(".slider-box").querySelector(".slider-knob"); return Math.round(knob.getBoundingClientRect().top - knob.firstChild.getBoundingClientRect().top); });
+  const touch = (type) => page.evaluate((type) => document.querySelector("#slide-days").dispatchEvent(new PointerEvent(type, { pointerType: "touch", bubbles: true })), type);
+  await touch("pointerdown");
+  await page.waitForTimeout(700);
+  if (await above() < 40) throw new Error("the number stays under the finger");
+  await touch("pointerup");
+  await page.waitForTimeout(700);
+  same(Math.abs(await above()) < 2, true, "and comes back");
+}, { page: "selection" });
 test("steps: an empty first step says so", async (page) => {
   await see(page, "#steps form");
   await page.locator("#steps form button[type=submit]").first().click();
   await page.locator("#steps .error:visible").first().waitFor({ timeout: 4000 });
-}, { page: "typing" });
+}, { page: "inputs" });
 
 /* ---------- Feedback and navigation ---------- */
 
@@ -168,14 +471,14 @@ test("folder tree: choosing, closing and keys", async (page) => {
   await inked(page, "Loose cord.jpg");
   await page.keyboard.type("op");
   same(await page.evaluate(() => document.activeElement.querySelector(".tree-name").textContent), "Opening hours.txt", "typing a name");
-}, { page: "finding" });
+}, { page: "navigation" });
 test("folder tree: a folder that fails, then opens", async (page) => {
   await see(page, "#tree-files");
   await page.locator("#tree-files .tree-row", { hasText: "Shared drive" }).click();
   await page.locator("#tree-files .tree-says button").click();
   await page.locator("#tree-files .tree-row", { hasText: "Loan rules" }).click();
   await inked(page, "Loan rules.pdf");
-}, { page: "finding" });
+}, { page: "navigation" });
 
 test("dialog: opens, Escape closes, focus returns", async (page) => {
   await see(page, "[data-dialog=dialog]");
@@ -185,14 +488,161 @@ test("dialog: opens, Escape closes, focus returns", async (page) => {
   await page.keyboard.press("Escape");
   await until(page, "closed", () => !document.querySelector("#dialog").open);
   same(await focused(page), label, "focus");
-}, { page: "windows" });
+}, { page: "overlays" });
 test("menu", async (page) => {
   await see(page, "[popovertarget=menu-sort]");
   await page.locator("[popovertarget=menu-sort]").click();
   const item = page.locator("#menu-sort [role]").nth(1);
   await item.click();
   same(await item.getAttribute("aria-checked"), "true");
-}, { page: "buttons" });
+}, { page: "actions" });
+test("joined buttons: the arrow opens its menu, and focus returns", async (page) => {
+  await see(page, "#joined");
+  const arrow = page.getByRole("button", { name: "Other ways to lend" });
+  await arrow.focus();
+  await page.keyboard.press("ArrowDown");
+  await until(page, "the first item has focus", () => document.activeElement.textContent.trim() === "Lend for 7 days");
+  // It hangs from the whole of the split button, not only from the arrow
+  const [menu, whole] = [await rest(page, "#menu-lend"), await page.locator("#joined .joined").first().boundingBox()];
+  if (Math.abs(menu.x - whole.x) > 1) throw new Error(`the menu starts at ${menu.x}, the button at ${whole.x}`);
+  await page.keyboard.press("Escape");
+  await until(page, "closed", () => !document.querySelector("#menu-lend").matches(":popover-open"));
+  same(await focused(page), "Other ways to lend", "focus");
+}, { page: "actions" });
+test("folding section: opening, one at a time, and the words that keep count", async (page) => {
+  await see(page, "#folds");
+  const open = (name) => page.evaluate((words) => [...document.querySelectorAll("#folds details")].find((one) => one.querySelector("summary span").textContent === words).open, name);
+  const press = (name) => page.locator("#folds summary", { hasText: name }).click();
+  await press("Late fees");
+  same([await open("Reminders"), await open("Late fees")], [true, true], "several at once");
+  await press("Late fees");
+  await until(page, "it closes again", () => !document.querySelectorAll("#folds-settings details")[1].open && !document.querySelector("#folds [data-moving]"));
+  await page.locator("#folds label", { hasText: "Every day while it is late" }).click();
+  same(await page.locator("#folds [data-count-on]").innerText(), "3 of 4 on");
+  await page.locator("#folds summary", { hasText: "While you have it" }).focus();
+  await page.keyboard.press("Enter");
+  await until(page, "the other one closes", () => [...document.querySelectorAll("#folds .panel:last-child details")].map((one) => one.open).join() === "false,true,false");
+}, { page: "navigation" });
+test("folding section: a mistake inside a closed one is opened", async (page) => {
+  await page.evaluate(() => document.querySelector("#folds").insertAdjacentHTML("beforeend", '<form id="fold-form"><div class="folds"><details><summary><span>Fee</span></summary><div><div class="field"><label for="fold-need">Fee</label><input class="input" id="fold-need" required data-error="Enter a fee."></div></div></details></div><button>Save</button></form>'));
+  await page.locator("#fold-form button").click();
+  same([await page.evaluate(() => document.querySelector("#fold-form details").open), await focused(page)], [true, "fold-need"]);
+}, { page: "navigation" });
+test("hover card: opens, stays under the pointer, and Escape closes it", async (page) => {
+  await see(page, "#peek");
+  const link = page.locator("[data-peek=peek-farid]"), open = () => document.querySelector(".peek").matches(":popover-open");
+  await link.hover();
+  await until(page, "it opens", open);
+  const card = await rest(page, ".peek");
+  await page.mouse.move(card.x + 60, card.y + 40, { steps: 6 });
+  await page.waitForTimeout(500);
+  same(await page.evaluate(open), true, "with the pointer inside");
+  await page.keyboard.press("Escape");
+  same(await page.evaluate(open), false, "after Escape");
+  await link.hover();
+  await until(page, "it opens again", open);
+  await page.mouse.move(5, 5);
+  await until(page, "it closes when the pointer leaves", () => !document.querySelector(".peek").matches(":popover-open"));
+}, { page: "overlays" });
+test("hover card: loading, failing, and then kept", async (page) => {
+  await see(page, "#peek");
+  const link = page.locator("[data-peek][data-sample=ladder]"), says = (words) => until(page, words, (text) => document.querySelector(".peek:popover-open")?.textContent.includes(text), words);
+  await link.hover();
+  await says("Loading extension ladder");
+  await says("did not load");
+  await page.keyboard.press("Escape");
+  await page.mouse.move(5, 5);
+  await link.hover();
+  await says("wall rack");
+  await page.keyboard.press("Escape");
+  await page.mouse.move(5, 5);
+  await link.hover();
+  await until(page, "it opens", () => document.querySelector(".peek").matches(":popover-open"));
+  same(await page.locator(".peek .loader").count(), 0, "loaders the third time");
+}, { page: "overlays" });
+test("hover card on a phone: a tap only follows the link", async (page) => {
+  await see(page, "#peek");
+  await page.locator("[data-peek=peek-farid]").evaluate((one) => one.addEventListener("click", (event) => { event.preventDefault(); one.dataset.pressed = ""; }));
+  await page.locator("[data-peek=peek-farid]").tap();
+  await page.waitForTimeout(700);
+  same(await page.evaluate(() => [document.querySelector("[data-peek=peek-farid]").hasAttribute("data-pressed"), document.querySelector(".peek").matches(":popover-open")]), [true, false]);
+}, { ...phone, page: "overlays", touch: true });
+test("right-click menu: opens at the pointer, for the right row, and stays in the window", async (page) => {
+  await see(page, "#context");
+  const row = await page.locator("#context tbody tr").nth(1).boundingBox(), at = [row.x + 120, row.y + 20];
+  await page.mouse.click(...at, { button: "right" });
+  await until(page, "it opens", () => document.querySelector("#menu-loan").matches(":popover-open"));
+  const menu = await rest(page, "#menu-loan");
+  if (Math.abs(menu.x - at[0]) > 3 || Math.abs(menu.y - at[1]) > 4) throw new Error(`the menu is at ${menu.x}, ${menu.y} and not at ${at}`);
+  same(await page.evaluate(() => document.querySelector("#menu-loan").about.dataset.name), "Extension ladder");
+  await page.locator("#menu-loan [role=menuitem]").first().click();
+  await page.getByText("Return recorded for: Extension ladder.").waitFor();
+  // In the corner of a small window it turns to the other side
+  await page.setViewportSize({ width: 700, height: 420 });
+  await see(page, "#context tbody tr:last-child");
+  const last = await page.locator("#context tbody tr").last().boundingBox();
+  await page.mouse.click(last.x + last.width - 60, last.y + 10, { button: "right" });
+  await until(page, "it opens again", () => document.querySelector("#menu-loan").matches(":popover-open"));
+  const box = await rest(page, "#menu-loan");
+  if (box.x < 0 || box.y < 0 || box.x + box.width > 700 || box.y + box.height > 420) throw new Error(`outside the window: ${JSON.stringify(box)}`);
+  await page.mouse.click(3, 3);
+  await until(page, "a press outside closes it", () => !document.querySelector("#menu-loan").matches(":popover-open"));
+}, { page: "overlays" });
+test("right-click menu: with the keyboard, and its button says the same row", async (page) => {
+  await see(page, "#context");
+  const button = page.getByRole("button", { name: "More actions, Heat gun" }), open = () => document.querySelector("#menu-loan").matches(":popover-open"), about = () => page.evaluate(() => document.querySelector("#menu-loan").about?.dataset.name);
+  await button.focus();
+  await page.keyboard.press("Shift+F10");
+  await until(page, "it opens with focus inside", () => document.querySelector("#menu-loan").contains(document.activeElement));
+  same(await about(), "Heat gun");
+  await page.keyboard.press("Escape");
+  await until(page, "closed", () => !document.querySelector("#menu-loan").matches(":popover-open"));
+  same(await focused(page), "More actions, Heat gun", "focus");
+  await page.getByRole("button", { name: "More actions, Belt sander" }).click();
+  await until(page, "its button opens it", open);
+  same(await about(), "Belt sander", "from the button");
+}, { page: "overlays" });
+test("right-click menu: links and selected text keep the browser's own", async (page) => {
+  await see(page, "#context");
+  const ours = (part) => page.evaluate((where) => { const one = document.querySelector(where), box = one.getBoundingClientRect(), at = { bubbles: true, cancelable: true, clientX: box.left + 8, clientY: box.top + 8 }; one.dispatchEvent(new PointerEvent("pointerdown", { ...at, pointerType: "mouse", button: 2 })); const taken = !one.dispatchEvent(new MouseEvent("contextmenu", at)); document.querySelector("#menu-loan:popover-open")?.hidePopover(); return taken; }, part);
+  await page.evaluate(() => document.querySelector("#context tbody th .quiet").insertAdjacentHTML("afterend", ' <a href="#context" id="own-link">Open</a>'));
+  same(await ours("#own-link"), false, "on a link");
+  same(await ours("#context tbody th .quiet"), true, "on words");
+  await page.evaluate(() => getSelection().selectAllChildren(document.querySelector("#context tbody th .quiet")));
+  same(await ours("#context tbody th .quiet"), false, "on selected words");
+}, { page: "overlays" });
+test("right-click menu on a phone: a long press opens it and stays open, a scroll does not", async (page) => {
+  await see(page, "#context");
+  // Playwright has no long press, so the finger is played by its events
+  const finger = (type, down = 0) => page.evaluate(([kind, dy]) => { const one = document.querySelector("#context tbody th .quiet"), box = one.getBoundingClientRect(); one.dispatchEvent(new PointerEvent(kind, { bubbles: true, cancelable: true, pointerType: "touch", isPrimary: true, clientX: box.left + 10, clientY: box.top + 8 + dy })); }, [type, down]);
+  const open = () => document.querySelector("#menu-loan").matches(":popover-open");
+  await finger("pointerdown");
+  await finger("pointermove", 30);
+  await page.waitForTimeout(700);
+  same(await page.evaluate(open), false, "after moving");
+  await finger("pointerup");
+  await finger("pointerdown");
+  await until(page, "it opens", open);
+  await finger("pointerup");
+  await page.waitForTimeout(200);
+  same(await page.evaluate(open), true, "after letting go");
+}, { ...phone, page: "overlays", touch: true });
+test("progress bar: moves, rests, finishes, fails, and does not invent an amount", async (page) => {
+  await see(page, "#progress");
+  const front = () => page.evaluate(() => { const strip = document.querySelector("#job-run .progress-strip").getBoundingClientRect(), ink = document.querySelector("#job-run .progress-ink"); return new DOMMatrix(getComputedStyle(ink).transform).e / strip.width; });
+  const bar = page.locator("#job-run progress");
+  same(await bar.getAttribute("aria-valuetext"), "340 of 1,200 rows");
+  await page.evaluate(() => document.querySelector("#job-run").to(600));
+  await until(page, "the ink arrives at the half", () => { const strip = document.querySelector("#job-run .progress-strip").getBoundingClientRect(); return Math.abs(new DOMMatrix(getComputedStyle(document.querySelector("#job-run .progress-ink")).transform).e / strip.width - 0.5) < 0.005; });
+  await page.evaluate(() => document.querySelector("#job-run").failed("Row 601 has no name."));
+  same([await page.locator("#job-run .progress-words").innerText(), (await page.locator("#job-run .progress-note").innerText()).trim(), Math.round(100 * await front())], ["600 of 1,200 rows", "Row 601 has no name.", 50], "failed");
+  await page.evaluate(() => document.querySelector("#job-run").unknown("Counting rows"));
+  same([await bar.getAttribute("value"), await bar.getAttribute("aria-valuetext"), await page.locator("#job-run .progress-words").innerText()], [null, null, "Counting rows"], "not known");
+  await page.evaluate(() => document.querySelector("#job-run").done("Every row is in."));
+  same([await page.locator("#job-run .progress-words").innerText(), await page.locator("#job-run [role=status]").textContent()], ["1,200 of 1,200 rows", "Every row is in."], "done");
+  await page.evaluate(() => document.querySelectorAll(".progress:not(#job-run)").forEach((one) => one.done())); // one of them has no known end, so it goes on
+  await atRest(page);
+}, { page: "states" });
 test("quick search", async (page) => {
   await page.keyboard.press("ControlOrMeta+k");
   await page.locator(".quick").waitFor({ timeout: 4000 });
@@ -207,7 +657,7 @@ test("a link to a place on the page glides there", async (page) => {
   await until(page, "it arrives", () => { const top = Math.round(document.querySelector("#statistics").getBoundingClientRect().top); const still = top === window.was; window.was = top; return still && top > 0 && top < 160; });
   // Safari glides for 0.2 seconds, too short to count positions on a busy machine
   if (!await page.evaluate(() => window.glides)) throw new Error("it jumped");
-}, { page: "tables" });
+}, { page: "data" });
 test("phone: a link in the menu glides there", async (page) => {
   await page.locator(".menu-bar button").first().tap();
   await page.waitForTimeout(500);
@@ -218,8 +668,8 @@ test("phone: a link in the menu glides there", async (page) => {
   await until(page, "it arrives", () => { const top = Math.round(document.querySelector("#statistics").getBoundingClientRect().top); const still = top === window.was; window.was = top; return still && top > 0 && top < 160; });
   // Safari glides for 0.2 seconds, too short to count positions on a busy machine
   if (!await page.evaluate(() => window.glides)) throw new Error("it jumped");
-}, { ...phone, page: "tables", touch: true });
-test("AI chat: a pressed thumb is filled with ink", async (page) => {
+}, { ...phone, page: "data", touch: true });
+test("chat: a pressed thumb is filled with ink", async (page) => {
   const thumb = page.locator('#chat .chat-tools [aria-pressed]').first();
   await see(page, ".chat");
   await page.locator(".chat [data-ask]").first().tap();
@@ -230,7 +680,7 @@ test("AI chat: a pressed thumb is filled with ink", async (page) => {
   // The icon and what lies behind it are far apart: one light, one dark
   const [icon, behind] = await thumb.evaluate((one) => { const { color, backgroundColor } = getComputedStyle(one); return [color, backgroundColor].map((text) => { const [r, g, b, a = 1] = text.match(/[\d.]+/g).map(Number); return a ? (r + g + b) / 3 : 255; }); });
   if (Math.abs(icon - behind) < 120) throw new Error(`the icon is lost: ${icon} on ${behind}`);
-}, { ...phone, page: "people", touch: true });
+}, { ...phone, page: "ai", touch: true });
 test("phone: a tap opens the menu, and a tap beside it closes it", async (page) => {
   await page.waitForTimeout(400);
   const open = () => document.querySelector("#menu").matches(":popover-open"), at = await page.locator(".menu-bar button").first().boundingBox();
@@ -251,18 +701,18 @@ test("hero: its search finds the part and goes there", async (page) => {
   await find("pick a date");
   same(await rows.first().locator(".quick-name").textContent(), "Date and time");
   await page.keyboard.press("Enter");
-  await page.waitForURL("**/choosing.html#date-time");
+  await page.waitForURL("**/selection.html#date-time");
 }, { page: "website" });
 test("tooltip", async (page) => {
   await see(page, "#tooltip .button.icon");
   await page.locator("#tooltip .button.icon").first().hover();
   await until(page, "the tip opens", () => document.querySelector(".tip").matches(":popover-open"));
-}, { page: "messages" });
+}, { page: "feedback" });
 test("tabs", async (page) => {
   await see(page, "#tab-loans");
   await page.click("#tab-loans");
   same([await page.locator("#panel-loans").isVisible(), await page.locator("#panel-details").isVisible()], [true, false]);
-}, { page: "finding" });
+}, { page: "navigation" });
 test("first-time guide: next, then leave", async (page) => {
   await see(page, "[data-guide]");
   await page.locator("[data-guide]").click();
@@ -271,7 +721,7 @@ test("first-time guide: next, then leave", async (page) => {
   await until(page, "the second step", (words) => document.querySelector("#guide-title")?.innerText !== words, first);
   await page.keyboard.press("Escape");
   await until(page, "gone", () => !document.querySelector(".guide"));
-}, { page: "messages" });
+}, { page: "feedback" });
 
 test("finding a part by another library's name", async (page) => {
   const shown = () => page.evaluate(() => [...document.querySelectorAll(".sidebar-scroll li:not([hidden]) > a")].map((one) => one.hash));
@@ -291,8 +741,55 @@ test("an old address arrives on the page that has the part now", async (page) =>
   await page.goto(old).catch(() => {}); // it leaves before it has finished loading
   await page.waitForURL("**/planning.html#month");
 });
+test("sidebar: collapsed, search is an icon that opens for as long as it takes", async (page) => {
+  await page.setViewportSize({ width: 1200, height: 800 });
+  const state = () => page.evaluate(() => document.documentElement.dataset.sidebar ?? "open");
+  await page.locator("#menu [data-sidebar-toggle]").click();
+  await page.locator(".find-open").click();
+  same([await state(), await page.evaluate(() => document.activeElement.matches(".sidebar-find input"))], ["open", true], "ready to type");
+  await page.keyboard.type("calendar");
+  await page.keyboard.press("Escape");
+  same([await state(), await page.evaluate(() => document.activeElement.className.includes("find-open")), await page.locator(".sidebar-find input").inputValue()], ["collapsed", true, ""], "after Escape");
+  await page.locator(".find-open").click();
+  await page.locator('.sidebar a[href="#filter"]').click();
+  same(await state(), "collapsed", "after choosing");
+  await page.locator("#menu [data-sidebar-toggle]").click();
+}, { page: "navigation" });
+test("sidebar: folding takes the ink along, and choosing goes straight there", async (page) => {
+  await page.setViewportSize({ width: 1200, height: 800 });
+  const heading = page.locator('.sidebar h2 button[aria-label="Navigation"]');
+  await page.waitForTimeout(700);
+  // In every frame of the fold, the ink ends where its list ends
+  const loose = await page.evaluate(() => new Promise((done) => {
+    const list = document.querySelector('.sidebar h2:has([aria-label="Navigation"]) + ul'), ink = document.querySelector(".sidebar-scroll > .flow-ink");
+    let worst = 0;
+    document.querySelector('.sidebar h2 button[aria-label="Navigation"]').click();
+    const look = () => {
+      if (!ink.hidden) { const [, right, bottom] = /inset\(0(?:px)? ([\d.]+)% ([\d.]+)/.exec(ink.style.clipPath) ?? [0, 0, 0]; if (+right < 100) worst = Math.max(worst, ink.getBoundingClientRect().bottom - bottom - list.getBoundingClientRect().bottom); }
+      if (list.hasAttribute("data-folded")) done(worst); else requestAnimationFrame(look);
+    };
+    requestAnimationFrame(look);
+  }));
+  same(loose < 2, true, `the ink hangs ${loose}px below its list`);
+  same(await heading.getAttribute("aria-expanded"), "false");
+  await heading.click();
+  await page.locator('.sidebar a[href="#filter"]').click();
+  await until(page, "the ink is on the chosen one", () => { const ink = document.querySelector(".sidebar-scroll > .flow-ink").getBoundingClientRect(), item = document.querySelector('.sidebar a[href="#filter"]').getBoundingClientRect(); return Math.abs(ink.top - item.top) < 1 && document.querySelector('.sidebar a[href="#filter"]').hasAttribute("aria-current"); });
+}, { page: "navigation" });
+test("sidebar: collapsed, each group is one icon that opens", async (page) => {
+  await page.setViewportSize({ width: 1200, height: 800 });
+  await page.locator("#menu [data-sidebar-toggle]").click();
+  const group = page.locator('.sidebar h2 button[aria-label="People"]'), items = page.locator(".sidebar h2:has([aria-label=People]) + ul a");
+  same([await group.isVisible(), await items.first().isVisible()], [true, false], "folded");
+  await group.hover();
+  await until(page, "its name shows", () => [...document.querySelectorAll("#tip-words")].some((tip) => tip.textContent === "People"));
+  await group.click();
+  await items.first().waitFor();
+  same(await group.getAttribute("aria-expanded"), "true");
+  await page.locator("#menu [data-sidebar-toggle]").click();
+}, { page: "navigation" });
 test("sidebar: a group folds, is remembered, and is still found", async (page) => {
-  const group = page.locator(".sidebar h2 button", { hasText: "Typing" }), item = page.locator('.sidebar a[href$="#upload"]');
+  const group = page.locator(".sidebar h2 button", { hasText: "Inputs" }), item = page.locator('.sidebar a[href$="#upload"]');
   same(await item.isVisible(), false, "folded at first");
   await group.click();
   await item.waitFor();
@@ -303,7 +800,7 @@ test("sidebar: a group folds, is remembered, and is still found", async (page) =
   await page.locator(".find-part input").fill("upload");
   await item.waitFor();
 });
-test("AI chat: asking, stopping, and a failure tried again", async (page) => {
+test("chat: asking, stopping, and a failure tried again", async (page) => {
   await see(page, ".chat");
   const busy = () => document.querySelector(".chat [aria-busy]"), idle = () => !document.querySelector(".chat [aria-busy]");
   await page.locator(".chat [data-ask]").first().click();
@@ -315,8 +812,155 @@ test("AI chat: asking, stopping, and a failure tried again", async (page) => {
   await page.locator(".chat-answer .error").waitFor({ timeout: 8000 });
   await page.locator(".chat").getByRole("button", { name: "Try again" }).last().click();
   await until(page, "it is answering again", busy);
-}, { page: "people" });
-test("AI chat: files and speaking", async (page) => {
+}, { page: "ai" });
+// Every piece of code people can copy is run by itself, with exactly the tags it says it needs
+for (const file of readdirSync(join(root, "examples/code"))) test(`code to copy: ${file.replace(".html", "")} works by itself`, async (page) => {
+  const text = readFileSync(join(root, "examples/code", file), "utf8").replace(/\r/g, ""), names = /^<!-- parts: ([\w ]*?) ?-->/.exec(text)[1].split(" ").filter(Boolean), wrong = [];
+  const tags = execFileSync(process.execPath, [join(root, "scripts/cli.mjs"), "tags", ...names, "--base", "../assets/"], { encoding: "utf8" }).split("<!-- At the end of <body> -->");
+  page.on("pageerror", (error) => wrong.push(error.message));
+  page.on("console", (one) => { if (one.type() === "error") wrong.push(one.text()); });
+  page.on("response", (one) => { if (one.status() >= 400) wrong.push(one.url()); });
+  await page.route("**/try.html", (route) => route.fulfill({ contentType: "text/html", body: `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Try</title><link rel="icon" href="data:,">${tags[0]}</head><body style="padding-inline: var(--gutter)">${text}${tags[1]}</body></html>` }));
+  await page.route("**/pictures/*", (route) => route.fulfill({ path: join(root, "examples/pictures", route.request().url().split("/").pop()) }));
+  await page.goto(`${address}/try.html`);
+  await page.waitForTimeout(600);
+  same(wrong, []);
+  same(await page.evaluate(() => [document.body.offsetHeight > 20, [...document.querySelectorAll("svg use")].every((use) => document.querySelector(use.getAttribute("href"))), document.documentElement.scrollWidth <= innerWidth, [...document.querySelectorAll("button, input, select")].filter((one) => one.checkVisibility({ visibilityProperty: true })).every((one) => one.innerText?.trim() || one.getAttribute("aria-label") || one.labels?.length || one.getAttribute("aria-labelledby") || one.hidden || one.tabIndex < 0)]), [true, true, true, true], "seen, icons, width, names");
+}, phone);
+test("code panel: the same tags as the command, and one button that copies", async (page) => {
+  await page.evaluate(() => { window.clip = []; Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: async (text) => { window.clip.push(text); } } }); });
+  await page.getByRole("button", { name: "Code of Dialog" }).click();
+  const panel = page.locator("#dialog-part-code");
+  await panel.getByRole("tab", { name: "Without npm" }).click();
+  const shown = await panel.locator(".tab-panel:not([hidden]) pre code").textContent(), said = execFileSync(process.execPath, [join(root, "scripts/cli.mjs"), "tags", "dialogs", "notices", "--base", "/ink/"], { encoding: "utf8", env: { ...process.env, MSYS_NO_PATHCONV: "1" } });
+  for (const some of said.trim().split("\n\n")) same(shown.includes(some.trim()), true, "the same tags");
+  await panel.getByRole("tab", { name: "Import" }).click();
+  await panel.locator(".tab-panel:not([hidden])").getByRole("button", { name: "Copy the code" }).click();
+  const [code] = await page.evaluate(() => window.clip);
+  same([code.startsWith('<script type="module">\nimport "living-ink/css";\n'), code.includes('import { notify } from "living-ink/notices";'), code.trim().endsWith("</dialog>")], [true, true, true], "the imports, then the part");
+}, { page: "overlays" });
+test("parts set themselves up when their markup comes later, and once", async (page) => {
+  const twice = await page.evaluate(async () => {
+    const box = document.createElement("div");
+    box.innerHTML = '<div class="field"><label for="later">Later</label><input type="range" class="slider" id="later" min="0" max="5" value="2"></div><button type="button" data-theme-toggle></button>';
+    document.querySelector("main").append(box);
+    await new Promise((done) => setTimeout(done, 300));
+    const count = () => [box.querySelectorAll(".slider-box").length, box.querySelectorAll("[data-theme-toggle] svg").length], first = count();
+    box.remove();
+    document.querySelector("main").append(box);
+    await new Promise((done) => setTimeout(done, 300));
+    return [first, count()];
+  });
+  same(twice, [[1, 1], [1, 1]]);
+}, { page: "selection" });
+test("code block: a difference copies as the new version", async (page) => {
+  await page.evaluate(() => Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: async (text) => { window.clip = text; } } }));
+  await page.locator('.listing[data-lang="diff"] .button').click();
+  same(await page.evaluate(() => window.clip), "const LIMIT = 3;\nconst DAYS = 14;\nconst REMIND = 2;\nconst FINE = 5;");
+  same(await page.evaluate(() => { const text = '<a href="x">1 &lt; 2</a>\n<script>\nlet a = "</b>"; // no\n<\/script>\n'.replace("<\\/", "</"), box = document.createElement("code"); box.append(inkCode.lines(text, "html")); return box.textContent === text; }), true, "nothing is lost");
+}, { page: "data" });
+test("voice: a call from beginning to end, without a microphone", async (page) => {
+  if (await page.evaluate(() => !(window.AudioContext ?? window.webkitAudioContext))) return; // WebKit for Windows has no sound. Safari has
+  await see(page, "#voice .voice");
+  const state = (name) => until(page, name, (name) => document.querySelector("#voice .voice").dataset.state === name, name);
+  await page.evaluate(() => {
+    const box = document.querySelector("#voice .voice");
+    window.loud = 0.02; window.log = [];
+    box.addEventListener("talk", (event) => { event.stopImmediatePropagation(); const call = (window.call = event.detail); call.on = { quiet: () => { log.push("quiet"); call.thinking(); }, interrupt: () => log.push("interrupt"), mute: (on) => log.push(`mute ${on}`) }; call.signal.addEventListener("abort", () => log.push("abort")); }, true);
+    box.addEventListener("talkend", ({ detail }) => { window.words = detail.words; });
+    box.start({ sound: () => window.loud });
+  });
+  await state("listening");
+  await page.evaluate(() => { window.loud = 0.7; call.heard("Which tools"); });
+  await state("hearing");
+  await page.evaluate(() => { call.heard("Which tools are late?"); window.loud = 0.02; });
+  await state("thinking");
+  await page.evaluate(() => { call.speaking(() => 0.5); call.say("Three "); call.say("<b>tools</b>."); });
+  await state("speaking");
+  await page.getByRole("button", { name: "Interrupt Tool helper" }).click();
+  await state("listening");
+  await page.evaluate(() => call.speaking(() => 0.5));
+  await page.evaluate(() => { window.loud = 0.9; }); // talking over it
+  await until(page, "talking over it is heard", () => log.filter((one) => one === "interrupt").length === 2);
+  await page.getByRole("button", { name: "Turn the microphone off" }).click();
+  await state("muted");
+  await page.getByRole("button", { name: "Turn the microphone on" }).click();
+  await page.locator("#voice").getByRole("button", { name: "End", exact: true }).click();
+  await state("idle");
+  same(await page.evaluate(() => [log, words, document.querySelectorAll("#voice .voice-words b").length]), [["quiet", "interrupt", "interrupt", "mute true", "mute false", "abort"], [{ from: "you", text: "Which tools are late?" }, { from: "ai", text: "Three <b>tools</b>." }], 0]);
+}, { page: "ai" });
+test("voice: a blocked microphone says so, and Talk in the chat keeps what was said", async (page) => {
+  if (await page.evaluate(() => !(window.AudioContext ?? window.webkitAudioContext))) return; // WebKit for Windows has no sound. Safari has
+  await page.evaluate(() => Object.defineProperty(navigator, "mediaDevices", { configurable: true, value: { getUserMedia: async () => { throw new DOMException("no", "NotAllowedError"); } } }));
+  await see(page, "#voice .voice");
+  await page.getByRole("button", { name: "Start talking" }).last().click();
+  await page.locator("#voice .error", { hasText: "blocked" }).waitFor();
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, "mediaDevices", { configurable: true, value: { getUserMedia: async () => new (window.AudioContext ?? window.webkitAudioContext)().createMediaStreamDestination().stream } });
+    document.querySelector("#chat .chat").addEventListener("talk", (event) => { event.stopImmediatePropagation(); const { detail } = event; detail.heard("Hello"); detail.speaking(); detail.say("Hi there"); }, true);
+  });
+  await see(page, "#chat .chat");
+  await page.locator("#chat").getByRole("button", { name: "Talk", exact: true }).click();
+  await page.locator(".chat-talk .voice-ai").waitFor();
+  await page.locator(".chat-talk").getByRole("button", { name: "End", exact: true }).click();
+  await until(page, "the words are in the chat", () => document.querySelector("#chat .chat-question")?.innerText.includes("Hello") && document.querySelector("#chat .chat-words")?.innerText.includes("Hi there") && !document.querySelector(".chat-talk"));
+  await page.locator("#chat textarea").fill("a");
+  same(await page.locator("#chat").getByRole("button", { name: "Send", exact: true }).count(), 1, "Send is back");
+}, { page: "ai" });
+for (const file of ["foundations", "actions", "inputs", "selection", "navigation", "data", "planning", "people", "ai", "feedback", "overlays", "states", "website", "screen-desk", "screen-record", "screen-home"]) for (const width of [375, 1280]) test(`layout: ${file} at ${width}`, async (page) => {
+  for (const button of await page.locator(".sample-head button").all()) { await button.click(); await page.waitForTimeout(150); }
+  await page.waitForTimeout(400);
+  same(await page.evaluate(readFileSync(join(root, "scripts/layout.js"), "utf8")), []);
+}, { page: file, size: { width, height: 900 } });
+test("agent steps: it asks, waits, and does what it was told", async (page) => {
+  await see(page, ".chat");
+  const step = (name) => page.locator(".chat .agent-step", { has: page.locator(".agent-name", { hasText: name }) }), state = (name) => step(name).getAttribute("data-state");
+  await page.getByRole("button", { name: "Remind everyone who is late" }).click();
+  await step("How should I write").waitFor({ timeout: 9000 });
+  same([await state("Reading the loan list"), await state("How should I write")], ["done", "asking"]);
+  await page.waitForTimeout(500);
+  await page.locator(".chat .agent-ask input").fill("Short and kind");
+  await page.keyboard.press("Enter");
+  await step("Send 3 reminders?").waitFor({ timeout: 9000 });
+  same(await step("How should I write").locator(".agent-note").innerText(), "Short and kind");
+  await page.evaluate(() => document.querySelector(".chat .agent-ask .button").click()); // too early: it has only just come
+  same(await state("Send 3 reminders?"), "asking", "a press that came too early");
+  await page.waitForTimeout(500);
+  await page.getByRole("button", { name: "Do not send" }).click();
+  await until(page, "the answer", () => document.querySelector(".chat-words")?.innerText.includes("Nothing was sent"));
+  await until(page, "folded into one line", () => document.querySelector(".chat .agent").hasAttribute("data-folded"));
+  const sum = page.locator(".chat .agent-sum");
+  same((await sum.innerText()).includes("You did not allow 1."), true, "what the line says");
+  await sum.click();
+  await page.locator(".chat .agent-more").first().click();
+  same(await page.locator(".chat .agent-detail pre").first().isVisible(), true, "the detail opens");
+}, { page: "ai" });
+test("agent steps: stopping while it asks", async (page) => {
+  await see(page, ".chat");
+  await page.evaluate(() => document.querySelector(".chat").addEventListener("ask", (event) => { event.stopImmediatePropagation(); const { detail } = event; detail.step("Looking"); detail.allow({ title: "Delete it?", danger: true }).catch((error) => { window.ended = error.name; detail.step("Too late"); }); }, true));
+  await page.evaluate(() => document.querySelector(".chat").ask("Go"));
+  await page.locator(".chat .agent-ask").waitFor();
+  await page.getByRole("button", { name: "Stop" }).click();
+  await until(page, "it was rejected", () => window.ended === "AbortError");
+  same(await page.locator(".chat .agent-step").evaluateAll((all) => all.map((one) => one.dataset.state)), ["done", "stopped"]);
+  same(await page.locator(".chat .agent-ask").count(), 0, "questions left");
+}, { page: "ai" });
+test("agent steps: several choices, and one from before", async (page) => {
+  const got = await page.evaluate(async () => {
+    const box = document.querySelector("#stock-check"), run = inkAgent(box), wait = (ms) => new Promise((done) => setTimeout(done, ms));
+    const asked = run.choose({ title: "Which?", options: ["<b>A</b>", { value: 2, label: "B" }, "C"], several: true, other: "More" });
+    await wait(450);
+    const go = box.querySelector(".agent-ask .button"), was = go.disabled;
+    box.querySelectorAll("[type=checkbox]")[0].click(); box.querySelectorAll("[type=checkbox]")[1].click();
+    go.click();
+    const answer = await asked, html = box.querySelector(".agent-step b:not(.agent-dot b)");
+    run.done();
+    document.querySelector(".chat").show([{ from: "you", text: "Hi" }, { from: "ai", text: "Hello", steps: [{ title: "Looked", note: "2 found" }] }]);
+    return [was, answer, html === null, document.querySelector(".chat .agent-sum").innerText.trim(), run.steps[0].note];
+  });
+  same(got, [true, ["<b>A</b>", 2], true, "1 step.", "<b>A</b>, B"]);
+}, { page: "ai" });
+test("chat: files and speaking", async (page) => {
   await see(page, ".chat");
   const file = (name, type, bytes = 20) => ({ name, mimeType: type, buffer: Buffer.alloc(bytes, 1) });
   await page.locator(".chat input[type=file]").setInputFiles([file("prices.pdf", "application/pdf"), file("run.exe", "application/octet-stream"), file("notes.txt", "text/plain")]);
@@ -330,7 +974,7 @@ test("AI chat: files and speaking", async (page) => {
   await page.evaluate(() => document.querySelector(".chat").addEventListener("ask", ({ detail }) => { window.asked = [detail.text, detail.files.map((one) => one.name)]; }));
   await page.getByRole("button", { name: "Send", exact: true }).click();
   same(await page.evaluate(() => window.asked), ["what does it cost", ["prices.pdf"]]);
-}, { page: "people" });
+}, { page: "ai" });
 test("loans desk: a return, undone, then a longer loan", async (page) => {
   const says = (words) => until(page, words, (some) => document.querySelector("#summary").textContent.includes(some), words);
   await page.locator('.open-row[data-key="418"]').click();
@@ -379,11 +1023,11 @@ test("month calendar: moving and stretching an event", async (page) => {
 test("activity heatmap: the arrow keys", async (page) => {
   await see(page, ".heat");
   const name = () => page.evaluate(() => document.activeElement.getAttribute("aria-label"));
-  await page.locator('.heat [role=gridcell][tabindex="0"]').focus();
+  await page.locator('.heat:not([data-form]) [role=gridcell][tabindex="0"]').focus();
   const first = await name();
   await page.keyboard.press("ArrowLeft");
   if (await name() === first) throw new Error("it stayed on the same day");
-}, { page: "tables" });
+}, { page: "data" });
 test("icons: finding one", async (page) => {
   await page.locator("#find-icon").fill("trash");
   await until(page, "only a few are left", () => { const many = [...document.querySelectorAll("#icon-groups li")].filter((one) => one.offsetWidth).length; return many > 0 && many < 12; });
@@ -469,7 +1113,7 @@ test("photo viewer: next, larger, a mark that fails then saves, and closing", as
   await page.locator(".shots a").nth(3).click();
   await ready();
   same(await page.locator(".viewer-file a").innerText(), "Open in a new tab", "a file");
-}, { page: "windows" });
+}, { page: "overlays" });
 
 /* ---------- Colour and pages ---------- */
 
@@ -502,7 +1146,7 @@ test("link: a line is written under it, and leaves again", async (page) => {
   await until(page, "a line", () => document.querySelector("#links p a .link-line path"));
   await page.locator("#links h3").hover();
   await until(page, "no line", () => !document.querySelector("#links .link-line"));
-}, { page: "buttons" });
+}, { page: "actions" });
 test("mark: it is drawn once, and as neat as asked", async (page) => {
   const item = page.locator(".questions details:has(.mark)").first(), mark = item.locator(".mark").first();
   await see(page, ".questions details:has(.mark)");
@@ -543,7 +1187,7 @@ test("asking for access", async (page) => {
   await page.locator("[data-asked]").waitFor({ timeout: 5000 });
 }, { page: "no-access" });
 const screens = ["screen-desk", "screen-record", "screen-home"];
-const groups = ["foundations", "buttons", "typing", "choosing", "finding", "tables", "planning", "people", "messages", "windows", "waiting", "website"];
+const groups = ["foundations", "actions", "inputs", "selection", "navigation", "data", "planning", "people", "ai", "feedback", "overlays", "states", "website"];
 for (const file of ["index", ...groups, ...screens, "sign-in", "not-found", "no-access"]) for (const scheme of ["light", "dark"]) {
   test(`${file} fits a phone, ${scheme}`, async (page) => {
     // Every section comes into view once, so everything that wakes up on scrolling does

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Actions: Living Ink</title>
+  <link rel="icon" href="pictures/logo-tab.png" type="image/png" sizes="32x32">
+  <link rel="icon" href="pictures/logo-tab.svg" type="image/svg+xml" sizes="any">
+  <link rel="apple-touch-icon" href="pictures/logo-touch.png">
+  <link rel="stylesheet" href="../assets/tokens.css?v=6df7dfce">
+  <link rel="stylesheet" href="../assets/ink-copying-pencil.css?v=d5bb2f90">
+  <link rel="stylesheet" href="../assets/ink-verdigris.css?v=3ae2db5b">
+  <link rel="stylesheet" href="../assets/ink-black.css?v=12b5c8c1">
+  <link rel="stylesheet" href="../assets/ink-water-lily.css?v=dfbd7d3f">
+  <link rel="stylesheet" href="../assets/ink-harbour.css?v=26225775">
+  <link rel="stylesheet" href="../assets/ink-poolside.css?v=7c676439">
+  <link rel="stylesheet" href="../assets/ink-parasol.css?v=76e350d6">
+  <link rel="stylesheet" href="../assets/ink-terrace.css?v=8a85201a">
+  <link rel="stylesheet" href="../assets/ink-bouquet.css?v=b1e1921c">
+  <link rel="stylesheet" href="../assets/ink-meadow.css?v=32b0673e">
+  <link rel="stylesheet" href="../assets/components.css?v=8e1a4119">
+  <link rel="stylesheet" href="../assets/icons.css?v=fc0c2f63">
+  <link rel="stylesheet" href="examples.css?v=9847ff68">
+  <script src="../assets/foundations/theme.js?v=289c3f3a"></script>
+  <script src="../assets/navigation/sidebar.js?v=38e7696f"></script>
+  <script src="../assets/states/loaders.js?v=82d049a1"></script>
+</head>
+<body>
+<div class="shell">
+<script src="shell.js?v=a6fb3a88"></script>
+<main class="page">
+  <h1 class="visually-hidden">Living Ink: Actions</h1>
+  <h2 class="category">Actions</h2>
+  <section class="sample" id="buttons" data-code aria-labelledby="buttons-title">
+    <h3 id="buttons-title">Buttons</h3>
+    <div class="bento" style="--columns: 4">
+      <div class="panel"><h4>Primary</h4><p class="quiet">The one main action on a screen.</p><div class="actions"><button class="button" type="button"><svg aria-hidden="true"><use href="#icon-add"/></svg>Lend a tool</button></div></div>
+      <div class="panel"><h4>Secondary</h4><p class="quiet">Other actions, and Cancel.</p><div class="actions"><button class="button secondary" type="button"><svg aria-hidden="true"><use href="#icon-calendar"/></svg>Extend loan</button></div></div>
+      <div class="panel"><h4>Light</h4><p class="quiet">Low-priority or repeated actions.</p><div class="actions"><button class="button light" type="button">View history</button></div></div>
+      <div class="panel"><h4>Danger</h4><p class="quiet">Deletes or removes something.</p><div class="actions"><button class="button danger" type="button"><svg aria-hidden="true"><use href="#icon-delete"/></svg>Delete tool</button></div></div>
+      <div class="panel"><h4>Icon only</h4><p class="quiet">Actions everyone knows by their icon.</p><div class="actions"><button class="button secondary icon" type="button" aria-label="Edit"><svg aria-hidden="true"><use href="#icon-edit"/></svg></button><button class="button secondary icon" type="button" aria-label="More actions"><svg aria-hidden="true"><use href="#icon-more"/></svg></button></div></div>
+      <div class="panel"><h4>Busy</h4><p class="quiet">The action is running.</p><div class="actions"><button class="button" type="button" aria-busy="true">Saving…</button></div></div>
+      <div class="panel"><h4>Disabled</h4><p class="quiet">Not possible right now.</p><div class="actions"><button class="button" type="button" disabled>Lend a tool</button></div></div>
+      <div class="panel"><h4>Theme switch</h4><p class="quiet">A sun that turns into a moon.</p><div class="actions"><button type="button" data-theme-toggle></button></div></div>
+    </div>
+  </section>
+  <section class="sample" id="joined" data-code aria-labelledby="joined-title">
+    <h3 id="joined-title">Joined buttons</h3>
+    <p class="quiet">One shape for things that belong together. The arrow opens other ways to do the same action.</p>
+    <div class="bento" style="--columns: 3">
+      <div class="panel"><h4>An action and its variants</h4><p class="quiet">The usual way is one press.</p><div class="actions">
+        <div class="joined split" role="group" aria-label="Lend the belt sander"><button class="button" type="button"><svg aria-hidden="true"><use href="#icon-calendar-check"/></svg>Lend for 14 days</button><button class="button icon" type="button" popovertarget="menu-lend" aria-haspopup="menu" aria-label="Other ways to lend"><svg aria-hidden="true"><use href="#icon-chevron-down"/></svg></button>
+          <div class="menu" id="menu-lend" popover role="menu" aria-label="Other ways to lend"><button type="button" role="menuitem"><svg class="glyph" aria-hidden="true"><use href="#icon-calendar"/></svg><span>Lend for 7 days</span></button><button type="button" role="menuitem"><svg class="glyph" aria-hidden="true"><use href="#icon-calendar-add"/></svg><span>Choose the dates</span></button><button type="button" role="menuitem"><svg class="glyph" aria-hidden="true"><use href="#icon-users"/></svg><span>Lend to a group</span></button></div></div></div></div>
+      <div class="panel"><h4>The same, quieter</h4><p class="quiet">When it is not the main action.</p><div class="actions">
+        <div class="joined split" role="group" aria-label="Remind Farid Hassan"><button class="button secondary" type="button"><svg aria-hidden="true"><use href="#icon-mail"/></svg>Send a reminder</button><button class="button secondary icon" type="button" popovertarget="menu-remind" aria-haspopup="menu" aria-label="Other reminders"><svg aria-hidden="true"><use href="#icon-chevron-down"/></svg></button>
+          <div class="menu" id="menu-remind" popover role="menu" aria-label="Other reminders"><button type="button" role="menuitem"><svg class="glyph" aria-hidden="true"><use href="#icon-chat"/></svg><span>Send by message</span></button><button type="button" role="menuitem"><svg class="glyph" aria-hidden="true"><use href="#icon-clock"/></svg><span>Remind tomorrow</span></button></div></div></div></div>
+      <div class="panel"><h4>Related actions</h4><p class="quiet">Two to four, each one press.</p><div class="actions">
+        <div class="joined" role="group" aria-label="Loan"><button class="button secondary" type="button">Extend</button><button class="button secondary" type="button">Swap</button><button class="button secondary" type="button">Return</button></div>
+        <div class="joined" role="group" aria-label="Size of the floor plan"><button class="button secondary icon" type="button" aria-label="Smaller"><svg aria-hidden="true"><use href="#icon-zoom-out"/></svg></button><button class="button secondary icon" type="button" aria-label="Fit the page"><svg aria-hidden="true"><use href="#icon-expand"/></svg></button><button class="button secondary icon" type="button" aria-label="Larger"><svg aria-hidden="true"><use href="#icon-zoom-in"/></svg></button></div></div></div>
+    </div>
+  </section>
+  <section class="sample" id="links" data-code aria-labelledby="links-title">
+    <h3 id="links-title">Link</h3>
+    <p class="quiet">Point at one: a pen writes a line under its words, a little differently each time.</p>
+    <p>Loans run for up to 14 days. <a href="#links">See the loan rules<svg class="glyph" aria-hidden="true"><use href="#icon-arrow-right"/></svg></a> before you lend a tool, or read the <a href="#links">maker's safety guide<svg class="glyph" aria-hidden="true"><use href="#icon-external"/></svg></a> on their site.</p>
+  </section>
+  <section class="sample" id="menu-part" data-code aria-labelledby="menu-part-title">
+    <h3 id="menu-part-title">Menu</h3>
+    <div class="bento" style="--columns: 3">
+      <div class="panel"><h4>Actions</h4><p class="quiet">More to do with one thing.</p><div class="actions"><button class="button secondary icon" type="button" popovertarget="menu-actions" aria-haspopup="menu" aria-label="More actions"><svg aria-hidden="true"><use href="#icon-more"/></svg></button></div></div>
+      <div class="panel"><h4>One choice</h4><p class="quiet">The choice keeps its tick.</p><div class="actions"><button class="button secondary" type="button" popovertarget="menu-sort" aria-haspopup="menu"><svg aria-hidden="true"><use href="#icon-sort"/></svg>Sort by</button></div></div>
+      <div class="panel"><h4>With one disabled</h4><p class="quiet">Shown, but not possible now.</p><div class="actions"><button class="button secondary" type="button" popovertarget="menu-share" aria-haspopup="menu"><svg aria-hidden="true"><use href="#icon-upload"/></svg>Share</button></div></div>
+    </div>
+    <div class="menu" id="menu-actions" popover role="menu" aria-label="More actions"><button type="button" role="menuitem"><svg class="glyph" aria-hidden="true"><use href="#icon-edit"/></svg><span>Edit</span></button><button type="button" role="menuitem"><svg class="glyph" aria-hidden="true"><use href="#icon-copy"/></svg><span>Make a copy</span></button><button type="button" role="menuitem"><svg class="glyph" aria-hidden="true"><use href="#icon-download"/></svg><span>Download</span></button><hr><button type="button" role="menuitem" data-dialog="dialog"><svg class="glyph" aria-hidden="true"><use href="#icon-delete"/></svg><span>Delete</span></button></div>
+    <div class="menu" id="menu-sort" popover role="menu" aria-label="Sort by"><div role="group" aria-label="Sort by"><button type="button" role="menuitemradio" aria-checked="true"><span>Name</span><svg class="glyph tick" aria-hidden="true"><use href="#icon-check"/></svg></button><button type="button" role="menuitemradio" aria-checked="false"><span>Due date</span><svg class="glyph tick" aria-hidden="true"><use href="#icon-check"/></svg></button><button type="button" role="menuitemradio" aria-checked="false"><span>Times lent</span><svg class="glyph tick" aria-hidden="true"><use href="#icon-check"/></svg></button></div></div>
+    <div class="menu" id="menu-share" popover role="menu" aria-label="Share"><button type="button" role="menuitem"><svg class="glyph" aria-hidden="true"><use href="#icon-link"/></svg><span>Copy link</span></button><button type="button" role="menuitem"><svg class="glyph" aria-hidden="true"><use href="#icon-mail"/></svg><span>Send by email</span></button><button type="button" role="menuitem" disabled><svg class="glyph" aria-hidden="true"><use href="#icon-users"/></svg><span>Share with a team</span></button></div>
+  </section>
+</main>
+</div>
+<dialog class="dialog" id="dialog" aria-labelledby="dialog-title">
+  <form method="dialog">
+    <div class="dialog-head"><h2 id="dialog-title">Delete the belt sander?</h2></div>
+    <div class="dialog-body"><p>Its loan history goes too. This cannot be undone.</p></div>
+    <div class="actions"><button class="button secondary" type="button" data-dismiss autofocus>Keep it</button><button class="button danger" value="delete">Delete belt sander</button></div>
+  </form>
+</dialog>
+<script src="../assets/foundations/ready.js?v=57c3cda0" defer></script>
+<script src="../assets/foundations/icons.js?v=9403612e" defer></script>
+<script src="../assets/foundations/flow.js?v=3df547b9" defer></script>
+<script src="../assets/inputs/fields.js?v=51fadb65" defer></script>
+<script src="../assets/feedback/notices.js?v=962d0126" defer></script>
+<script src="../assets/overlays/dialogs.js?v=3bef843d" defer></script>
+<script src="../assets/feedback/tips.js?v=3401e24a" defer></script>
+<script src="../assets/foundations/links.js?v=fbdf1aed" defer></script>
+<script src="../assets/navigation/quick.js?v=b5fd4072" defer></script>
+<script src="../assets/navigation/tabs.js?v=bfed1422" defer></script>
+<script src="../assets/data/code.js?v=ea66fb94" defer></script>
+<script src="display.js?v=dd0daf5b" defer></script>
+<script src="code.js?v=c7487e05" defer></script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+/* Poolside: a pool under coral arches. Petal paper, deep teal to act with, and a blush mark written on in iron red.
+   Load after tokens.css, then: <html data-ink="poolside"> */
+[data-ink="poolside"] {
+  /* Surfaces */
+  --ground: light-dark(#feecde, #13231f);
+  --sunken: light-dark(#fae5d5, #0a1613);
+  --raised: light-dark(#fff7f1, #1d312c);
+
+  /* Text and lines */
+  --ink: light-dark(#3a1d16, #feecde);
+  --ink-2: light-dark(#6b4a41, #d6bcb1);
+  --line: light-dark(#efcdbc, #2c443e);
+  --line-strong: light-dark(#94695c, #a07f73);
+
+  /* Ink: things you can act on */
+  --accent: light-dark(#2a5047, #feecde);
+  --accent-hover: light-dark(#3b665b, #fffaf6);
+  --accent-soft: light-dark(#f7e5db, #243b35);
+  --on-accent: light-dark(#feecde, #14302a);
+
+  /* Live: ink in use, such as a tick, a slider and the line around a field */
+  --live: light-dark(#2a5047, #f5bcbc);
+  --on-live: light-dark(#feecde, #3a150c);
+
+  /* Mark: the one thing that needs attention, and the one big ink of a page */
+  --mark: light-dark(#f2b7a5, #f5bcbc);
+  --on-mark: light-dark(#8a2413, #7a1f10);
+}

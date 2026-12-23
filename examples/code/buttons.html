@@ -1,0 +1,23 @@
+<!-- parts: loaders -->
+<div class="row">
+  <button class="button" type="button">
+    <svg aria-hidden="true"><use href="#icon-add"/></svg>
+    Lend a tool
+  </button>
+  <button class="button secondary" type="button">Extend loan</button>
+  <button class="button light" type="button">View history</button>
+  <button class="button danger" type="button">Delete tool</button>
+  <button class="button secondary icon" type="button" aria-label="Edit">
+    <svg aria-hidden="true"><use href="#icon-edit"/></svg>
+  </button>
+</div>
+
+<script>
+// Busy: the button keeps its size and cannot be pressed twice
+const button = document.querySelector(".button");
+button.addEventListener("click", async () => {
+  button.setAttribute("aria-busy", "true");
+  await new Promise((done) => setTimeout(done, 1500)); // your request
+  button.removeAttribute("aria-busy");
+});
+</script>

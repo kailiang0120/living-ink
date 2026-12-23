@@ -1,0 +1,18 @@
+<!-- parts: pages -->
+<nav
+  class="pages"
+  id="loan-pages"
+  aria-label="Pages of loans"
+  data-total="120"
+  data-per="10"
+  data-page="1"
+  data-name="Loans"
+></nav>
+<!-- When all rows are already in a table, write only data-per="10" on the
+     table, and load the part "tables" too -->
+
+<script>
+document.querySelector("#loan-pages").addEventListener("page", (event) => {
+  console.log("Show page", event.detail);
+});
+</script>

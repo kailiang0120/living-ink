@@ -8,6 +8,34 @@ Corrections that apply everywhere, newest first. This is how the system learns t
 
 | Date | Decision | Reason |
 |---|---|---|
+| 2026-12-23 | Seven more palettes: Water lily, Harbour, Poolside, Parasol, Terrace, Bouquet and Meadow. Their paper is tinted and their main button is the palette's darkest shade. Where a colour came too close to a status colour, or words became hard to read, it was shifted | The owner gave five-colour combinations to turn into themes |
+| 2026-12-23 | A slider's number rises above a finger, can be pressed to type, and its marks and names stay in sight. The ink between two handles keeps one thickness | The thumb hid the number, an exact value was out of reach, and thinner ink for a wider range said the opposite of the slider with one handle |
+| 2026-12-23 | Parts can be imported by name, and set themselves up whenever their markup appears. The Code panel shows the import first | Asked for by the owner. In React or Vue the markup comes after the script, and nobody should have to know which script needs which |
+| 2026-12-23 | How things open, fold and move is written as rules, with a list to press through before a screen is done | Asked for by the owner. A screen can look right in a picture and still feel wrong, and other agents only know what is written down |
+| 2026-12-23 | Every part has a Code button. Its example is the smallest version that works, and is tried by itself in the browser tests | People and agents copy from it, so it must be right without the page around it |
+| 2026-12-23 | In a collapsed sidebar each group is one icon, and its items open under it on a tinted strip. Open, they step in under it on lines, as in the folder tree | Asked for by the owner: without headings, every folded group spilled into one long column |
+| 2026-12-23 | The logo is "li" for Living Ink, written in one line, dotted last with a tap of the pen, not a perfect circle, in the colour of the chosen ink. The line starts firmly and leaves the paper lightly. The AI's drop carries the same two letters. It replaces "the line that wakes" | Chosen by the owner from four. It says the name, and is the handwriting the system is about |
+| 2026-12-23 | Alignment is measured by a script that agents run in the page, `scripts/layout.js`, not only written as a rule | A rule was not enough: a tab split from its panel and a copy button off its line were both made with the rules at hand |
+| 2026-12-23 | In a call, a person's voice moves the edge of the drop, and the AI's voice is handwriting inside it. No loose droplets: a louder voice is a taller wave | One glance says whose turn it is. Droplets floated away from the ink and said nothing |
+| 2026-12-23 | "Talk" takes the place of Send while the box is empty | It needs no room of its own, also on a phone |
+| 2026-12-23 | Code is written in one ink with three pressures, not in many colours | The four status colours keep their meaning, and it fits every palette |
+| 2026-12-23 | A part's code lives once, in `examples/code/`. The page shows it, agents read it, and the tests run each one by itself | What people copy is known to work, and cannot drift from what is shown |
+| 2026-12-23 | An AI's steps hang on one line of ink: wet where it is, dry behind it. They fold into one line once the answer starts | People want to see that it is working, and later only that it did. The words are what they came for |
+| 2026-12-23 | A question from an AI ignores presses for its first 0.4 seconds | It arrives by itself, and must not be answered by a press meant for something else |
+| 2026-12-23 | The groups have one familiar word each: Foundations, Actions, Inputs, Selection, Navigation, Data, Planning, People, AI, Feedback, Overlays, States and Website. Pages and folders have the same names | Names such as "Finding and moving around" were long, and not what people look for |
+| 2026-12-23 | A progress bar is ink soaking along a strip of paper, with the water running ahead. Its front has its own shape at each place, so it changes only when the amount does | A flat bar looks like everyone's. This one moves while the job does, and is still when it is not |
+| 2026-12-23 | When nobody knows how much there is, the strip is a glass tube, and the ink in it rolls to and fro like a liquid | It goes both ways, so it never looks like progress. Soft drops looked like dirt to the owner, and a sliding bead did not feel like ink |
+| 2026-12-23 | A folding section moves like questions and answers: its arrow unrolls into a line beside what is open. How it stands is written on the right | Asked for by the owner. The two are siblings: question marks for public pages, arrows for settings |
+| 2026-12-23 | A hover card holds only facts, and never links or buttons | The keyboard and the finger cannot reach into it, so nothing may depend on it |
+| 2026-12-23 | A right-click menu is the same menu as the button in the row, never one of its own | Two lists of actions drift apart, and nobody can see a right-click menu |
+| 2026-12-23 | Joined buttons are one filled shape with thin cuts, pressed as a whole. Icon buttons share one border | Each growing by itself, as single buttons do, would tear the shape apart |
+| 2026-12-23 | No spreadsheet import | Built, tried and taken out: too particular for a system that every product shares |
+| 2026-12-23 | The heatmap has four forms: drops by week, a stroke for each month, a year ring and the hours of the week | The first alone looked like the one on GitHub. A stroke pressed harder on busy days is our own, and each form answers another question |
+| 2026-12-23 | Whatever waits to be seen reads the last message of its observer, and the rules check looks for it | A page opened straight at a chart sometimes left it blank for good |
+| 2026-12-23 | The writing editor keeps plain text with a few signs, not HTML, and offers no colours, fonts or sizes | Plain text is safe to show, easy to search and compare, and still readable in ten years. Pasted words take the page's look instead of bringing their own |
+| 2026-12-23 | What is not saved is wet: a line above the save bar, and a drop beside each changed field. Saving dries it | A form showed nothing until it was too late. The bar keeps its place in the page, so nothing jumps when it wakes |
+| 2026-12-23 | There is a limit on ink: one big one in sight on a public page, none on a work screen, and one thing moving by itself | With over 60 parts that can move, a busy screen could tire people out |
+| 2026-12-23 | Shared rules for saving, permissions, long jobs, AI answers and shortcuts | Every product would have invented its own |
 | 2026-12-23 | A link to a place on the same page glides there. Arriving from another page and going back stay instant, and the wheel and the finger are never touched | The glide shows where you went. On arrival it was a second of waiting, and a page that takes over scrolling feels broken |
 | 2026-12-23 | The hero's ink is sharpened to match its blur and the screen, not by a fixed amount | On a phone-size heading the edge was thinner than a pixel and turned into steps |
 | 2026-12-23 | The hero's ink has two limiting layers, white with darken and black with lighten | Its strong contrast goes past black and white. Computers cut that off, an iPhone keeps it, and in the dark theme the whole hero turned grey |
@@ -152,7 +180,7 @@ Corrections that apply everywhere, newest first. This is how the system learns t
 
 ## Progress
 
-`examples/index.html` leads to them all, one page for each group. Agreed one at a time with the owner. "Done" means the owner has seen it and moved on. It does not mean tested in every browser: so far only Chromium.
+`examples/index.html` leads to them all, one page for each group. Agreed one at a time with the owner. "Done" means the owner has seen it and moved on. The parts people press, type in or drag are tested in Chromium, Firefox and WebKit on every push.
 
 | Order | Part | State |
 |---|---|---|
@@ -173,11 +201,14 @@ Corrections that apply everywhere, newest first. This is how the system learns t
 | 5j | Approval | Done |
 | 5k | Comments and activity | Done |
 | 5l | Edit in place | Done |
+| 5r | Save bar | For the owner to see |
+| 5s | Writing editor | For the owner to see |
 | 5m | Month calendar | Done |
 | 5n | Board | Done |
 | 5o | Number, tags and one-time code | Done |
 | 5p | No-access page and first-time guide | Done |
 | 5q | AI chat, mentions and activity heatmap | Done |
+| 5t | Joined buttons, folding section, hover card, right-click menu and progress bar | For the owner to see |
 | 6 | Palettes and choosing the ink | Done |
 | 7a | Timeline | Done |
 | 7b | Browser tests on GitHub | Done |

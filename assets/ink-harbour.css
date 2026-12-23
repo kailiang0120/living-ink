@@ -1,0 +1,28 @@
+/* Harbour: a boat on bright water. Bone paper, navy ink and a camel mark.
+   Load after tokens.css, then: <html data-ink="harbour"> */
+[data-ink="harbour"] {
+  /* Surfaces */
+  --ground: light-dark(#f4f1ed, #0c1c28);
+  --sunken: light-dark(#ede9e3, #06121b);
+  --raised: light-dark(#fdfcfb, #152b3b);
+
+  /* Text and lines */
+  --ink: light-dark(#10283a, #ece8e2);
+  --ink-2: light-dark(#415360, #bccad3);
+  --line: light-dark(#dbd4cc, #26394a);
+  --line-strong: light-dark(#66767f, #7d929e);
+
+  /* Ink: things you can act on */
+  --accent: light-dark(#0f3b59, #dbd4cc);
+  --accent-hover: light-dark(#24536f, #f4f1ed);
+  --accent-soft: light-dark(#ebe7e2, #1d3446);
+  --on-accent: light-dark(#f4f1ed, #0f2b40);
+
+  /* Live: ink in use, such as a tick, a slider and the line around a field */
+  --live: light-dark(#3e251e, #dbd4cc);
+  --on-live: light-dark(#f4f1ed, #3e251e);
+
+  /* Mark: the one thing that needs attention, and the one big ink of a page */
+  --mark: light-dark(#dba12c, #c8901f);
+  --on-mark: light-dark(#3e251e, #2a1813);
+}

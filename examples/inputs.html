@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inputs: Living Ink</title>
+  <link rel="icon" href="pictures/logo-tab.png" type="image/png" sizes="32x32">
+  <link rel="icon" href="pictures/logo-tab.svg" type="image/svg+xml" sizes="any">
+  <link rel="apple-touch-icon" href="pictures/logo-touch.png">
+  <link rel="stylesheet" href="../assets/tokens.css?v=6df7dfce">
+  <link rel="stylesheet" href="../assets/ink-copying-pencil.css?v=d5bb2f90">
+  <link rel="stylesheet" href="../assets/ink-verdigris.css?v=3ae2db5b">
+  <link rel="stylesheet" href="../assets/ink-black.css?v=12b5c8c1">
+  <link rel="stylesheet" href="../assets/ink-water-lily.css?v=dfbd7d3f">
+  <link rel="stylesheet" href="../assets/ink-harbour.css?v=26225775">
+  <link rel="stylesheet" href="../assets/ink-poolside.css?v=7c676439">
+  <link rel="stylesheet" href="../assets/ink-parasol.css?v=76e350d6">
+  <link rel="stylesheet" href="../assets/ink-terrace.css?v=8a85201a">
+  <link rel="stylesheet" href="../assets/ink-bouquet.css?v=b1e1921c">
+  <link rel="stylesheet" href="../assets/ink-meadow.css?v=32b0673e">
+  <link rel="stylesheet" href="../assets/components.css?v=8e1a4119">
+  <link rel="stylesheet" href="../assets/icons.css?v=fc0c2f63">
+  <link rel="stylesheet" href="examples.css?v=9847ff68">
+  <script src="../assets/foundations/theme.js?v=289c3f3a"></script>
+  <script src="../assets/navigation/sidebar.js?v=38e7696f"></script>
+  <script src="../assets/states/loaders.js?v=82d049a1"></script>
+</head>
+<body>
+<div class="shell">
+<script src="shell.js?v=a6fb3a88"></script>
+<main class="page">
+  <h1 class="visually-hidden">Living Ink: Inputs</h1>
+  <h2 class="category">Inputs</h2>
+  <section class="sample" id="text-field" data-code aria-labelledby="text-field-title">
+    <h3 id="text-field-title">Text field</h3>
+    <p>Fix the phone number and move on: its error clears as soon as it is right.</p>
+    <div class="bento" style="--columns: 3">
+      <div class="panel"><h4>Normal</h4><div class="field"><label for="borrower">Borrower</label><input class="input" id="borrower" autocomplete="off"></div></div>
+      <div class="panel"><h4>With a hint</h4><div class="field"><label for="member">Member number</label><input class="input" id="member" inputmode="numeric" autocomplete="off" aria-describedby="member-hint"><span class="hint" id="member-hint">Six digits, on the front of the card.</span></div></div>
+      <div class="panel"><h4>Error</h4><div class="field"><label for="phone">Phone</label><input class="input" id="phone" type="tel" value="012-34" autocomplete="off" required pattern="0([ \-]?[0-9]){8,10}" data-error="Enter all the digits, like 012-345 6789." data-empty="Enter a phone number." aria-invalid="true" aria-describedby="phone-error"><span class="error" id="phone-error">Enter all the digits, like 012-345 6789.</span></div></div>
+      <div class="panel"><h4>Search</h4><div class="field"><label for="find-tool">Find a tool</label><div class="input-wrap"><svg class="glyph lead" aria-hidden="true"><use href="#icon-search"/></svg><input class="input" id="find-tool" type="search" value="Belt sander" autocomplete="off"><button type="button" data-clear aria-label="Clear search"><svg class="glyph" aria-hidden="true"><use href="#icon-close"/></svg></button></div></div></div>
+      <div class="panel"><h4>Amount</h4><div class="field"><label for="deposit">Deposit</label><div class="input-wrap" style="--lead: 2.7em"><span class="lead" aria-hidden="true">RM</span><input class="input" id="deposit" inputmode="decimal" value="50.00" autocomplete="off" aria-describedby="deposit-unit"></div><span class="hint" id="deposit-unit">In ringgit. Returned with the tool.</span></div></div>
+      <div class="panel"><h4>With a unit</h4><div class="field"><label for="length">Loan length</label><div class="input-wrap" style="--trail: 3.3em"><input class="input" id="length" inputmode="numeric" value="7" autocomplete="off" aria-describedby="length-unit"><span class="trail" aria-hidden="true">days</span></div><span class="hint" id="length-unit">Up to 14 days.</span></div></div>
+      <div class="panel"><h4>Password</h4><div class="field"><label for="password">Password</label><div class="input-wrap"><input class="input" id="password" type="password" value="sample-only" autocomplete="off"><button type="button" data-reveal aria-label="Show password"><svg class="glyph" aria-hidden="true"><use href="#icon-eye"/></svg></button></div></div></div>
+      <div class="panel"><h4>Read only</h4><div class="field"><label for="loan-id">Loan number</label><input class="input" id="loan-id" value="L-2026-0418" readonly></div></div>
+      <div class="panel"><h4>Disabled</h4><div class="field"><label for="collected">Collected by</label><input class="input" id="collected" value="Not collected yet" disabled></div></div>
+    </div>
+    <div class="bento" style="--columns: 2">
+      <div class="panel"><h4>Long text</h4><div class="field"><label for="note">Note <span class="optional">(optional)</span></label><textarea class="input" id="note" data-limit="120" aria-describedby="note-count"></textarea><span class="hint" id="note-count" data-count></span></div></div>
+      <div class="panel"><h4>Long text, over the limit</h4><div class="field"><label for="damage">What is damaged?</label><textarea class="input" id="damage" data-limit="60" aria-describedby="damage-count">The guard is cracked on the left side and the belt slips when it gets warm.</textarea><span class="hint" id="damage-count" data-count></span></div></div>
+    </div>
+  </section>
+  <section class="sample" id="writing" data-code aria-labelledby="writing-title">
+    <h3 id="writing-title">Writing editor</h3>
+    <p class="quiet">For notes that need headings, lists and links. Choose some words and press the marker. You can also start a line with “- ”, “1. ”, “# ” or “&gt; ”. It saves by itself. Write “offline” to see that fail.</p>
+    <div class="grid" style="--column: 22rem">
+      <div class="field"><label for="tool-note">Note for the desk</label><textarea class="input" id="tool-note" rows="10" data-writer data-saves placeholder="What should the next person know?"># Lending the belt sander
+
+Check the belt **before** each loan. ==It must track to the middle==, or it will tear within a minute.
+
+- Two spare belts, 80 and 120 grit
+- The dust bag, emptied
+- A pair of ear plugs
+
+## If it comes back damaged
+
+> The left roller sticks when it is cold. Let it run for a minute first.
+> Mei Ling
+
+1. Take it off the list
+2. Write down what is wrong
+3. Tell [the repair desk](mailto:repairs@example.com)</textarea></div>
+      <div class="field" style="max-width: none; grid-template-rows: auto 1fr"><span class="label">How others see it</span><div class="panel" id="tool-note-shown"></div></div>
+    </div>
+  </section>
+  <section class="sample" id="small-fields" data-code aria-labelledby="small-fields-title">
+    <h3 id="small-fields-title">Number, tags and code</h3>
+    <p class="quiet">Hold + to keep counting. Type a skill and press Enter. For the code, 123 456 is right and anything else fails.</p>
+    <div class="bento" style="--columns: 3">
+      <div class="panel"><h4>Number</h4><div class="field"><label for="loan-days">Loan length</label><input class="input" id="loan-days" value="7" data-number data-min="1" data-max="14" data-unit="days" aria-describedby="loan-days-hint"><span class="hint" id="loan-days-hint">1 to 14 days.</span></div></div>
+      <div class="panel"><h4>Half steps</h4><div class="field"><label for="hours">Hours worked</label><input class="input" id="hours" value="2.5" data-number data-min="0" data-max="24" data-step="0.5" data-unit="hours"></div></div>
+      <div class="panel"><h4>Disabled number</h4><div class="field"><label for="copies">Copies</label><input class="input" id="copies" value="1" data-number data-min="1" data-max="5" disabled></div></div>
+    </div>
+    <div class="bento" style="--columns: 2">
+      <div class="panel"><h4>Tags</h4><div class="field"><label for="skills">Skills</label><input class="input" id="skills" name="skills" value="Woodwork, Metal" data-tags data-most="6" aria-describedby="skills-hint"><span class="hint" id="skills-hint">Up to 6. Press Enter or a comma after each.</span></div></div>
+      <div class="panel"><h4>One-time code</h4><div class="field"><label for="otp">Code from your email</label><input class="input" id="otp" data-code="3-3" data-sample aria-describedby="otp-hint"><span class="hint" id="otp-hint">Six digits. It works for 10 minutes.</span></div></div>
+    </div>
+  </section>
+  <section class="sample" id="edit-in-place" data-code aria-labelledby="edit-in-place-title">
+    <h3 id="edit-in-place-title">Edit in place</h3>
+    <p class="quiet">Click the words to change them where they stand. Enter saves and Escape goes back. Type @ to name someone. Write “offline” to see one fail.</p>
+    <div class="grid" style="--column: 24rem" data-inplace-sample>
+      <div class="panel stack">
+        <h4 class="edit-title"><span class="edit" data-name="title" data-label="Title" data-required="Give the tool a name.">Belt sander, 75 mm</span></h4>
+        <dl class="edit-facts">
+          <div><dt>Status</dt><dd><span class="edit" data-name="status" data-label="Status" data-choices="Available:ok|On loan:info|In repair:warn">Available</span></dd></div>
+          <div><dt>Late fee each day</dt><dd><span class="edit" data-name="fee" data-label="Late fee each day" data-number data-decimals="2" data-min="0" data-max="50" data-before="RM " data-value="2">RM 2</span></dd></div>
+          <div><dt>Shelf</dt><dd><span class="edit" data-name="shelf" data-label="Shelf" data-empty="Add a shelf"></span></dd></div>
+          <div><dt>Note</dt><dd><span class="edit" data-name="note" data-label="Note" data-long data-empty="Add a note">Check the belt before each loan. Spare belts are in the second drawer.</span></dd></div>
+        </dl>
+      </div>
+      <div class="table-wrap"><table class="table"><thead><tr><th scope="col">Tool</th><th scope="col">Status</th><th scope="col" class="num">Value</th></tr></thead><tbody><tr><th scope="row"><span class="edit" data-name="tool" data-label="Tool name" data-required="Give the tool a name.">Heat gun</span></th><td><span class="edit" data-name="status" data-label="Status" data-choices="Available:ok|On loan:info|In repair:warn">Available</span></td><td class="num"><span class="edit" data-name="value" data-label="Value" data-number data-decimals="2" data-min="0" data-before="RM " data-value="145">RM 145</span></td></tr><tr><th scope="row"><span class="edit" data-name="tool" data-label="Tool name" data-required="Give the tool a name.">Tile cutter</span></th><td><span class="edit" data-name="status" data-label="Status" data-choices="Available:ok|On loan:info|In repair:warn">In repair</span></td><td class="num"><span class="edit" data-name="value" data-label="Value" data-number data-decimals="2" data-min="0" data-before="RM " data-value="1250">RM 1,250</span></td></tr><tr><th scope="row"><span class="edit" data-name="tool" data-label="Tool name" data-required="Give the tool a name.">Jigsaw</span></th><td><span class="edit" data-name="status" data-label="Status" data-choices="Available:ok|On loan:info|In repair:warn">On loan</span></td><td class="num"><span class="edit" data-name="value" data-label="Value" data-number data-decimals="2" data-min="0" data-before="RM " data-value="265">RM 265</span></td></tr></tbody></table></div>
+    </div>
+  </section>
+  <section class="sample" id="save-bar" data-code aria-labelledby="save-bar-title">
+    <h3 id="save-bar-title">Save bar</h3>
+    <p class="quiet">Change something. The line turns wet, and a drop marks each field that is not saved. Save, and it dries. Close the tab with wet ink and the browser asks first.</p>
+    <div class="row labelled"><span class="quiet" id="save-how">When you save</span><div class="filter" role="group" aria-labelledby="save-how" data-save-how><button type="button" aria-pressed="true" value="saved">It works</button><button type="button" aria-pressed="false" value="failed">It fails</button><button type="button" aria-pressed="false" value="conflict">Someone was first</button></div></div>
+    <form class="stack" data-save data-draft="sample-shop" id="shop-form">
+      <div class="grid" style="--column: 16rem">
+        <div class="field"><label for="shop-name">Shop name</label><input class="input" id="shop-name" name="name" value="Bangsar Tool Library" autocomplete="off" required data-error="Give the shop a name."></div>
+        <div class="field"><label for="shop-branch">Main branch</label><select class="input" id="shop-branch" name="branch" data-control><option selected>Bangsar</option><option>Ampang</option><option>Cheras</option></select></div>
+        <div class="field"><label for="shop-opens">Opens at</label><input class="input" id="shop-opens" name="opens" type="time" value="09:00" data-control></div>
+        <div class="field"><label for="shop-days">Longest loan</label><input class="input" id="shop-days" name="days" value="7" data-number data-min="1" data-max="30" data-unit="days"></div>
+        <div class="field"><label for="shop-kinds">Kinds of tool</label><input class="input" id="shop-kinds" name="kinds" value="Wood, Metal" data-tags></div>
+      </div>
+      <div class="field"><label for="shop-note">Note on every receipt <span class="optional">(optional)</span></label><textarea class="input" id="shop-note" name="note" rows="2">Please bring tools back clean and dry.</textarea></div>
+      <label class="check"><input type="checkbox" name="remind" checked><span>Remind people the day before</span></label>
+      <div class="save-bar"><button class="button">Save changes</button></div>
+    </form>
+  </section>
+  <section class="sample" id="upload" data-code aria-labelledby="upload-title">
+    <h3 id="upload-title">File upload</h3>
+    <p class="quiet">Hold a file over the box and the ink rises to meet it. Each file then fills with ink as it uploads. This is a sample: nothing leaves your computer.</p>
+    <div class="field">
+      <label for="photos">Photos of the damage</label>
+      <div class="drop"><svg class="glyph" aria-hidden="true"><use href="#icon-upload"/></svg><p><strong>Choose photos</strong> <span class="by-hand">or drop them here</span></p><input type="file" id="photos" multiple accept="image/*" data-kinds="Use a photo, such as JPG or PNG." data-max="10" data-count="5" aria-describedby="photos-hint"></div>
+      <span class="hint" id="photos-hint">Up to 5 photos, 10 MB each.</span>
+    </div>
+    <div class="row"><button class="button secondary" type="button" id="sample-files"><svg aria-hidden="true"><use href="#icon-add"/></svg>Add sample files</button></div>
+    <div class="bento" style="--columns: 2" id="upload-tiles">
+      <div class="panel"><h4>One file, in a small space</h4><div class="field"><label for="receipt">Receipt <span class="optional">(optional)</span></label><div class="drop slim"><svg class="glyph" aria-hidden="true"><use href="#icon-attach"/></svg><p><strong>Choose a PDF</strong> <span class="by-hand">or drop it here</span></p><input type="file" id="receipt" accept=".pdf" data-kinds="Use a PDF." data-max="5"></div></div></div>
+      <div class="panel"><h4>What each file can say</h4>
+        <ul class="files">
+          <li data-state="sending"><span class="file-ink" style="--full: 62"><svg class="glyph" aria-hidden="true"><use href="#icon-image"/></svg></span><span class="file-name">belt-side.jpg</span><span class="file-note">2.4 MB, 62%</span><span class="file-tools"><button type="button" class="button secondary icon" aria-label="Remove belt-side.jpg"><svg aria-hidden="true"><use href="#icon-close"/></svg></button></span></li>
+          <li data-state="done"><span class="file-ink" style="--full: 100"><svg class="glyph" aria-hidden="true"><use href="#icon-check"/></svg></span><span class="file-name">belt-front.jpg</span><span class="file-note">1.9 MB, uploaded</span><span class="file-tools"><button type="button" class="button secondary icon" aria-label="Remove belt-front.jpg"><svg aria-hidden="true"><use href="#icon-close"/></svg></button></span></li>
+          <li data-state="wrong"><span class="file-ink" style="--full: 0"><svg class="glyph" aria-hidden="true"><use href="#icon-warning"/></svg></span><span class="file-name">workshop-video.mov</span><span class="file-note">Too large at 48.0 MB. The limit is 10 MB.</span><span class="file-tools"><button type="button" class="button secondary icon" aria-label="Remove workshop-video.mov"><svg aria-hidden="true"><use href="#icon-close"/></svg></button></span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+  <section class="sample" id="steps" data-code aria-labelledby="steps-title">
+    <h3 id="steps-title">Steps</h3>
+    <p class="quiet">One line runs through a long form. It ties a knot at each step you finish, and ends as a tick. Fill it in, or press Continue to see what is missing.</p>
+    <form class="stepped" id="fault-form">
+      <nav class="steps" aria-label="Progress"><ol><li>The tool</li><li>What is wrong</li><li>Photos</li><li>Check and send</li></ol></nav>
+      <section data-step>
+        <h4>Which tool is it?</h4>
+        <div class="field"><label for="fault-tool">Tool name or number</label><input class="input" id="fault-tool" autocomplete="off" required data-error="Enter the name or number on the label." aria-describedby="fault-tool-hint"><span class="hint" id="fault-tool-hint">The number is on the yellow label, such as T-0418.</span></div>
+      </section>
+      <section data-step hidden>
+        <h4>What is wrong with it?</h4>
+        <div class="field"><label for="fault-what">What happened</label><textarea class="input" id="fault-what" rows="3" required data-error="Tell us what happened, in a few words."></textarea></div>
+        <fieldset class="field"><legend>Can it still be used safely?</legend><label class="choice"><input type="radio" name="fault-safe" value="yes" required data-error="Choose one."><span>Yes</span></label><label class="choice"><input type="radio" name="fault-safe" value="no"><span>No, keep it off the shelf</span></label></fieldset>
+      </section>
+      <section data-step hidden>
+        <h4>Add photos</h4>
+        <div class="field"><label for="fault-photos">Photos <span class="optional">(optional)</span></label><div class="drop slim"><svg class="glyph" aria-hidden="true"><use href="#icon-camera"/></svg><p><strong>Choose photos</strong> <span class="by-hand">or drop them here</span></p><input type="file" id="fault-photos" multiple accept="image/*" data-kinds="Use a photo, such as JPG or PNG." data-max="10" data-count="5"></div></div>
+      </section>
+      <section data-step hidden>
+        <h4>Check your answers</h4>
+        <dl class="review" data-review></dl>
+      </section>
+      <div class="row"><button class="button secondary" type="button" data-back hidden>Back</button><button class="button" type="submit">Send report</button></div>
+    </form>
+    <div class="bento" style="--columns: 2">
+      <div class="panel"><h4>From top to bottom, with notes</h4><nav class="steps down" data-now="3" data-done="2" aria-label="Repair"><ol><li>Reported<small>Mon 14 Dec, by Mei Ling</small></li><li>Looked at<small>Tue 15 Dec, by Farid</small></li><li>Waiting for a part<small>Expected Thu 24 Dec</small></li><li>Back on the shelf</li></ol></nav></div>
+      <div class="panel"><h4>All done</h4><nav class="steps down" data-now="4" data-done="4" aria-label="Loan"><ol><li>Asked for<small>1 Dec</small></li><li>Collected<small>3 Dec</small></li><li>Returned<small>16 Dec, 1 day early</small></li><li>Checked<small>17 Dec, nothing missing</small></li></ol></nav></div>
+    </div>
+  </section>
+</main>
+</div>
+<script src="../assets/foundations/ready.js?v=57c3cda0" defer></script>
+<script src="../assets/foundations/icons.js?v=9403612e" defer></script>
+<script src="../assets/foundations/flow.js?v=3df547b9" defer></script>
+<script src="../assets/inputs/fields.js?v=51fadb65" defer></script>
+<script src="../assets/feedback/notices.js?v=962d0126" defer></script>
+<script src="../assets/data/tables.js?v=5a1c1ff6" defer></script>
+<script src="../assets/overlays/dialogs.js?v=3bef843d" defer></script>
+<script src="../assets/foundations/ink.js?v=6fabf515" defer></script>
+<script src="../assets/inputs/upload.js?v=9f4a5972" defer></script>
+<script src="../assets/inputs/steps.js?v=c5c151aa" defer></script>
+<script src="../assets/feedback/tips.js?v=3401e24a" defer></script>
+<script src="../assets/foundations/links.js?v=fbdf1aed" defer></script>
+<script src="../assets/inputs/entry.js?v=92bb977b" defer></script>
+<script src="../assets/navigation/quick.js?v=b5fd4072" defer></script>
+<script src="../assets/inputs/inplace.js?v=5512f912" defer></script>
+<script src="../assets/selection/controls.js?v=30e1f41b" defer></script>
+<script src="../assets/navigation/tabs.js?v=bfed1422" defer></script>
+<script src="../assets/inputs/writer.js?v=0d62ce85" defer></script>
+<script src="../assets/inputs/saving.js?v=85afba42" defer></script>
+<script src="../assets/data/code.js?v=ea66fb94" defer></script>
+<script src="display.js?v=dd0daf5b" defer></script>
+<script src="code.js?v=c7487e05" defer></script>
+<script src="inputs.js?v=12df77d0" defer></script>
+</body>
+</html>

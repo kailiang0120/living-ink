@@ -1,0 +1,28 @@
+/* Terrace: a sunlit stair by the sea. Linen paper, coffee ink, cerulean in use and a clay mark.
+   Load after tokens.css, then: <html data-ink="terrace"> */
+[data-ink="terrace"] {
+  /* Surfaces */
+  --ground: light-dark(#f5f2ea, #20130f);
+  --sunken: light-dark(#edeade, #140b08);
+  --raised: light-dark(#fdfcf9, #2e1d17);
+
+  /* Text and lines */
+  --ink: light-dark(#3f241c, #eae5da);
+  --ink-2: light-dark(#5c453e, #d3c7be);
+  --line: light-dark(#dcd5c6, #45302a);
+  --line-strong: light-dark(#85716a, #96807a);
+
+  /* Ink: things you can act on */
+  --accent: light-dark(#3f241c, #eae5da);
+  --accent-hover: light-dark(#5c3a2f, #fffdf8);
+  --accent-soft: light-dark(#ece8e0, #3a271f);
+  --on-accent: light-dark(#f5f2ea, #3f241c);
+
+  /* Live: ink in use, such as a tick, a slider and the line around a field */
+  --live: light-dark(#2a6272, #a8d3de);
+  --on-live: light-dark(#f5f2ea, #20130f);
+
+  /* Mark: the one thing that needs attention, and the one big ink of a page */
+  --mark: light-dark(#dd9f45, #cc8a34);
+  --on-mark: light-dark(#3f241c, #26140e);
+}

@@ -1,0 +1,25 @@
+<!-- parts: guide -->
+<div class="row">
+  <button class="button" type="button" id="lend">Lend a tool</button>
+  <button class="button secondary" type="button" id="returns">Record a return</button>
+  <button class="button light" type="button" id="show-me">Show me around</button>
+</div>
+
+<script>
+document.querySelector("#show-me").addEventListener("click", () => {
+  inkGuide([
+    {
+      on: "#lend",
+      title: "Lend a tool",
+      words: "Start here when someone is at the counter.",
+    },
+    {
+      on: "#returns",
+      title: "Record a return",
+      words: "When it comes back, one press is enough.",
+    },
+  ]);
+  // To show it by itself, a single time for each person:
+  // inkGuide([…], { once: "loans-guide" })
+});
+</script>

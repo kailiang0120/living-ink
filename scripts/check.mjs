@@ -7,7 +7,7 @@
 // 9. Each page asks for its files by a mark made from their contents, so no browser mixes an old file with a new page.
 //    After changing a stylesheet or script, run: node scripts/check.mjs --stamp
 import { createHash } from "node:crypto";
-import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, extname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -86,6 +86,9 @@ for (const [palette, colours] of Object.entries(palettes)) ["light", "dark"].for
 
 const icons = new Set(["theme", ...[...read("assets/foundations/icons.js").matchAll(/^ {6}"?([\w-]+)"?: ["{]/gm)].map((m) => m[1])]);
 
+// A browser may send "out of sight" and "in sight" together. Whoever reads only the first keeps waiting for ever
+for (const file of [...everything("assets"), ...everything("examples")].filter((f) => f.endsWith(".js"))) if (/IntersectionObserver\(\(\[/.test(read(file))) problems.push(`${file}: read the last message of an IntersectionObserver, not the first`);
+
 // Tokens used, raw colours, paths in docs
 const docs = ["README.md", "SKILL.md", "AGENTS.md", ...list("references")];
 const code = [...everything("assets"), ...everything("examples")].filter((f) => [".css", ".html", ".js"].includes(extname(f)));
@@ -101,7 +104,7 @@ for (const file of [...docs, ...code]) {
     for (const [hex] of text.matchAll(/#[0-9a-f]{6}\b/gi)) problems.push(`${file}: raw colour ${hex}, use a token`);
   }
   if (code.includes(file)) {
-    const outside = /(?:src|href)="(?:https?:)?\/\/[^"]*\.(?:m?js|css)\b|@import|url\(["']?(?:https?:)?\/\/|\bimport\b[^\n]*["'](?!\.)[^"'\n]+["']/;
+    const outside = /(?:src|href)="(?:https?:)?\/\/[^"]*\.(?:m?js|css)\b|@import(?! "\.\/)|url\(["']?(?:https?:)?\/\/|\bimport\s+[^"'\n;=]*\bfrom\s*["'](?!\.)|\bimport\s*\(?\s*["'](?!\.|living-ink[\/"])[\w@\/:-]+["']\s*[;)]/;
     const found = text.match(outside);
     if (found) problems.push(`${file}: outside library or remote file: ${found[0]}`);
   }
@@ -122,7 +125,7 @@ for (const file of [...code, ...list("scripts"), ...list("tests")]) {
   // A link that people press may lead away. Nothing a page loads by itself may
   const text = read(file).replace(/<a\b[^>]*>/g, "");
   for (const [url] of text.matchAll(/https?:\/\/[\w.-]+/g)) if (!/^http:\/\/(?:www\.w3\.org|localhost)$/.test(url) && file !== "scripts/check.mjs") problems.push(`${file}: outside address ${url}`);
-  if (file.endsWith(".mjs")) for (const [, from] of text.matchAll(/\b(?:from|import)\s*\(?\s*"([^"]+)"/g)) if (!/^(?:node:|\.)/.test(from)) problems.push(`${file}: outside module ${from}`);
+  if (file.endsWith(".mjs")) for (const [, still, asked, from = still ?? asked] of text.matchAll(/^\s*(?:import|export)\b[^"\n]*"([^"]+)"|\bimport\(\s*"([^"]+)"/gm)) if (!/^(?:node:|\.)/.test(from)) problems.push(`${file}: outside module ${from}`);
 }
 
 // Every page of the display loads files that exist, and its links to other pages arrive
@@ -149,7 +152,36 @@ for (const [, page, inside] of read("examples/shell.js").matchAll(/page: "(\w+)"
 }
 
 const parts = JSON.parse(read("assets/parts.json"));
+// The code beside a part: every one that says it has code has a file, every file belongs to a part, and it names real scripts and classes
+const coded = pages.flatMap((page) => [...read(page).matchAll(/class="sample" id="([\w-]+)" data-code/g)].map((one) => one[1])), snippets = everything("examples/code"), styles = read("assets/components.css");
+for (const file of snippets) read(file).split(/\r?\n/).forEach((line, i) => { if (line.length > 96) problems.push(`${file}:${i + 1} is ${line.length} characters long. Break it, so nobody has to scroll to read it`); });
+for (const id of coded) if (!snippets.includes(`examples/code/${id}.html`)) problems.push(`examples/code/${id}.html is missing`);
+for (const file of snippets) {
+  const text = read(file), first = /^<!-- parts: ([\w ]*?) ?-->\r?\n/.exec(text);
+  if (!coded.includes(file.split("/").pop().replace(".html", ""))) problems.push(`${file}: no part has data-code for it`);
+  if (!first) problems.push(`${file}: the first line must be <!-- parts: … -->`);
+  for (const name of first?.[1].split(" ").filter(Boolean) ?? []) if (!parts.some((part) => part.name === name)) problems.push(`${file}: no part is called ${name}`);
+  for (const [, names] of text.replace(/<script[^>]*>/g, "").matchAll(/ class="([^"]+)"/g)) for (const name of names.split(" ")) if (!styles.includes(`.${name}`)) problems.push(`${file}: unknown class ${name}`);
+}
 const order = parts.map((part) => part.name);
+// import "living-ink/<part>": one file for each, made here from parts.json, so nobody has to know what needs what
+const made = {}, note = "// Made from assets/parts.json by: node scripts/check.mjs --stamp. Do not edit\n", path = (part) => `import "../assets/${part.in}/${part.name}.js";\n`;
+const always = parts.filter((part) => part.always).sort((a, b) => (b.name === "ready") - (a.name === "ready"));
+const gives = (some) => some.flatMap((part) => part.gives ?? []);
+const make = (name, lines, names) => {
+  made[`import/${name}.js`] = note + lines + names.map((one) => `export const ${one} = window.${one};\n`).join("");
+  if (names.length) made[`import/${name}.d.ts`] = note + names.map((one) => `export const ${one}: any;\n`).join("");
+};
+make("index", always.map(path).join(""), gives(always));
+for (const part of parts) {
+  const needs = new Set(), add = (one) => one.needs?.forEach((name) => { const need = parts.find((other) => other.name === name); add(need); needs.add(need); });
+  add(part);
+  make(part.name, 'import "./index.js";\n' + (part.always ? "" : [...[...needs].filter((need) => !need.always).sort((a, b) => order.indexOf(a.name) - order.indexOf(b.name)), part].map(path).join("")), part.gives ?? []);
+}
+if (process.argv.includes("--stamp")) mkdirSync(join(root, "import"), { recursive: true });
+for (const [file, text] of Object.entries(made)) if (!existsSync(join(root, file)) || read(file).replace(/\r/g, "") !== text) { if (process.argv.includes("--stamp")) writeFileSync(join(root, file), text); else problems.push(`${file} is out of date. Run: node scripts/check.mjs --stamp`); }
+if (existsSync(join(root, "import"))) for (const file of list("import")) if (!made[file]) problems.push(`${file}: no part has this name. Delete it`);
+for (const part of parts) for (const name of part.gives ?? []) if (!read(`assets/${part.in}/${part.name}.js`).includes(`window.${name} =`)) problems.push(`assets/parts.json: ${part.name} does not give ${name}`);
 for (const file of everything("assets").filter((f) => f.endsWith(".js"))) if (!parts.some((part) => `assets/${part.in}/${part.name}.js` === file)) problems.push(`assets/parts.json: ${file} is missing`);
 parts.forEach((part, i) => {
   if (!existsSync(join(root, `assets/${part.in}/${part.name}.js`))) problems.push(`assets/parts.json: ${part.name} has no file`);
@@ -158,7 +190,7 @@ parts.forEach((part, i) => {
 const readme = read("README.md");
 const { version } = JSON.parse(read("package.json"));
 if (!readme.includes(`Version ${version} `)) problems.push(`README.md: the version is not ${version}`);
-for (const file of [...list("references"), ...everything("assets"), ...everything("examples"), ...list("scripts"), ...list("tests")]) if (!/\/fonts\//.test(file) && !readme.includes(` ${file.split("/").pop()}`)) problems.push(`README.md: ${file} is not in the file list`);
+for (const file of [...list("references"), ...everything("assets"), ...everything("examples"), ...list("scripts"), ...list("tests")]) if (!/\/fonts\/|examples\/code\//.test(file) && !readme.includes(` ${file.split("/").pop()}`)) problems.push(`README.md: ${file} is not in the file list`);
 if (!read("SKILL.md").includes(`name: ${pack.name}\n`)) problems.push("SKILL.md and package.json have different names");
 
 if (problems.length) {

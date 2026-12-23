@@ -15,7 +15,7 @@
   const store = { get() { try { return localStorage.getItem("ink-follows"); } catch { return null; } }, set(value) { try { localStorage.setItem("ink-follows", value); } catch { /* private window */ } } };
   const calm = matchMedia("(prefers-reduced-motion: reduce), (forced-colors: active)").matches, homes = [];
   let follows = store.get() !== "no";
-  for (const one of document.querySelectorAll("[data-ink-follows]")) {
+  window.inkReady("[data-ink-follows]", (one) => {
     one.checked = follows && !calm;
     one.disabled = calm;
     one.addEventListener("change", () => {
@@ -24,7 +24,7 @@
       for (const other of document.querySelectorAll("[data-ink-follows]")) other.checked = follows;
       if (!follows) homes.forEach((home) => home());
     });
-  }
+  });
   if (calm) return;
   const COAT = 9; // how thick the ink lies around a button
   const EDGE = 60; // the ink layer reaches this far past the hero, so its blurred edge is never seen
@@ -314,7 +314,7 @@
     hero.addEventListener("pointerdown", follow);
     hero.addEventListener("pointerleave", home);
     for (const type of ["input", "keydown"]) hero.addEventListener(type, () => { if (held) { kick = Math.min(1.1, kick + 0.45); wake(); } });
-    new IntersectionObserver(([{ isIntersecting }]) => { shown = isIntersecting; if (shown) wake(); }).observe(hero);
+    new IntersectionObserver((news) => { const { isIntersecting } = news.at(-1); shown = isIntersecting; if (shown) wake(); }).observe(hero);
     new MutationObserver(wake).observe(hero, { attributes: true, attributeFilter: ["data-amount"] });
     hero.addEventListener("focusin", () => { if (!goal) home(); });
     hero.addEventListener("focusout", () => setTimeout(() => { if (!goal) home(); }));
@@ -323,7 +323,7 @@
     const place = () => { rest(); if (placed && !goal && !held && !frame) { soak = 1; for (const one of wet) one.now = 1; for (const drop of drops) Object.assign(drop, drop.home, { r: 0, vx: 0, vy: 0 }); Object.assign(drops[0], { w: 2, h: 2, c: 2, vw: 0, vh: 0 }); } if (seen) placed = true; draw(); };
     new ResizeObserver(place).observe(hero);
     document.fonts?.ready.then(place);
-    const watcher = new IntersectionObserver(([{ isIntersecting }]) => {
+    const watcher = new IntersectionObserver((news) => { const { isIntersecting } = news.at(-1);
       if (!isIntersecting) return;
       watcher.disconnect();
       rest();
@@ -332,5 +332,5 @@
     }, { threshold: 0.5 });
     watcher.observe(word);
   }
-  document.querySelectorAll(".hero").forEach(pour);
+  window.inkReady(".hero", pour);
 })();

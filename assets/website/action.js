@@ -66,5 +66,5 @@
     button.addEventListener("blur", () => set(button.matches(":hover")));
     new ResizeObserver(() => { if (out && !frame) { out = false; set(true); } }).observe(section);
   }
-  document.querySelectorAll(".action").forEach(pour);
+  window.inkReady(".action", pour);
 })();

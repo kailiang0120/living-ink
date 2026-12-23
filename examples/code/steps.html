@@ -1,0 +1,61 @@
+<!-- parts: steps -->
+<form class="stepped" id="fault">
+  <nav class="steps" aria-label="Progress">
+    <ol>
+      <li>The tool</li>
+      <li>What is wrong</li>
+      <li>Check</li>
+    </ol>
+  </nav>
+  <section data-step>
+    <h3>Which tool is it?</h3>
+    <div class="field">
+      <label for="tool">Tool name</label>
+      <input
+        class="input"
+        id="tool"
+        name="tool"
+        required
+        data-error="Enter the name on the label."
+      >
+    </div>
+    <div class="actions">
+      <button class="button" type="submit">Continue</button>
+    </div>
+  </section>
+  <section data-step hidden>
+    <h3>What is wrong with it?</h3>
+    <div class="field">
+      <label for="what">What happened</label>
+      <textarea
+        class="input"
+        id="what"
+        name="what"
+        rows="3"
+        required
+        data-error="Tell us what happened."
+      ></textarea>
+    </div>
+    <div class="actions">
+      <button class="button secondary" type="button" data-back>Back</button>
+      <button class="button" type="submit">Continue</button>
+    </div>
+  </section>
+  <section data-step hidden>
+    <h3>Check your answers</h3>
+    <div data-review></div>
+    <div class="actions">
+      <button class="button secondary" type="button" data-back>Back</button>
+      <button class="button" type="submit">Send report</button>
+    </div>
+  </section>
+</form>
+
+<script>
+// Only the last step really submits
+document.querySelector("#fault").addEventListener("submit", (event) => {
+  if (event.defaultPrevented) return;
+  event.preventDefault();
+  event.target.finish(); // once your server has saved it
+});
+</script>

@@ -13,6 +13,14 @@
   ],
   "license": "(MIT AND OFL-1.1)",
   "type": "module",
+  "exports": {
+    ".": "./import/index.js",
+    "./css": "./assets/living-ink.css",
+    "./*.css": "./assets/*.css",
+    "./assets/*": "./assets/*",
+    "./package.json": "./package.json",
+    "./*": "./import/*.js"
+  },
   "bin": {
     "living-ink": "scripts/cli.mjs"
   },
@@ -21,6 +29,7 @@
     "AGENTS.md",
     "references",
     "assets",
+    "import",
     "examples",
     "scripts"
   ],

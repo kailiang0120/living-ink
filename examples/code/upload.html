@@ -1,0 +1,24 @@
+<!-- parts: upload -->
+<div class="field">
+  <label for="photos">Photos of the damage</label>
+  <div class="drop">
+    <svg class="glyph" aria-hidden="true"><use href="#icon-upload"/></svg>
+    <p>
+      <strong>Choose photos</strong>
+      <span class="by-hand">or drop them here</span>
+    </p>
+    <input
+      type="file"
+      id="photos"
+      name="photos"
+      multiple
+      accept="image/*"
+      data-max="10"
+      data-count="5"
+      aria-describedby="photos-hint"
+    >
+  </div>
+  <span class="hint" id="photos-hint">Up to 5 photos, 10 MB each.</span>
+</div>
+<!-- A plain form sends the files. To send each one at once, give the input a
+     send function: see upload.js -->

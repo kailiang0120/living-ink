@@ -1,0 +1,25 @@
+<!-- parts: quick -->
+<button class="quick-open" type="button" data-quick-search>
+  <svg class="glyph" aria-hidden="true"><use href="#icon-search"/></svg>
+  Quick search<kbd>Ctrl K</kbd>
+</button>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  quickSearch({
+    placeholder: "Search or type a command",
+    empty: "Try the name of a page",
+    items: [
+      { name: "Loans", group: "Pages", icon: "calendar", detail: "12 out", href: "#loans" },
+      {
+        name: "Members",
+        group: "Pages",
+        icon: "users",
+        words: "people borrowers",
+        href: "#members",
+      },
+      { name: "Print the list", group: "Actions", icon: "print", run: () => print() },
+    ],
+  });
+});
+</script>

@@ -2,7 +2,7 @@
 // The name is set as wide as the page and floats half under the ink, which rises the first time the end is reached.
 // Touching the surface makes waves, and pressing the name lets a drop fall.
 (() => {
-  for (const footer of document.querySelectorAll(".footer")) {
+  window.inkReady(".footer", (footer) => {
     const strip = footer.querySelector(".footer-name");
     const name = strip?.firstElementChild;
     if (name) {
@@ -20,7 +20,7 @@
 
       const LEVEL = 0.5; // the middle of the small letters
       inkPool(strip);
-      const watcher = new IntersectionObserver(([{ isIntersecting }]) => {
+      const watcher = new IntersectionObserver((news) => { const { isIntersecting } = news.at(-1);
         if (!isIntersecting) return;
         watcher.disconnect();
         strip.fill(LEVEL);
@@ -31,5 +31,5 @@
     footer.querySelector("[data-to-top]")?.addEventListener("click", () => {
       scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
     });
-  }
+  });
 })();

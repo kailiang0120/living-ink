@@ -1,0 +1,24 @@
+<!-- parts: progress -->
+<!-- Leave out value when nobody knows how much there is -->
+<div class="progress" id="import" data-many="rows">
+  <div class="progress-head">
+    <label for="import-bar">Adding the old list</label>
+    <span class="progress-words"></span>
+  </div>
+  <progress id="import-bar" value="0" max="1200"></progress>
+  <p class="progress-note">You can leave this page.</p>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const box = document.querySelector("#import");
+  let rows = 0;
+  const timer = setInterval(() => { // your job
+    rows += 200;
+    box.to(rows);
+    if (rows < 1200) return;
+    clearInterval(timer);
+    box.done("1,200 tools added.");
+  }, 700);
+});
+</script>

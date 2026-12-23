@@ -75,5 +75,5 @@
     new ResizeObserver(() => { if (!item.style.height) requestAnimationFrame(draw); }).observe(item);
     draw();
   }
-  document.querySelectorAll(".questions details").forEach(set);
+  window.inkReady(".questions details", set);
 })();

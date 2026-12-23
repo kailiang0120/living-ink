@@ -1,0 +1,25 @@
+<!-- parts: fields -->
+<div class="field">
+  <label for="phone">Phone</label>
+  <input
+    class="input"
+    id="phone"
+    type="tel"
+    autocomplete="tel"
+    required
+    pattern="0([ \-]?[0-9]){8,10}"
+    data-error="Enter all the digits, like 012-345 6789."
+    data-empty="Enter a phone number."
+    aria-describedby="phone-hint"
+  >
+  <span class="hint" id="phone-hint">We call only about your loan.</span>
+</div>
+
+<script>
+// An error from your server goes under the same field
+const phone = document.querySelector("#phone");
+phone.addEventListener("change", async () => {
+  const known = phone.value === "012-345 6789"; // your request
+  if (known) fieldError(phone, "Someone else already uses this number.");
+});
+</script>

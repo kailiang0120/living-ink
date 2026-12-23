@@ -1,0 +1,24 @@
+<!-- parts: month -->
+<section
+  class="month"
+  id="bookings"
+  data-month="2026-12"
+  data-closed="sun 2026-12-25"
+  aria-label="Workshop bookings"
+>
+  <ul class="month-events">
+    <li data-id="7" data-from="2026-12-07" data-to="2026-12-10" data-by="Farid Hassan">
+      Sharpening course
+    </li>
+    <li data-id="8" data-from="2026-12-18" data-time="14:00" data-mine>Safety check</li>
+  </ul>
+</section>
+
+<script>
+const bookings = document.querySelector("#bookings");
+bookings.addEventListener("book", async ({ detail }) => {
+  await Promise.resolve(); // save detail.title, detail.from and detail.to
+  detail.saved(String(Date.now())); // the id your server gave it
+});
+bookings.addEventListener("move", ({ detail }) => detail.saved());
+</script>

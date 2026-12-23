@@ -423,16 +423,16 @@
 
     box.show = (more) => { list = more.map(clean); build(); };
     let width = 0;
-    new ResizeObserver(() => {
+    new ResizeObserver(() => requestAnimationFrame(() => {
       if (view.clientWidth === width || !view.clientWidth) return;
       const begun = width;
       width = view.clientWidth;
       narrow = width < 560;
       box.toggleAttribute("data-narrow", narrow);
-      if (!begun) { build(); show(today); } else { measure(); if (seen || calm.matches) settle(true); else tasks().forEach(draw); }
-    }).observe(view);
+      if (!begun) { build(); show(today); watcher.observe(view); } else { measure(); if (seen || calm.matches) settle(true); else tasks().forEach(draw); }
+    })).observe(view);
     // The first time it is seen, the strokes are painted one after another
-    const watcher = new IntersectionObserver(([{ isIntersecting }]) => {
+    const watcher = new IntersectionObserver((news) => { const { isIntersecting } = news.at(-1);
       if (!isIntersecting || !tasks().length) return;
       watcher.disconnect();
       const all = tasks();
@@ -440,11 +440,10 @@
       seen = true;
       all.forEach((one, i) => setTimeout(() => { one.pull = null; one.button.parentElement.removeAttribute("data-blank"); one.goal = target(one); if (!frame) frame = requestAnimationFrame(tick); }, calm.matches ? 0 : i * 70));
     }, { threshold: 0.25 });
-    watcher.observe(view);
     // Paper cannot scroll, so all of it is drawn to fit
     let kept;
     addEventListener("beforeprint", () => { kept = fit; fit = true; seen = true; for (const one of tasks()) { one.pull = null; one.button.parentElement.removeAttribute("data-blank"); } measure(); settle(true); });
     addEventListener("afterprint", () => { fit = kept; measure(); settle(true); });
   }
-  document.querySelectorAll(".timeline").forEach(set);
+  window.inkReady(".timeline", set);
 })();

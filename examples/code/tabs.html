@@ -1,0 +1,40 @@
+<!-- parts: tabs -->
+<div class="tabs" role="tablist" aria-label="Belt sander">
+  <button
+    type="button"
+    role="tab"
+    id="tab-details"
+    aria-controls="details"
+    aria-selected="true"
+  >
+    Details
+  </button>
+  <button
+    type="button"
+    role="tab"
+    id="tab-loans"
+    aria-controls="loans"
+    aria-selected="false"
+  >
+    Loans <span class="count">3</span>
+  </button>
+</div>
+<div
+  class="tab-panel"
+  role="tabpanel"
+  id="details"
+  aria-labelledby="tab-details"
+  tabindex="0"
+>
+  <p>Bought in March 2024. Kept at Bangsar, shelf 12.</p>
+</div>
+<div
+  class="tab-panel"
+  role="tabpanel"
+  id="loans"
+  aria-labelledby="tab-loans"
+  tabindex="0"
+  hidden
+>
+  <p>The next loan starts on 28 Dec 2026.</p>
+</div>

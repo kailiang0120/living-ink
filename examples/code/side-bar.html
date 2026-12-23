@@ -1,0 +1,52 @@
+<!-- parts: sidebar -->
+<!-- The bar on a phone, which opens the sidebar -->
+<div class="menu-bar">
+  <button class="button light icon" type="button" popovertarget="menu" aria-label="Menu">
+    <svg aria-hidden="true"><use href="#icon-menu"/></svg>
+  </button>
+  <span>Tool library</span>
+  <button type="button" data-theme-toggle></button>
+</div>
+
+<div class="shell">
+  <nav class="sidebar" id="menu" popover aria-label="Main">
+    <div class="sidebar-head">
+      <span class="brand">Tool library</span>
+      <button class="button light icon" type="button" data-sidebar-toggle>
+        <svg aria-hidden="true"><use href="#icon-sidebar"/></svg>
+      </button>
+    </div>
+    <div class="sidebar-scroll" data-folds>
+      <h2 data-icon-name="home">Desk</h2>
+      <ul>
+        <li>
+          <a class="sidebar-item" href="#loans" aria-current="page">
+            <svg class="glyph" aria-hidden="true"><use href="#icon-calendar"/></svg>
+            <span>Loans</span>
+          </a>
+        </li>
+        <li>
+          <a class="sidebar-item" href="#tools">
+            <svg class="glyph" aria-hidden="true"><use href="#icon-wrench"/></svg>
+            <span>Tools</span>
+          </a>
+        </li>
+      </ul>
+      <h2 data-icon-name="users">People</h2>
+      <ul>
+        <li>
+          <a class="sidebar-item" href="#members">
+            <svg class="glyph" aria-hidden="true"><use href="#icon-user"/></svg>
+            <span>Members</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+    <div class="sidebar-foot">
+      <button type="button" data-theme-toggle></button>
+    </div>
+  </nav>
+  <main>
+    <h1>Loans</h1>
+  </main>
+</div>

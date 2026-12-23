@@ -1,0 +1,14 @@
+<!-- parts: tabs -->
+<div class="filter" id="show" role="group" aria-label="Show tools">
+  <button type="button" value="all" aria-pressed="true">All</button>
+  <button type="button" value="available" aria-pressed="false">Available</button>
+  <button type="button" value="repair" aria-pressed="false">In repair</button>
+</div>
+<!-- For more than one choice at a time: class="filter several" -->
+
+<script>
+document.querySelector("#show").addEventListener("click", (event) => {
+  const button = event.target.closest("button");
+  if (button) console.log(button.value);
+});
+</script>

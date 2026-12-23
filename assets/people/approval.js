@@ -218,5 +218,5 @@
       mine.animate([{ transform: `translate(${from.x - to.x}px, ${from.y - to.y}px) scale(${size})` }, { transform: "none" }], { duration: 700, easing: "cubic-bezier(0.6, 0, 0.2, 1)" });
     };
   }
-  document.querySelectorAll(".approval").forEach(set);
+  window.inkReady(".approval", set);
 })();

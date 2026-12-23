@@ -2,6 +2,7 @@
 //   const flow = inkFlow(host)              the host needs position, isolation and a background. { across: true } for a row
 //   flow.to(item)                           the ink runs there. { jump: true } puts it there at once
 //   flow.to(null)                           no ink
+//   flow.painted = (start, end) => {}       hears where the ink is while it moves, and nothing when there is none
 // The block turns whatever it covers inside out, so words change colour exactly where it passes.
 (() => {
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
@@ -22,6 +23,7 @@
       const long = `${Math.max(4, far.at - near.at).toFixed(2)}px`;
       ink.style.transform = tone.style.transform = across ? `translateX(${near.at.toFixed(2)}px)` : `translateY(${near.at.toFixed(2)}px)`;
       ink.style[across ? "width" : "height"] = tone.style[across ? "width" : "height"] = long;
+      flow.painted?.(near.at, far.at);
     };
     function tick(time) {
       let left = Math.min(0.05, (time - (before || time)) / 1000);
@@ -43,7 +45,7 @@
       to(item, { jump = false } = {}) {
         target = item ?? null;
         const long = item ? (across ? item.offsetWidth : item.offsetHeight) : 0;
-        if (!long) { ink.hidden = tone.hidden = true; return; } // nothing chosen, or it is not on show now
+        if (!long) { ink.hidden = tone.hidden = true; flow.painted?.(); return; } // nothing chosen, or it is not on show now
         let x = 0, y = 0;
         for (let one = item; one && one !== host; one = one.offsetParent) { x += one.offsetLeft; y += one.offsetTop; }
         const start = across ? x : y;

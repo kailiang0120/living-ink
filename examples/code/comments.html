@@ -1,0 +1,31 @@
+<!-- parts: thread -->
+<section class="thread" id="talk" data-me="Mei Tan" aria-label="Comments and activity">
+  <ol class="thread-list">
+    <li class="event">
+      <p><strong>Priya Raman</strong> asked for a repair.</p>
+      <time>20 Dec, 09:12</time>
+    </li>
+    <li class="comment" data-id="7">
+      <span class="avatar" aria-hidden="true">PR</span>
+      <div class="comment-body">
+        <header>
+          <strong>Priya Raman</strong>
+          <time>20 Dec, 09:20</time>
+        </header>
+        <p class="comment-text">The cord is loose.</p>
+      </div>
+    </li>
+  </ol>
+  <!-- The people who can be named with @ -->
+  <script type="application/json" class="thread-people">
+    [{ "id": "7", "name": "Farid Hassan" }]
+  </script>
+</section>
+
+<script>
+const talk = document.querySelector("#talk");
+for (const type of ["comment", "edit"]) talk.addEventListener(type, async ({ detail }) => {
+  await Promise.resolve(); // save detail.text
+  detail.saved("Just now", String(Date.now())); // the time, and the id your server gave it
+});
+</script>

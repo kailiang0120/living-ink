@@ -121,5 +121,5 @@
       setTimeout(pour, 650); // the pen finishes first
     };
   }
-  document.querySelectorAll(".sign-in").forEach(set);
+  window.inkReady(".sign-in", set);
 })();
