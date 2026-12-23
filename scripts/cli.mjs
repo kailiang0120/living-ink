@@ -104,15 +104,18 @@ function tags() {
   const some = parts.filter((part) => wanted.has(part.name));
   console.log(["<!-- In <head> -->",
     ...["tokens", "components", "icons"].map((file) => `<link rel="stylesheet" href="${base}${file}.css">`),
-    ...some.filter((part) => part.head).map((part) => `<script src="${base}${part.name}.js"></script>`),
+    ...some.filter((part) => part.head).map((part) => `<script src="${base}${part.in}/${part.name}.js"></script>`),
     "", "<!-- At the end of <body> -->",
-    ...some.filter((part) => !part.head).map((part) => `<script src="${base}${part.name}.js" defer></script>`)].join("\n"));
+    ...some.filter((part) => !part.head).map((part) => `<script src="${base}${part.in}/${part.name}.js" defer></script>`)].join("\n"));
 }
 
 function list() {
   options([]);
   console.log('"Set up once" means the markup must be in the page before the script runs.\n');
-  for (const part of parts) console.log(`${part.name.padEnd(11)} ${part.use}${part.always ? " (always)" : ""}${part.once ? " (set up once)" : ""}${part.needs ? `. Needs ${part.needs.join(", ")}` : ""}`);
+  for (const folder of new Set(parts.map((part) => part.in))) {
+    console.log(`${folder}/`);
+    for (const part of parts.filter((one) => one.in === folder)) console.log(`  ${part.name.padEnd(11)} ${part.use}${part.always ? " (always)" : ""}${part.once ? " (set up once)" : ""}${part.needs ? `. Needs ${part.needs.join(", ")}` : ""}`);
+  }
 }
 
 const commands = { install, copy, parts: list, tags, show: () => import("./serve.mjs"), help: () => console.log(help), "--help": () => console.log(help), "-h": () => console.log(help), "--version": () => console.log(version) };

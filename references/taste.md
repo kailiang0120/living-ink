@@ -60,7 +60,7 @@ Most of these are defaults that appear when nobody made a decision.
 - A coloured stripe down the side of a card.
 - Small all-caps labels above headings.
 - Emoji used as icons, and icons that do not move.
-- Underlined text.
+- Underlined text, except the handwritten line under a link someone points at.
 - Default browser scrollbars and focus rings.
 - Bento tiles that centre their own content.
 - Centred paragraphs.

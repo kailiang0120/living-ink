@@ -1,6 +1,6 @@
 # Design
 
-The visual foundations and when to use each one. Exact values live in [`assets/tokens.css`](../assets/tokens.css); see them rendered in [`examples/index.html`](../examples/index.html).
+The visual foundations and when to use each one. Exact values live in [`assets/tokens.css`](../assets/tokens.css); see them rendered in [`examples/foundations.html`](../examples/foundations.html).
 
 ## Colour
 
@@ -27,7 +27,7 @@ Rules:
 - **Paper, ink, one palette colour, and the four status colours.** Nothing else has colour. The main button stays close to black in every palette.
 - **One `--mark` per view.** It inverts a phrase inside a sentence. It is not a brand fill or a button.
 - `--accent` is the same black as the text, so shape shows what can be clicked: a fill for buttons with words, a border for buttons with only an icon, and heavier weight plus an arrow icon for links.
-- **No underlines anywhere**, on buttons, links or navigation. The current page is a block of ink (`flow.js`).
+- **No underlines at rest**, on buttons, links or navigation. The one exception is the line a pen writes under a text link while it is pointed at (`links.js`). The current page is a block of ink (`flow.js`).
 - **A button with only an icon has a border. A button with words has a fill and no border.** Black fill for the main action, red for deleting, grey for the others, paler grey for the least important. The one exception is the info icon (`.info-tip`): always the icon alone, with no border and no fill.
 - Initials alone count as an icon. Small icons inside a field, such as clear, have no border because the field already has one.
 - Urgency shows through shape and weight: a hollow dot, a hollow square for information, a filled dot for good, a half-filled dot with medium text, then a diamond with bold text. Errors have a thicker edge and a "!".
@@ -190,13 +190,13 @@ Whatever ink covers turns over, black to white, so words stay readable while it 
 ## Icons and images
 
 - Use an icon only when it is faster to recognise than its word. Otherwise use the word.
-- Use our own set in `assets/icons.js`; see it in `examples/index.html`. Do not mix in icons from another library.
+- Use our own set in `assets/foundations/icons.js`; see it in `examples/foundations.html`. Do not mix in icons from another library.
 - 20px on its own or alone in a button, 19px in the sidebar, open or collapsed, and 16px beside words in any other control, always in the colour of the text beside it.
 - **Icon and text share one middle line.** Line the icon up with the middle of the capital letters, not the middle of the text's line. `components.css` does this with `--cap-shift`.
 - The motion happens inside the icon's fixed box and ends exactly where it began, so the text beside it never moves.
 - Drawing a new one: 20 by 20 grid with 2.5 clear at the edges, 1.5 stroke, round ends and corners. One idea per icon.
 - **Every icon moves.** This is the signature of the system, so a new icon is not finished until it has a motion in `assets/icons.css`.
-- **An icon plays when people point at the thing it belongs to,** such as a button, a row, a notice or a field. If a new part holds an icon, add it to `triggers` in `assets/icons.js`.
+- **An icon plays when people point at the thing it belongs to,** such as a button, a row, a notice or a field. If a new part holds an icon, add it to `triggers` in `assets/foundations/icons.js`.
 - The motion shows the meaning: the bell rings, the bin lid lifts, the arrow goes where it points, a tick is drawn. Never just fade or bounce.
 - An icon plays once, in `--icon-time` (600ms), when its button is pointed at, tapped or reached by keyboard, or when it reports something new. It never loops and never plays because a page loaded.
 - Only one group of icons moves at a time. The motion is an extra: the icon must be clear when still.

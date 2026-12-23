@@ -3,13 +3,16 @@
 // 3. No raw hex outside tokens.css              4. File links and paths in the docs exist
 // 5. Every icon used is in the set             6. No outside libraries, remote files or dependencies
 // 7. Every script is in parts.json, after what it needs, and every file is in the README
+// 8. The display's pages load files that exist, and shell.js names the parts that are on them
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, extname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (file) => readFileSync(join(root, file), "utf8");
-const list = (dir) => readdirSync(join(root, dir)).map((name) => `${dir}/${name}`);
+const list = (dir) => readdirSync(join(root, dir), { withFileTypes: true }).filter((one) => one.isFile()).map(({ name }) => `${dir}/${name}`);
+const folders = (dir) => readdirSync(join(root, dir), { withFileTypes: true }).filter((one) => one.isDirectory()).map(({ name }) => `${dir}/${name}`);
+const everything = (dir) => [...list(dir), ...folders(dir).flatMap(everything)];
 const problems = [];
 
 const tokens = read("assets/tokens.css");
@@ -78,11 +81,11 @@ for (const [palette, colours] of Object.entries(palettes)) ["light", "dark"].for
   }
 });
 
-const icons = new Set(["theme", ...[...read("assets/icons.js").matchAll(/^ {6}"?([\w-]+)"?: ["{]/gm)].map((m) => m[1])]);
+const icons = new Set(["theme", ...[...read("assets/foundations/icons.js").matchAll(/^ {6}"?([\w-]+)"?: ["{]/gm)].map((m) => m[1])]);
 
 // Tokens used, raw colours, paths in docs
 const docs = ["README.md", "SKILL.md", "AGENTS.md", ...list("references")];
-const code = [...list("assets"), ...list("examples")].filter((f) => [".css", ".html", ".js"].includes(extname(f)));
+const code = [...everything("assets"), ...everything("examples")].filter((f) => [".css", ".html", ".js"].includes(extname(f)));
 for (const file of [...docs, ...code]) {
   const text = read(file);
   for (const [, name] of text.matchAll(/var\((--[\w-]+)\)/g)) {
@@ -103,7 +106,7 @@ for (const file of [...docs, ...code]) {
     for (const [, link] of text.matchAll(/\]\((?!https?:|#)([^)\s]+)\)/g)) {
       if (!existsSync(resolve(root, dirname(file), link.split("#")[0]))) problems.push(`${file}: broken link ${link}`);
     }
-    for (const [, path] of text.matchAll(/`((?:references|assets|examples|scripts)\/[\w.-]+)`/g)) {
+    for (const [, path] of text.matchAll(/`((?:references|assets|examples|scripts)\/[\w./-]+)`/g)) {
       if (!existsSync(join(root, path))) problems.push(`${file}: missing file ${path}`);
     }
   }
@@ -118,15 +121,28 @@ for (const file of [...code, ...list("scripts"), ...list("tests")]) {
   if (file.endsWith(".mjs")) for (const [, from] of text.matchAll(/\b(?:from|import)\s*\(?\s*"([^"]+)"/g)) if (!/^(?:node:|\.)/.test(from)) problems.push(`${file}: outside module ${from}`);
 }
 
+// Every page of the display loads files that exist, and its links to other pages arrive
+const pages = list("examples").filter((file) => file.endsWith(".html"));
+for (const file of pages) for (const [, link] of read(file).matchAll(/(?:src|href)="((?!#|https?:|mailto:|tel:|data:)[^"$]+)"/g)) {
+  const [path, id] = link.split("#"), to = join(root, "examples", path);
+  if (!/\.(?:html|js|css|jpg|png|svg)$/.test(path)) continue;
+  if (!existsSync(to)) problems.push(`${file}: missing file ${path}`);
+  else if (id && !readFileSync(to, "utf8").includes(`id="${id}"`)) problems.push(`${file}: ${link} has no such part`);
+}
+for (const [, page, inside] of read("examples/shell.js").matchAll(/page: "(\w+)".*parts: \[\n([^]*?)\n {2,4}\] \}/g)) {
+  const text = read(`examples/${page}.html`), named = [...inside.matchAll(/^ +\["([\w-]+)"/gm)].map((one) => one[1]), there = [...text.matchAll(/class="sample" id="([\w-]+)"/g)].map((one) => one[1]);
+  if (named.join() !== there.join()) problems.push(`examples/shell.js: the parts of ${page} differ from examples/${page}.html`);
+}
+
 const parts = JSON.parse(read("assets/parts.json"));
 const order = parts.map((part) => part.name);
-for (const file of list("assets").filter((f) => f.endsWith(".js"))) if (!order.includes(file.slice(7, -3))) problems.push(`assets/parts.json: ${file} is missing`);
+for (const file of everything("assets").filter((f) => f.endsWith(".js"))) if (!parts.some((part) => `assets/${part.in}/${part.name}.js` === file)) problems.push(`assets/parts.json: ${file} is missing`);
 parts.forEach((part, i) => {
-  if (!existsSync(join(root, `assets/${part.name}.js`))) problems.push(`assets/parts.json: ${part.name} has no file`);
+  if (!existsSync(join(root, `assets/${part.in}/${part.name}.js`))) problems.push(`assets/parts.json: ${part.name} has no file`);
   for (const need of part.needs ?? []) if (!order.includes(need) || (order.indexOf(need) > i && !part.head)) problems.push(`assets/parts.json: ${part.name} needs ${need} before it`);
 });
 const readme = read("README.md");
-for (const file of [...list("references"), ...list("assets"), ...list("examples"), ...list("scripts"), ...list("tests")]) if (!readme.includes(` ${file.split("/")[1]}`)) problems.push(`README.md: ${file} is not in the file list`);
+for (const file of [...list("references"), ...everything("assets"), ...everything("examples"), ...list("scripts"), ...list("tests")]) if (!/\/fonts\//.test(file) && !readme.includes(` ${file.split("/").pop()}`)) problems.push(`README.md: ${file} is not in the file list`);
 if (!read("SKILL.md").includes(`name: ${pack.name}\n`)) problems.push("SKILL.md and package.json have different names");
 
 if (problems.length) {

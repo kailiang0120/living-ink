@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Planning: Living Ink</title>
+  <link rel="icon" href="pictures/logo-tab.png" type="image/png" sizes="32x32">
+  <link rel="icon" href="pictures/logo-tab.svg" type="image/svg+xml" sizes="any">
+  <link rel="apple-touch-icon" href="pictures/logo-touch.png">
+  <link rel="stylesheet" href="../assets/tokens.css">
+  <link rel="stylesheet" href="../assets/ink-copying-pencil.css">
+  <link rel="stylesheet" href="../assets/ink-verdigris.css">
+  <link rel="stylesheet" href="../assets/ink-black.css">
+  <link rel="stylesheet" href="../assets/components.css">
+  <link rel="stylesheet" href="../assets/icons.css">
+  <link rel="stylesheet" href="examples.css">
+  <script src="../assets/foundations/theme.js"></script>
+  <script src="../assets/finding/sidebar.js"></script>
+  <script src="../assets/waiting/loaders.js"></script>
+</head>
+<body>
+<div class="shell">
+<script src="shell.js"></script>
+<main class="page">
+  <h1 class="visually-hidden">Living Ink: Planning</h1>
+  <h2 class="category">Planning</h2>
+  <section class="sample" id="board" aria-labelledby="board-title">
+    <h3 id="board-title">Board</h3>
+    <p class="quiet">Drag a card: it leaves a damp mark, and ink runs ahead to where it will land. The button on a card moves it from a menu. Moving “Jigsaw” fails the first time.</p>
+    <section class="board" data-sample aria-label="Repairs">
+      <div class="board-column" data-id="check"><h4>To check</h4><ul class="board-cards" data-none="Nothing to check.">
+        <li class="board-card" data-id="1"><strong>Belt sander</strong><p>Pulls to the left.</p><div class="row"><span class="avatar small" role="img" aria-label="Priya Raman">PR</span><span class="status danger">Late</span></div></li>
+        <li class="board-card" data-id="2"><strong>Heat gun</strong><p>Smells of burning.</p><div class="row"><span class="avatar small" role="img" aria-label="Farid Hassan">FH</span></div></li>
+        <li class="board-card" data-id="3"><strong>Jigsaw</strong><p>The blade does not hold.</p><div class="row"><span class="avatar small" role="img" aria-label="Mei Tan">MT</span></div></li>
+      </ul></div>
+      <div class="board-column" data-id="repair" data-limit="2"><h4>In repair</h4><ul class="board-cards" data-none="Nothing in repair.">
+        <li class="board-card" data-id="4"><strong>Tile cutter</strong><p>Waiting for a new pump, which arrives on Thursday.</p><div class="row"><span class="avatar small" role="img" aria-label="Farid Hassan">FH</span><span class="status warn">Waiting</span></div></li>
+        <li class="board-card" data-id="5"><strong>Workbench</strong><p>One leg is loose.</p><div class="row"><span class="avatar small" role="img" aria-label="Mei Tan">MT</span></div></li>
+      </ul></div>
+      <div class="board-column" data-id="test"><h4>To test</h4><ul class="board-cards" data-none="Nothing to test.">
+        <li class="board-card" data-id="6"><strong>Angle grinder</strong><p>New guard fitted.</p><div class="row"><span class="avatar small" role="img" aria-label="Farid Hassan">FH</span></div></li>
+      </ul></div>
+      <div class="board-column" data-id="shelf"><h4>Back on the shelf</h4><ul class="board-cards" data-none="Nothing yet this week."></ul></div>
+    </section>
+  </section>
+  <section class="sample" id="month" aria-labelledby="month-title">
+    <h3 id="month-title">Month calendar</h3>
+    <p class="quiet">Every event is a brush stroke. Paint across the days you want to add one. Yours are in full ink, and other people's in ink with water. Name one “offline” to see it fail. Drag your own to move it, or an end to change how long it takes.</p>
+    <section class="month" data-month="2026-12" data-today="2026-12-22" data-closed="sun 2026-12-25" data-sample aria-label="Workshop bookings">
+      <ul class="month-events">
+        <li data-id="1" data-from="2026-12-01" data-to="2026-12-04" data-by="Farid Hassan">Sharpening course</li>
+        <li data-id="2" data-from="2026-12-03" data-time="14:00" data-by="Mei Tan" data-mine>Stock count</li>
+        <li data-id="3" data-from="2026-12-10" data-to="2026-12-15" data-by="Mei Tan" data-mine data-note="Bring the spare belts back on the last day.">Belt sander, Cheras school</li>
+        <li data-id="4" data-from="2026-12-11" data-by="Priya Raman">Tool repair evening</li>
+        <li data-id="5" data-from="2026-12-16" data-time="10:00" data-by="Priya Raman">New borrowers</li>
+        <li data-id="6" data-from="2026-12-16" data-time="13:00" data-by="Farid Hassan">Drill lesson</li>
+        <li data-id="7" data-from="2026-12-16" data-time="16:30" data-by="Mei Tan" data-mine>Call with Ampang</li>
+        <li data-id="8" data-from="2026-12-14" data-to="2026-12-18" data-by="Farid Hassan">Shelves being painted</li>
+        <li data-id="9" data-from="2026-12-22" data-tone="danger" data-by="Farah Idris">Belt sander is late</li>
+        <li data-id="10" data-from="2026-12-23" data-to="2027-01-02" data-by="Priya Raman">Priya is away</li>
+        <li data-id="11" data-from="2026-12-28" data-to="2026-12-30" data-by="Mei Tan" data-mine>Year-end check</li>
+      </ul>
+    </section>
+  </section>
+  <section class="sample" id="timeline" aria-labelledby="timeline-title">
+    <h3 id="timeline-title">Timeline</h3>
+    <p class="quiet">Every task is a stroke that fills as the work gets done. Late work bleeds on to today. Drag a stroke to move it, or an end to change how long it takes. Move “Train the volunteers” to see a save fail.</p>
+    <section class="timeline" data-today="2026-12-22" data-brush="full" data-closed="sun 2026-12-25 2027-01-01" data-sample aria-label="New branch in Cheras">
+      <ul class="timeline-tasks">
+        <li data-group>Building</li>
+        <li data-id="1" data-from="2026-12-10" data-to="2026-12-14" data-done="100" data-by="Farid Hassan">Clear the storeroom</li>
+        <li data-id="2" data-from="2026-12-15" data-to="2026-12-19" data-done="70" data-by="Farid Hassan" data-after="1" data-note="Waiting for more floor boards.">Repair the floor</li>
+        <li data-id="3" data-from="2026-12-23" data-to="2026-12-30" data-done="20" data-by="Mei Tan" data-after="2">Build the shelves</li>
+        <li data-id="4" data-from="2027-01-02" data-to="2027-01-06" data-by="Mei Tan" data-after="3">Paint the front room</li>
+        <li data-group>Opening</li>
+        <li data-id="5" data-from="2026-12-21" data-to="2026-12-28" data-done="45" data-by="Priya Raman">Print the new labels</li>
+        <li data-id="6" data-from="2027-01-04" data-to="2027-01-08" data-by="Priya Raman">Train the volunteers</li>
+        <li data-id="7" data-from="2027-01-07" data-to="2027-01-12" data-by="Farid Hassan" data-after="4 5">Move the tools in</li>
+        <li data-id="8" data-on="2027-01-16" data-after="6 7">Opening day</li>
+      </ul>
+    </section>
+    <p class="quiet">Each group has its own brush, so different work looks different at a glance. The brush never means late or done.</p>
+    <section class="timeline" data-today="2026-12-22" data-brush="dabs" data-read data-fit aria-label="All branches in January">
+      <ul class="timeline-tasks">
+        <li data-group>Repairs</li>
+        <li data-id="r1" data-from="2026-12-14" data-to="2027-01-04" data-done="60" data-by="Farid Hassan">Service the drills</li>
+        <li data-id="r2" data-from="2026-12-28" data-to="2027-01-15" data-done="25" data-by="Farid Hassan">Sharpen the blades</li>
+        <li data-group>Courses</li>
+        <li data-id="c1" data-from="2026-12-18" data-to="2027-01-08" data-done="70" data-by="Priya Raman">Plan the lessons</li>
+        <li data-id="c2" data-from="2027-01-04" data-to="2027-01-22" data-done="30" data-by="Priya Raman">Teach safe sawing</li>
+        <li data-group>Orders</li>
+        <li data-id="o1" data-from="2026-12-10" data-to="2026-12-31" data-done="80" data-by="Mei Tan">Buy new ladders</li>
+        <li data-id="o2" data-from="2027-01-05" data-to="2027-01-20" data-done="40" data-by="Mei Tan">Replace old belts</li>
+        <li data-group>Money</li>
+        <li data-id="m1" data-from="2026-12-12" data-to="2027-01-06" data-done="65" data-by="Grace Lim">Collect the late fees</li>
+        <li data-group>Members</li>
+        <li data-id="n1" data-from="2026-12-20" data-to="2027-01-18" data-done="55" data-by="Mei Tan">Renew the cards</li>
+      </ul>
+    </section>
+  </section>
+</main>
+</div>
+<script src="../assets/foundations/icons.js" defer></script>
+<script src="../assets/foundations/flow.js" defer></script>
+<script src="../assets/typing/fields.js" defer></script>
+<script src="../assets/messages/notices.js" defer></script>
+<script src="../assets/windows/dialogs.js" defer></script>
+<script src="../assets/messages/tips.js" defer></script>
+<script src="../assets/foundations/links.js" defer></script>
+<script src="../assets/finding/quick.js" defer></script>
+<script src="../assets/planning/board.js" defer></script>
+<script src="../assets/foundations/brush.js" defer></script>
+<script src="../assets/planning/month.js" defer></script>
+<script src="../assets/planning/timeline.js" defer></script>
+<script src="display.js" defer></script>
+<script src="planning.js" defer></script>
+</body>
+</html>

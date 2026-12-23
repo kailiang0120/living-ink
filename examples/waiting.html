@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Loading, empty and errors: Living Ink</title>
+  <link rel="icon" href="pictures/logo-tab.png" type="image/png" sizes="32x32">
+  <link rel="icon" href="pictures/logo-tab.svg" type="image/svg+xml" sizes="any">
+  <link rel="apple-touch-icon" href="pictures/logo-touch.png">
+  <link rel="stylesheet" href="../assets/tokens.css">
+  <link rel="stylesheet" href="../assets/ink-copying-pencil.css">
+  <link rel="stylesheet" href="../assets/ink-verdigris.css">
+  <link rel="stylesheet" href="../assets/ink-black.css">
+  <link rel="stylesheet" href="../assets/components.css">
+  <link rel="stylesheet" href="../assets/icons.css">
+  <link rel="stylesheet" href="examples.css">
+  <script src="../assets/foundations/theme.js"></script>
+  <script src="../assets/finding/sidebar.js"></script>
+  <script src="../assets/waiting/loaders.js"></script>
+</head>
+<body>
+<div class="shell">
+<script src="shell.js"></script>
+<main class="page">
+  <h1 class="visually-hidden">Living Ink: Loading, empty and errors</h1>
+  <h2 class="category">Loading, empty and errors</h2>
+  <section class="sample" id="loader" aria-labelledby="loader-title">
+    <h3 id="loader-title">Loader</h3>
+    <p class="quiet">A drop falls, soaks into the paper, then gathers itself and climbs back up.</p>
+    <div class="bento" style="--columns: 2">
+      <div class="panel"><h4>For an area of the page</h4><p class="quiet">Always say what is on its way.</p><div class="actions"><p class="loader" data-loader role="status">Checking the shelf…</p></div></div>
+      <div class="panel"><h4>In a button</h4><p class="quiet">The same drop, smaller and quicker.</p><div class="actions"><button class="button" type="button" aria-busy="true">Saving…</button><button class="button secondary" type="button" aria-busy="true">Sending…</button></div></div>
+    </div>
+  </section>
+  <section class="sample" id="loading" aria-labelledby="loading-title">
+    <h3 id="loading-title">Loading placeholder</h3>
+    <p class="quiet">A pen draws one line by hand for each line of words. When the real words arrive, they are written over it.</p>
+    <p><button class="button secondary" type="button" data-load-again><svg aria-hidden="true"><use href="#icon-refresh"/></svg>Load again</button></p>
+    <div class="bento" style="--columns: 2">
+      <div class="panel"><h4>People</h4><ul class="waiting people" data-wait="Loading members" id="wait-people"><li><span class="avatar" data-scribble="round"></span><p><span data-scribble="12"></span><br><span data-scribble="20"></span></p></li><li><span class="avatar" data-scribble="round"></span><p><span data-scribble="9"></span><br><span data-scribble="17"></span></p></li><li><span class="avatar" data-scribble="round"></span><p><span data-scribble="13"></span><br><span data-scribble="22"></span></p></li></ul></div>
+      <div class="panel"><h4>Story</h4><div class="waiting story" data-wait="Loading the story" id="wait-story"><div class="picture" data-scribble="box"></div><p><span data-scribble="100%"></span><br><span data-scribble="94%"></span><br><span data-scribble="48%"></span></p></div></div>
+    </div>
+    <div class="waiting" data-wait="Loading loans" id="wait-table"><div class="table-wrap"><table class="table"><thead><tr><th scope="col">Tool</th><th scope="col">Borrower</th><th scope="col">Due</th></tr></thead><tbody><tr><th scope="row"><span data-scribble="11"></span></th><td><span data-scribble="10"></span></td><td><span data-scribble="9"></span></td></tr><tr><th scope="row"><span data-scribble="14"></span></th><td><span data-scribble="12"></span></td><td><span data-scribble="9"></span></td></tr><tr><th scope="row"><span data-scribble="8"></span></th><td><span data-scribble="11"></span></td><td><span data-scribble="9"></span></td></tr><tr><th scope="row"><span data-scribble="12"></span></th><td><span data-scribble="9"></span></td><td><span data-scribble="9"></span></td></tr></tbody></table></div></div>
+  </section>
+  <section class="sample" id="empty" aria-labelledby="empty-title">
+    <h3 id="empty-title">Empty state</h3>
+    <p class="quiet">Say what goes here and give the next step. Point at one to see its icon move.</p>
+    <div class="bento" style="--columns: 3">
+      <div class="empty"><svg class="glyph" aria-hidden="true"><use href="#icon-folder"/></svg><div><h4>No loans yet</h4><p class="quiet">Lend a tool to start the list.</p></div><div class="actions"><button class="button" type="button"><svg aria-hidden="true"><use href="#icon-add"/></svg>Lend a tool</button></div></div>
+      <div class="empty"><svg class="glyph" aria-hidden="true"><use href="#icon-search"/></svg><div><h4>No tools match “sandr”</h4><p class="quiet">Check the spelling, or see every tool.</p></div><div class="actions"><button class="button light" type="button">Show all tools</button></div></div>
+      <div class="empty"><svg class="glyph" aria-hidden="true"><use href="#icon-success"/></svg><div><h4>Nothing is late</h4><p class="quiet">Every tool is back or on time.</p></div><div class="actions"><button class="button light" type="button">See all loans</button></div></div>
+    </div>
+  </section>
+  <section class="sample" id="errors" aria-labelledby="errors-title">
+    <h3 id="errors-title">Error pages</h3>
+    <p class="quiet">The zero is a well, and its ink shows what is wrong: still there, leaking, run dry, or behind a lock. See the full pages: <a href="not-found.html">not found</a> and <a href="no-access.html">no access</a>.</p>
+    <div class="bento" style="--columns: 2">
+      <div class="panel"><div class="lost" data-lost="missing"><p class="lost-code" aria-hidden="true">4<span class="well"></span>4</p><h4>This page is not here</h4><p class="quiet">It may have moved, or the address has a typing mistake.</p><div class="actions"><a class="button" href="people.html#sign-in">Go to loans</a></div></div></div>
+      <div class="panel"><div class="lost" data-lost="broken"><p class="lost-code" aria-hidden="true">5<span class="well"></span><span class="well"></span></p><h4>Something broke on our side</h4><p class="quiet">Your work is saved. Try again, or come back in a few minutes.</p><div class="actions"><button class="button" type="button" data-mend><svg aria-hidden="true"><use href="#icon-refresh"/></svg>Try again</button></div></div></div>
+      <div class="panel"><div class="lost" data-lost="offline"><p class="lost-code" aria-hidden="true"><span class="well"></span></p><h4><span data-gone>You are offline</span><span data-back>You are back online</span></h4><p class="quiet"><span data-gone>This page loads by itself when the connection returns.</span><span data-back>Turn off your internet to see the well run dry, or press the button.</span></p><div class="actions"><button class="button secondary" type="button" data-pull>Pull the plug</button></div></div></div>
+      <div class="panel"><div class="lost" data-lost="locked" data-sample><p class="lost-code" aria-hidden="true">4<span class="well"></span>3</p><h4><span data-locked>You cannot open this page yet</span><span data-open>You can open this page now</span></h4><p class="quiet" data-locked>Stock value is for store managers. You are signed in as Mei&nbsp;Tan.</p><form data-ask><div class="field"><label for="why">Why do you need it? <span class="optional">(optional)</span></label><textarea class="input" id="why"></textarea></div><div class="actions"><button class="button">Ask for access</button><a class="button secondary" href="tables.html#table-filter">Go to loans</a></div></form><div data-asked><p>Asked. Aina Yusof will answer by email, usually within a day.</p><a class="button secondary" href="tables.html#table-filter">Go to loans</a></div><div data-open><p>Aina gave you access. It ends on 31 December.</p><a class="button" href="tables.html#table-filter">Open the page</a></div></div></div>
+    </div>
+  </section>
+</main>
+</div>
+<script src="../assets/foundations/icons.js" defer></script>
+<script src="../assets/foundations/flow.js" defer></script>
+<script src="../assets/waiting/empty.js" defer></script>
+<script src="../assets/typing/fields.js" defer></script>
+<script src="../assets/messages/notices.js" defer></script>
+<script src="../assets/tables/tables.js" defer></script>
+<script src="../assets/windows/dialogs.js" defer></script>
+<script src="../assets/foundations/ink.js" defer></script>
+<script src="../assets/messages/tips.js" defer></script>
+<script src="../assets/foundations/links.js" defer></script>
+<script src="../assets/waiting/writing.js" defer></script>
+<script src="../assets/finding/quick.js" defer></script>
+<script src="../assets/waiting/lost.js" defer></script>
+<script src="display.js" defer></script>
+<script src="waiting.js" defer></script>
+</body>
+</html>

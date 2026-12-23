@@ -37,6 +37,12 @@ async function rest(page, part) {
   }
   throw new Error(`${part} never stops moving`);
 }
+// Every script that draws frame after frame has to stop by itself. A slow machine gets a little longer
+async function atRest(page) {
+  let many = 1;
+  for (let i = 0; i < 12 && many; i++) many = await page.evaluate(async () => { const ask = window.requestAnimationFrame; let count = 0; window.requestAnimationFrame = (next) => { count++; return ask(next); }; await new Promise((done) => setTimeout(done, 500)); window.requestAnimationFrame = ask; return count; });
+  same(many, 0, "frames drawn at rest");
+}
 async function drag(page, x, y, toX, toY = y) {
   await page.mouse.move(x, y);
   await page.mouse.down();
@@ -48,6 +54,25 @@ async function drag(page, x, y, toX, toY = y) {
 
 /* ---------- Form controls ---------- */
 
+test("nothing keeps moving out of sight", async (page) => {
+  await see(page, "#errors");
+  await page.waitForTimeout(400);
+  // Every script that draws frame after frame has to come to rest
+  await page.waitForTimeout(3500);
+  await atRest(page);
+  same(await page.evaluate(() => [...document.querySelectorAll("svg:has(animate)")].filter((svg) => { const { top, bottom } = svg.getBoundingClientRect(); return (bottom < -60 || top > innerHeight + 60) && !svg.animationsPaused(); }).length), 0, "loaders still running");
+  same(await page.evaluate(() => [...document.querySelectorAll(".loader-ink")].filter((ink) => { const { top, bottom } = ink.getBoundingClientRect(); return (bottom < -60 || top > innerHeight + 60) && ink.firstElementChild.getAnimations().some((one) => one.playState === "running"); }).length), 0, "loaders running out of sight");
+}, { page: "waiting" });
+test("timeline: each group has its own brush, the same every time", async (page) => {
+  const brushes = () => page.evaluate(() => [...document.querySelectorAll(".timeline-stroke")].map((one) => one.dataset.kind).join(" "));
+  await page.locator(".timeline-stroke").first().waitFor({ state: "attached" });
+  const first = await brushes();
+  if (new Set(first.split(" ")).size < 4) throw new Error(`too few brushes: ${first}`);
+  await page.reload();
+  await page.locator(".timeline-stroke").first().waitFor({ state: "attached" });
+  same(await brushes(), first, "after a reload");
+}, { page: "planning" });
+
 test("dropdown: choosing, and closing again", async (page) => {
   await see(page, "#condition");
   const button = page.locator("#dropdown .dropdown > .input").first();
@@ -58,21 +83,21 @@ test("dropdown: choosing, and closing again", async (page) => {
   same(await button.getAttribute("aria-expanded"), "true", "open");
   await button.click();
   await until(page, "a second press closes it", () => document.querySelector("#dropdown .dropdown > .input").getAttribute("aria-expanded") === "false");
-});
+}, { page: "choosing" });
 test("date picker", async (page) => {
   await see(page, "#start");
   await page.locator("#date-time .picker button").first().click();
   const day = page.locator("#date-time td button:visible:not([disabled])").nth(9), number = await day.innerText();
   await day.click();
   same(Number((await page.inputValue("#start")).slice(-2)), Number(number), "day");
-});
+}, { page: "choosing" });
 test("number: the + button", async (page) => {
   await see(page, "#loan-days");
   const before = Number(await page.inputValue("#loan-days")), more = page.locator(".number:has(#loan-days) button").last();
   await more.click();
   await more.click();
   same(Number(await page.inputValue("#loan-days")), before + 2);
-});
+}, { page: "typing" });
 test("tags: typing two and removing one", async (page) => {
   await see(page, "#skills");
   await page.click("#skills");
@@ -82,7 +107,7 @@ test("tags: typing two and removing one", async (page) => {
   const many = await page.evaluate(() => document.querySelector("#skills").tags.length);
   await page.locator(".tag-chip").first().click();
   await until(page, "one tag less", (n) => document.querySelector("#skills").tags.length === n - 1, many);
-});
+}, { page: "typing" });
 test("one-time code: wrong, then right", async (page) => {
   await see(page, "#otp");
   await page.click("#otp");
@@ -90,7 +115,7 @@ test("one-time code: wrong, then right", async (page) => {
   await until(page, "an error", () => document.querySelector("#otp").closest(".field").querySelector(".error")?.textContent);
   await page.keyboard.type("123456");
   await until(page, "accepted", () => document.querySelector("#otp").parentElement.dataset.state === "done");
-});
+}, { page: "typing" });
 test("edit in place", async (page) => {
   const part = "#edit-in-place .edit[data-name=title]";
   await see(page, part);
@@ -99,14 +124,14 @@ test("edit in place", async (page) => {
   await page.keyboard.type("New name");
   await page.keyboard.press("Enter");
   await until(page, "the new words", (one) => document.querySelector(one).innerText.trim() === "New name", part);
-});
+}, { page: "typing" });
 test("edit in place: long text grows", async (page) => {
   await see(page, "#edit-in-place .edit[data-name=note]");
   await page.locator("#edit-in-place .edit[data-name=note] button").first().click();
   const high = () => page.evaluate(() => document.querySelector(".edit-box textarea").offsetHeight), before = await high();
   await page.keyboard.type("Many long words here and there. ".repeat(12));
   if (await high() <= before) throw new Error("the box did not grow");
-});
+}, { page: "typing" });
 test("slider: keys and dragging", async (page) => {
   await see(page, "#slide-days");
   const value = async () => Number(await page.inputValue("#slide-days")), before = await value();
@@ -116,14 +141,40 @@ test("slider: keys and dragging", async (page) => {
   const at = await page.locator("#slide-days").boundingBox(), knob = await page.evaluate(() => { const one = document.querySelector("#slide-days").closest(".slider-box").querySelector(".slider-knob").getBoundingClientRect(); return one.x + one.width / 2; });
   await drag(page, knob, at.y + at.height / 2, at.x + at.width - 4);
   if (await value() <= before + 1) throw new Error("dragging changed nothing");
-});
+}, { page: "choosing" });
 test("steps: an empty first step says so", async (page) => {
   await see(page, "#steps form");
   await page.locator("#steps form button[type=submit]").first().click();
   await page.locator("#steps .error:visible").first().waitFor({ timeout: 4000 });
-});
+}, { page: "typing" });
 
 /* ---------- Feedback and navigation ---------- */
+
+const inked = (page, name) => until(page, `the ink reaches ${name}`, (one) => document.querySelector("#tree-files [data-inked] > .tree-row > .tree-name")?.textContent === one, name);
+test("folder tree: choosing, closing and keys", async (page) => {
+  await see(page, "#tree-files");
+  await inked(page, "Loose cord.jpg");
+  const row = (name) => page.locator("#tree-files .tree-row", { hasText: name });
+  await row("Lawn mower").click();
+  await row("Blade order").click();
+  await inked(page, "Blade order.pdf");
+  same(await page.locator("#tree-path").innerText(), "Repairs, Lawn mower, Blade order.pdf", "path");
+  await row("Repairs").click();
+  await until(page, "the closed folder holds it", () => document.querySelector("#tree-files [data-holds] .tree-name")?.textContent === "Repairs");
+  await page.keyboard.press("ArrowRight");
+  await inked(page, "Blade order.pdf");
+  for (const key of ["ArrowRight", "ArrowRight", "ArrowDown", "Enter"]) await page.keyboard.press(key);
+  await inked(page, "Loose cord.jpg");
+  await page.keyboard.type("op");
+  same(await page.evaluate(() => document.activeElement.querySelector(".tree-name").textContent), "Opening hours.txt", "typing a name");
+}, { page: "finding" });
+test("folder tree: a folder that fails, then opens", async (page) => {
+  await see(page, "#tree-files");
+  await page.locator("#tree-files .tree-row", { hasText: "Shared drive" }).click();
+  await page.locator("#tree-files .tree-says button").click();
+  await page.locator("#tree-files .tree-row", { hasText: "Loan rules" }).click();
+  await inked(page, "Loan rules.pdf");
+}, { page: "finding" });
 
 test("dialog: opens, Escape closes, focus returns", async (page) => {
   await see(page, "[data-dialog=dialog]");
@@ -133,14 +184,14 @@ test("dialog: opens, Escape closes, focus returns", async (page) => {
   await page.keyboard.press("Escape");
   await until(page, "closed", () => !document.querySelector("#dialog").open);
   same(await focused(page), label, "focus");
-});
+}, { page: "windows" });
 test("menu", async (page) => {
   await see(page, "[popovertarget=menu-sort]");
   await page.locator("[popovertarget=menu-sort]").click();
   const item = page.locator("#menu-sort [role]").nth(1);
   await item.click();
   same(await item.getAttribute("aria-checked"), "true");
-});
+}, { page: "buttons" });
 test("quick search", async (page) => {
   await page.keyboard.press("ControlOrMeta+k");
   await page.locator(".quick").waitFor({ timeout: 4000 });
@@ -151,12 +202,12 @@ test("tooltip", async (page) => {
   await see(page, "#tooltip .button.icon");
   await page.locator("#tooltip .button.icon").first().hover();
   await until(page, "the tip opens", () => document.querySelector(".tip").matches(":popover-open"));
-});
+}, { page: "messages" });
 test("tabs", async (page) => {
   await see(page, "#tab-loans");
   await page.click("#tab-loans");
   same([await page.locator("#panel-loans").isVisible(), await page.locator("#panel-details").isVisible()], [true, false]);
-});
+}, { page: "finding" });
 test("first-time guide: next, then leave", async (page) => {
   await see(page, "[data-guide]");
   await page.locator("[data-guide]").click();
@@ -165,17 +216,100 @@ test("first-time guide: next, then leave", async (page) => {
   await until(page, "the second step", (words) => document.querySelector("#guide-title")?.innerText !== words, first);
   await page.keyboard.press("Escape");
   await until(page, "gone", () => !document.querySelector(".guide"));
-});
+}, { page: "messages" });
 
 test("finding a part by another library's name", async (page) => {
   const shown = () => page.evaluate(() => [...document.querySelectorAll(".sidebar-scroll li:not([hidden]) > a")].map((one) => one.hash));
   await page.locator(".find-part input").fill("gantt");
   same(await shown(), ["#timeline"]);
-  await page.keyboard.press("Enter");
-  await until(page, "it is on screen", () => { const { top } = document.querySelector("#timeline").getBoundingClientRect(); return top > -20 && top < innerHeight / 2; });
   await page.locator(".find-part [data-clear]").click();
   if ((await shown()).length < 50) throw new Error("the others did not come back");
+  await page.locator(".find-part input").fill("gantt");
+  await page.keyboard.press("Enter");
+  await page.waitForURL("**/planning.html#timeline");
+  await until(page, "it is on screen", () => { const { top } = document.querySelector("#timeline").getBoundingClientRect(); return top > -20 && top < innerHeight / 2; });
+  await until(page, "the sidebar marks it", () => document.querySelector(".sidebar [aria-current]")?.hash === "#timeline");
 });
+test("an old address arrives on the page that has the part now", async (page) => {
+  const old = page.url() + "#month";
+  await page.goto("about:blank");
+  await page.goto(old).catch(() => {}); // it leaves before it has finished loading
+  await page.waitForURL("**/planning.html#month");
+});
+test("sidebar: a group folds, is remembered, and is still found", async (page) => {
+  const group = page.locator(".sidebar h2 button", { hasText: "Typing" }), item = page.locator('.sidebar a[href$="#upload"]');
+  same(await item.isVisible(), false, "folded at first");
+  await group.click();
+  await item.waitFor();
+  await page.goto(page.url().replace("index", "people"));
+  same(await item.isVisible(), true, "still open on the next page");
+  await group.click();
+  await item.waitFor({ state: "hidden" });
+  await page.locator(".find-part input").fill("upload");
+  await item.waitFor();
+});
+test("AI chat: asking, stopping, and a failure tried again", async (page) => {
+  await see(page, ".chat");
+  const busy = () => document.querySelector(".chat [aria-busy]"), idle = () => !document.querySelector(".chat [aria-busy]");
+  await page.locator(".chat [data-ask]").first().click();
+  await until(page, "it is answering", busy);
+  await page.locator(".chat textarea").fill("Are we offline?");
+  await page.getByRole("button", { name: "Stop" }).click();
+  await until(page, "it stopped", idle);
+  await page.locator(".chat textarea").press("Enter");
+  await page.locator(".chat-answer .error").waitFor({ timeout: 8000 });
+  await page.locator(".chat").getByRole("button", { name: "Try again" }).last().click();
+  await until(page, "it is answering again", busy);
+}, { page: "people" });
+test("AI chat: files and speaking", async (page) => {
+  await see(page, ".chat");
+  const file = (name, type, bytes = 20) => ({ name, mimeType: type, buffer: Buffer.alloc(bytes, 1) });
+  await page.locator(".chat input[type=file]").setInputFiles([file("prices.pdf", "application/pdf"), file("run.exe", "application/octet-stream"), file("notes.txt", "text/plain")]);
+  same(await page.locator(".chat-write .chat-file").count(), 2, "files kept");
+  await page.locator(".chat-problem", { hasText: "run.exe" }).waitFor();
+  await page.getByRole("button", { name: "Remove notes.txt" }).click();
+  await page.evaluate(() => { document.querySelector(".chat").listen = ({ signal, words }) => new Promise((done) => { words("what does"); words("what does it cost"); signal.addEventListener("abort", done); }); });
+  await page.getByRole("button", { name: "Speak" }).click();
+  await until(page, "the words are in the box", () => document.querySelector(".chat textarea").value === "what does it cost");
+  await page.getByRole("button", { name: "Speak" }).click();
+  await page.evaluate(() => document.querySelector(".chat").addEventListener("ask", ({ detail }) => { window.asked = [detail.text, detail.files.map((one) => one.name)]; }));
+  await page.getByRole("button", { name: "Send", exact: true }).click();
+  same(await page.evaluate(() => window.asked), ["what does it cost", ["prices.pdf"]]);
+}, { page: "people" });
+test("comments: naming someone", async (page) => {
+  await see(page, "#comments .thread-pen");
+  await page.locator("#comments .thread-pen textarea").click();
+  await page.keyboard.type("Can you check it, @ha");
+  await page.locator(".mention-list").first().waitFor();
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("today?");
+  await page.keyboard.press("Control+Enter");
+  await until(page, "the name is written in the comment", () => [...document.querySelectorAll("#comments .comment-text")].at(-1).querySelector(".mention"));
+}, { page: "people" });
+test("month calendar: moving and stretching an event", async (page) => {
+  await page.evaluate(() => { window.moves = []; document.querySelector(".month").addEventListener("move", ({ detail: { id, from, to } }) => window.moves.push(`${id} ${from} ${to}`)); });
+  await see(page, ".month-grid");
+  const wide = (await page.locator(".month-cell").first().boundingBox()).width, moves = () => page.evaluate(() => window.moves);
+  let at = await rest(page, '.month-stroke[data-id="3"]');
+  await drag(page, at.x + 60, at.y + 10, at.x + 60 + wide * 2);
+  same(await moves(), ["3 2026-12-12 2026-12-17"], "moved");
+  await page.waitForTimeout(1200);
+  at = await rest(page, '.month-stroke[data-id="2"]');
+  await drag(page, at.x + at.width - 3, at.y + 10, at.x + at.width - 3 + wide * 2);
+  same((await moves()).at(-1), "2 2026-12-03 2026-12-05", "stretched");
+}, { page: "planning" });
+test("activity heatmap: the arrow keys", async (page) => {
+  await see(page, ".heat");
+  const name = () => page.evaluate(() => document.activeElement.getAttribute("aria-label"));
+  await page.locator('.heat [role=gridcell][tabindex="0"]').focus();
+  const first = await name();
+  await page.keyboard.press("ArrowLeft");
+  if (await name() === first) throw new Error("it stayed on the same day");
+}, { page: "tables" });
+test("icons: finding one", async (page) => {
+  await page.locator("#find-icon").fill("trash");
+  await until(page, "only a few are left", () => { const many = [...document.querySelectorAll("#icon-groups li")].filter((one) => one.offsetWidth).length; return many > 0 && many < 12; });
+}, { page: "foundations" });
 
 /* ---------- Layout ---------- */
 
@@ -185,7 +319,7 @@ test("board: dragging a card to another stage", async (page) => {
   const was = await page.evaluate(() => document.querySelector('.board-card[data-id="1"]').closest(".board-column").dataset.id);
   await drag(page, from.x + 10, from.y + 8, to.x + 20, to.y + 10);
   await until(page, "the card is in the other stage", (old) => { const card = document.querySelector('.board-card[data-id="1"]'); return card.closest(".board-column").dataset.id !== old && !document.querySelector(".board-gap, .board-damp, [data-lifted]"); }, was);
-});
+}, { page: "planning" });
 test("month calendar: painting an event", async (page) => {
   await see(page, ".month-grid");
   await page.locator("#month .month-stroke").first().waitFor();
@@ -196,11 +330,11 @@ test("month calendar: painting an event", async (page) => {
   await page.keyboard.type("Fair");
   await page.keyboard.press("Enter");
   await until(page, "one stroke more, and dry", (n) => document.querySelectorAll("#month .month-stroke").length > n && !document.querySelector("#month [data-wet]"), before);
-});
+}, { page: "planning" });
 test("timeline: moving, stretching and a save that fails", async (page) => {
   await page.evaluate(() => { window.plans = []; document.querySelector(".timeline").addEventListener("plan", ({ detail: { id, from, to } }) => window.plans.push(`${id} ${from} ${to}`)); });
   await see(page, ".timeline");
-  await until(page, "the strokes are painted", () => !document.querySelector(".timeline [data-blank]"));
+  await until(page, "the strokes are painted", () => !document.querySelector(".timeline").querySelector("[data-blank]"));
   const third = '.timeline [data-id="3"]', plans = () => page.evaluate(() => window.plans);
   let at = await rest(page, third);
   await drag(page, at.x + at.width / 2, at.y + 11, at.x + at.width / 2 - 133);
@@ -212,7 +346,7 @@ test("timeline: moving, stretching and a save that fails", async (page) => {
   await page.keyboard.press("Shift+ArrowRight");
   await page.locator(".toasts").getByText("went back").waitFor({ timeout: 6000 });
   same((await page.locator('.timeline [data-id="6"]').getAttribute("aria-label")).includes("4 to 8 Jan"), true, "back where it was");
-});
+}, { page: "planning" });
 test("comments: adding one", async (page) => {
   await see(page, "#comments textarea");
   const before = await page.locator("#comments .comment").count();
@@ -220,7 +354,7 @@ test("comments: adding one", async (page) => {
   await page.keyboard.type("Looks fine.");
   await page.locator("#comments form button.button:visible").last().click();
   await until(page, "one comment more", (n) => document.querySelectorAll("#comments .comment").length === n + 1, before);
-});
+}, { page: "people" });
 
 test("photo viewer: next, larger, a mark that fails then saves, and closing", async (page) => {
   await page.evaluate(() => { window.marked = []; document.querySelector(".shots").addEventListener("mark", ({ detail: { id, points, note } }) => window.marked.push([id, points.length > 5, note])); });
@@ -257,7 +391,7 @@ test("photo viewer: next, larger, a mark that fails then saves, and closing", as
   await page.locator(".shots a").nth(3).click();
   await ready();
   same(await page.locator(".viewer-file a").innerText(), "Open in a new tab", "a file");
-});
+}, { page: "windows" });
 
 /* ---------- Colour and pages ---------- */
 
@@ -269,18 +403,69 @@ test("every ink can be chosen, and is remembered", async (page) => {
   }
   await page.reload();
   same(await page.evaluate(() => document.documentElement.dataset.ink), "verdigris", "after a reload");
-});
+}, { page: "foundations" });
+test("hero: a lot of ink drips, and all of it comes to rest again", async (page) => {
+  await see(page, "#hero .hero");
+  await page.evaluate(() => { document.querySelector("#hero .hero").dataset.amount = 3; });
+  const box = await page.locator("#hero .hero").first().boundingBox();
+  await page.mouse.move(box.x + box.width * 0.7, box.y + 60);
+  await page.mouse.move(box.x + box.width * 0.7, box.y + 80, { steps: 4 });
+  // Well below the pointer, a small drop on its own
+  await until(page, "a drop falls", (low) => [...document.querySelectorAll("#hero .hero .hero-tone > div > i")].some((one) => { const at = one.getBoundingClientRect(); return at.width > 2 && at.width < 40 && at.top > low; }), box.y + box.height * 0.72);
+  await page.mouse.move(2, 2);
+  await page.waitForTimeout(6000);
+  await atRest(page);
+}, { page: "website" });
+test("link: a line is written under it, and leaves again", async (page) => {
+  await see(page, "#links p a");
+  const lines = () => page.evaluate(() => document.querySelectorAll("#links .link-line path").length);
+  same(await lines(), 0, "at rest");
+  await page.locator("#links p a").first().hover();
+  await until(page, "a line", () => document.querySelector("#links p a .link-line path"));
+  await page.locator("#links h3").hover();
+  await until(page, "no line", () => !document.querySelector("#links .link-line"));
+}, { page: "buttons" });
+test("mark: it is drawn once, and as neat as asked", async (page) => {
+  const item = page.locator(".questions details:has(.mark)").first(), mark = item.locator(".mark").first();
+  await see(page, ".questions details:has(.mark)");
+  if (await item.evaluate((one) => one.open)) { await item.locator("summary").click(); await page.waitForTimeout(700); }
+  await item.evaluate((one) => one.addEventListener("animationstart", (event) => { if (event.animationName === "mark-ink") window.penStarted = true; })); // quick enough to miss by looking
+  await item.locator("summary").click();
+  await until(page, "the pen has started", () => window.penStarted);
+  await until(page, "and finished", () => !document.querySelector(".questions .mark.inking"));
+  const middle = () => mark.evaluate((one) => getComputedStyle(one).backgroundSize.split(",").pop().trim()), before = await middle();
+  await page.evaluate(() => document.documentElement.style.setProperty("--tidy", "0")); // what the slider on the Messages page does
+  if (await middle() === before) throw new Error("tidiness changed nothing");
+}, { page: "website" });
+test("ink: following can be turned off, and that is remembered", async (page) => {
+  await see(page, "#ink .hero");
+  const button = page.locator("#ink .hero .row .button"), covered = () => document.querySelector("#ink .hero .row .button").hasAttribute("data-inked");
+  await button.hover();
+  await until(page, "the button is covered", covered);
+  await page.locator("[data-ink-follows]").uncheck();
+  await see(page, "#ink .hero");
+  await button.hover();
+  await page.waitForTimeout(1200);
+  same(await page.evaluate(covered), false, "covered while off");
+  await page.reload();
+  same(await page.locator("[data-ink-follows]").isChecked(), false, "after a reload");
+  await page.locator("[data-ink-follows]").check();
+  await see(page, "#ink .hero");
+  await button.hover();
+  await until(page, "covered again", covered);
+}, { page: "foundations" });
 test("hero: the ink goes around the button", async (page) => {
   await see(page, "#hero .hero .button");
   await page.waitForTimeout(500);
   await page.locator("#hero .hero .button").first().hover();
   await until(page, "the button is covered", () => document.querySelector("#hero .hero .button").hasAttribute("data-inked"));
-});
+}, { page: "website" });
 test("asking for access", async (page) => {
   await page.locator("[data-ask] .button").first().click();
   await page.locator("[data-asked]").waitFor({ timeout: 5000 });
 }, { page: "no-access" });
-for (const file of ["index", "sign-in", "not-found", "no-access"]) for (const scheme of ["light", "dark"]) {
+const groups = ["foundations", "buttons", "typing", "choosing", "finding", "tables", "planning", "people", "messages", "windows", "waiting", "website"];
+for (const file of ["index", ...groups, "sign-in", "not-found", "no-access"]) for (const scheme of ["light", "dark"]) {
   test(`${file} fits a phone, ${scheme}`, async (page) => {
     // Every section comes into view once, so everything that wakes up on scrolling does
     for (const part of await page.locator("section.sample").all()) { await part.evaluate((one) => one.scrollIntoView({ behavior: "instant" })); await page.waitForTimeout(30); }
@@ -290,6 +475,12 @@ for (const file of ["index", "sign-in", "not-found", "no-access"]) for (const sc
   }, { ...phone, page: file, scheme });
 }
 
+for (const file of ["index", ...groups, "sign-in", "no-access"]) test(`${file}: tapping a field does not zoom`, async (page) => {
+  if (!await page.evaluate(() => matchMedia("(pointer: coarse)").matches)) throw new Error("this browser is not acting as a touch screen");
+  const small = await page.evaluate(() => [...document.querySelectorAll("input, textarea, select")].filter((one) => !/checkbox|radio|range|hidden|file/.test(one.type) && parseFloat(getComputedStyle(one).fontSize) < 16).map((one) => one.id || one.className || one.type));
+  same(small, [], "below 16px");
+}, { ...phone, page: file, touch: true });
+
 /* ---------- Running them ---------- */
 
 const server = spawn(process.execPath, [join(root, "scripts/serve.mjs")], { env: { ...process.env, PORT: String(port) }, stdio: ["ignore", "pipe", "inherit"] });
@@ -298,7 +489,7 @@ const browser = await playwright[name].launch({ executablePath: process.env.BROW
 const chosen = tests.filter((one) => one.title.toLowerCase().includes(only)), wrong = [], shaky = [], began = Date.now();
 
 async function run(one) {
-  const context = await browser.newContext({ viewport: one.size ?? { width: 1280, height: 900 }, colorScheme: one.scheme ?? "light" });
+  const context = await browser.newContext({ viewport: one.size ?? { width: 1280, height: 900 }, colorScheme: one.scheme ?? "light", hasTouch: one.touch ?? false });
   const page = await context.newPage(), errors = [];
   page.setDefaultTimeout(8000);
   page.on("pageerror", (error) => errors.push(error.message));

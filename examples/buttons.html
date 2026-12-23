@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Buttons and menus: Living Ink</title>
+  <link rel="icon" href="pictures/logo-tab.png" type="image/png" sizes="32x32">
+  <link rel="icon" href="pictures/logo-tab.svg" type="image/svg+xml" sizes="any">
+  <link rel="apple-touch-icon" href="pictures/logo-touch.png">
+  <link rel="stylesheet" href="../assets/tokens.css">
+  <link rel="stylesheet" href="../assets/ink-copying-pencil.css">
+  <link rel="stylesheet" href="../assets/ink-verdigris.css">
+  <link rel="stylesheet" href="../assets/ink-black.css">
+  <link rel="stylesheet" href="../assets/components.css">
+  <link rel="stylesheet" href="../assets/icons.css">
+  <link rel="stylesheet" href="examples.css">
+  <script src="../assets/foundations/theme.js"></script>
+  <script src="../assets/finding/sidebar.js"></script>
+  <script src="../assets/waiting/loaders.js"></script>
+</head>
+<body>
+<div class="shell">
+<script src="shell.js"></script>
+<main class="page">
+  <h1 class="visually-hidden">Living Ink: Buttons and menus</h1>
+  <h2 class="category">Buttons and menus</h2>
+  <section class="sample" id="buttons" aria-labelledby="buttons-title">
+    <h3 id="buttons-title">Buttons</h3>
+    <div class="bento" style="--columns: 4">
+      <div class="panel"><h4>Primary</h4><p class="quiet">The one main action on a screen.</p><div class="actions"><button class="button" type="button"><svg aria-hidden="true"><use href="#icon-add"/></svg>Lend a tool</button></div></div>
+      <div class="panel"><h4>Secondary</h4><p class="quiet">Other actions, and Cancel.</p><div class="actions"><button class="button secondary" type="button"><svg aria-hidden="true"><use href="#icon-calendar"/></svg>Extend loan</button></div></div>
+      <div class="panel"><h4>Light</h4><p class="quiet">Low-priority or repeated actions.</p><div class="actions"><button class="button light" type="button">View history</button></div></div>
+      <div class="panel"><h4>Danger</h4><p class="quiet">Deletes or removes something.</p><div class="actions"><button class="button danger" type="button"><svg aria-hidden="true"><use href="#icon-delete"/></svg>Delete tool</button></div></div>
+      <div class="panel"><h4>Icon only</h4><p class="quiet">Actions everyone knows by their icon.</p><div class="actions"><button class="button secondary icon" type="button" aria-label="Edit"><svg aria-hidden="true"><use href="#icon-edit"/></svg></button><button class="button secondary icon" type="button" aria-label="More actions"><svg aria-hidden="true"><use href="#icon-more"/></svg></button></div></div>
+      <div class="panel"><h4>Busy</h4><p class="quiet">The action is running.</p><div class="actions"><button class="button" type="button" aria-busy="true">Saving…</button></div></div>
+      <div class="panel"><h4>Disabled</h4><p class="quiet">Not possible right now.</p><div class="actions"><button class="button" type="button" disabled>Lend a tool</button></div></div>
+      <div class="panel"><h4>Theme switch</h4><p class="quiet">A sun that turns into a moon.</p><div class="actions"><button type="button" data-theme-toggle></button></div></div>
+    </div>
+  </section>
+  <section class="sample" id="links" aria-labelledby="links-title">
+    <h3 id="links-title">Link</h3>
+    <p class="quiet">Point at one: a pen writes a line under its words, a little differently each time.</p>
+    <p>Loans run for up to 14 days. <a href="#links">See the loan rules<svg class="glyph" aria-hidden="true"><use href="#icon-arrow-right"/></svg></a> before you lend a tool, or read the <a href="#links">maker's safety guide<svg class="glyph" aria-hidden="true"><use href="#icon-external"/></svg></a> on their site.</p>
+  </section>
+  <section class="sample" id="menu-part" aria-labelledby="menu-part-title">
+    <h3 id="menu-part-title">Menu</h3>
+    <div class="bento" style="--columns: 3">
+      <div class="panel"><h4>Actions</h4><p class="quiet">More to do with one thing.</p><div class="actions"><button class="button secondary icon" type="button" popovertarget="menu-actions" aria-haspopup="menu" aria-label="More actions"><svg aria-hidden="true"><use href="#icon-more"/></svg></button></div></div>
+      <div class="panel"><h4>One choice</h4><p class="quiet">The choice keeps its tick.</p><div class="actions"><button class="button secondary" type="button" popovertarget="menu-sort" aria-haspopup="menu"><svg aria-hidden="true"><use href="#icon-sort"/></svg>Sort by</button></div></div>
+      <div class="panel"><h4>With one disabled</h4><p class="quiet">Shown, but not possible now.</p><div class="actions"><button class="button secondary" type="button" popovertarget="menu-share" aria-haspopup="menu"><svg aria-hidden="true"><use href="#icon-upload"/></svg>Share</button></div></div>
+    </div>
+    <div class="menu" id="menu-actions" popover role="menu" aria-label="More actions"><button type="button" role="menuitem"><svg class="glyph" aria-hidden="true"><use href="#icon-edit"/></svg><span>Edit</span></button><button type="button" role="menuitem"><svg class="glyph" aria-hidden="true"><use href="#icon-copy"/></svg><span>Make a copy</span></button><button type="button" role="menuitem"><svg class="glyph" aria-hidden="true"><use href="#icon-download"/></svg><span>Download</span></button><hr><button type="button" role="menuitem" data-dialog="dialog"><svg class="glyph" aria-hidden="true"><use href="#icon-delete"/></svg><span>Delete</span></button></div>
+    <div class="menu" id="menu-sort" popover role="menu" aria-label="Sort by"><div role="group" aria-label="Sort by"><button type="button" role="menuitemradio" aria-checked="true"><span>Name</span><svg class="glyph tick" aria-hidden="true"><use href="#icon-check"/></svg></button><button type="button" role="menuitemradio" aria-checked="false"><span>Due date</span><svg class="glyph tick" aria-hidden="true"><use href="#icon-check"/></svg></button><button type="button" role="menuitemradio" aria-checked="false"><span>Times lent</span><svg class="glyph tick" aria-hidden="true"><use href="#icon-check"/></svg></button></div></div>
+    <div class="menu" id="menu-share" popover role="menu" aria-label="Share"><button type="button" role="menuitem"><svg class="glyph" aria-hidden="true"><use href="#icon-link"/></svg><span>Copy link</span></button><button type="button" role="menuitem"><svg class="glyph" aria-hidden="true"><use href="#icon-mail"/></svg><span>Send by email</span></button><button type="button" role="menuitem" disabled><svg class="glyph" aria-hidden="true"><use href="#icon-users"/></svg><span>Share with a team</span></button></div>
+  </section>
+</main>
+</div>
+<dialog class="dialog" id="dialog" aria-labelledby="dialog-title">
+  <form method="dialog">
+    <div class="dialog-head"><h2 id="dialog-title">Delete the belt sander?</h2></div>
+    <div class="dialog-body"><p>Its loan history goes too. This cannot be undone.</p></div>
+    <div class="actions"><button class="button secondary" type="button" data-dismiss autofocus>Keep it</button><button class="button danger" value="delete">Delete belt sander</button></div>
+  </form>
+</dialog>
+<script src="../assets/foundations/icons.js" defer></script>
+<script src="../assets/foundations/flow.js" defer></script>
+<script src="../assets/typing/fields.js" defer></script>
+<script src="../assets/messages/notices.js" defer></script>
+<script src="../assets/windows/dialogs.js" defer></script>
+<script src="../assets/messages/tips.js" defer></script>
+<script src="../assets/foundations/links.js" defer></script>
+<script src="../assets/finding/quick.js" defer></script>
+<script src="display.js" defer></script>
+</body>
+</html>

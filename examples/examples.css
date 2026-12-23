@@ -3,7 +3,7 @@
 .intro + .category { margin-top: 0; }
 .sample { display: grid; gap: var(--space-4); padding-block: var(--space-6); scroll-margin-top: var(--space-7); }
 .sample + .sample { border-top: 1px solid var(--line); }
-#icon-groups { display: grid; gap: var(--space-4); }
+#icon-groups { min-height: 12rem; align-content: start; display: grid; gap: var(--space-4); }
 .sample > :not(.menu) { min-width: 0; }
 .sample > .bento + .bento { margin-top: calc(var(--space-5) - var(--space-4)); }
 .sample .topbar { position: static; border: 1px solid var(--line); border-radius: var(--radius); }
@@ -68,7 +68,35 @@
 .edit-facts dt { color: var(--ink-2); }
 .edit-facts dd { margin: 0; }
 .between { justify-content: space-between; }
-.find-part { margin: var(--space-1) 0 0; }
-.sidebar-scroll:has(.find-part input:not(:placeholder-shown)) > :is(.flow-ink, .flow-tone) { display: none; } /* the list is moving under it */
+.sidebar-find:has(input:not(:placeholder-shown)) + .sidebar-scroll > :is(.flow-ink, .flow-tone) { display: none; } /* the list is moving under it */
 .find-none { padding: var(--space-3) var(--space-1); font-size: var(--text-control); }
-@media (min-width: 60.0625rem) { [data-sidebar="collapsed"] .find-part { display: none; } }
+
+/* One sheet the ink can cross from edge to edge */
+.ink-room { border: 1px solid var(--line); border-radius: var(--radius); padding-block: var(--space-7); }
+.ink-uses { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: var(--space-6) var(--space-7); margin-top: var(--space-7); }
+.ink-uses > div { display: grid; align-content: start; gap: var(--space-3); padding-top: var(--space-4); border-top: 1px solid var(--line); }
+.ink-uses h5 { font-size: var(--text-m); font-weight: var(--weight-strong); }
+.ink-uses > div > .field { margin-top: var(--space-3); }
+.ink-uses > div > [data-ink-around] + .field { margin-top: var(--space-5); } /* room for the ink between two of them */
+.ink-uses .filter { justify-self: start; }
+.action.ink-pours { align-items: center; padding: var(--space-4); }
+.ink-pours p { color: var(--ink); font-weight: var(--weight-medium); }
+
+.find-icon .input-wrap { flex: 0 1 18rem; }
+.find-icon p { margin: 0; font-size: var(--text-control); }
+
+/* From one page to the next: only what differs seems to change */
+@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }
+.logo { flex: none; width: 1.5rem; height: 1.5rem; margin-right: var(--space-2); fill: currentColor; }
+.hero-text > .logo { display: block; width: 4rem; height: 4rem; margin: 0 0 var(--space-4) -0.4375rem; } /* its lines start where the words do */
+.menu-home { display: inline-flex; align-items: center; }
+a.brand, .menu-home { color: var(--ink); font-weight: var(--weight-strong); text-decoration: none; }
+.page-turn { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-3); padding-top: var(--space-6); border-top: 1px solid var(--line); }
+.page-turn > :last-child:not(:first-child), .page-turn > [href="buttons.html"]:only-child { margin-left: auto; }
+.all-parts { margin-top: var(--space-5); }
+.all-parts .panel { align-content: start; }
+.all-parts h3 { font-size: var(--text-l); }
+.all-parts ul { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.all-parts li a { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--ink-2); font-weight: var(--weight-regular); }
+.all-parts li a:hover { color: var(--ink); }
+.all-parts li .glyph { width: 1.125rem; height: 1.125rem; margin: 0; stroke-width: 1.5; }

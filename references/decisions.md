@@ -8,6 +8,35 @@ Corrections that apply everywhere, newest first. This is how the system learns t
 
 | Date | Decision | Reason |
 |---|---|---|
+| 2026-12-23 | The logo is "the line that wakes": a page of three lines, where the third lifts off the paper | Chosen by the owner from four. It is the main idea of the system in one drawing. It belongs to Living Ink, so `copy` leaves it out |
+| 2026-12-23 | The AI in a chat is a solid drop of ink with one pen line; its edge stirs while it works. The button to ask is our send icon | Asked for by the owner. People are pale circles, so the machine is never mistaken for one |
+| 2026-12-23 | In a chat, speech is written into the box and waits to be sent. The button is not there when the browser cannot listen | People can correct what was heard, and no button does nothing |
+| 2026-12-23 | The display has one page for each group, and the scripts sit in folders with the same names | One page with 60 parts was hard to look through. Old addresses still arrive |
+| 2026-12-23 | Each heading in a long sidebar folds its group. Only the group you are in is open at first, and what people fold is remembered | Asked for by the owner. A search still looks inside folded groups |
+| 2026-12-23 | In the AI chat only the question sits in a box. The answer is written straight on the paper, wet at first, and the pen marks what matters last | An answer is something to read, not a speech bubble, and wet ink shows what is new without a blinking cursor |
+| 2026-12-23 | The chat sets its own even pace, whatever the network does, and stops following when people scroll up | Words that arrive in lumps are hard to read, and a page that moves by itself is worse |
+| 2026-12-23 | In the heatmap the area of a drop is the number, in one colour | Shades of one colour are hard to tell apart; size is not, for anyone |
+| 2026-12-23 | Only your own events can be dragged in the calendar, with the same keys as the timeline and buttons in the card | Dragging alone would leave out a finger and a keyboard |
+| 2026-12-23 | In the first-time guide the line goes all the way round first, and only then the note pours out of the point where it ends | The owner's idea. People see what it is about before they read about it |
+| 2026-12-23 | A mark's edge is one soft wave, without nicks | The owner asked for a smoother edge |
+| 2026-12-23 | `data-drop-speed` sets how fast the ink drips, and the ink lies outside the paper of whatever it holds | The owner asked for slow and fast; the paper hid nearly all of the ink |
+| 2026-12-23 | A droplet grows out of the ink's edge as it is drawn at that moment, never where something covers the ink | Started from an estimate, some appeared below the ink with a gap |
+| 2026-12-23 | The loader's moments are drawn once on a sheet that slides past a small window | Moving its shapes redrew the whole page every frame, and kept the processor about 40% busy |
+| 2026-12-23 | The loader is one drop that falls, soaks into the paper and climbs back up | Four neat circles could belong to anyone. This is the hero's ink, small |
+| 2026-12-23 | The ink section is one sheet, and the ink can wrap anything marked `data-ink-around` | In a card of its own the ink had nothing to touch |
+| 2026-12-23 | A mark is handwritten from the first moment, and fairly neat. `--tidy` runs from 0 (messy) to 1 (neat), and starts at 0.7 | The owner: nobody highlights that messily, though some like it. Going from flat to rough looked like a fault |
+| 2026-12-23 | Every brush leaves a solid body of ink. Hatching, zigzags and dots were taken out | They looked like patterns in a chart, not like ink |
+| 2026-12-23 | A pen writes a line under a text link while it is pointed at, from left to right | The owner's idea. It is the one exception to having no underlines |
+| 2026-12-23 | People can turn off ink that follows the cursor, and the browser remembers it | Some find a moving thing under the pointer distracting |
+| 2026-12-23 | Marked words in a text have a soaked, uneven edge too, and stay still | They match the hero's ink. People are reading there, so nothing moves |
+| 2026-12-23 | The hero's ink never holds one shape while it is out, around a button as well. It calms down after seven seconds without input | The owner: it needs a soul. Coming to rest keeps the page light |
+| 2026-12-23 | A page's scrollbar starts under a bar that stays on top, as a table's starts under its headings | It should run beside what moves, and nothing else |
+| 2026-12-23 | The hero's ink soaks in around the letters and fills the space inside them: one wet patch with an uneven edge | A rounded shape behind the words looked like a pill, not like ink |
+| 2026-12-23 | A timeline has seven brushes, one for each group, worked out from its name instead of picked at random | Different work looks different, and it never changes between visits |
+| 2026-12-23 | Whatever moves by itself, such as a loader, stops while it is out of sight | One loader off screen kept the whole page repainting |
+| 2026-12-23 | Columns in a chart are upright brush strokes, with no tube around them | Filled tubes looked like an ordinary bar chart beside the brushed rows |
+| 2026-12-23 | On touch screens every field is at least 16px, a double tap does not zoom, and the page never slides sideways. Pinching still works | Tapping a field must not move the screen. People with weak eyes need to be able to pinch |
+| 2026-12-23 | In a folder tree, one line of ink runs from the top folder to the chosen file and fills its row | It shows where the file is without reading a path |
 | 2026-12-22 | A photo spreads open from its small picture like a drop, and marks on it use the palette's mark colour | It shows where the photo came from. The mark means "look here", which is what a ring says |
 | 2026-12-22 | GitHub tests every push in Chromium, Firefox and WebKit. The test tool is installed outside the project | The parts must work in all three, and the system keeps having no dependencies |
 | 2026-12-22 | On the timeline, a task fills with ink as work gets done, and late work bleeds past its end to today | Progress and lateness can be seen without reading a date |
@@ -30,7 +59,7 @@ Corrections that apply everywhere, newest first. This is how the system learns t
 | 2026-12-22 | On approval, the signature moves from the paper to its place in the trail | People see their name land on the record, so no "success" picture is needed |
 | 2026-12-22 | Tally marks share a top line, a bottom line and even gaps. The hand shows in the lean, the pressure and under a pixel of wobble | More wobble than that looked untidy, not handwritten |
 | 2026-12-22 | One block of ink marks where you are: sidebar, top bar, menus, dropdowns and quick search all move the same way | Navigation was still grey, apart from the ink idea |
-| 2026-12-22 | Columns are tubes of ink, rows are brush strokes and lines swell with their value | Charts looked like every other library. The numbers stay exact |
+| 2026-12-22 | Rows are brush strokes and lines swell with their value | Charts looked like every other library. The numbers stay exact |
 | 2026-12-22 | An empty state has a frame a pen left open by a small gap, 8px; a busy button has ink drops, not a spinning ring | The frame says something is missing, and there is only one way to say "working" |
 | 2026-12-22 | Every letter is one line, capitals too: K, T, F and H turn in small loops, and only the dots of i and j lift the pen | Letters built from separate strokes looked printed, not signed |
 | 2026-12-22 | A signature is plain joined letters that can roughly be read, a little uneven, written with a small brush that lands wet and runs dry | The character belongs in the stroke (笔触), not in fancy letters. Tried and dropped: an even line, a thick-and-thin pen with loops, sharp calligraphy, and an initial with a plain line |
@@ -114,7 +143,7 @@ Corrections that apply everywhere, newest first. This is how the system learns t
 
 ## Progress
 
-`examples/index.html` shows them all, by category. Agreed one at a time with the owner. "Done" means the owner has seen it and moved on. It does not mean tested in every browser: so far only Chromium.
+`examples/index.html` leads to them all, one page for each group. Agreed one at a time with the owner. "Done" means the owner has seen it and moved on. It does not mean tested in every browser: so far only Chromium.
 
 | Order | Part | State |
 |---|---|---|
@@ -139,13 +168,15 @@ Corrections that apply everywhere, newest first. This is how the system learns t
 | 5n | Board | Done |
 | 5o | Number, tags and one-time code | Done |
 | 5p | No-access page and first-time guide | Done |
+| 5q | AI chat, mentions and activity heatmap | Done |
 | 6 | Palettes and choosing the ink | Done |
 | 7a | Timeline | Done |
 | 7b | Browser tests on GitHub | Done |
 | 7c | Photo and file viewer | Done |
+| 7d | Folder tree | Done |
 | 6 | Filter and tabs | Done |
 | 7 | Status and notice | Done |
-| 7a | Loader | Ink drops done; shape and line coming soon |
+| 7a | Loader | Done |
 | 8 | Panel and bento | Done |
 | 9 | Table and empty state | Done |
 | 9a | Charts | Done |

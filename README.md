@@ -1,3 +1,5 @@
+<picture><source media="(prefers-color-scheme: dark)" srcset="examples/pictures/logo-dark.svg"><img src="examples/pictures/logo.svg" width="72" height="72" alt=""></picture>
+
 # Living Ink
 
 **The page is paper, and the ink is alive.** Ink shows where to act, what matters and what just changed.
@@ -5,7 +7,7 @@
 Living Ink is a design system for people and their coding agents. It has two halves:
 
 - **A skill**: the taste, visual rules, UX rules and wording an agent follows when it designs or reviews a screen.
-- **A library**: plain CSS and JavaScript with components, 218 animated icons and a font, ready to copy into any project.
+- **A library**: plain CSS and JavaScript with components, 219 animated icons and a font, ready to copy into any project.
 
 It has **no dependencies**: no framework, no icon set, no build step. Every part is our own, except the Google Sans font, which has an open licence.
 
@@ -58,7 +60,7 @@ node path/to/living-ink/scripts/cli.mjs copy public/ink
 node path/to/living-ink/scripts/cli.mjs tags sidebar tables notices --base ink/
 ```
 
-Paste the tags into your page. Each part brings what it needs, in the right order. `node path/to/living-ink/scripts/cli.mjs parts` lists them all, and [`examples/index.html`](examples/index.html) shows their markup.
+Paste the tags into your page. Each part brings what it needs, in the right order. `node path/to/living-ink/scripts/cli.mjs parts` lists them all, and the pages in [`examples/`](examples/index.html) show their markup, one page for each folder.
 
 ### Update or remove
 
@@ -100,71 +102,98 @@ living-ink/
 │   ├── accessibility.md    The minimum every screen must meet
 │   └── checklist.md        The final review before a screen is done
 │
-├── assets/                 The CSS, icons and font that projects copy
-│   ├── parts.json          Every script, what it is for and what it needs
+├── assets/                 The CSS, scripts, icons and font that projects copy
+│   ├── parts.json          Every script, its folder, what it is for and what it needs
 │   ├── tokens.css          Every colour, size and space, light and dark
 │   ├── ink-copying-pencil.css  Palette: violet ink
 │   ├── ink-verdigris.css   Palette: pale patina and deep teal
 │   ├── ink-black.css       Palette: black and white only
 │   ├── components.css      Buttons, fields, tables, dialogs and so on
-│   ├── icons.js            Our own animated icon set
 │   ├── icons.css           How each icon moves
-│   ├── theme.js            Light and dark switch, and choosing the ink
-│   ├── sidebar.js          Collapsing sidebar
-│   ├── topbar.js           Top bar links, search and notifications
-│   ├── pageheader.js       Slim title bar that follows you down the page
-│   ├── charts.js           Columns, rows, line and donut, drawn from a table
-│   ├── upload.js           File upload: checks, progress, trying again
-│   ├── steps.js            A long form in steps, joined by one knotted line
-│   ├── beside.js           A record beside its list, joined by a flowing edge
-│   ├── tips.js             Tooltips that grow like a drop of ink
-│   ├── pages.js            Page numbers as the edge of a book
-│   ├── writing.js          Loading placeholder: a pen that scribbles
-│   ├── entry.js            Number with − and +, several tags, and a one-time code
-│   ├── guide.js            First-time guide that runs from one thing to the next
-│   ├── slider.js           Sliders whose ink swells with the value
-│   ├── quick.js            Quick search, opened with Ctrl+K
-│   ├── flow.js             The block of ink that flows to the current page or row
-│   ├── empty.js            The unfinished frame around an empty state
-│   ├── pressure.js         The pen behind every signature
-│   ├── approval.js         Signing on paper, and the approval trail
-│   ├── inplace.js          Changing words where they stand
-│   ├── board.js            Cards that move between stages, with ink running ahead
-│   ├── viewer.js           Photos that open like a drop, and a pen to circle what is wrong
-│   ├── brush.js            The flat brush that the calendar and the timeline share
-│   ├── month.js            Month calendar whose events are brush strokes
-│   ├── timeline.js         Tasks across weeks: strokes that fill as work gets done
-│   ├── thread.js           Comments and activity on one ink line
-│   ├── signin.js           A pen that signs while people sign in
-│   ├── lost.js             Error pages with a well of ink
-│   ├── stats.js            Rolling numbers, trend edges, ink levels and tally marks
-│   ├── questions.js        Question marks that uncurl beside their answers
-│   ├── ink.js              Ink that fills a shape and moves like a liquid
-│   ├── footer.js           Fits the big name and floats it in the ink
-│   ├── hero.js             The mark that leaves its words to follow the pointer
-│   ├── features.js         One line that bends into a picture for each point
-│   ├── action.js           Ink that pours out of the main button
-│   ├── loaders.js          Ink drops loader
-│   ├── fields.js           Clear, show password, counter and error messages
-│   ├── tabs.js             Sliding block for filters and tabs
-│   ├── notices.js          Pop-up notices, and closing a notice in the page
-│   ├── tables.js           Table scrollbar, sorting, ticking and filtering
-│   ├── dialogs.js          Opening dialogs, side panels and menus
-│   ├── controls.js         Our dropdown, date picker and time picker
-│   └── fonts/              Google Sans and its licence (keep them together)
+│   ├── fonts/              Google Sans and its licence (keep them together)
+│   ├── foundations/        What the others stand on: icons, themes, brushes, links
+│   │   ├── theme.js        Light and dark switch, and choosing the ink
+│   │   ├── icons.js        Our own animated icon set
+│   │   ├── flow.js         The block of ink that flows to the current page or row
+│   │   ├── ink.js          Ink that fills a shape and moves like a liquid
+│   │   ├── links.js        A handwritten line under a link you point at
+│   │   ├── pressure.js     The pen behind every signature
+│   │   ├── brush.js        The flat brush that the calendar and the timeline share
+│   ├── typing/             Typing and uploading
+│   │   ├── fields.js       Clear, show password, counter and error messages
+│   │   ├── upload.js       File upload: checks, progress, trying again
+│   │   ├── steps.js        A long form in steps, joined by one knotted line
+│   │   ├── entry.js        Number with − and +, several tags, and a one-time code
+│   │   ├── inplace.js      Changing words where they stand
+│   ├── choosing/           Choosing
+│   │   ├── controls.js     Our dropdown, date picker and time picker
+│   │   ├── slider.js       Sliders whose ink swells with the value
+│   ├── finding/            Finding and moving around
+│   │   ├── sidebar.js      Collapsing sidebar, with groups that fold
+│   │   ├── tabs.js         Sliding block for filters and tabs
+│   │   ├── topbar.js       Top bar links, search and notifications
+│   │   ├── pageheader.js   Slim title bar that follows you down the page
+│   │   ├── quick.js        Quick search, opened with Ctrl+K
+│   │   ├── tree.js         Folder tree: one line of ink runs to the chosen file
+│   ├── tables/             Tables and numbers
+│   │   ├── pages.js        Page numbers as the edge of a book
+│   │   ├── tables.js       Table scrollbar, sorting, ticking and filtering
+│   │   ├── charts.js       Columns, rows, line and donut, drawn from a table
+│   │   ├── stats.js        Rolling numbers, trend edges, ink levels and tally marks
+│   │   ├── heat.js         Activity heatmap, a drop of ink for each day
+│   ├── planning/           Planning
+│   │   ├── board.js        Cards that move between stages, with ink running ahead
+│   │   ├── month.js        Month calendar whose events are brush strokes
+│   │   ├── timeline.js     Tasks across weeks: strokes that fill as work gets done
+│   ├── people/             People
+│   │   ├── signin.js       A pen that signs while people sign in
+│   │   ├── approval.js     Signing on paper, and the approval trail
+│   │   ├── mentions.js     Naming people with @
+│   │   ├── thread.js       Comments and activity on one ink line
+│   │   ├── chat.js         AI chat whose answers are written in wet ink
+│   ├── messages/           Messages
+│   │   ├── notices.js      Pop-up notices, and closing a notice in the page
+│   │   ├── tips.js         Tooltips that grow like a drop of ink
+│   │   ├── guide.js        First-time guide that runs from one thing to the next
+│   ├── windows/            Windows and viewers
+│   │   ├── dialogs.js      Opening dialogs, side panels and menus
+│   │   ├── beside.js       A record beside its list, joined by a flowing edge
+│   │   ├── viewer.js       Photos that open like a drop, and a pen to circle what is wrong
+│   ├── waiting/            Loading, empty and errors
+│   │   ├── loaders.js      Loader: a drop of ink that falls and soaks in
+│   │   ├── empty.js        The unfinished frame around an empty state
+│   │   ├── writing.js      Loading placeholder: a pen that scribbles
+│   │   ├── lost.js         Error pages with a well of ink
+│   ├── website/            Website sections
+│   │   ├── questions.js    Question marks that uncurl beside their answers
+│   │   ├── footer.js       Fits the big name and floats it in the ink
+│   │   ├── hero.js         The mark that leaves its words to follow the pointer
+│   │   ├── features.js     One line that bends into a picture for each point
+│   │   ├── action.js       Ink that pours out of the main button
 │
-├── examples/               The sample display
-│   ├── index.html          Every part on one page, by what it is for, with a finder
-│   ├── index.js            Swatches, icon list and sidebar for that page
+├── examples/               The sample display: one page for each group, named like the folders above
+│   ├── index.html          The start page, with every part by group
+│   ├── foundations.html    Ink, colour, type, space and icons, with foundations.js
+│   ├── buttons.html        Buttons, links and menus
+│   ├── typing.html         Text fields, tags, codes, uploads and long forms, with typing.js
+│   ├── choosing.html       Dropdown, dates, checkbox, radio, switch and slider
+│   ├── finding.html        Bars, tabs, filters, quick search and folders, with finding.js
+│   ├── tables.html         Tables, page numbers, statistics, charts and heatmap, with tables.js
+│   ├── planning.html       Board, calendar and timeline, with planning.js
+│   ├── people.html         Sign-in, avatars, AI chat, comments and approval, with people.js
+│   ├── messages.html       Status, notices, mark, tooltip and guide, with messages.js
+│   ├── windows.html        Dialogs, side panel and viewer, with windows.js
+│   ├── waiting.html        Loading, empty states and errors, with waiting.js
+│   ├── website.html        Hero, features, questions, call to action and footer
 │   ├── sign-in.html        Sample sign-in page
 │   ├── not-found.html      Sample error page
-│   ├── no-access.html      Sample page for asking for access, with no-access.js
-│   ├── pages.js            A pretend server for those two and for approval
-│   ├── photo-side.jpg      Rendered photos of a belt sander, made for this sample
-│   ├── photo-cord.jpg      The same, its cord
-│   ├── photo-bench.jpg     The same, on the bench
-│   ├── portrait.svg        A drawn stand-in for a photo
-│   └── examples.css        Layout for the sample pages only
+│   ├── no-access.html      Sample page for asking for access
+│   ├── shell.js            The sidebar on every page, and the list of what is where
+│   ├── display.js          What every page does: following, finding, quick search
+│   ├── examples.css        Layout for the sample pages only
+│   └── pictures/           The logo, rendered photos of a belt sander, and a drawn stand-in for a person
+│                           logo.svg, logo-dark.svg, logo-tab.svg, logo-tab.png, logo-touch.png
+│                           photo-side.jpg, photo-cord.jpg, photo-bench.jpg, portrait.svg
 │
 ├── tests/
 │   └── browsers.mjs        Uses every part in a real browser. GitHub runs it in three

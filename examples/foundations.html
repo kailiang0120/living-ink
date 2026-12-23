@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Foundations: Living Ink</title>
+  <link rel="icon" href="pictures/logo-tab.png" type="image/png" sizes="32x32">
+  <link rel="icon" href="pictures/logo-tab.svg" type="image/svg+xml" sizes="any">
+  <link rel="apple-touch-icon" href="pictures/logo-touch.png">
+  <link rel="stylesheet" href="../assets/tokens.css">
+  <link rel="stylesheet" href="../assets/ink-copying-pencil.css">
+  <link rel="stylesheet" href="../assets/ink-verdigris.css">
+  <link rel="stylesheet" href="../assets/ink-black.css">
+  <link rel="stylesheet" href="../assets/components.css">
+  <link rel="stylesheet" href="../assets/icons.css">
+  <link rel="stylesheet" href="examples.css">
+  <script src="../assets/foundations/theme.js"></script>
+  <script src="../assets/finding/sidebar.js"></script>
+  <script src="../assets/waiting/loaders.js"></script>
+</head>
+<body>
+<div class="shell">
+<script src="shell.js"></script>
+<main class="page">
+  <h1 class="visually-hidden">Living Ink: Foundations</h1>
+  <h2 class="category">Foundations</h2>
+  <section class="sample" id="ink" aria-labelledby="ink-title">
+    <h3 id="ink-title">Ink</h3>
+    <p class="quiet">The main idea of the system. Ink always means one of five things, so people learn to read it. Move over the sheet: the ink comes with you, and wraps around whatever you come near.</p>
+    <div class="hero ink-room">
+      <div class="hero-text">
+        <h4>Touch the <mark>wet ink</mark>.</h4>
+        <div class="row"><button class="button" type="button">Come near me</button></div>
+      </div>
+      <div class="ink-uses">
+        <div><h5>It draws</h5><p class="quiet">This is where you are. Click the field.</p><div class="field"><label for="ink-draws">Borrower</label><input class="input" id="ink-draws" autocomplete="off" data-ink-around></div></div>
+        <div><h5>It fills</h5><p class="quiet">This is chosen, or this much of the whole.</p><div class="filter" role="group" aria-label="Show" data-ink-around><button type="button" aria-pressed="true">All</button><button type="button" aria-pressed="false">On loan</button><button type="button" aria-pressed="false">Late</button></div></div>
+        <div><h5>It marks</h5><p class="quiet">This matters most.</p><p>Bring it back <mark class="mark">by Friday</mark>.</p></div>
+        <div><h5>It pours</h5><p class="quiet">This is what happens if you act here. Point at the button.</p><div class="action ink-pours" data-ink-around><p>New card</p><button class="button" type="button" data-flood>Get it</button></div></div>
+        <div><h5>It drops</h5><p class="quiet">Something is on its way.</p><p class="loader" data-loader>Checking the shelf…</p></div>
+        <div><h5>It follows you</h5><label class="check end" data-ink-around><span>Ink follows the cursor<span class="hint">Remembered in this browser. Off when your device asks for less motion.</span></span><input type="checkbox" role="switch" data-ink-follows checked></label><div class="field" data-ink-around><label for="hero-amount">How much</label><input type="range" class="slider" id="hero-amount" min="0" max="5" value="2" data-names="A drop, A little, Some, Plenty, A lot, Too much" data-ticks data-ends></div><div class="field" data-ink-around><label for="hero-speed">Drop speed</label><input type="range" class="slider" id="hero-speed" min="0" max="4" value="2" data-names="Very slow, Slow, Usual, Fast, Very fast" data-ticks data-ends aria-describedby="hero-speed-hint"><span class="hint" id="hero-speed-hint">Drops fall from Plenty upwards.</span></div></div>
+      </div>
+    </div>
+  </section>
+  <section class="sample" id="colour" aria-labelledby="colour-title">
+    <h3 id="colour-title">Colour</h3>
+    <p class="quiet">Choose an ink, and it spreads over the whole page. The main button stays close to black, and the four status colours below never change.</p>
+    <div data-inks="graphite:Graphite, copying-pencil:Copying pencil, verdigris:Verdigris, black:Black and white" aria-label="Ink"></div>
+    <ul class="swatches" id="swatches"></ul>
+    <h4>Status colours</h4>
+    <p class="quiet">Reserved: they mean the same thing in every theme and are never used as decoration.</p>
+    <div class="bento tones" style="--columns: 4">
+      <div class="panel"><div class="tone" aria-hidden="true"><span style="background: var(--info)"></span><span style="background: var(--info-soft)"></span></div><h4>Information</h4><p class="quiet">Good to know, or under way.</p><div class="actions"><span class="status tag info">On loan</span></div></div>
+      <div class="panel"><div class="tone" aria-hidden="true"><span style="background: var(--ok)"></span><span style="background: var(--ok-soft)"></span></div><h4>Good</h4><p class="quiet">Done, or nothing to worry about.</p><div class="actions"><span class="status tag ok">Returned</span></div></div>
+      <div class="panel"><div class="tone" aria-hidden="true"><span style="background: var(--warn)"></span><span style="background: var(--warn-soft)"></span></div><h4>Attention</h4><p class="quiet">Someone should act soon.</p><div class="actions"><span class="status tag warn">Due today</span></div></div>
+      <div class="panel"><div class="tone" aria-hidden="true"><span style="background: var(--danger)"></span><span style="background: var(--danger-soft)"></span></div><h4>Danger</h4><p class="quiet">Wrong, late, or about to be deleted.</p><div class="actions"><span class="status tag danger">Overdue</span></div></div>
+    </div>
+  </section>
+  <section class="sample" id="type" aria-labelledby="type-title">
+    <h3 id="type-title">Type</h3>
+    <div class="type-row"><code>--text-2xl</code><span style="font: var(--weight-strong) var(--text-2xl) / var(--leading-tight) var(--font-sans)">Loans due this week</span></div>
+    <div class="type-row"><code>--text-xl</code><span style="font: var(--weight-strong) var(--text-xl) / var(--leading-tight) var(--font-sans)">Returned in good condition</span></div>
+    <div class="type-row"><code>--text-l</code><span style="font: var(--weight-strong) var(--text-l) / var(--leading-tight) var(--font-sans)">Borrower details</span></div>
+    <div class="type-row"><code>--text-m</code><span>The orbital sander goes out with two spare discs. Check that both come back.</span></div>
+    <div class="type-row"><code>--text-s</code><span class="quiet" style="font-size: var(--text-s)">Loans run up to 14 days.</span></div>
+  </section>
+  <section class="sample" id="space" aria-labelledby="space-title">
+    <h3 id="space-title">Space</h3>
+    <div class="bars" id="spaces"></div>
+  </section>
+  <section class="sample" id="icons" aria-labelledby="icons-title">
+    <h3 id="icons-title">Icons</h3>
+    <p class="quiet">The signature of the system: every icon moves in a way that shows what it means. Point at one, tap it or Tab to it.</p>
+    <div class="row find-icon"><div class="input-wrap"><svg class="glyph lead" aria-hidden="true"><use href="#icon-search"/></svg><input class="input" id="find-icon" type="search" placeholder="Find an icon" aria-label="Find an icon" autocomplete="off" aria-describedby="icon-count"><button type="button" data-clear aria-label="Clear search"><svg class="glyph" aria-hidden="true"><use href="#icon-close"/></svg></button></div><button class="button" type="button" id="play-all">Play all</button><p class="quiet" id="icon-count" role="status"></p></div>
+    <div id="icon-groups"></div>
+  </section>
+  <section class="sample" id="row-height" aria-labelledby="row-height-title">
+    <h3 id="row-height-title">Same row, same height</h3>
+    <div class="row labelled" id="same-controls"><div class="field"><label for="find">Find a tool</label><input class="input" id="find" autocomplete="off"></div><div class="field"><label for="where">Shelf</label><select class="input" id="where" data-control><option>All shelves</option><option>Power tools</option></select></div><button class="button" type="button"><svg aria-hidden="true"><use href="#icon-search"/></svg>Search</button><button class="button secondary" type="button">Clear</button></div>
+  </section>
+  <section class="sample" id="bento" aria-labelledby="bento-title">
+    <h3 id="bento-title">Bento tiles</h3>
+    <p class="quiet">Titles, content and buttons share the same lines across a row, however much each tile holds.</p>
+    <div class="bento" style="--columns: 3">
+      <div class="panel"><h4>Tile cutter</h4><p>Cuts tiles up to 60 cm.</p><div class="actions"><button class="button secondary" type="button">Reserve<span class="visually-hidden"> tile cutter</span></button></div></div>
+      <div class="panel"><h4>Pressure washer with patio attachment and a 10 metre hose</h4><p>Needs an outdoor tap and a 10 A socket. Bring a second person, because it weighs 24 kg.</p><div class="actions"><button class="button secondary" type="button">Reserve<span class="visually-hidden"> pressure washer</span></button><button class="button light" type="button">See guide</button></div></div>
+      <div class="panel"><h4>Spirit level</h4><p>120 cm, with a magnetic edge.</p><div class="actions"><button class="button secondary" type="button">Reserve<span class="visually-hidden"> spirit level</span></button></div></div>
+    </div>
+  </section>
+</main>
+</div>
+<script src="../assets/foundations/icons.js" defer></script>
+<script src="../assets/foundations/flow.js" defer></script>
+<script src="../assets/choosing/controls.js" defer></script>
+<script src="../assets/typing/fields.js" defer></script>
+<script src="../assets/finding/tabs.js" defer></script>
+<script src="../assets/messages/notices.js" defer></script>
+<script src="../assets/windows/dialogs.js" defer></script>
+<script src="../assets/website/questions.js" defer></script>
+<script src="../assets/website/hero.js" defer></script>
+<script src="../assets/website/action.js" defer></script>
+<script src="../assets/messages/tips.js" defer></script>
+<script src="../assets/foundations/links.js" defer></script>
+<script src="../assets/choosing/slider.js" defer></script>
+<script src="../assets/finding/quick.js" defer></script>
+<script src="display.js" defer></script>
+<script src="foundations.js" defer></script>
+</body>
+</html>

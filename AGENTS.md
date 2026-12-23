@@ -10,7 +10,7 @@ This folder is a design system written for agents. It works with any agent that 
 
 - No dependencies, ever: no library, framework, icon set, remote file or build step. Design it here instead.
 - One home for each fact: values in `assets/tokens.css`, reasons in `references/`, markup in `examples/`.
-- A new part needs its script in `assets/`, a line in `assets/parts.json` and in the README's file list, a row in `references/components.md`, and a sample in `examples/index.html`.
+- A new part needs its script in the folder of its group in `assets/`, a line in `assets/parts.json` and in the README's file list, a row in `references/components.md`, a sample on its group's page in `examples/`, and a line in `examples/shell.js`.
 - Record each design decision in the log in `references/decisions.md`.
 - A part that people press, type in or drag needs a test in `tests/browsers.mjs`. GitHub runs them in Chromium, Firefox and WebKit on every push. The test tool stays outside this folder.
 - Finish with `node scripts/check.mjs`. It must say "All good". Then look at the sample display in light, dark and at 375px.

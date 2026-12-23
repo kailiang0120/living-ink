@@ -1,6 +1,6 @@
 # Components
 
-Styles are in [`assets/components.css`](../assets/components.css). Working markup for each is in [`examples/index.html`](../examples/index.html).
+Styles are in [`assets/components.css`](../assets/components.css). Working markup for each is in `examples/`, one page for each group. [`examples/shell.js`](../examples/shell.js) lists which part is on which page.
 
 | Component | Class | Use it for | Not for |
 |---|---|---|---|
@@ -9,7 +9,7 @@ Styles are in [`assets/components.css`](../assets/components.css). Working marku
 | | `.button.light` | Low-priority and repeated row actions; also icon-only buttons | The only action on a page |
 | | `.button.danger` | Destructive actions | Cancel |
 | | `.button.icon` + `aria-label` and `title` | Actions whose icon everyone knows: close, more | Anything that needs explaining |
-| Link | `a`, with an arrow icon after the words | Going to another page; `external` icon for another site | Doing something: use a button |
+| Link | `a`, with an arrow icon after the words, plus `links.js` for the line under it | Going to another page; `external` icon for another site | Doing something: use a button |
 | Icon | `svg.glyph` + `use` | Helping people find an action or status faster | Decoration |
 | Text field | `.field` > `label`, `.input`, then `.hint` or `.error` | Short text, numbers, passwords | Choosing from a known list |
 | Text field with a part inside | `.input-wrap` around `.lead`, `.input`, `.trail` or a button | A search icon, a unit such as RM or days, clear, show password | A second action: put a button beside the field |
@@ -30,7 +30,7 @@ Styles are in [`assets/components.css`](../assets/components.css). Working marku
 | Filter, one choice | `.filter` > `button[aria-pressed]` + `tabs.js` | 2 to 5 short ways to narrow a list; add `.count` for numbers | Moving between pages |
 | Filter, several choices | `.filter.several`, with `button[data-none]` to clear | Choices that can be combined | Only one can be true: use one choice |
 | Tabs | `.tabs[role="tablist"]` > `button[role="tab"]`, each with a `.tab-panel` | 2 to 5 views of the same thing | Steps in order, or content people need to compare |
-| Mark | `mark.mark` | The one thing that needs attention | Decoration, search hits, headings |
+| Mark | `mark.mark`. `--tidy` in `tokens.css`, 0 to 1, is how neat it is drawn | The one thing that needs attention | Decoration, search hits, headings |
 | Status | `.status` + `.info` `.ok` `.warn` `.danger` | The state of an item, in one or two words | Counts or categories |
 | Status tag | add `.tag` | A status beside a heading, away from a table | Every row of a table: too many borders |
 | Badge | `.badge` inside a `.button.icon` | How many new things are waiting | A total that never changes |
@@ -45,7 +45,7 @@ Styles are in [`assets/components.css`](../assets/components.css). Working marku
 | Table with filter | `.table-block` > `.table-tools[data-for]` + `.table-wrap` + `.empty[data-for]` | A list people search or narrow again and again | More than 4 filters: put them in the headings |
 | Table with many filters | `th[data-filter="choice"]`, `"number"` or `"date"`; add `.pins` to keep the first column in sight | 5 or more columns people filter by. Keep search above, and one main filter if there is one | 1 to 4 filters: keep them above, where they are always seen |
 | Chart | `figure.chart[data-chart]` holding a `.table`, plus `charts.js`: `columns` over time, `rows` for a ranking, `line` for 2 or 3 things over time, `donut` for up to 4 parts of a whole | The shape matters more than each number | One or two numbers: write them. Exact values: use a table |
-| Loader | `.loader[data-loader]` + `loaders.js`: ink drops | A whole area is waiting for more than 1 second | A button that is working: use `aria-busy` |
+| Loader | `.loader[data-loader]` + `loaders.js`: a drop that falls, soaks in and gathers itself | A whole area is waiting for more than 1 second | A button that is working: use `aria-busy` |
 | Empty state | `.empty` > icon + `div` (heading, one line) + `.actions` | Nothing yet, nothing found, or nothing left to do | Loading: use the loader. Something failed: use a notice |
 | Dialog | `dialog.dialog` + `button[data-dialog]` + `dialogs.js` | A short task or a blocking decision | More than about five fields |
 | Long dialog | add `.long` | Text people must read to the end | A page's worth: make it a page |
@@ -55,6 +55,7 @@ Styles are in [`assets/components.css`](../assets/components.css). Working marku
 | Theme switch | empty `button[data-theme-toggle]` + `theme.js` | Light and dark | |
 | Bento | `.bento` with `--columns` > `.panel` | A set of equal tiles | One or two items: use a panel |
 | Sidebar | `nav.sidebar[popover]` in `.shell` + `sidebar.js`, plus `.menu-bar` for phones | More than about 7 destinations. Every item needs an icon | A few links: use the top bar |
+| Folder tree | `ul.tree[aria-label]` > `li` with a `span` or link, `small` for a detail, and a `ul` inside for a folder, plus `tree.js`. `data-load` fetches a folder when it opens, and `data-pick="folders"` chooses a folder | Things inside things, 2 to 5 levels deep, that people know by place | Places in the product: use the sidebar. One level: use a table |
 | Top bar | `.topbar` > `.inner`: `.name`, `nav`, `.tools`, plus `topbar.js` and `dialogs.js` | Up to about 7 main links, with search, notifications and account on the right | With a sidebar: leave the links out |
 | Bar search | `form.bar-search.input-wrap` in `.tools` | Search across the whole product | Searching one list: a field above that list |
 | Avatar | `.avatar`, with `.small` or `.large`; `.person` with a name; `.avatars` for a group of up to 4 and a `.more` | A person | A company, tool or file: use an icon |
@@ -79,7 +80,10 @@ Styles are in [`assets/components.css`](../assets/components.css). Working marku
 | Board | `.board` > `.board-column[data-id]` > a heading and `ul.board-cards` > `li.board-card[data-id]`, plus `board.js` | Work that goes through 3 to 5 stages | Comparing many facts, or more than about 40 cards: use a table with a status |
 | Month calendar | `.month[data-month]` > `ul.month-events` > `li[data-from][data-to]`, plus `month.js`, which draws the rest | Bookings, leave and due dates that last days | Choosing one date: use the date picker. A day planned by the hour: use a table |
 | Timeline | `.timeline` > `ul.timeline-tasks` > `li[data-id][data-from][data-to][data-done]`, or `li[data-on]` for one moment, plus `brush.js` and `timeline.js` | A plan where tasks overlap or wait for each other, over 2 weeks to 6 months | Bookings: use the month calendar. Stages without dates: use a board |
-| Comments and activity | `.thread[data-me]` > `ol.thread-list` with `.event` and `.comment`, plus `thread.js`, which adds the writing box and buttons | Talk about one record, beside what happened to it | Live chat, and decisions that need a name: use approval |
+| Comments and activity | `.thread[data-me]` > `ol.thread-list` with `.event` and `.comment`, plus `thread.js`, which adds the writing box and buttons | Talk about one record, beside what happened to it | Live chat: use AI chat for a machine. Decisions that need a name: use approval |
+| Mentions | `inkMentions(textarea, people)`, plus `mentions.js`. Comments do it by themselves | People need to call someone in while they write | Choosing people as data: use tags |
+| AI chat | `.chat` with a `.chat-start`, plus `chat.js`, which draws the rest | Questions in a person's own words, over your own data | A fixed set of answers: use questions. Finding one record: use search |
+| Activity heatmap | `figure.heat` with its numbers as JSON, plus `heat.js` | How regular something is over 3 to 12 months | Exact numbers or comparing months: use a chart |
 | No-access page | `.lost[data-lost="locked"]`, with `form[data-ask]`, `[data-asked]` and `[data-open]`, plus `ink.js` and `lost.js` | A page this person may not see | A button they may not use: leave it out, or say why beside it |
 | First-time guide | `inkGuide([{ on, title, words }])`, plus `guide.js` | 2 to 5 things a new person would miss | Explaining a confusing screen: fix the screen |
 | Error page | `.lost[data-lost="missing"]`, `"broken"` or `"offline"`, plus `ink.js` and `lost.js` | A whole page that cannot be shown | One part of a page failed: use a notice there |
@@ -90,7 +94,7 @@ Layout helpers: `.page`, `.stack`, `.row`, `.row.labelled`, `.spread`, `.grid`, 
 
 ## Markup that is easy to get wrong
 
-**Table with filter.** Parts: `tables tabs fields empty`, plus `controls` for a dropdown. Copy `id="table-filter"` in `examples/index.html`. `tables.js` does the searching, counting and empty states, so do not write your own.
+**Table with filter.** Parts: `tables tabs fields empty`, plus `controls` for a dropdown. Copy `id="table-filter"` in `examples/tables.html`. `tables.js` does the searching, counting and empty states, so do not write your own.
 
 ```html
 <div class="table-block">
@@ -162,7 +166,7 @@ A unit inside the field is hidden from screen readers, so name it in the label o
 </div>
 ```
 
-**Icon.** Load `assets/icons.css` and `assets/icons.js` once. It plays by itself inside a link, button or label. Add `data-play` to play it as it appears, such as a tick on a success message. Hide the icon from screen readers when there is a word beside it; an icon-only button needs an `aria-label`.
+**Icon.** Load `assets/icons.css` and `assets/foundations/icons.js` once. It plays by itself inside a link, button or label. Add `data-play` to play it as it appears, such as a tick on a success message. Hide the icon from screen readers when there is a word beside it; an icon-only button needs an `aria-label`.
 
 ```html
 <svg class="glyph" aria-hidden="true"><use href="#icon-search"/></svg>
@@ -190,6 +194,7 @@ A unit inside the field is hidden from screen readers, so name it in the label o
 ```html
 <nav class="sidebar" id="menu" popover aria-label="Main">
   <div class="sidebar-head"><span class="brand">Tool library</span><button class="button light icon" type="button" data-sidebar-toggle>…</button></div>
+  <div class="sidebar-find">…</div>   <!-- optional: a search field, for a long list. It stays put while the list scrolls -->
   <div class="sidebar-scroll">
     <h2>Desk</h2>
     <ul><li><a class="sidebar-item" href="/loans"><svg class="glyph" aria-hidden="true"><use href="#icon-calendar"/></svg><span>Loans</span></a></li></ul>
@@ -198,15 +203,17 @@ A unit inside the field is hidden from screen readers, so name it in the label o
 </nav>
 ```
 
+With more than about four groups, add `data-folds` to `.sidebar-scroll`: each heading then folds its group, and what people fold is remembered. `data-folds="closed"` starts with only the group of the current page open. Put `<script>foldSidebar()</script>` right after the sidebar, so the list does not jump as the page opens. A search field above the list still finds what is folded.
+
 A number goes in a second `span` after the name: `<span class="count">148</span>` for a total, `<span class="count new">3</span>` when something is waiting. Collapsed, a waiting one leaves a dot on its square.
 
-**Top bar.** Copy the ones under `id="top-bar"` in `examples/index.html`, with and without search inside. Leave out any tool the product does not have. The tools keep this order: search, bell, theme, account. The bell's label says the number too, as in "Notifications, 2 new". Search must keep its `placeholder`, which is how the CSS knows it is empty.
+**Top bar.** Copy the ones under `id="top-bar"` in `examples/finding.html`, with and without search inside. Leave out any tool the product does not have. The tools keep this order: search, bell, theme, account. The bell's label says the number too, as in "Notifications, 2 new". Search must keep its `placeholder`, which is how the CSS knows it is empty.
 
 **Flowing ink.** The current page in a sidebar or top bar, and the row you are on in a menu, dropdown or quick search, are one block of ink from `flow.js`. Load it before the scripts that use it. It inverts what it covers, so style the item under it as if the ink were not there. In a sidebar it moves only when the page changes; in the top bar it also follows the pointer.
 
 **Empty state.** `empty.js` draws the frame once and stops 8px short of where it began, because something is still missing. Keep the gap that small: a wide one looks like a mistake. Do not close it, and do not use it around anything that has content.
 
-**Chart.** Columns are tubes of ink filled to the value, rows are brush strokes that end at it, and a line swells as its value grows. Only the look is loose: every level, end and centre sits exactly on the number. The table is the data, so write it first; the chart hides it behind a button. Say the finding in the caption, such as "May was the busiest month". Put `data-mark` on the one row that shows it. The four fills are black, grey, hatched and pale, in that order, and a series keeps its fill when others are filtered out. Never use two scales on one chart.
+**Chart.** Columns and rows are strokes of a brush that runs dry at the value, a ring is one stroke bent round, and a line swells as its value grows. Only the look is loose: every end and centre sits exactly on the number. The table is the data, so write it first; the chart hides it behind a button. Say the finding in the caption, such as "May was the busiest month". Put `data-mark` on the one row that shows it. The four fills are black, grey, hatched and pale, in that order, and a series keeps its fill when others are filtered out. Never use two scales on one chart.
 
 **Statistics.** The tile is the drawing, so do not add a small chart or an arrow as well. Choose by the kind of number: its past matters (edge), it is part of a whole (level), or each one counts (tally). At most two levels in a row, so the ink stays special. Always say what the number is compared with, in words: "9% more than 2025", never a bare "+9%". A worse number is not an error, so it is not red. Put a link in the name when there is a list behind the number; the whole tile becomes the target. Change a number with `rollTo(figure, "1,183")`.
 
@@ -214,7 +221,7 @@ A number goes in a second `span` after the name: `<span class="count">148</span>
 
 **Footer.** The name is the only big thing in it. At most three groups of links, three to five in each. The name repeats what the top bar says, so keep it short: over about 16 letters it gets small. One per page, and always last.
 
-**Hero.** Say what people get, in under ten words, and mark the two or three words that matter with `<mark>`. One mark, never two. One main button and at most one other. The ink follows the pointer over the hero only, and is still whenever the pointer is. Near a button, a link or the `.hero-side` it wraps around that, so put nothing else to press in the hero.
+**Hero.** Say what people get, in under ten words, and mark the two or three words that matter with `<mark>`. One mark, never two. One main button and at most one other. At rest the ink has soaked in around the letters. It follows the pointer over the hero only, always changing shape, and goes home when the pointer rests for five seconds. `data-amount` (0.5 to 3, normally 1) is how much ink comes along; above 1 it sags and drips, so keep that for playful pages. Where people come back often, give them a switch with `data-ink-follows` to turn the following off. The ink wraps around links, buttons and the `.hero-side`; put `data-ink-around` on anything else it should hold as one thing, such as a filter. `data-drop-speed`, 0.3 to 2, is how fast its drops fall. Near a button, a link or the `.hero-side` it wraps around that, so put nothing else to press in the hero.
 
 **Features.** One line draws every picture, so never put icons or photos beside it. The name says what people get ("Keep it for 14 days"), not what we built ("Flexible loan periods"). A new picture is a single stroke that starts and ends on the ground: see the top of `features.js`.
 
@@ -227,6 +234,8 @@ A number goes in a second `span` after the name: `<span class="count">148</span>
 **Steps.** Name each step in one to three words. Check a step's fields when people go on, never at the very end. Keep every answer when they go back. The last step shows all the answers, and nothing is sent before it. Call `form.finish()` only once the answer is saved.
 
 **Side panel.** It never covers the list on a wide screen, so people can keep choosing. Show the five or six facts people look up most (`dl.record`), and one main button. On a phone, columns marked `.in-panel` leave the list, since the panel shows them. Put a link to the full page in it when there is more. `.dialog.side` is different: it covers the page and must be closed first.
+
+**Folder tree.** Open the folders around the chosen file and leave the rest closed. A press on a folder only opens it, unless the tree is for choosing folders; then the icon opens it and the name chooses it. Put one short detail at the end of a row, such as the size. When a folder cannot be opened, say why in its place, with "Try again".
 
 **Tooltip.** One sentence at most, and never a link or button inside. Do not repeat words that are already on the control. For an explanation beside words, use `.info-tip`: `<span class="hinted">RM 12.00<button class="info-tip" type="button" aria-label="About late fees" data-tip="…">` + the info icon. It is 16px with no border, because it belongs to the words; never put a 30px button inside a sentence. It also works by touch and by keyboard.
 
@@ -248,11 +257,15 @@ A number goes in a second `span` after the name: `<span class="count">148</span>
 
 **Board.** Name the stages after where the work is ("In repair"), and put them in the order work goes through them. A card holds a name, one line, and at most one status and one person. Dragging is never the only way: keep the move button. `data-limit` warns and does not stop anyone, so stop a move on the server when a rule forbids it, and say why in `failed()`. Moving a card must not send or pay anything by itself.
 
-**Month calendar.** Mark the signed-in person's own events with `data-mine`, because full ink means "yours". Use `data-tone` only for something that is wrong or needs attention. Keep names short: a one-day stroke shows about 14 letters. Listen for `month` and load what is needed, a week more on each side. Always answer `book` with `saved()` or `failed()`. Closed days stop an event from starting there, not from running across them, so check that on the server if it matters.
+**Month calendar.** Mark the signed-in person's own events with `data-mine`, because full ink means "yours". Use `data-tone` only for something that is wrong or needs attention. Keep names short: a one-day stroke shows about 14 letters. Listen for `month` and load what is needed, a week more on each side. Always answer `book` and `move` with `saved()` or `failed()`. Only the person's own events can be moved. Closed days stop an event from starting there, not from running across them, so check that on the server if it matters.
 
-**Timeline.** One row is one task, named by a verb and a thing ("Repair the floor"). Up to about 20 rows; group them with `li[data-group]`. `data-done` is how much work is finished, not how much time has passed: work that is behind must look behind. Only a task past its end is late, so set the end honestly. `data-after` draws a thread and warns when a task starts too soon; it does not move anything by itself. Always answer `plan` with `saved()` or `failed()`. Use `data-read` when the person may only look.
+**Timeline.** One row is one task, named by a verb and a thing ("Repair the floor"). Up to about 20 rows; group them with `li[data-group]`. `data-done` is how much work is finished, not how much time has passed: work that is behind must look behind. Only a task past its end is late, so set the end honestly. `data-after` draws a thread and warns when a task starts too soon; it does not move anything by itself. Always answer `plan` with `saved()` or `failed()`. Use `data-read` when the person may only look. Each group gets its own brush, which stays the same on every visit; it tells kinds of work apart and never means a status, so do not explain it in a legend. Set `data-brush` only when two timelines side by side should match or differ.
 
-**Comments and activity.** Oldest first, because the line leads down to the writing box. Write activity as a sentence: who, what, in the past. Put events in it only when they change something for people; opening the page is not one. Always call `saved()` or `failed()`, or the comment stays wet. A failed comment keeps its words and offers "Try again". Deleting is immediate with Undo, so do not ask first; delete on the server only when `remove` arrives, and be ready for `restore`. Use `data-fold` once there are more than about 8 entries. Replies go one level deep.
+**Comments and activity.** Oldest first, because the line leads down to the writing box. Write activity as a sentence: who, what, in the past. Put events in it only when they change something for people; opening the page is not one. Always call `saved()` or `failed()`, or the comment stays wet. A failed comment keeps its words and offers "Try again". Deleting is immediate with Undo, so do not ask first; delete on the server only when `remove` arrives, and be ready for `restore`. Use `data-fold` once there are more than about 8 entries. Replies go one level deep. Give `box.people` the people who can see the record, and nobody else, so @ never names someone who cannot read it. Tell the people in `detail.mentions` that they were named.
+
+**AI chat.** Offer two to four real questions to start with, each one something the product can answer. Answer `ask` with `step()` while your server looks things up, `write()` for each piece as it arrives, then `done()` or `failed()`. Say in `step()` what is happening ("Reading the loan list"), never "Thinking" for more than a second or two. Pass `detail.signal` to `fetch`, so Stop also stops the cost. Give the sources whenever the answer comes from your data, and put their numbers, `[1]`, in the text. Ask the model for short answers and at most one `==marked==` phrase. `data-note` says that answers can be wrong; keep it. The AI has its own avatar, a solid drop of ink that stirs while it works; people keep pale circles, so nobody mistakes one for the other. Give it a name for screen readers with `data-name`, and never a person's name or face. Add `data-files` only when your model can read files, and list just the kinds it can. `data-voice` writes speech into the box and never sends by itself, so people can correct it. The browser's own service may send the sound to the browser's maker, and Firefox has none, so for private work set `box.listen` to your own. Never let an answer change data by itself: offer a button outside the chat that a person presses.
+
+**Activity heatmap.** For rhythm, not for exact numbers, so say the total and the busiest day in words too; the part does that. Compare like with like by setting `data-top` to the same number on two of them. Never use it to watch how busy one employee is.
 
 **No access.** Name what the page is, who it is for, and which account is signed in, because the wrong account is the usual cause. Do not confirm that a secret thing exists: then use the "missing" page. Say who answers and how soon. The lock is only a picture, so the server must refuse the page itself.
 
@@ -262,13 +275,13 @@ A number goes in a second `span` after the name: `<span class="count">148</span>
 
 **Page header.** One `h1.page-title`. At most three buttons, the main one last; put the rest in a menu. The trail leaves out the current page, because the title says it, and its last link holds `<svg class="glyph back">` for phones. Use a `.lead` sentence for a list and `.facts` for one item, not both.
 
-**Loader.** Load `loaders.js` in the head. Always say what is loading. Use one loader per screen. Ink drops is the only one for now; shape and line versions are coming soon.
+**Loader.** Load `loaders.js` in the head. Always say what is loading. Use one loader per screen.
 
 ```html
 <p class="loader" data-loader role="status">Loading loans…</p>
 ```
 
-**Busy button.** `aria-busy="true"` adds small ink drops (`loaders.js`; without it, one drop that beats). Keep the button enabled so focus stays put, and ignore repeat clicks in code.
+**Busy button.** `aria-busy="true"` adds the same drop, small (`loaders.js`; without it, one drop that beats). Keep the button enabled so focus stays put, and ignore repeat clicks in code.
 
 ```html
 <button class="button" type="submit" aria-busy="true">Saving…</button>
@@ -291,5 +304,5 @@ A number goes in a second `span` after the name: `<span class="count">148</span>
 
 1. Check that no existing component does the job.
 2. Style it in `assets/components.css` with tokens only.
-3. Add a row to the table above and an example to `examples/index.html`, including its states.
+3. Add a row to the table above and an example to its group's page in `examples/`, including its states, and a line to `examples/shell.js`.
 4. Run `node scripts/check.mjs`.

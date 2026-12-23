@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Windows and viewers: Living Ink</title>
+  <link rel="icon" href="pictures/logo-tab.png" type="image/png" sizes="32x32">
+  <link rel="icon" href="pictures/logo-tab.svg" type="image/svg+xml" sizes="any">
+  <link rel="apple-touch-icon" href="pictures/logo-touch.png">
+  <link rel="stylesheet" href="../assets/tokens.css">
+  <link rel="stylesheet" href="../assets/ink-copying-pencil.css">
+  <link rel="stylesheet" href="../assets/ink-verdigris.css">
+  <link rel="stylesheet" href="../assets/ink-black.css">
+  <link rel="stylesheet" href="../assets/components.css">
+  <link rel="stylesheet" href="../assets/icons.css">
+  <link rel="stylesheet" href="examples.css">
+  <script src="../assets/foundations/theme.js"></script>
+  <script src="../assets/finding/sidebar.js"></script>
+  <script src="../assets/waiting/loaders.js"></script>
+</head>
+<body>
+<div class="shell">
+<script src="shell.js"></script>
+<main class="page">
+  <h1 class="visually-hidden">Living Ink: Windows and viewers</h1>
+  <h2 class="category">Windows and viewers</h2>
+  <section class="sample" id="dialog-part" aria-labelledby="dialog-part-title">
+    <h3 id="dialog-part-title">Dialog</h3>
+    <p class="quiet">It grows out of the button you press, and goes back into it. On a phone it rises from the bottom.</p>
+    <div class="bento" style="--columns: 4">
+      <div class="panel"><h4>Confirm</h4><p class="quiet">For something that cannot be undone.</p><div class="actions"><button class="button secondary" type="button" data-dialog="dialog">Delete a tool</button></div></div>
+      <div class="panel"><h4>Short form</h4><p class="quiet">One small task, then back to the page.</p><div class="actions"><button class="button secondary" type="button" data-dialog="dialog-form">Add a borrower</button></div></div>
+      <div class="panel"><h4>Long text</h4><p class="quiet">The title and buttons stay in view.</p><div class="actions"><button class="button secondary" type="button" data-dialog="dialog-long">Read the rules</button></div></div>
+      <div class="panel"><h4>Side panel</h4><p class="quiet">Details, with the page still in sight.</p><div class="actions"><button class="button secondary" type="button" data-dialog="dialog-side">Show the tool</button></div></div>
+    </div>
+  </section>
+  <section class="sample" id="side-panel" aria-labelledby="side-panel-title">
+    <h3 id="side-panel-title">Side panel</h3>
+    <p class="quiet">Open a record without leaving the list. The panel's edge reaches for the row you chose, and flows along when you choose another.</p>
+    <div class="beside" id="loans-beside">
+      <div class="beside-list"><div class="table-wrap"><table class="table">
+        <thead><tr><th scope="col">Tool</th><th scope="col" class="in-panel">Borrower</th><th scope="col">Status</th></tr></thead>
+        <tbody>
+          <tr><th scope="row"><button class="open-row" type="button" data-key="418">Belt sander</button></th><td class="in-panel">Farid Hassan</td><td><span class="status danger">Overdue</span></td></tr>
+          <tr><th scope="row"><button class="open-row" type="button" data-key="421">Cordless drill</button></th><td class="in-panel">Mei Ling Tan</td><td><span class="status warn">Due today</span></td></tr>
+          <tr><th scope="row"><button class="open-row" type="button" data-key="424">Extension ladder, 6&nbsp;m</button></th><td class="in-panel">Arjun Nair</td><td><span class="status warn">Due today</span></td></tr>
+          <tr><th scope="row"><button class="open-row" type="button" data-key="427">Heat gun</button></th><td class="in-panel">Siti Aminah</td><td><span class="status ok">On loan</span></td></tr>
+          <tr><th scope="row"><button class="open-row" type="button" data-key="430">Jigsaw</button></th><td class="in-panel">Daniel Wong</td><td><span class="status ok">On loan</span></td></tr>
+          <tr><th scope="row"><button class="open-row" type="button" data-key="433">Tile cutter</button></th><td class="in-panel">Grace Lim</td><td><span class="status ok">On loan</span></td></tr>
+        </tbody>
+      </table></div></div>
+      <dialog class="beside-panel"><div class="beside-inner">
+        <header><h4></h4><button class="button secondary icon" type="button" data-previous aria-label="Previous loan"><svg aria-hidden="true"><use href="#icon-chevron-up"/></svg></button><button class="button secondary icon" type="button" data-next aria-label="Next loan"><svg aria-hidden="true"><use href="#icon-chevron-down"/></svg></button><button class="button secondary icon" type="button" data-close aria-label="Close"><svg aria-hidden="true"><use href="#icon-close"/></svg></button></header>
+        <div class="beside-body"></div>
+      </div></dialog>
+    </div>
+  </section>
+  <section class="sample" id="viewer" aria-labelledby="viewer-title">
+    <h3 id="viewer-title">Photo and file viewer</h3>
+    <p class="quiet">Open a photo and it spreads like a drop of ink. Press Mark to circle what is wrong with a pen. Write “offline” to see a save fail.</p>
+    <ul class="shots" data-mark data-sample aria-label="Photos of the belt sander">
+      <li><a href="pictures/photo-side.jpg" data-id="1" data-note="Farid Hassan, 18 Dec 2026"><img src="pictures/photo-side.jpg" alt="Belt sander from the side"></a></li>
+      <li><a href="pictures/photo-cord.jpg" data-id="2" data-note="Farid Hassan, 18 Dec 2026" data-marks='[{"points":[[0.57,0.46],[0.538,0.437],[0.499,0.431],[0.461,0.441],[0.427,0.456],[0.393,0.474],[0.367,0.504],[0.362,0.541],[0.372,0.577],[0.386,0.61],[0.405,0.642],[0.438,0.666],[0.48,0.671],[0.519,0.663],[0.557,0.652],[0.593,0.634],[0.619,0.602],[0.624,0.564],[0.617,0.527],[0.607,0.491],[0.588,0.456],[0.552,0.433],[0.51,0.428]],"note":"The cover has split and bare copper shows."}]'><img src="pictures/photo-cord.jpg" alt="Its cord, close up"></a></li>
+      <li><a href="pictures/photo-bench.jpg" data-id="3" data-note="Mei Tan, 21 Dec 2026"><img src="pictures/photo-bench.jpg" alt="On the repair bench"></a></li>
+      <li><a href="pictures/photo-side.jpg" data-id="4" data-name="Receipt for the new cord.pdf" data-note="Mei Tan, 21 Dec 2026">Receipt for the new cord.pdf</a></li>
+    </ul>
+  </section>
+</main>
+</div>
+<dialog class="dialog" id="dialog" aria-labelledby="dialog-title">
+  <form method="dialog">
+    <div class="dialog-head"><h2 id="dialog-title">Delete the belt sander?</h2></div>
+    <div class="dialog-body"><p>Its loan history goes too. This cannot be undone.</p></div>
+    <div class="actions"><button class="button secondary" type="button" data-dismiss autofocus>Keep it</button><button class="button danger" value="delete">Delete belt sander</button></div>
+  </form>
+</dialog>
+<dialog class="dialog" id="dialog-form" aria-labelledby="dialog-form-title">
+  <form method="dialog">
+    <div class="dialog-head"><h2 id="dialog-form-title">Add a borrower</h2><button class="button light icon" type="button" data-dismiss aria-label="Close"><svg aria-hidden="true"><use href="#icon-close"/></svg></button></div>
+    <div class="dialog-body"><div class="field"><label for="new-name">Name</label><input class="input" id="new-name" autocomplete="off" required data-error="Enter the borrower's name." autofocus></div><div class="field"><label for="new-branch">Branch</label><select class="input" id="new-branch" data-control><option>Bangsar</option><option>Ampang</option><option>Cheras</option></select></div></div>
+    <div class="actions"><button class="button secondary" type="button" data-dismiss>Cancel</button><button class="button" value="add">Add borrower</button></div>
+  </form>
+</dialog>
+<dialog class="dialog long" id="dialog-long" aria-labelledby="dialog-long-title" data-light>
+  <form method="dialog">
+    <div class="dialog-head"><h2 id="dialog-long-title">Rules for borrowing</h2><button class="button light icon" type="button" data-dismiss aria-label="Close"><svg aria-hidden="true"><use href="#icon-close"/></svg></button></div>
+    <div class="dialog-body" tabindex="0" autofocus><ol class="stack" style="gap: var(--space-3)"><li>Bring your card each time you borrow.</li><li>Check the tool before you leave the desk.</li><li>Loans run for 14 days.</li><li>You can extend a loan once, for 7 days.</li><li>Return tools clean and dry.</li><li>Tell us about damage, even when it is small.</li><li>Do not lend the tool to anyone else.</li><li>Wear the safety gear that comes with it.</li><li>Keep power tools away from children.</li><li>Late tools cost RM 2.00 a day.</li><li>Lost tools are charged at their full value.</li><li>We close at 16:00 on public holidays.</li></ol></div>
+    <div class="actions"><button class="button" value="ok">Got it</button></div>
+  </form>
+</dialog>
+<dialog class="dialog side" id="dialog-side" aria-labelledby="dialog-side-title" data-light>
+  <form method="dialog">
+    <div class="dialog-head"><h2 id="dialog-side-title">Belt sander</h2><button class="button light icon" type="button" data-dismiss aria-label="Close"><svg aria-hidden="true"><use href="#icon-close"/></svg></button></div>
+    <div class="dialog-body"><p><span class="status danger">Overdue</span></p><p>Lent to Farah Idris. It was due on 16 Dec 2026.</p><p class="quiet">Kept at Bangsar, shelf 12. Bought in March 2024.</p></div>
+    <div class="actions"><button class="button secondary" type="button" data-dismiss>Close</button><button class="button" value="return">Record return</button></div>
+  </form>
+</dialog>
+<script src="../assets/foundations/icons.js" defer></script>
+<script src="../assets/foundations/flow.js" defer></script>
+<script src="../assets/choosing/controls.js" defer></script>
+<script src="../assets/typing/fields.js" defer></script>
+<script src="../assets/messages/notices.js" defer></script>
+<script src="../assets/tables/tables.js" defer></script>
+<script src="../assets/windows/dialogs.js" defer></script>
+<script src="../assets/windows/beside.js" defer></script>
+<script src="../assets/messages/tips.js" defer></script>
+<script src="../assets/foundations/links.js" defer></script>
+<script src="../assets/finding/quick.js" defer></script>
+<script src="../assets/windows/viewer.js" defer></script>
+<script src="display.js" defer></script>
+<script src="windows.js" defer></script>
+</body>
+</html>

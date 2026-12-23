@@ -267,7 +267,9 @@
 .play[data-icon="power"] .i-line, .play[data-icon="meal"] .i-knife { --y: 1.5px; }
 .play[data-icon="align-left"] .i-short { --x: 6px; }
 /* The short lines reach out to both sides, then draw back to the centre */
-.play[data-icon="encircle"] .i-ring { animation: icon-draw var(--t); }
+/* The drop dips and the pool runs out from under it */
+.play[data-icon="ink"] .i-drop { --y: 2.5px; animation: icon-nudge var(--t); }
+.play[data-icon="ink"] .i-pool, .play[data-icon="encircle"] .i-ring { animation: icon-draw var(--t); }
 /* Each task starts where the last one ends */
 .play[data-icon="timeline"] path { animation: icon-draw var(--t); }
 .play[data-icon="timeline"] :is(.i-two, .i-three) { animation-name: icon-draw-late; }

@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Finding and moving around: Living Ink</title>
+  <link rel="icon" href="pictures/logo-tab.png" type="image/png" sizes="32x32">
+  <link rel="icon" href="pictures/logo-tab.svg" type="image/svg+xml" sizes="any">
+  <link rel="apple-touch-icon" href="pictures/logo-touch.png">
+  <link rel="stylesheet" href="../assets/tokens.css">
+  <link rel="stylesheet" href="../assets/ink-copying-pencil.css">
+  <link rel="stylesheet" href="../assets/ink-verdigris.css">
+  <link rel="stylesheet" href="../assets/ink-black.css">
+  <link rel="stylesheet" href="../assets/components.css">
+  <link rel="stylesheet" href="../assets/icons.css">
+  <link rel="stylesheet" href="examples.css">
+  <script src="../assets/foundations/theme.js"></script>
+  <script src="../assets/finding/sidebar.js"></script>
+  <script src="../assets/waiting/loaders.js"></script>
+</head>
+<body>
+<div class="shell">
+<script src="shell.js"></script>
+<main class="page">
+  <h1 class="visually-hidden">Living Ink: Finding and moving around</h1>
+  <h2 class="category">Finding and moving around</h2>
+  <section class="sample" id="top-bar" aria-labelledby="top-bar-title">
+    <h3 id="top-bar-title">Top bar</h3>
+    <p class="quiet">Point at the links, press the search icon, then open the bell and the initials. On a real page it stays at the top.</p>
+    <header class="topbar">
+      <div class="inner">
+        <span class="name">Tool library</span>
+        <nav aria-label="Sample links">
+          <a href="#top-bar" aria-current="page">Loans</a>
+          <a href="#top-bar">Tools</a>
+          <a href="#top-bar">Borrowers</a>
+          <a href="#top-bar">Reports</a>
+        </nav>
+        <div class="tools">
+          <form class="bar-search input-wrap" role="search"><svg class="glyph lead" aria-hidden="true"><use href="#icon-search"/></svg><input class="input" type="search" placeholder="Search tools" aria-label="Search tools" data-tip="Press / to search from anywhere" autocomplete="off"><button type="button" data-clear aria-label="Clear search"><svg class="glyph" aria-hidden="true"><use href="#icon-close"/></svg></button></form>
+          <button class="button light icon" type="button" popovertarget="sample-news" aria-label="Notifications, 2 new"><svg aria-hidden="true"><use href="#icon-bell"/></svg><span class="badge" aria-hidden="true">2</span></button>
+          <div class="menu news" id="sample-news" popover role="dialog" aria-label="Notifications">
+            <h2>Notifications</h2>
+            <ul>
+              <li><a href="#top-bar" data-new><strong>The belt sander is 6 days late</strong><time>Today, 09:00</time></a></li>
+              <li><a href="#top-bar" data-new><strong>Priya Raman's loan is due today</strong><time>Today, 08:30</time></a></li>
+              <li><a href="#top-bar"><strong>The lawn mower is back from repair</strong><time>Yesterday, 16:10</time></a></li>
+            </ul>
+          </div>
+          <button type="button" data-theme-toggle></button>
+          <button class="button light avatar" type="button" popovertarget="sample-account" aria-label="Your account, Mei Tan">MT</button>
+          <div class="menu" id="sample-account" popover role="menu" aria-label="Your account">
+            <div class="who" role="none">Mei Tan<span>Bangsar desk</span></div>
+            <hr>
+            <button type="button" role="menuitem"><svg class="glyph" aria-hidden="true"><use href="#icon-user"/></svg><span>Your details</span></button>
+            <button type="button" role="menuitem"><svg class="glyph" aria-hidden="true"><use href="#icon-settings"/></svg><span>Settings</span></button>
+            <hr>
+            <button type="button" role="menuitem"><svg class="glyph" aria-hidden="true"><use href="#icon-sign-out"/></svg><span>Sign out</span></button>
+          </div>
+        </div>
+      </div>
+    </header>
+  </section>
+  <section class="sample" id="side-bar" aria-labelledby="side-bar-title">
+    <h3 id="side-bar-title">Sidebar</h3>
+    <p class="quiet">For more than about 7 places to go. This page uses it, so try it here.</p>
+    <div class="bento" style="--columns: 2">
+      <div class="panel"><h4>Collapse</h4><p class="quiet">Each item closes to a square around its icon. On a phone it slides in instead.</p><div class="row"><button class="button secondary wide-only" type="button" data-sidebar-toggle><svg aria-hidden="true"><use href="#icon-sidebar"/></svg>Collapse or expand</button><button class="button secondary narrow-only" type="button" popovertarget="menu"><svg aria-hidden="true"><use href="#icon-menu"/></svg>Open the menu</button></div></div>
+      <div class="panel"><h4>Numbers</h4><p class="quiet">Black when something is waiting for you. Grey when it is only a total.</p><div class="sample-items"><a class="sidebar-item" href="#side-bar" aria-current="page"><svg class="glyph" aria-hidden="true"><use href="#icon-bell"/></svg><span>Requests</span><span class="count new">3</span></a><a class="sidebar-item" href="#side-bar"><svg class="glyph" aria-hidden="true"><use href="#icon-users"/></svg><span>Borrowers</span><span class="count">148</span></a></div></div>
+    </div>
+  </section>
+  <section class="sample" id="page-header" aria-labelledby="page-header-title">
+    <h3 id="page-header-title">Page header</h3>
+    <p class="quiet">The first thing on almost every screen. The buttons sit on the title's line, with the main one last.</p>
+    <div class="panel"><header class="page-header">
+      <div class="top"><div class="name"><h4 class="page-title">Loans</h4></div><div class="actions"><button class="button" type="button"><svg aria-hidden="true"><use href="#icon-add"/></svg>Lend a tool</button></div></div>
+      <p class="lead">5 tools are out. The belt sander is 6 days late.</p>
+    </header></div>
+    <p class="quiet">For one item, with the way back, its status and the main facts. Scroll inside: the title and its button follow you.</p>
+    <div class="panel sample-scroll" tabindex="0" role="region" aria-label="Page header that follows">
+      <header class="page-header" data-follow>
+        <nav class="trail" aria-label="Where this is"><ol><li><a href="#page-header">Tools</a><svg class="glyph" aria-hidden="true"><use href="#icon-chevron-right"/></svg></li><li><a href="#page-header"><svg class="glyph back" aria-hidden="true"><use href="#icon-arrow-left"/></svg>Power tools</a></li></ol></nav>
+        <div class="top"><div class="name"><h4 class="page-title">Belt sander</h4><span class="status danger tag">Overdue</span></div><div class="actions"><button class="button light icon" type="button" popovertarget="header-menu" aria-label="More actions"><svg aria-hidden="true"><use href="#icon-more"/></svg></button><div class="menu" id="header-menu" popover role="menu" aria-label="More actions"><button type="button" role="menuitem"><svg class="glyph" aria-hidden="true"><use href="#icon-copy"/></svg><span>Make a copy</span></button><button type="button" role="menuitem"><svg class="glyph" aria-hidden="true"><use href="#icon-download"/></svg><span>Download history</span></button></div><button class="button secondary" type="button">Extend loan</button><button class="button" type="button" data-notify="ok">Record return</button></div></div>
+        <ul class="facts"><li><svg class="glyph" aria-hidden="true"><use href="#icon-user"/></svg>Farah Idris</li><li><svg class="glyph" aria-hidden="true"><use href="#icon-calendar"/></svg>Due 16 Dec 2026</li><li><svg class="glyph" aria-hidden="true"><use href="#icon-home"/></svg>Bangsar, shelf 12</li></ul>
+      </header>
+      <div class="stack" style="margin-top: var(--space-6)"><p>Bought in March 2024 for RM 489.00. It goes out with two spare belts and a dust bag.</p><p>Check the belt before it goes out. A worn belt marks the wood, and people think the sander is broken.</p><p>It has been lent 112 times. Most people keep it for 4 days.</p><p>Last serviced on 3 Nov 2026. The next service is due after 120 loans, or in May 2027.</p><p>If the switch sticks, take it off the shelf and tell the workshop.</p></div>
+    </div>
+    <p class="quiet">A long title wraps into even lines, and the buttons stay on the first one.</p>
+    <div class="panel"><header class="page-header">
+      <div class="top"><div class="name"><h4 class="page-title">Extension ladder with rubber feet and wall brackets, 6&nbsp;m</h4></div><div class="actions"><button class="button secondary" type="button"><svg aria-hidden="true"><use href="#icon-edit"/></svg>Edit</button><button class="button" type="button">Lend it</button></div></div>
+      <ul class="facts"><li><svg class="glyph" aria-hidden="true"><use href="#icon-home"/></svg>Ampang, wall rack</li><li><svg class="glyph" aria-hidden="true"><use href="#icon-refresh"/></svg>Lent 46 times</li></ul>
+    </header></div>
+  </section>
+  <section class="sample" id="tabs" aria-labelledby="tabs-title">
+    <h3 id="tabs-title">Tabs</h3>
+    <div>
+    <div class="tabs" role="tablist" aria-label="Belt sander"><button type="button" role="tab" id="tab-details" aria-controls="panel-details" aria-selected="true"><svg class="glyph" aria-hidden="true"><use href="#icon-file"/></svg>Details</button><button type="button" role="tab" id="tab-loans" aria-controls="panel-loans" aria-selected="false"><svg class="glyph" aria-hidden="true"><use href="#icon-calendar"/></svg>Loans <span class="count">3</span></button><button type="button" role="tab" id="tab-repairs" aria-controls="panel-repairs" aria-selected="false"><svg class="glyph" aria-hidden="true"><use href="#icon-settings"/></svg>Repairs</button><button type="button" role="tab" id="tab-photos" aria-controls="panel-photos" aria-selected="false" disabled><svg class="glyph" aria-hidden="true"><use href="#icon-image"/></svg>Photos</button></div>
+    <div class="tab-panel" role="tabpanel" id="panel-details" aria-labelledby="tab-details" tabindex="0"><h4>Belt sander</h4><p class="quiet">Bought in March 2024. Kept at Bangsar, shelf 12.</p></div>
+    <div class="tab-panel" role="tabpanel" id="panel-loans" aria-labelledby="tab-loans" tabindex="0" hidden><h4>3 loans this month</h4><p class="quiet">The next one starts on 28 Dec 2026.</p></div>
+    <div class="tab-panel" role="tabpanel" id="panel-repairs" aria-labelledby="tab-repairs" tabindex="0" hidden><h4>No repairs booked</h4><p class="quiet">The belt was last changed on 9 Dec 2026.</p></div>
+    <div class="tab-panel" role="tabpanel" id="panel-photos" aria-labelledby="tab-photos" tabindex="0" hidden><h4>Photos</h4><p class="quiet">No photos yet.</p></div>
+    </div>
+  </section>
+  <section class="sample" id="filter" aria-labelledby="filter-title">
+    <h3 id="filter-title">Filter</h3>
+    <div class="bento" style="--columns: 2">
+      <div class="panel"><h4>One choice</h4><div class="filter" role="group" aria-label="Show tools"><button type="button" aria-pressed="true">All</button><button type="button" aria-pressed="false">Available</button><button type="button" aria-pressed="false">In repair</button></div></div>
+      <div class="panel"><h4>With counts</h4><div class="filter" role="group" aria-label="Show loans"><button type="button" aria-pressed="false">All <span class="count">24</span></button><button type="button" aria-pressed="true">Overdue <span class="count">3</span></button><button type="button" aria-pressed="false">Due today <span class="count">5</span></button></div></div>
+      <div class="panel"><h4>Several choices</h4><div class="filter several" role="group" aria-label="Kind of tool"><button type="button" aria-pressed="true">Power</button><button type="button" aria-pressed="false">Hand</button><button type="button" aria-pressed="true">Garden</button><button type="button" aria-pressed="false">Ladders</button><button type="button" data-none><svg class="glyph" aria-hidden="true"><use href="#icon-close"/></svg>Clear</button></div></div>
+      <div class="panel"><h4>With one disabled</h4><div class="filter" role="group" aria-label="Branch"><button type="button" aria-pressed="true">Bangsar</button><button type="button" aria-pressed="false">Ampang</button><button type="button" aria-pressed="false" disabled>Cheras</button></div></div>
+    </div>
+  </section>
+  <section class="sample" id="quick-search" aria-labelledby="quick-search-title">
+    <h3 id="quick-search-title">Quick search</h3>
+    <p class="quiet">Press Ctrl+K anywhere on this page. Type a few letters, or only the first letter of each word, and the ink goes to the best answer.</p>
+    <p><button class="quick-open" type="button" data-quick-search><svg class="glyph" aria-hidden="true"><use href="#icon-search"/></svg>Quick search<kbd>Ctrl K</kbd></button></p>
+  </section>
+  <section class="sample" id="folder-tree" aria-labelledby="folder-tree-title">
+    <h3 id="folder-tree-title">Folder tree</h3>
+    <p class="quiet">Choose a file: the ink runs to it through its folders, and goes back only as far as it must. “Shared drive” fails to open the first time.</p>
+    <div class="bento" style="--columns: 2">
+      <div class="panel"><h4>Files</h4>
+        <ul class="tree" id="tree-files" aria-label="Workshop files">
+          <li data-open><span>Repairs</span><ul>
+            <li data-open><span>Belt sander</span><ul>
+              <li data-icon-name="image"><span>Side view.jpg</span><small>1.2 MB</small></li>
+              <li data-icon-name="image" aria-current="true"><span>Loose cord.jpg</span><small>0.9 MB</small></li>
+              <li><span>Receipt for the new cord.pdf</span><small>84 KB</small></li>
+            </ul></li>
+            <li><span>Lawn mower</span><ul>
+              <li><span>Blade order.pdf</span><small>120 KB</small></li>
+              <li data-icon-name="image"><span>Before cleaning.jpg</span><small>2.1 MB</small></li>
+            </ul></li>
+            <li><span>Repair log 2026</span><small>340 KB</small></li>
+          </ul></li>
+          <li><span>Safety cards</span><ul>
+            <li><span>Ladders.pdf</span><small>210 KB</small></li>
+            <li><span>Power tools.pdf</span><small>260 KB</small></li>
+          </ul></li>
+          <li data-load><span>Shared drive</span></li>
+          <li><span>Opening hours.txt</span><small>2 KB</small></li>
+        </ul>
+        <p class="quiet" id="tree-path" role="status">Repairs, Belt sander, Loose cord.jpg</p>
+      </div>
+      <div class="panel"><h4>Choose a folder</h4>
+        <p class="quiet">Where should “Side view.jpg” go?</p>
+        <ul class="tree" id="tree-move" data-pick="folders" aria-label="Move to">
+          <li data-open><span>Repairs</span><ul>
+            <li aria-current="true"><span>Belt sander</span><ul><li><span>Old photos</span><ul></ul></li></ul></li>
+            <li><span>Lawn mower</span><ul></ul></li>
+          </ul></li>
+          <li><span>Safety cards</span><ul></ul></li>
+        </ul>
+        <p><button class="button secondary" type="button" id="tree-go">Move to Belt sander</button></p>
+      </div>
+    </div>
+  </section>
+</main>
+</div>
+<script src="../assets/foundations/icons.js" defer></script>
+<script src="../assets/foundations/flow.js" defer></script>
+<script src="../assets/typing/fields.js" defer></script>
+<script src="../assets/finding/tabs.js" defer></script>
+<script src="../assets/messages/notices.js" defer></script>
+<script src="../assets/windows/dialogs.js" defer></script>
+<script src="../assets/finding/topbar.js" defer></script>
+<script src="../assets/finding/pageheader.js" defer></script>
+<script src="../assets/messages/tips.js" defer></script>
+<script src="../assets/foundations/links.js" defer></script>
+<script src="../assets/finding/quick.js" defer></script>
+<script src="../assets/finding/tree.js" defer></script>
+<script src="display.js" defer></script>
+<script src="finding.js" defer></script>
+</body>
+</html>

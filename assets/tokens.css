@@ -88,6 +88,9 @@
   --measure: 68ch;
   --control: 1.875rem; /* height of every control, so rows line up */
 
+  /* The hand: how neat marked words and the line under a link are drawn. 0 is messy, 1 is neat */
+  --tidy: 0.7;
+
   /* Shape and depth */
   --radius: 8px;
   --table-head: 2.5rem; /* fixed header height, so the scrollbar can start below it */
