@@ -120,12 +120,13 @@ test("one-time code: wrong, then right", async (page) => {
 const site = "https:/".concat("/example.com"); // no page here may lead outside, so the rules check looks for whole addresses
 const noteText = (page) => page.evaluate(() => document.querySelector("#tool-note").value);
 // An empty editor with the caret in it, and saving by itself still going on
+const toEnd = process.platform === "darwin" ? "Meta+ArrowDown" : "Control+End"; // on a Mac, End only scrolls
 async function blankNote(page, text = "") {
   await page.locator(".writer-page").waitFor();
   await see(page, ".writer-page");
   await page.evaluate((words) => { const area = document.querySelector("#tool-note"); area.value = words; area.dispatchEvent(new Event("input", { bubbles: true })); }, text);
   await page.locator(".writer-page > *").last().click();
-  await page.keyboard.press("ControlOrMeta+End");
+  await page.keyboard.press(toEnd);
 }
 const paste = (page, html, text) => page.evaluate(([rich, plain]) => { const data = new DataTransfer(); if (rich) data.setData("text/html", rich); data.setData("text/plain", plain); const event = new ClipboardEvent("paste", { bubbles: true, cancelable: true, clipboardData: data }); if (!event.clipboardData?.types.length) Object.defineProperty(event, "clipboardData", { value: data }); document.querySelector(".writer-page").dispatchEvent(event); }, [html, text]);
 const tool = (page, words) => page.locator(".writer-tools").getByRole("button", { name: words }).click();
@@ -180,7 +181,7 @@ test("writing editor: bold, mark and undo", async (page) => {
   same(await noteText(page), "Check the belt now", "undone");
   await tool(page, "Redo");
   same(await noteText(page), "Check the **belt** now", "done again");
-  await page.keyboard.press("ControlOrMeta+End");
+  await page.keyboard.press(toEnd);
   await page.keyboard.type(" ");
   await page.keyboard.press("ControlOrMeta+i");
   await page.keyboard.type("soon");
@@ -818,7 +819,8 @@ for (const file of readdirSync(join(root, "examples/code"))) test(`code to copy:
   const text = readFileSync(join(root, "examples/code", file), "utf8").replace(/\r/g, ""), names = /^<!-- parts: ([\w ]*?) ?-->/.exec(text)[1].split(" ").filter(Boolean), wrong = [];
   const tags = execFileSync(process.execPath, [join(root, "scripts/cli.mjs"), "tags", ...names, "--base", "../assets/"], { encoding: "utf8" }).split("<!-- At the end of <body> -->");
   page.on("pageerror", (error) => wrong.push(error.message));
-  page.on("console", (one) => { if (one.type() === "error") wrong.push(one.text()); });
+  // Firefox reports the glide between two sample pages as an error when its window is hidden. It is not the part's
+  page.on("console", (one) => { if (one.type() === "error" && !one.text().includes("Skipped ViewTransition due to document being hidden")) wrong.push(one.text()); });
   page.on("response", (one) => { if (one.status() >= 400) wrong.push(one.url()); });
   await page.route("**/try.html", (route) => route.fulfill({ contentType: "text/html", body: `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Try</title><link rel="icon" href="data:,">${tags[0]}</head><body style="padding-inline: var(--gutter)">${text}${tags[1]}</body></html>` }));
   await page.route("**/pictures/*", (route) => route.fulfill({ path: join(root, "examples/pictures", route.request().url().split("/").pop()) }));
@@ -891,6 +893,8 @@ test("voice: a call from beginning to end, without a microphone", async (page) =
 }, { page: "ai" });
 test("voice: a blocked microphone says so, and Talk in the chat keeps what was said", async (page) => {
   if (await page.evaluate(() => !(window.AudioContext ?? window.webkitAudioContext))) return; // WebKit for Windows has no sound. Safari has
+  // The sound never gets to start, and closing it then refuses the start, as Safari does
+  await page.evaluate(() => { const { prototype } = window.AudioContext ?? window.webkitAudioContext, { close } = prototype; prototype.resume = function () { return new Promise((_, no) => { this.no = no; }); }; prototype.close = function () { this.no?.(new DOMException("Context is closed", "InvalidStateError")); return close.call(this); }; });
   await page.evaluate(() => Object.defineProperty(navigator, "mediaDevices", { configurable: true, value: { getUserMedia: async () => { throw new DOMException("no", "NotAllowedError"); } } }));
   await see(page, "#voice .voice");
   await page.getByRole("button", { name: "Start talking" }).last().click();
@@ -920,11 +924,18 @@ test("agent steps: it asks, waits, and does what it was told", async (page) => {
   same([await state("Reading the loan list"), await state("How should I write")], ["done", "asking"]);
   await page.waitForTimeout(500);
   await page.locator(".chat .agent-ask input").fill("Short and kind");
+  // Pressed from inside the page the moment the next question is there, so a slow machine cannot make it late
+  await page.evaluate(() => new MutationObserver((_, seen) => {
+    const item = [...document.querySelectorAll(".chat .agent-step")].find((one) => one.querySelector(".agent-name").textContent === "Send 3 reminders?"), button = item?.querySelector(".agent-ask .button");
+    if (!button) return;
+    seen.disconnect();
+    button.click();
+    window.early = item.dataset.state;
+  }).observe(document.querySelector(".chat"), { childList: true, subtree: true }));
   await page.keyboard.press("Enter");
   await step("Send 3 reminders?").waitFor({ timeout: 9000 });
   same(await step("How should I write").locator(".agent-note").innerText(), "Short and kind");
-  await page.evaluate(() => document.querySelector(".chat .agent-ask .button").click()); // too early: it has only just come
-  same(await state("Send 3 reminders?"), "asking", "a press that came too early");
+  same([await page.evaluate(() => window.early), await state("Send 3 reminders?")], ["asking", "asking"], "a press that came too early");
   await page.waitForTimeout(500);
   await page.getByRole("button", { name: "Do not send" }).click();
   await until(page, "the answer", () => document.querySelector(".chat-words")?.innerText.includes("Nothing was sent"));
@@ -1240,7 +1251,8 @@ await Promise.all(browsers.map(async (browser) => {
 }));
 console.log(`\n${name} ${browser.version()}: ${chosen.length - wrong.length} of ${chosen.length} passed in ${Math.round((Date.now() - began) / 1000)} seconds.`);
 if (shaky.length) console.log(`Passed only the second time:\n  ${shaky.join("\n  ")}`);
-if (process.env.GITHUB_ACTIONS) for (const one of wrong) console.log(`::error title=${name}::${one}`); // shown on the page of the run, without opening the log
+// Shown on the page of the run, without opening the log. All in one, because GitHub keeps only the first ten
+if (process.env.GITHUB_ACTIONS && wrong.length) console.log(`::error title=${name}, ${wrong.length} failed::${wrong.join("\n").replace(/%/g, "%25").replace(/\n/g, "%0A")}`);
 if (wrong.length) console.error(`Failed:\n  ${wrong.join("\n  ")}`);
 await Promise.all(browsers.map((one) => one.close()));
 server.removeAllListeners("exit");

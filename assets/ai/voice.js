@@ -216,7 +216,7 @@
       try {
         // Made while the press is still fresh, or the browser keeps it silent
         const context = (own.context = new (window.AudioContext ?? window.webkitAudioContext)());
-        context.resume?.();
+        context.resume?.()?.catch(() => {}); // refused when the call ends before the sound has started
         if (!sound) {
           if (!navigator.mediaDevices?.getUserMedia) throw new Error("This page cannot use a microphone. It has to be opened over https.");
           sound = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
@@ -276,7 +276,7 @@
       own.meters.ai?.close();
       own.meters.you?.close();
       own.mine?.getTracks().forEach((track) => track.stop());
-      own.context?.close();
+      own.context?.close()?.catch(() => {});
       face.listen(null);
       mute.setAttribute("aria-pressed", "false");
       mute.innerHTML = icon("microphone");
