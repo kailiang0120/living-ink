@@ -19,7 +19,7 @@ const everything = (dir) => [...list(dir), ...folders(dir).flatMap(everything)];
 const problems = [];
 
 const tokens = read("assets/tokens.css");
-const defined = new Set([...tokens.matchAll(/^\s*(--[\w-]+):/gm)].map((m) => m[1]));
+const defined = new Set([...(tokens + read("assets/cursor.css")).matchAll(/^\s*(--[\w-]+):/gm)].map((m) => m[1]));
 const coloursIn = (text) => Object.fromEntries([...text.matchAll(/(--[\w-]+):\s*light-dark\((#\w{6}),\s*(#\w{6})\)/g)].map((m) => [m[1], [m[2], m[3]]]));
 const colours = coloursIn(tokens);
 const inkFiles = list("assets").filter((file) => /^assets\/ink-[\w-]+\.css$/.test(file));

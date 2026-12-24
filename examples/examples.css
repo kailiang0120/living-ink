@@ -41,7 +41,7 @@
 
 .resize-sample > section:first-child { padding: var(--space-2); }
 .resize-list { display: grid; gap: 2px; padding: 0; list-style: none; }
-.resize-list button { display: grid; width: 100%; padding: var(--space-2); border: 1px solid transparent; border-radius: var(--radius); background: none; color: inherit; font: inherit; font-size: var(--text-control); line-height: 1.4; text-align: left; cursor: pointer; }
+.resize-list button { display: grid; width: 100%; padding: var(--space-2); border: 1px solid transparent; border-radius: var(--radius); background: none; color: inherit; font: inherit; font-size: var(--text-control); line-height: 1.4; text-align: left; cursor: var(--cursor-pointer, pointer); }
 .resize-list button > * { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .resize-list span { color: var(--ink-2); }
 .resize-list button:hover { border-color: var(--line); }
@@ -51,7 +51,7 @@
 @media (max-width: 30rem) { .type-row { grid-template-columns: minmax(0, 1fr); } }
 
 .icon-list { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); gap: var(--space-3); }
-.icon-list button { display: grid; justify-items: center; gap: var(--space-3); width: 100%; background: none; color: inherit; font-family: inherit; cursor: pointer; padding: var(--space-4) var(--space-2); border: 1px solid var(--line); border-radius: var(--radius); font-size: var(--text-s); }
+.icon-list button { display: grid; justify-items: center; gap: var(--space-3); width: 100%; background: none; color: inherit; font-family: inherit; cursor: var(--cursor-pointer, pointer); padding: var(--space-4) var(--space-2); border: 1px solid var(--line); border-radius: var(--radius); font-size: var(--text-s); }
 
 /* On a real page the footer runs edge to edge; in this frame it gets the usual corners */
 .sample .footer { border-radius: 0 0 var(--radius) var(--radius); overflow: hidden; }
@@ -176,3 +176,11 @@ a.brand, .menu-home { color: var(--ink); font-weight: var(--weight-strong); text
 }
 @media (max-width: 40rem) { .set { grid-template-columns: minmax(0, 1fr); } }
 @media print { .receipt-place > .actions { display: none; } }
+
+/* The cursors, drawn twice their size. Each tile also wears its own */
+.cursor-list { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+.cursor-list li { display: grid; justify-items: start; padding: var(--space-3); border: 1px solid var(--line); border-radius: var(--radius); font-size: var(--text-control); }
+.cursor-list i { width: 4rem; height: 4rem; margin-bottom: var(--space-2); background: var(--art, none) center / contain no-repeat; }
+.cursor-list span { color: var(--ink-2); font-size: var(--text-s); }
+@media (max-width: 80rem) { .cursor-list { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 40rem) { .cursor-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

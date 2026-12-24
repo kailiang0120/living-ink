@@ -181,6 +181,7 @@ living-ink/
 │   ├── parts.json          Every script, its folder, what it is for and what it needs
 │   ├── living-ink.css      The three stylesheets in one, for bundlers
 │   ├── tokens.css          Every colour, size and space, light and dark
+│   ├── cursor.css          Our own cursors, for products that want them
 │   ├── ink-copying-pencil.css  Palette: violet ink
 │   ├── ink-verdigris.css   Palette: pale patina and deep teal
 │   ├── ink-black.css       Palette: black and white only

@@ -11,6 +11,7 @@ Styles are in [`assets/components.css`](../assets/components.css). Working marku
 | | `.button.icon` + `aria-label` and `title` | Actions whose icon everyone knows: close, more | Anything that needs explaining |
 | Joined buttons | `.joined[role="group"][aria-label]` around 2 to 4 `.button`. Add `.split` for a main action with a small arrow button, whose `.menu` goes inside it too | An action with a few variants, or a few actions on one thing | Choosing one of several: use a filter. Actions that have nothing to do with each other |
 | Link | `a`, with an arrow icon after the words, plus `links.js` for the line under it and the glide to a place on the same page | Going to another page; `external` icon for another site | Doing something: use a button |
+| Cursor | `assets/cursor.css` after `components.css`. In your own styles: `cursor: var(--cursor-pointer, pointer)` | A product people spend time in with a mouse. Leave the file out to keep people's own cursor | Making a cursor bigger, coloured or animated, or a script that follows the mouse |
 | Icon | `svg.glyph` + `use` | Helping people find an action or status faster | Decoration |
 | Text field | `.field` > `label`, `.input`, then `.hint` or `.error` | Short text, numbers, passwords | Choosing from a known list |
 | Text field with a part inside | `.input-wrap` around `.lead`, `.input`, `.trail` or a button | A search icon, a unit such as RM or days, clear, show password | A second action: put a button beside the field |

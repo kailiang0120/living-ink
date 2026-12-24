@@ -999,6 +999,33 @@ test("sidebar: collapsed, each group is one icon that opens", async (page) => {
   same(await group.getAttribute("aria-expanded"), "true");
   await page.locator("#menu [data-sidebar-toggle]").click();
 }, { page: "navigation" });
+test("cursor: ours on every part, in the colour of the page, and never in the way", async (page) => {
+  const worn = (part) => page.locator(part).first().evaluate((one) => { const { cursor } = getComputedStyle(one); return [cursor.includes("svg"), cursor.split(",").at(-1).trim()]; });
+  same(await worn("main"), [true, "default"], "the page");
+  same(await worn("#colour button"), [true, "pointer"], "a button");
+  same(await worn("#find-icon"), [true, "text"], "a field");
+  same(await worn("#cursor li:nth-child(8)"), [true, "not-allowed"], "a tile");
+  // The browser can draw every one of them
+  same(await page.evaluate(async () => {
+    const look = getComputedStyle(document.documentElement), names = [...document.querySelectorAll("#cursor li")].map((one) => /--art-[\w-]+/.exec(one.getAttribute("style").split("--art:")[1])[0]);
+    const wrong = [];
+    for (const name of names) for (const side of ["light", "dark"]) {
+      const image = new Image();
+      image.src = look.getPropertyValue(`${name}-${side}`).trim().slice(5, -2);
+      try { await image.decode(); if (image.naturalWidth !== 32) wrong.push(name); } catch { wrong.push(`${name}-${side}`); }
+    }
+    return [names.length, wrong];
+  }), [12, []], "the drawings");
+  const ink = () => page.evaluate(() => getComputedStyle(document.documentElement).cursor);
+  const light = await ink();
+  await page.evaluate(() => { document.documentElement.dataset.theme = "dark"; });
+  if (await ink() === light) throw new Error("the dark theme keeps the dark cursor");
+}, { page: "foundations" });
+test("cursor: people who ask for more contrast keep their own", async (page) => {
+  await page.emulateMedia({ contrast: "more" });
+  await page.reload();
+  same(await page.evaluate(() => [getComputedStyle(document.body).cursor, getComputedStyle(document.querySelector("#colour button")).cursor]), ["auto", "pointer"], "plain cursors");
+}, { page: "foundations" });
 test("sidebar: every name ends well before the edge of its row", async (page) => {
   const tight = await page.evaluate(() => {
     for (const fold of document.querySelectorAll('.sidebar h2 > button[aria-expanded="false"]')) fold.click();

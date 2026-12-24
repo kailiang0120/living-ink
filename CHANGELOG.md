@@ -13,6 +13,7 @@ What changed in each version of Living Ink, newest first. **Change your code** l
 - **Sound and video player:** a recording is drawn as a thin line that ink runs along. Captions, speed and full screen for video.
 - **Sign-in in several forms:** sign in, sign up, a code by email and a forgotten password share one page and one signature.
 - **A whole visit to try:** get a card, borrow a tool, pay, print the receipt and change your account.
+- **Our own cursors:** an arrow that fills with ink over something people can press, and eleven more. Optional: load `cursor.css` to switch them on.
 - **This changelog.**
 
 **Changed**

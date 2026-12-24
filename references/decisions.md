@@ -8,6 +8,7 @@ Corrections that apply everywhere, newest first. This is how the system learns t
 
 | Date | Decision | Reason |
 |---|---|---|
+| 2026-12-24 | Our own cursors: a hand-drawn arrow that is empty at rest and full of ink over something to press. They are plain CSS and a separate file, off for touch and for more contrast | Asked for by the owner, who chose the arrow over a drop and a pen nib. People who need a large cursor must be able to keep it |
 | 2026-12-24 | A line that gets wet swells itself: line and drop are one shape that tapers on both sides, never a drop laid on a line | Asked for by the owner, who could see two things bound together |
 | 2026-12-24 | A sound is one thin pale line, and ink runs along every bend of it as it plays, leaving it thick and dark. The front of the ink swells into a drop only when pointed at or held. It replaces the line of handwriting with a ball | Asked for by the owner: a ball sliding straight over a zigzag did not belong to it. A tube with two walls was tried and was too much |
 | 2026-12-24 | The Living Ink logo and name never appear in a product made with it. The AI's face is a wave of the pen instead of our two letters | Asked for by the owner. The logo is ours, and every product with a chat would have shown it |

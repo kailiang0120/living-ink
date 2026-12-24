@@ -8,6 +8,7 @@
       ["type", "type", "Type", "font typography text"],
       ["space", "space", "Space", "spacing"],
       ["icons", "shapes", "Icons", ""],
+      ["cursor", "pointer", "Cursor", "mouse pointer arrow hand"],
       ["row-height", "rows", "Row height", "same row align"],
       ["bento", "tiles", "Bento tiles", "cards panel layout grid"],
     ] },

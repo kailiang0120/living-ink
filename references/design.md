@@ -74,6 +74,14 @@ These are global. They mean the same thing in every product and every theme.
 - Never put words straight on `--mark` in the page's own colour: use `--on-mark`. Where living ink moves over words, `ink.js` and `hero.js` turn them over when needed.
 - **To make a new one**, copy a palette file and change every value. The mark should be clearly light or clearly dark, never in the middle. Then run `node scripts/check.mjs`: it checks contrast, and that nothing looks like a status colour.
 
+### The cursor
+
+The cursor is the pen. It is an empty arrow, leaning to the left, that fills with ink over something people can press, so it says the same as everything else: ink is where you can act. `assets/cursor.css` switches it on, and a product may leave it out.
+
+- Write `cursor: var(--cursor-pointer, pointer)`, never the bare word, or that one place keeps the old cursor.
+- It is a plain CSS cursor. Never hide the cursor and draw one with a script: it lags behind the hand.
+- It stays away on touch screens and from people who ask for more contrast.
+
 ### Light and dark
 
 Each colour token holds both values through `light-dark()`. Pages follow the device setting; set `data-theme="light"` or `data-theme="dark"` on `<html>` to force one. In dark mode, layers get lighter as they rise, so shadows matter less.
