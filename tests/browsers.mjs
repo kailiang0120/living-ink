@@ -753,23 +753,8 @@ async function tune(page) {
   await until(page, "the recording is ready", () => document.querySelector("#player audio").readyState > 0 && Boolean(document.querySelector("#player .player-ink path").getAttribute("d")));
   return true;
 }
-// Some test machines cannot play any sound. The same tune in the browser's own player tells: if that plays, ours must too
-async function plays(page) {
-  await page.evaluate(() => {
-    const press = document.createElement("button"), plain = window.plain = new Audio(document.querySelector("#player audio").src);
-    press.id = "plain";
-    press.style.cssText = "position: fixed; inset: 0 auto auto 0; z-index: 9999; width: 4rem; height: 4rem";
-    press.onclick = () => { plain.play().catch(() => {}); };
-    document.body.append(press);
-  });
-  await page.locator("#plain").click();
-  const heard = await page.waitForFunction(() => window.plain.currentTime > 0.3, null, { timeout: 5000 }).then(() => true, () => false);
-  await page.evaluate(() => { window.plain.pause(); document.querySelector("#plain").remove(); });
-  if (!heard) console.log("note: this machine plays no sound, not even in the browser's own player");
-  return heard;
-}
 test("player: plays and pauses, one at a time, and rests", async (page) => {
-  if (!await tune(page) || !await plays(page)) return;
+  if (!await tune(page)) return;
   const sound = page.locator(recording), playing = () => page.evaluate(() => [...document.querySelectorAll("#player audio")].map((one) => !one.paused));
   await sound.locator(".player-play").click();
   await until(page, "it plays on", () => document.querySelector("#player audio").currentTime > 0.3);
@@ -818,7 +803,6 @@ test("player: speed, sound off, and the space bar", async (page) => {
   same(await of("muted"), true, "M");
   await page.keyboard.press("m");
   same(await of("muted"), false, "M again");
-  if (!await plays(page)) return;
   await sound.locator("input[type=range]").focus();
   await page.keyboard.press(" ");
   await until(page, "the space bar plays", () => !document.querySelector("#player audio").paused);

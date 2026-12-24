@@ -500,7 +500,13 @@
       host.toggleAttribute("data-failed", true);
     }
     // With <source> children the error arrives on each of them, and only the last one settles it
-    media.addEventListener("error", (event) => { if (event.target === media || event.target === [...media.querySelectorAll("source")].at(-1)) broken(); }, true);
+    media.addEventListener("error", (event) => {
+      if (event.target !== media && event.target !== [...media.querySelectorAll("source")].at(-1)) return;
+      if (media.paused || !media.readyState) return broken();
+      // On a computer with nothing to hear it on, Firefox reports an error and plays on in silence. It is broken only if it stops
+      const was = media.currentTime;
+      setTimeout(() => { if (media.error && !media.ended && !media.paused && media.currentTime <= was) broken(); }, 1000);
+    }, true);
     again.addEventListener("click", () => {
       fail.hidden = true;
       host.removeAttribute("data-failed");
