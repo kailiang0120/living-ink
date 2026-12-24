@@ -65,19 +65,18 @@
 .play[data-icon="external"] { --x: 1.75px; --y: -1.75px; }
 .play:is([data-icon^="arrow-"], [data-icon^="chevron-"]) .i-all,
 .play:is([data-icon="external"], [data-icon="sign-out"], [data-icon="upload"], [data-icon="download"]) .i-arrow,
-.play:is([data-icon="copy"], [data-icon="link"], [data-icon="sort"], [data-icon="settings"], [data-icon="more"]) path,
+.play:is([data-icon="copy"], [data-icon="sort"], [data-icon="settings"], [data-icon="more"]) path,
 .play[data-icon="user"] .i-head, .play[data-icon="users"] .i-two, .play[data-icon="calendar"] .i-pegs,
 .play[data-icon="lock"] .i-shackle, .play[data-icon="info"] .i-mark { animation: icon-nudge var(--t); }
 .play[data-icon="copy"] .i-front { --x: 1px; --y: 1px; }
 .play[data-icon="copy"] .i-back { --x: -1px; --y: -1px; }
-.play[data-icon="link"] .i-one { --x: 1.5px; --y: -1.5px; }
-.play[data-icon="link"] .i-two { --x: -1.5px; --y: 1.5px; }
+.play[data-icon="link"] path { --turn: -16deg; animation: icon-swing var(--t); }
 .play[data-icon="sort"] .i-down { --y: 2px; }
 .play[data-icon="sort"] .i-up { --y: -2px; }
 .play[data-icon="settings"] .i-one { --x: -2px; }
 .play[data-icon="settings"] .i-two { --x: 2px; }
 .play:is([data-icon="more"], [data-icon="info"]) path { --y: -2.5px; }
-.play[data-icon="user"] .i-head { --y: 1.25px; }
+.play[data-icon="user"] .i-head { --y: -1.25px; }
 .play[data-icon="users"] .i-two { --x: 1.5px; }
 .play:is([data-icon="calendar"], [data-icon="lock"]) path { --y: -1.75px; }
 @keyframes icon-nudge { 45% { transform: translate(var(--x, 0), var(--y, 0)); } }
@@ -87,7 +86,7 @@
 .play[data-icon="dropdown"] .i-arrow { animation: icon-nudge var(--t); }
 .play[data-icon="space"] .i-left, .play[data-icon="sidebar"] .i-line { --x: -1.5px; }
 .play[data-icon="space"] .i-right { --x: 1.5px; }
-.play[data-icon="shapes"] path { --y: -1.75px; }
+.play[data-icon="shapes"] path { --y: -1px; }
 .play[data-icon="shapes"] .i-two { animation-delay: 60ms; }
 .play[data-icon="shapes"] .i-three { animation-delay: 120ms; }
 .play[data-icon="shapes"] .i-four { animation-delay: 180ms; }
@@ -118,8 +117,8 @@
 .play[data-icon="eye"] .i-all { animation: icon-blink var(--t); }
 @keyframes icon-blink { 45%, 55% { transform: scaleY(0.1); } }
 
-.play[data-icon="image"] .i-sun { animation: icon-rise var(--t); }
-@keyframes icon-rise { from { transform: translateY(5px); opacity: 0; } }
+.play[data-icon="image"] .i-sun { --rise: 2.4px; animation: icon-rise var(--t); }
+@keyframes icon-rise { from { transform: translateY(var(--rise, 5px)); opacity: 0; } }
 
 .play[data-icon="warning"] .i-mark { animation: icon-shake var(--t); }
 @keyframes icon-shake { 20%, 60% { transform: translateX(-1px); } 40%, 80% { transform: translateX(1px); } }
@@ -189,7 +188,7 @@
 
 /* Turn, swing and ring */
 .play[data-icon="redo"] .i-all { --turn: 30deg; animation: icon-swing var(--t); }
-.play[data-icon="history"] .i-ring { --turn: -360deg; animation: icon-turn var(--t); }
+.play[data-icon="history"] .i-ring { --turn: -40deg; animation: icon-swing var(--t); }
 .play[data-icon="filter-off"] .i-cross { --turn: 90deg; transform-origin: 14.75px 15px; animation: icon-turn var(--t); }
 .play[data-icon="key"] .i-all { --turn: 45deg; animation: icon-swing var(--t); }
 .play[data-icon="wrench"] .i-all { --turn: -28deg; transform-origin: 13px 7px; animation: icon-swing var(--t); }
@@ -322,7 +321,7 @@
 /* Bold thickens; italic starts upright and leans over; a folder's front leans open; a flame flickers */
 .play[data-icon="bold"] .i-all { animation: icon-thicken var(--t); }
 .play[data-icon="italic"] .i-all { --skew: 12deg; animation: icon-lean var(--t); }
-.play[data-icon="folder-open"] .i-front { --skew: 14deg; transform-origin: 10px 16.5px; animation: icon-lean var(--t); }
+.play[data-icon="folder-open"] .i-front { --skew: -10deg; transform-origin: 10px 16.5px; animation: icon-lean var(--t); }
 .play[data-icon="flame"] .i-all { transform-origin: 10px 16.5px; animation: icon-flicker var(--t); }
 @keyframes icon-thicken { 45% { stroke-width: 3; } }
 @keyframes icon-lean { 45% { transform: skewX(var(--skew)); } }
@@ -353,7 +352,7 @@
 .play:is([data-icon="rain"], [data-icon="snow"]) :is(.i-one, .i-two, .i-three) { animation: icon-fall var(--t); }
 @keyframes icon-fall {
   40% { transform: translateY(2px); opacity: 0; }
-  41% { transform: translateY(-2px); opacity: 0; }
+  41% { transform: translateY(-0.7px); opacity: 0; }
 }
 
 /* Raised hands */
@@ -401,7 +400,8 @@
 .play:is([data-icon="fast-forward"], [data-icon="forward"], [data-icon="last"], [data-icon="indent"], [data-icon="bus"], [data-icon="bicycle"], [data-icon="tractor"]) { --x: 1.75px; }
 .play[data-icon="pointer"] { --x: -1.75px; --y: -1.75px; }
 .play:is([data-icon="plug"], [data-icon="superscript"], [data-icon="crown"], [data-icon="luggage"], [data-icon="savings"], [data-icon="room-service"]) { --y: -1.5px; }
-.play:is([data-icon="paste"], [data-icon="subscript"], [data-icon="contacts"], [data-icon="microscope"], [data-icon="sofa"]) { --y: 1.25px; }
+.play:is([data-icon="paste"], [data-icon="subscript"], [data-icon="microscope"]) { --y: 1.25px; }
+.play:is([data-icon="contacts"], [data-icon="sofa"]) { --y: -1.25px; }
 .play[data-icon="forklift"] { --y: -5px; }
 .play[data-icon="file-search"] { --x: -2px; --y: -1.5px; }
 .play[data-icon="syringe"] { --x: -1.75px; --y: 1.75px; }
@@ -443,7 +443,9 @@
 .play[data-icon="crane"] .i-hook { transform-origin: 14px 6px; animation: icon-unroll var(--t); }
 
 /* Lifted, then pressed down */
-.play[data-icon="stamp"] .i-stamp, .play[data-icon="certificate"] .i-seal, .play[data-icon="weight"] .i-all, .play[data-icon="stock"] .i-top, .play[data-icon="paw"] path { animation: icon-press var(--t); }
+.play[data-icon="stamp"] .i-stamp, .play[data-icon="weight"] .i-all, .play[data-icon="stock"] .i-top, .play[data-icon="paw"] path { animation: icon-press var(--t); }
+
+.play[data-icon="certificate"] .i-seal { --scale: 1.12; transform-origin: 13.5px 11.25px; animation: icon-scale var(--t); }
 
 /* Eyes shut for a moment */
 .play:is([data-icon="neutral"], [data-icon="sad"]) .i-eyes { transform-origin: 10px 8px; animation: icon-blink var(--t); }
@@ -457,7 +459,7 @@
 .play[data-icon="tap"] .i-drop { animation: icon-fall var(--t); }
 
 /* The sun comes up over the panel */
-.play[data-icon="solar"] .i-sun { animation: icon-rise var(--t); }
+.play[data-icon="solar"] .i-sun { --rise: 1.2px; animation: icon-rise var(--t); }
 
 /* Lights, signals and keys go out and come back on */
 .play:is([data-icon="palette"], [data-icon="chart-scatter"]) :is(.i-one, .i-two, .i-three, .i-four, .i-five), .play[data-icon="broadcast"] :is(.i-near, .i-far),
@@ -465,9 +467,153 @@
 .play[data-icon="chip"] :is(.i-across, .i-along) { animation: icon-light var(--icon-time) linear both; }
 
 /* Parts that wait their turn */
-.play:is([data-icon="checklist"], [data-icon="newspaper"], [data-icon="barcode"], [data-icon="captions"], [data-icon="align-justify"], [data-icon="fingerprint"], [data-icon="ruler"], [data-icon="palette"], [data-icon="chart-scatter"]) .i-two, .play:is([data-icon="fast-forward"], [data-icon="reply-all"], [data-icon="rewind"]) .i-one { animation-delay: 60ms; }
+.play:is([data-icon="checklist"], [data-icon="newspaper"], [data-icon="barcode"], [data-icon="captions"], [data-icon="align-justify"], [data-icon="fingerprint"], [data-icon="ruler"], [data-icon="palette"], [data-icon="chart-scatter"]) .i-two, .play[data-icon="reply-all"] .i-one { animation-delay: 60ms; }
 .play:is([data-icon="checklist"], [data-icon="newspaper"], [data-icon="barcode"], [data-icon="align-justify"], [data-icon="fingerprint"], [data-icon="ruler"], [data-icon="palette"], [data-icon="chart-scatter"]) .i-three { animation-delay: 120ms; }
 .play:is([data-icon="barcode"], [data-icon="align-justify"], [data-icon="ruler"], [data-icon="chart-scatter"]) .i-four { animation-delay: 180ms; }
 .play:is([data-icon="barcode"], [data-icon="chart-scatter"]) .i-five { animation-delay: 240ms; }
 .play[data-icon="broadcast"] .i-far, .play[data-icon="keyboard"] .i-high, .play[data-icon="chip"] .i-along { animation-delay: 150ms; }
 .play:is([data-icon="stamp"], [data-icon="gavel"]) :is(.i-line, .i-base) { animation-name: icon-draw-late; animation-delay: 240ms; }
+
+/* The second set. Each movement once, with every icon that makes it, and then how far, round which point and how late */
+.play[data-icon="add-circle"] .i-sign, .play[data-icon="close-circle"] .i-sign, .play[data-icon="restart"] .i-all, .play[data-icon="sync"] .i-one, .play[data-icon="sync"] .i-two, .play[data-icon="sparkles"] .i-tiny,
+.play[data-icon="lifebuoy"] .i-ring, .play[data-icon="lifebuoy"] .i-ropes, .play[data-icon="shield-off"] .i-sign, .play[data-icon="calendar-close"] .i-sign, .play[data-icon="watch"] .i-hand,
+.play[data-icon="washing-machine"] .i-drum, .play[data-icon="disc"] .i-ring, .play[data-icon="disc"] .i-shine, .play[data-icon="clear-format"] .i-cross, .play[data-icon="variable"] .i-x, .play[data-icon="snowflake"] .i-all,
+.play[data-icon="atom"] .i-orbits, .play[data-icon="football"] .i-all, .play[data-icon="basketball"] .i-all, .play[data-icon="dice"] .i-box, .play[data-icon="dice"] .i-dots, .play[data-icon="plus-minus"] .i-plus { animation: icon-turn var(--t); }
+.play[data-icon="minus-circle"] .i-sign, .play[data-icon="nib"] .i-foot, .play[data-icon="backpack"] .i-pocket, .play[data-icon="cone"] .i-stripes, .play[data-icon="progress"] .i-done, .play[data-icon="infinity"] .i-all,
+.play[data-icon="basket"] .i-lines, .play[data-icon="medal"] .i-check, .play[data-icon="passport"] .i-line, .play[data-icon="chart-area"] .i-area, .play[data-icon="chart-donut"] .i-cuts, .play[data-icon="file-remove"] .i-sign,
+.play[data-icon="file-image"] .i-hill, .play[data-icon="folder-check"] .i-sign, .play[data-icon="chat-question"] .i-mark, .play[data-icon="parking"] .i-letter, .play[data-icon="stairs"] .i-all, .play[data-icon="tablet"] .i-home,
+.play[data-icon="bluetooth"] .i-all, .play[data-icon="signal"] .i-one, .play[data-icon="signal"] .i-two, .play[data-icon="signal"] .i-three, .play[data-icon="signal"] .i-four, .play[data-icon="video-off"] .i-slash,
+.play[data-icon="playlist"] .i-lines, .play[data-icon="paragraph"] .i-all, .play[data-icon="highlighter"] .i-line, .play[data-icon="text-wrap"] .i-turn, .play[data-icon="spellcheck"] .i-check, .play[data-icon="baby"] .i-mouth,
+.play[data-icon="pull-request"] .i-right, .play[data-icon="wind"] .i-one, .play[data-icon="wind"] .i-two, .play[data-icon="wind"] .i-three, .play[data-icon="water-drop"] .i-shine, .play[data-icon="rainbow"] .i-one,
+.play[data-icon="rainbow"] .i-two, .play[data-icon="rainbow"] .i-three, .play[data-icon="heart-pulse"] .i-line, .play[data-icon="burger"] .i-middle, .play[data-icon="bottle"] .i-label, .play[data-icon="circle"] .i-ring,
+.play[data-icon="square"] .i-box, .play[data-icon="triangle"] .i-all, .play[data-icon="hexagon"] .i-all, .play[data-icon="equals"] .i-one, .play[data-icon="equals"] .i-two, .play[data-icon="divide"] .i-line,
+.play[data-icon="plus-minus"] .i-minus, .play[data-icon="sigma"] .i-all, .play[data-icon="pi"] .i-all { animation: icon-draw var(--t); }
+.play[data-icon="select"] .i-corners, .play[data-icon="focus"] .i-corners, .play[data-icon="sparkles"] .i-big, .play[data-icon="sparkles"] .i-small, .play[data-icon="medal"] .i-disc, .play[data-icon="file-code"] .i-sign,
+.play[data-icon="record"] .i-dot, .play[data-icon="equaliser"] .i-one, .play[data-icon="equaliser"] .i-two, .play[data-icon="equaliser"] .i-three, .play[data-icon="text-size"] .i-big, .play[data-icon="text-size"] .i-small,
+.play[data-icon="commit"] .i-node, .play[data-icon="masks"] .i-mouth, .play[data-icon="divide"] .i-dots { animation: icon-scale var(--t); }
+.play[data-icon="select"] .i-sides, .play[data-icon="magic"] .i-sparks, .play[data-icon="diamond"] .i-facets, .play[data-icon="rss"] .i-near, .play[data-icon="rss"] .i-far, .play[data-icon="podcast"] .i-near,
+.play[data-icon="podcast"] .i-far, .play[data-icon="traffic-light"] .i-one, .play[data-icon="traffic-light"] .i-two, .play[data-icon="traffic-light"] .i-three, .play[data-icon="city"] .i-windows, .play[data-icon="gamepad"] .i-keys,
+.play[data-icon="router"] .i-waves, .play[data-icon="router"] .i-lights, .play[data-icon="hard-drive"] .i-lights, .play[data-icon="remote"] .i-keys, .play[data-icon="battery-low"] .i-one, .play[data-icon="battery-charging"] .i-bolt,
+.play[data-icon="cast"] .i-near, .play[data-icon="cast"] .i-far, .play[data-icon="piano"] .i-one, .play[data-icon="piano"] .i-two, .play[data-icon="baby"] .i-eyes, .play[data-icon="brain"] .i-folds, .play[data-icon="cat"] .i-eyes,
+.play[data-icon="ev-charger"] .i-bolt { animation: icon-light var(--icon-time) linear both; }
+.play[data-icon="flip"] .i-one, .play[data-icon="flip"] .i-two, .play[data-icon="arrow-up-right"] .i-all, .play[data-icon="arrow-up-left"] .i-all, .play[data-icon="arrow-down-right"] .i-all,
+.play[data-icon="arrow-down-left"] .i-all, .play[data-icon="corner-down-right"] .i-all, .play[data-icon="corner-down-left"] .i-all, .play[data-icon="more-vertical"] .i-one, .play[data-icon="more-vertical"] .i-two,
+.play[data-icon="more-vertical"] .i-three, .play[data-icon="nib"] .i-pen, .play[data-icon="nib"] .i-slit, .play[data-icon="nib"] .i-hole, .play[data-icon="paint-roller"] .i-roller, .play[data-icon="paint-roller"] .i-arm,
+.play[data-icon="backpack"] .i-handle, .play[data-icon="split"] .i-line, .play[data-icon="picture-in-picture"] .i-inset, .play[data-icon="slider"] .i-line, .play[data-icon="slider"] .i-knob, .play[data-icon="basket"] .i-handles,
+.play[data-icon="unbox"] .i-arrow, .play[data-icon="files"] .i-front, .play[data-icon="files"] .i-back, .play[data-icon="file-image"] .i-sun, .play[data-icon="file-download"] .i-sign, .play[data-icon="file-upload"] .i-sign,
+.play[data-icon="phone-incoming"] .i-arrow, .play[data-icon="phone-outgoing"] .i-arrow, .play[data-icon="chats"] .i-one, .play[data-icon="chats"] .i-two, .play[data-icon="road"] .i-dashes, .play[data-icon="signpost"] .i-one,
+.play[data-icon="signpost"] .i-two, .play[data-icon="scooter"] .i-frame, .play[data-icon="scooter"] .i-wheels, .play[data-icon="bath"] .i-bubbles, .play[data-icon="shower"] .i-one, .play[data-icon="shower"] .i-two,
+.play[data-icon="mouse"] .i-wheel, .play[data-icon="headphones"] .i-cups, .play[data-icon="usb"] .i-all, .play[data-icon="fridge"] .i-handles, .play[data-icon="playlist"] .i-play, .play[data-icon="repeat-one"] .i-one,
+.play[data-icon="repeat-one"] .i-two, .play[data-icon="eject"] .i-arrow, .play[data-icon="line-height"] .i-one, .play[data-icon="line-height"] .i-three, .play[data-icon="user-circle"] .i-head,
+.play[data-icon="user-search"] .i-glass, .play[data-icon="walk"] .i-head, .play[data-icon="walk"] .i-body, .play[data-icon="wheelchair"] .i-person, .play[data-icon="wheelchair"] .i-wheel, .play[data-icon="partly-cloudy"] .i-sun,
+.play[data-icon="fog"] .i-one, .play[data-icon="fog"] .i-two, .play[data-icon="sunrise"] .i-arrow, .play[data-icon="sunset"] .i-arrow, .play[data-icon="waves"] .i-one, .play[data-icon="waves"] .i-three,
+.play[data-icon="waves"] .i-two, .play[data-icon="fish"] .i-all, .play[data-icon="bird"] .i-all, .play[data-icon="dog"] .i-ears, .play[data-icon="sleep"] .i-big, .play[data-icon="sleep"] .i-small, .play[data-icon="beer"] .i-foam,
+.play[data-icon="pizza"] .i-all, .play[data-icon="burger"] .i-top, .play[data-icon="balloon"] .i-all { animation: icon-nudge var(--t); }
+.play[data-icon="magic"] .i-wand, .play[data-icon="lamp"] .i-shade, .play[data-icon="screwdriver"] .i-all, .play[data-icon="shirt"] .i-all, .play[data-icon="glasses"] .i-all, .play[data-icon="extinguisher"] .i-hose,
+.play[data-icon="steering-wheel"] .i-all, .play[data-icon="gamepad"] .i-pad, .play[data-icon="cookie"] .i-all, .play[data-icon="planet"] .i-all, .play[data-icon="telescope"] .i-tube, .play[data-icon="flower"] .i-bloom,
+.play[data-icon="flower"] .i-stem, .play[data-icon="cat"] .i-face, .play[data-icon="wine"] .i-glass, .play[data-icon="wine"] .i-level, .play[data-icon="cherries"] .i-all, .play[data-icon="ice-cream"] .i-all,
+.play[data-icon="cards"] .i-back { animation: icon-swing var(--t); }
+.play[data-icon="hand"] .i-all, .play[data-icon="hanger"] .i-all, .play[data-icon="anchor"] .i-all { animation: icon-ring var(--t); }
+.play[data-icon="magnet"] .i-all, .play[data-icon="shield-alert"] .i-sign, .play[data-icon="file-lock"] .i-sign, .play[data-icon="phone-missed"] .i-cross, .play[data-icon="tv"] .i-antenna, .play[data-icon="user-lock"] .i-lock { animation: icon-shake var(--t); }
+.play[data-icon="bucket"] .i-handle { animation: icon-lean var(--t); }
+.play[data-icon="passport"] .i-globe, .play[data-icon="contrast"] .i-half { animation: icon-mirror var(--t); }
+.play[data-icon="helicopter"] .i-rotor, .play[data-icon="tent"] .i-flap, .play[data-icon="butterfly"] .i-all { animation: icon-fold var(--t); }
+.play[data-icon="mountain"] .i-sun { animation: icon-rise var(--t); }
+.play[data-icon="speaker"] .i-cone { animation: icon-beat var(--t); }
+.play[data-icon="highlighter"] .i-pen { animation: icon-write var(--t); }
+.play[data-icon="flame"] .i-all, .play[data-icon="cake"] .i-flame { animation: icon-flicker var(--t); }
+.play[data-icon="mushroom"] .i-all, .play[data-icon="bandage"] .i-all, .play[data-icon="dumbbell"] .i-all, .play[data-icon="chef-hat"] .i-all, .play[data-icon="chess"] .i-all { animation: icon-press var(--t); }
+.play[data-icon="add-circle"] .i-sign, .play[data-icon="close-circle"] .i-sign, .play[data-icon="lifebuoy"] .i-ring, .play[data-icon="lifebuoy"] .i-ropes, .play[data-icon="shield-off"] .i-sign, .play[data-icon="variable"] .i-x,
+.play[data-icon="atom"] .i-orbits, .play[data-icon="dice"] .i-box, .play[data-icon="dice"] .i-dots { --turn: 90deg; }
+.play[data-icon="select"] .i-corners { --scale: 1.1; }
+.play[data-icon="focus"] .i-corners { --scale: 0.82; }
+.play[data-icon="restart"] .i-all { --turn: -360deg; }
+.play[data-icon="sync"] .i-one, .play[data-icon="sync"] .i-two { --turn: -180deg; }
+.play[data-icon="flip"] .i-one, .play[data-icon="repeat-one"] .i-two, .play[data-icon="waves"] .i-two { --x: -1.5px; }
+.play[data-icon="flip"] .i-two, .play[data-icon="slider"] .i-line, .play[data-icon="slider"] .i-knob, .play[data-icon="scooter"] .i-frame, .play[data-icon="scooter"] .i-wheels, .play[data-icon="fridge"] .i-handles,
+.play[data-icon="repeat-one"] .i-one, .play[data-icon="wheelchair"] .i-person, .play[data-icon="wheelchair"] .i-wheel, .play[data-icon="waves"] .i-one, .play[data-icon="waves"] .i-three { --x: 1.5px; }
+.play[data-icon="magic"] .i-wand { --turn: -14deg; transform-origin: 4px 16px; }
+.play[data-icon="sparkles"] .i-big { --scale: 0.7; transform-origin: 8.5px 10px; }
+.play[data-icon="sparkles"] .i-small { --scale: 1.5; transform-origin: 14.75px 5px; }
+.play[data-icon="sparkles"] .i-tiny { --turn: 90deg; transform-origin: 14.75px 15.1px; }
+.play[data-icon="hand"] .i-all, .play[data-icon="flame"] .i-all { transform-origin: 10px 17px; }
+.play[data-icon="arrow-up-right"] .i-all { --x: 1.75px; --y: -1.75px; }
+.play[data-icon="arrow-up-left"] .i-all { --x: -1.75px; --y: -1.75px; }
+.play[data-icon="arrow-down-right"] .i-all { --x: 1.75px; --y: 1.75px; }
+.play[data-icon="arrow-down-left"] .i-all { --x: -1.75px; --y: 1.75px; }
+.play[data-icon="corner-down-right"] .i-all, .play[data-icon="split"] .i-line, .play[data-icon="fog"] .i-one { --x: 2px; }
+.play[data-icon="corner-down-left"] .i-all, .play[data-icon="fog"] .i-two, .play[data-icon="fish"] .i-all { --x: -2px; }
+.play[data-icon="more-vertical"] .i-one { --x: 2.25px; }
+.play[data-icon="more-vertical"] .i-two { --x: 2.25px; animation-delay: 80ms; }
+.play[data-icon="more-vertical"] .i-three { --x: 2.25px; animation-delay: 160ms; }
+.play[data-icon="nib"] .i-pen, .play[data-icon="nib"] .i-slit, .play[data-icon="nib"] .i-hole, .play[data-icon="file-download"] .i-sign { --y: 1.25px; }
+.play[data-icon="lamp"] .i-shade { --turn: 8deg; transform-origin: 10px 9px; }
+.play[data-icon="bucket"] .i-handle { --skew: 22deg; transform-origin: 10px 7px; }
+.play[data-icon="paint-roller"] .i-roller, .play[data-icon="paint-roller"] .i-arm { --y: 2px; }
+.play[data-icon="screwdriver"] .i-all { --turn: 12deg; }
+.play[data-icon="shirt"] .i-all { --turn: 7deg; transform-origin: 10px 3px; }
+.play[data-icon="hanger"] .i-all { transform-origin: 10px 4px; }
+.play[data-icon="backpack"] .i-handle, .play[data-icon="file-image"] .i-sun, .play[data-icon="sleep"] .i-big, .play[data-icon="beer"] .i-foam { --y: -1px; }
+.play[data-icon="glasses"] .i-all { --turn: 6deg; }
+.play[data-icon="extinguisher"] .i-hose { --turn: 9deg; transform-origin: 9.5px 5px; }
+.play[data-icon="picture-in-picture"] .i-inset { --x: -2px; --y: -2px; }
+.play[data-icon="basket"] .i-handles, .play[data-icon="file-upload"] .i-sign, .play[data-icon="headphones"] .i-cups, .play[data-icon="sunrise"] .i-arrow, .play[data-icon="dog"] .i-ears, .play[data-icon="burger"] .i-top { --y: -1.25px; }
+.play[data-icon="medal"] .i-disc { --scale: 1.1; transform-origin: 10px 12.5px; }
+.play[data-icon="unbox"] .i-arrow, .play[data-icon="eject"] .i-arrow, .play[data-icon="line-height"] .i-one { --y: -1.5px; }
+.play[data-icon="files"] .i-front, .play[data-icon="phone-outgoing"] .i-arrow { --x: 0.75px; --y: -0.75px; }
+.play[data-icon="files"] .i-back { --x: -0.75px; --y: 0.75px; }
+.play[data-icon="file-code"] .i-sign { --scale: 1.2; transform-origin: 10px 12.75px; }
+.play[data-icon="phone-incoming"] .i-arrow { --x: -1px; --y: 1px; }
+.play[data-icon="chats"] .i-one { --x: -0.75px; --y: -0.75px; }
+.play[data-icon="chats"] .i-two { --x: 0.75px; --y: 0.75px; animation-delay: 80ms; }
+.play[data-icon="rss"] .i-far, .play[data-icon="podcast"] .i-far, .play[data-icon="router"] .i-lights, .play[data-icon="cast"] .i-far { animation-delay: 150ms; }
+.play[data-icon="calendar-close"] .i-sign { --turn: 90deg; transform-origin: 10px 12.75px; }
+.play[data-icon="traffic-light"] .i-two { animation-delay: 100ms; }
+.play[data-icon="traffic-light"] .i-three { animation-delay: 200ms; }
+.play[data-icon="road"] .i-dashes { --y: 2.5px; }
+.play[data-icon="signpost"] .i-one, .play[data-icon="playlist"] .i-play { --x: 1px; }
+.play[data-icon="signpost"] .i-two { --x: -1px; }
+.play[data-icon="anchor"] .i-all { transform-origin: 10px 3px; }
+.play[data-icon="steering-wheel"] .i-all { --turn: 40deg; }
+.play[data-icon="mountain"] .i-sun { --rise: 1.5px; }
+.play[data-icon="bath"] .i-bubbles, .play[data-icon="bird"] .i-all, .play[data-icon="balloon"] .i-all { --y: -2px; }
+.play[data-icon="shower"] .i-one, .play[data-icon="line-height"] .i-three { --y: 1.5px; }
+.play[data-icon="shower"] .i-two { --y: 1px; animation-delay: 80ms; }
+.play[data-icon="watch"] .i-hand, .play[data-icon="disc"] .i-ring, .play[data-icon="disc"] .i-shine { --turn: 360deg; }
+.play[data-icon="mouse"] .i-wheel { --y: 1.75px; }
+.play[data-icon="speaker"] .i-cone { transform-origin: 10px 12.25px; }
+.play[data-icon="gamepad"] .i-pad { --turn: 14deg; transform-origin: 7.25px 9.25px; }
+.play[data-icon="usb"] .i-all, .play[data-icon="pizza"] .i-all { --y: -1.75px; }
+.play[data-icon="signal"] .i-two, .play[data-icon="wind"] .i-two, .play[data-icon="rainbow"] .i-two { animation-delay: 60ms; }
+.play[data-icon="signal"] .i-three, .play[data-icon="piano"] .i-two, .play[data-icon="wind"] .i-three, .play[data-icon="rainbow"] .i-three { animation-delay: 120ms; }
+.play[data-icon="signal"] .i-four { animation-delay: 180ms; }
+.play[data-icon="washing-machine"] .i-drum { --turn: 360deg; transform-origin: 10px 11.25px; }
+.play[data-icon="record"] .i-dot, .play[data-icon="divide"] .i-dots { --scale: 0.6; }
+.play[data-icon="equaliser"] .i-one { --scale: 1, 1.5; }
+.play[data-icon="equaliser"] .i-two { --scale: 1, 0.5; }
+.play[data-icon="equaliser"] .i-three { --scale: 1, 1.8; }
+.play[data-icon="text-size"] .i-big { --scale: 0.85; transform-origin: 7px 15.5px; }
+.play[data-icon="text-size"] .i-small { --scale: 1.2; transform-origin: 14.6px 15.5px; }
+.play[data-icon="clear-format"] .i-cross { --turn: 90deg; transform-origin: 14.75px 14.25px; }
+.play[data-icon="user-circle"] .i-head { --y: 1px; }
+.play[data-icon="user-search"] .i-glass { --x: 0.75px; --y: 0.75px; }
+.play[data-icon="walk"] .i-head, .play[data-icon="walk"] .i-body { --x: 1.75px; }
+.play[data-icon="commit"] .i-node { --scale: 0.7; }
+.play[data-icon="cookie"] .i-all { --turn: 25deg; }
+.play[data-icon="partly-cloudy"] .i-sun { --x: 0.6px; --y: -0.6px; }
+.play[data-icon="sunset"] .i-arrow { --y: 1.1px; }
+.play[data-icon="snowflake"] .i-all { --turn: 60deg; }
+.play[data-icon="planet"] .i-all { --turn: 18deg; }
+.play[data-icon="telescope"] .i-tube { --turn: -10deg; transform-origin: 10px 11px; }
+.play[data-icon="flower"] .i-bloom, .play[data-icon="flower"] .i-stem, .play[data-icon="ice-cream"] .i-all { --turn: 9deg; transform-origin: 10px 17px; }
+.play[data-icon="cat"] .i-face { --turn: 4deg; }
+.play[data-icon="sleep"] .i-small { --x: 1px; --y: -1px; animation-delay: 80ms; }
+.play[data-icon="wine"] .i-glass, .play[data-icon="wine"] .i-level { --turn: 12deg; transform-origin: 10px 17px; }
+.play[data-icon="cake"] .i-flame { transform-origin: 10px 4.75px; }
+.play[data-icon="cherries"] .i-all { --turn: 9deg; transform-origin: 13px 3px; }
+.play[data-icon="football"] .i-all { --turn: 72deg; }
+.play[data-icon="basketball"] .i-all { --turn: 180deg; }
+.play[data-icon="cards"] .i-back { --turn: -8deg; transform-origin: 10px 16px; }
+.play[data-icon="masks"] .i-mouth { --scale: 1, -1; transform-origin: 10px 12.2px; }
+.play[data-icon="equals"] .i-two { animation-delay: 80ms; }
+.play[data-icon="plus-minus"] .i-plus { --turn: 90deg; transform-origin: 10px 7.5px; }

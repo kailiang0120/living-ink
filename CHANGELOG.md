@@ -15,6 +15,7 @@ What changed in each version of Living Ink, newest first. **Change your code** l
 - **A whole visit to try:** get a card, borrow a tool, pay, print the receipt and change your account.
 - **Our own cursors:** an arrow that fills with ink over something people can press, and eleven more. Optional: load `cursor.css` to switch them on.
 - **More sizes:** buttons, fields, dropdowns, filters, boxes and avatars in four sizes with one class, `size-s` to `size-xl`. Five more text sizes, from 12 to 128px, and eleven more steps of space. Nothing changes until you use them.
+- **170 more icons,** 494 in all, each with its own movement: sport and play, shapes and signs, and many more for nature, food, places, devices and files.
 - **Icons that turn into other icons:** `morphIcon(button, "check")` bends one icon into another in one line of code. Works between all icons.
 - **This changelog.**
 
@@ -24,6 +25,8 @@ What changed in each version of Living Ink, newest first. **Change your code** l
 - **The board has no grey columns,** and the card that moved last keeps a dab of ink.
 - **A page header has a short dash of ink under its title and a pen line below it,** and the ink in a menu is a brush stroke.
 - **Status tags and tables are drawn in ink.** A pen rings a status tag (`--ring` sets how thick, `--ring-loose` how much rings differ), and a ticked row is a stroke of the brush. The markup is the same. If your page gave a table its own border or header colour, check it.
+- **Links keep their own corners** when people reach them by keyboard, such as an item in the sidebar. They turned nearly square before.
+- **Icons move without cutting through themselves.** The movement of about 15 icons changed, such as link, user and rain. The drawings are the same.
 - **`--tidy`** now sets how neat ticked rows are too, not only marks and links.
 - The AI's face in the chat and the voice call is now one wave of the pen. It was the Living Ink logo, which does not belong in your product.
 - The skill tells agents to use your product's own logo, tab icon and name.

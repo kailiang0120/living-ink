@@ -11,7 +11,7 @@ Version 0.1.1 · [npm](https://www.npmjs.com/package/living-ink) · [MIT licence
 Living Ink pairs a coding agent skill with a framework-free UI library. You can use either on its own.
 
 - **A skill**: the taste, visual rules, UX rules and wording an agent follows when it designs or reviews a screen.
-- **A library**: plain CSS and JavaScript with components, 325 animated icons and a font, ready to copy into any project.
+- **A library**: plain CSS and JavaScript with components, 495 animated icons and a font, ready to copy into any project.
 
 It has **no dependencies**: no framework, no icon set, no build step. Every part is our own, except the Google Sans font, which has an open licence.
 

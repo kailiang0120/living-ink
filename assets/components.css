@@ -2838,7 +2838,8 @@ html[data-panes-drag] iframe { pointer-events: none !important; }
 .check { border-radius: var(--radius); transition: background-color var(--draw), box-shadow var(--draw); }
 .check:has(input:focus-visible) { background: var(--accent-soft); box-shadow: 0 0 0 6px var(--accent-soft); }
 .choice:has(input:focus-visible) { border-color: var(--accent); background: var(--accent-soft); }
-a:not(.button):focus-visible { outline: 2px solid transparent; border-radius: 3px; background: var(--accent); color: var(--on-accent); }
+a:not(.button):focus-visible { outline: 2px solid transparent; background: var(--accent); color: var(--on-accent); }
+:where(a:not(.button):focus-visible) { border-radius: 3px; } /* only a link that has no corners of its own */
 .table-wrap:focus-visible { outline: 2px solid transparent; border-color: var(--accent); }
 
 @media (max-width: 40rem) {

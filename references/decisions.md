@@ -8,6 +8,8 @@ Corrections that apply everywhere, newest first. This is how the system learns t
 
 | Date | Decision | Reason |
 |---|---|---|
+| 2026-12-24 | 170 more icons, 494 in all. Other sets told us only which subjects people expect, never how to draw them | The owner asked for more cover, and for no reference to anyone's drawings. A borrowed drawing would also not match our pen |
+| 2026-12-24 | No part of a moving icon cuts through another | Asked for by the owner. About 15 older icons did it, such as link, rain and sofa, and a test now looks at every icon |
 | 2026-12-24 | Avatar: a pen writes the initials, in neat capitals of their own | Chosen by the owner over an ink blot and a pen ring, "but not too messy". The capitals of a signature were too hard to read at 24px, so these are simpler and never run dry |
 | 2026-12-24 | Board: no grey columns and no line under a heading. The last card moved keeps a dab of ink | Chosen by the owner. The line under each heading was in the sketch, and they did not want it |
 | 2026-12-24 | Page header: one short dash of the brush under the title, and a pen line under the whole header that is straight but not ruled. Menu: the ink is one brush stroke | Chosen by the owner |

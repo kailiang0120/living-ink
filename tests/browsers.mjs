@@ -987,6 +987,15 @@ test("sidebar: folding takes the ink along, and choosing goes straight there", a
   await page.locator('.sidebar a[href="#filter"]').click();
   await until(page, "the ink is on the chosen one", () => { const ink = document.querySelector(".sidebar-scroll > .flow-ink").getBoundingClientRect(), item = document.querySelector('.sidebar a[href="#filter"]').getBoundingClientRect(); return Math.abs(ink.top - item.top) < 1 && document.querySelector('.sidebar a[href="#filter"]').hasAttribute("aria-current"); });
 }, { page: "navigation" });
+test("sidebar: an item found by a search and reached by keyboard keeps its corners", async (page) => {
+  const corners = () => page.evaluate(() => getComputedStyle(document.querySelector('.sidebar a[href$="#icon-morph"]')).borderTopLeftRadius);
+  const before = await corners();
+  await page.locator(".find-part input").fill("morph");
+  await page.locator('.sidebar a[href$="#icon-morph"]').focus();
+  await until(page, "it is filled for the keyboard", () => document.activeElement.matches(".sidebar-item:focus-visible"));
+  same([before, await corners()], ["8px", "8px"], "corners before and after");
+}, { page: "foundations" });
+
 test("sidebar: collapsed, each group is one icon that opens", async (page) => {
   await page.setViewportSize({ width: 1200, height: 800 });
   await page.locator("#menu [data-sidebar-toggle]").click();
@@ -1431,6 +1440,38 @@ test("icons: one bends into another, turns round halfway, and all of them can", 
     return wrong;
   }), [], "icons that cannot");
 }, { page: "foundations" });
+test("icons: every one moves, and no moving part runs into another", async (page) => {
+  const found = await page.evaluate(async () => {
+    // Allowed: paper that goes into its box, out of sight, and sand that runs through the neck
+    const allowed = new Set(["vote", "hourglass"]), names = Object.values(window.designIcons).flat(), sheet = document.createElement("div"), bad = [];
+    sheet.innerHTML = names.map((name) => `<svg class="glyph" aria-hidden="true"><use href="#icon-${name}"/></svg>`).join("");
+    document.body.append(sheet);
+    await new Promise((done) => setTimeout(done, 300));
+    const gap = (a, b) => { let least = 99; for (const [x, y] of a) for (const [u, v] of b) least = Math.min(least, Math.hypot(x - u, y - v)); return least; };
+    for (const [n, svg] of [...sheet.children].entries()) {
+      const parts = [...svg.children], points = parts.map((part) => { const long = part.getTotalLength(); return Array.from({ length: Math.ceil(long / 0.5) + 1 }, (_, i) => part.getPointAtLength(Math.min(long, i * 0.5))); });
+      const now = () => { const back = svg.getScreenCTM().inverse(); return parts.map((part, i) => { const m = back.multiply(part.getScreenCTM()); return points[i].map((p) => [m.a * p.x + m.c * p.y + m.e, m.b * p.x + m.d * p.y + m.f]); }); };
+      const rest = now(), apart = [];
+      parts.forEach((_, i) => parts.forEach((_, j) => { if (j > i && gap(rest[i], rest[j]) >= 1.5) apart.push([i, j]); }));
+      window.playIcon(svg);
+      const moves = svg.getAnimations({ subtree: true });
+      if (!moves.length) bad.push(`${names[n]} does not move`);
+      if (!apart.length || allowed.has(names[n])) continue;
+      for (const move of moves) move.pause();
+      const end = Math.max(...moves.map((move) => move.effect.getComputedTiming().endTime));
+      for (const at of [0.05, 0.2, 0.35, 0.45, 0.6, 0.8]) {
+        for (const move of moves) move.currentTime = end * at;
+        const then = now(), seen = parts.map((part) => +getComputedStyle(part).opacity > 0.05);
+        const hit = apart.find(([i, j]) => seen[i] && seen[j] && gap(then[i], then[j]) < 1.1);
+        if (hit) { bad.push(`${names[n]}: ${hit.map((i) => parts[i].getAttribute("class")).join(" and ")}`); break; }
+      }
+    }
+    sheet.remove();
+    return bad;
+  });
+  same(found, [], "icons whose parts collide");
+}, { page: "foundations" });
+
 test("icons: finding one", async (page) => {
   await page.locator("#find-icon").fill("trash");
   await until(page, "only a few are left", () => { const many = [...document.querySelectorAll("#icon-groups li")].filter((one) => one.offsetWidth).length; return many > 0 && many < 12; });
