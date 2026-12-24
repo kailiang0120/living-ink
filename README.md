@@ -4,14 +4,14 @@
 
 **The page is paper, and the ink is alive.** Ink shows where to act, what matters and what just changed.
 
-[Live component library](https://living-ink.kailiang.dev/) · [AI chat and voice](https://living-ink.kailiang.dev/ai) · [Icons and themes](https://living-ink.kailiang.dev/foundations)
+[Live component library](https://living-ink.kailiang.dev/) · [AI chat and voice](https://living-ink.kailiang.dev/ai) · [Icons](https://living-ink.kailiang.dev/icons) · [Colours and themes](https://living-ink.kailiang.dev/foundations)
 
-Version 0.1.1 · [npm](https://www.npmjs.com/package/living-ink) · [MIT licence](LICENSE)
+Version 0.1.2 · [npm](https://www.npmjs.com/package/living-ink) · [MIT licence](LICENSE)
 
 Living Ink pairs a coding agent skill with a framework-free UI library. You can use either on its own.
 
 - **A skill**: the taste, visual rules, UX rules and wording an agent follows when it designs or reviews a screen.
-- **A library**: plain CSS and JavaScript with components, 495 animated icons and a font, ready to copy into any project.
+- **A library**: plain CSS and JavaScript with components, 800 animated icons and a font, ready to copy into any project.
 
 It has **no dependencies**: no framework, no icon set, no build step. Every part is our own, except the Google Sans font, which has an open licence.
 
@@ -104,6 +104,21 @@ import { notify } from "living-ink/notices";
 
 The **Code** button beside every part in the sample display gives you this, ready to copy. For another palette, add `import "living-ink/ink-verdigris.css"`.
 
+### Only the icons
+
+The icons work without the rest of the system, and a page only loads the ones it uses:
+
+```js
+import "living-ink/icons/bell";
+import "living-ink/icons/check";
+```
+
+```html
+<svg class="glyph" aria-hidden="true"><use href="#icon-bell"/></svg>
+```
+
+Without a bundler, `icons/lazy.js` fetches each icon a page shows, or `npx living-ink@latest icons bell check --out icons.js` writes one small script. To look for a name: `npx living-ink@latest icons --find money`. Everything else is in [`icons/README.md`](icons/README.md).
+
 ### Only the styles you use
 
 `components.css` holds every part. When a project is ready to go live, make a smaller file with only what its pages use:
@@ -112,7 +127,7 @@ The **Code** button beside every part in the sample display gives you this, read
 npx living-ink@latest css src --out src/ink.css
 ```
 
-It reads the files in `src`, finds the parts and classes in them, and keeps those styles in the same order, so nothing looks different. A page with one part goes from 53 KB to about 8 KB, compressed. Load it after `tokens.css`, in the place of `components.css` and `icons.css`:
+It reads the files in `src`, finds the parts and classes in them, and keeps those styles in the same order, so nothing looks different. A page with one part goes from 49 KB to about 6 KB, compressed. Load it after `tokens.css`, in the place of `components.css` and `icons.css`:
 
 ```js
 import "living-ink/tokens.css";
@@ -193,12 +208,12 @@ living-ink/
 │   ├── ink-bouquet.css       Palette: antique white, olive and chestnut
 │   ├── ink-meadow.css        Palette: champagne, green and moss
 │   ├── components.css      Buttons, fields, tables, dialogs and so on
-│   ├── icons.css           How each icon moves
+│   ├── icons.css           How icons move. Made from icons/
 │   ├── fonts/              Google Sans and its licence (keep them together)
 │   ├── foundations/        What the others stand on: icons, themes, brushes, links
 │   │   ├── theme.js        Light and dark switch, and choosing the ink
 │   │   ├── ready.js        Sets up a part whenever its markup appears
-│   │   ├── icons.js        Our own animated icon set
+│   │   ├── icons.js        Our own animated icon set, all of it. Made from icons/
 │   │   ├── flow.js         The block of ink that flows to the current page or row
 │   │   ├── ink.js          Ink that fills a shape and moves like a liquid
 │   │   ├── links.js        A handwritten line under a link, and the glide to a place on the page
@@ -271,6 +286,22 @@ living-ink/
 │   │   ├── features.js     One line that bends into a picture for each point
 │   │   ├── action.js       Ink that pours out of the main button
 │
+├── icons/                  The icons by themselves, and the only place where they are changed
+│   ├── README.md           How to use only the icons, and how to add one
+│   ├── set/                The records: how each icon is drawn and moves, one file for each group
+│   ├── moves.js            Every movement there is
+│   ├── engine.js           Draws, plays and morphs them
+│   ├── css.js              How a line looks, and what each movement does
+│   ├── theme.js            The sun that becomes a moon, for the whole system only
+│   ├── core.js             The engine with its styles, for pages
+│   ├── lazy.js             Fetches each icon when a page shows it
+│   ├── one/                One small file for each icon. Made from set/, as are the next three
+│   ├── all.js              Every icon at once
+│   ├── names.js            Every name in its group, with words to search for
+│   ├── names.d.ts          The type IconName
+│   ├── core.d.ts           Types for core.js, all.js and lazy.js
+│   └── one.d.ts            Types for the files in one/
+│
 ├── import/                 For bundlers: import "living-ink/slider". Made from parts.json, one file for each part
 │
 ├── examples/               The sample display: one page for each group, named like the folders above
@@ -278,7 +309,8 @@ living-ink/
 │   ├── sitemap.xml         Lists the component documentation pages
 │   ├── _headers            Keeps standalone code snippets out of search results
 │   ├── index.html          The start page, with every part by group
-│   ├── foundations.html    Ink, colour, type, space and icons, with foundations.js
+│   ├── foundations.html    Ink, colour, type, space and cursors, with foundations.js
+│   ├── icons.html          The icon library, icon morph, and icons by themselves, with icons.js
 │   ├── actions.html        Buttons, joined buttons, links and menus, with actions.js
 │   ├── inputs.html         Text fields, tags, codes, uploads and long forms, with inputs.js
 │   ├── selection.html      Dropdown, dates, checkbox, radio, switch, slider and colour picker
@@ -314,7 +346,8 @@ living-ink/
 │   └── browsers.mjs        Uses every part in a real browser. GitHub runs it in three
 │
 └── scripts/
-    ├── cli.mjs             The living-ink command: install, copy, css, parts, tags, show
+    ├── cli.mjs             The living-ink command: install, copy, css, icons, parts, tags, show
+    ├── icons.mjs           Makes every file of the icons from their records, for check.mjs and the icons command
     ├── slim.mjs            Keeps only the styles a project uses, for the css command
     ├── layout.js           Run in a page: finds what is not centred, not joined or cut off
     ├── check.mjs           Checks contrast, tokens, icons, links, and that nothing outside is used
@@ -327,7 +360,7 @@ living-ink/
 2. `SKILL.md` points it to only the `references/` files that task needs.
 3. It copies `assets/` into your project, asks for the right tags, and uses `examples/` as a guide to good markup.
 
-Each fact has one home. `tokens.css` owns the values, `references/` explains when to use them, and `examples/` shows the result.
+Each fact has one home. `tokens.css` owns the values, `icons/set/` owns the icons, `references/` explains when to use them, and `examples/` shows the result.
 
 ## Browsers
 

@@ -1,0 +1,4 @@
+// Made from icons/set/energy-and-land.js by: node scripts/check.mjs --stamp. Do not edit
+import { add } from "../core.js";
+
+export default add("paw", { d: { pad: "M12 11.25C11.25 10.5 10.75 10.25 10 10.25c-2.25 0-4.75 2.75-4.75 4.75 0 1.5 1.25 2 2.5 1.75 1.5-.35 3-.35 4.5 0 1.25.25 2.5-.25 2.5-1.75 0-.6-.25-1.35-.75-2", toe1: "M3.3 9.25a0.7 0.7 0 1 0 1.4 0a0.7 0.7 0 1 0 -1.4 0", toe2: "M6.8 4.75a0.7 0.7 0 1 0 1.4 0a0.7 0.7 0 1 0 -1.4 0", toe3: "M11.8 4.75a0.7 0.7 0 1 0 1.4 0a0.7 0.7 0 1 0 -1.4 0", toe4: "M15.3 9.25a0.7 0.7 0 1 0 1.4 0a0.7 0.7 0 1 0 -1.4 0" }, offset: [0, 0.4], move: { pad: { use: "nudge", y: 0.75 }, toe1: { use: "pop", origin: "4px 9.25px", delay: 60 }, toe2: { use: "pop", origin: "7.5px 4.75px", delay: 120 }, toe3: { use: "pop", origin: "12.5px 4.75px", delay: 180 }, toe4: { use: "pop", origin: "16px 9.25px", delay: 240 } } });

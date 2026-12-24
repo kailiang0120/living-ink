@@ -3,6 +3,7 @@
 //   slim(css, words)     words: a Set of every word in the project's files and in the scripts it loads
 //   stylesFor(text)      text: all of the project's files. Finds the parts they name, and gives { css, full, parts }
 import { readFileSync } from "node:fs";
+import { icons } from "./icons.mjs";
 
 // Splits css into its top-level rules: { head, body } for a block, { head } for a line such as @import
 function* rules(css) {
@@ -45,8 +46,6 @@ function used(selector, words) {
     }
     i = j - 1;
   }
-  const icon = /\[data-icon="([\w-]+)"\]/.exec(rest);
-  if (icon && !words.icons && !words.has(icon[1])) return false;
   return [...rest.replace(/"[^"]*"|'[^']*'/g, "").matchAll(/\.([a-zA-Z_][\w-]*)/g)].every(([, name]) => words.has(name) || words.begin?.some((start) => name.startsWith(start)));
 }
 
@@ -61,7 +60,10 @@ export function stylesFor(text) {
   const words = new Set([...[text, ...scripts].join("\n").matchAll(/[a-zA-Z_][\w-]*/g)].flatMap(([word]) => [word, word.replace(/^icon-/, "")]));
   // Names a script puts together, such as `tone-${n}`: whatever begins like that stays. The pieces of an icon are i-…
   words.begin = ["i-", ...new Set([...[text, ...scripts].join("\n").matchAll(/(?<![\w-])([a-zA-Z][\w-]*-)(?=\$\{|["'`] ?\+|\{\{)/g)].map((one) => one[1]))];
-  if (words.begin.includes("icon-") && /icon-(?=\$\{|["'`] ?\+|\{\{)/.test(text)) words.icons = true;
+  // The movements that those icons make. When a name is put together, it can be any icon
+  if (words.begin.includes("icon-") && /icon-(?=\$\{|["'`] ?\+|\{\{)/.test(text)) words.begin.push("m-");
+  else for (const [name, { move }] of Object.entries(icons)) if (words.has(name)) for (const { use } of Object.values(move)) words.add(`m-${use}`);
+  words.add("play").add("glyph").add("i-unseen");
   const full = read("assets/components.css") + read("assets/icons.css");
   return { css: slim(full, words), full, parts: [...wanted].map((part) => part.name) };
 }

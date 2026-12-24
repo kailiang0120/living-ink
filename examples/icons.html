@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Animated SVG Icons, Each With Its Own Movement | Living Ink</title>
+  <meta name="description" content="Browse and search every Living Ink icon. Each is drawn by us and moves in a way that shows what it means. Load the full set or only the ones you use.">
+  <link rel="canonical" href="https://living-ink.kailiang.dev/icons">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Living Ink">
+  <meta property="og:title" content="Animated SVG Icons, Each With Its Own Movement | Living Ink">
+  <meta property="og:description" content="Browse and search every Living Ink icon. Each is drawn by us and moves in a way that shows what it means. Load the full set or only the ones you use.">
+  <meta property="og:url" content="https://living-ink.kailiang.dev/icons">
+  <meta property="og:image" content="https://living-ink.kailiang.dev/pictures/screen-desk.png">
+  <meta property="og:image:alt" content="A tool lending dashboard built with Living Ink">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="pictures/logo-tab.png" type="image/png" sizes="32x32">
+  <link rel="icon" href="pictures/logo-tab.svg" type="image/svg+xml" sizes="any">
+  <link rel="apple-touch-icon" href="pictures/logo-touch.png">
+  <link rel="stylesheet" href="../assets/tokens.css?v=d6999117">
+  <link rel="stylesheet" href="../assets/ink-copying-pencil.css?v=d5bb2f90">
+  <link rel="stylesheet" href="../assets/ink-verdigris.css?v=3ae2db5b">
+  <link rel="stylesheet" href="../assets/ink-black.css?v=12b5c8c1">
+  <link rel="stylesheet" href="../assets/ink-water-lily.css?v=dfbd7d3f">
+  <link rel="stylesheet" href="../assets/ink-harbour.css?v=26225775">
+  <link rel="stylesheet" href="../assets/ink-poolside.css?v=7c676439">
+  <link rel="stylesheet" href="../assets/ink-parasol.css?v=76e350d6">
+  <link rel="stylesheet" href="../assets/ink-terrace.css?v=8a85201a">
+  <link rel="stylesheet" href="../assets/ink-bouquet.css?v=b1e1921c">
+  <link rel="stylesheet" href="../assets/ink-meadow.css?v=32b0673e">
+  <link rel="stylesheet" href="../assets/components.css?v=ae8460b0">
+  <link rel="stylesheet" href="../assets/cursor.css?v=941ba9bc">
+  <link rel="stylesheet" href="../assets/icons.css?v=79892efa">
+  <link rel="stylesheet" href="examples.css?v=29cf5666">
+  <script src="../assets/foundations/theme.js?v=289c3f3a"></script>
+  <script src="../assets/navigation/sidebar.js?v=c07a75c0"></script>
+  <script src="../assets/states/loaders.js?v=82d049a1"></script>
+</head>
+<body>
+<div class="shell">
+<script src="shell.js?v=8a6f1df1"></script>
+<main class="page">
+  <h1 class="visually-hidden">Living Ink: Icons</h1>
+  <h2 class="category">Icons</h2>
+  <section class="sample" id="icons" data-code aria-labelledby="icons-title">
+    <h3 id="icons-title">Icon library</h3>
+    <p class="quiet">The signature of the system: every icon moves in a way that shows what it means. Point at one, tap it or Tab to it. Below the large one it stands at 24, 20 and 16 pixels.</p>
+    <div class="row find-icon"><div class="input-wrap"><svg class="glyph lead" aria-hidden="true"><use href="#icon-search"/></svg><input class="input" id="find-icon" type="search" placeholder="Find an icon" aria-label="Find an icon" autocomplete="off" aria-describedby="icon-count"><button type="button" data-clear aria-label="Clear search"><svg class="glyph" aria-hidden="true"><use href="#icon-close"/></svg></button></div><select class="input" id="icon-group" aria-label="Group" data-control><option value="">All groups</option></select><button class="button secondary" type="button" id="play-seen">Play these</button><p class="quiet" id="icon-count" role="status"></p></div>
+    <div id="icon-groups"></div>
+  </section>
+  <section class="sample" id="icon-morph" data-code aria-labelledby="icon-morph-title">
+    <h3 id="icon-morph-title">Icon morph</h3>
+    <p class="quiet">One line of code bends any icon into any other. Press each one. If you press again halfway, it turns round from where it is.</p>
+    <div class="row" style="gap: var(--space-3)">
+      <button class="button secondary icon size-xl" type="button" aria-label="Copy" data-morphs="copy check" data-says="Copy, Copied"><svg aria-hidden="true"><use href="#icon-copy"/></svg></button>
+      <button class="button secondary icon size-xl" type="button" aria-label="Play" data-morphs="play pause" data-says="Play, Pause"><svg aria-hidden="true"><use href="#icon-play"/></svg></button>
+      <button class="button secondary icon size-xl" type="button" aria-label="Open the menu" data-morphs="menu close" data-says="Open the menu, Close the menu"><svg aria-hidden="true"><use href="#icon-menu"/></svg></button>
+      <button class="button secondary icon size-xl" type="button" aria-label="Lock" data-morphs="unlock lock" data-says="Lock, Unlock"><svg aria-hidden="true"><use href="#icon-unlock"/></svg></button>
+      <button class="button secondary icon size-xl" type="button" aria-label="Turn notifications off" data-morphs="bell bell-off" data-says="Turn notifications off, Turn notifications on"><svg aria-hidden="true"><use href="#icon-bell"/></svg></button>
+    </div>
+    <div class="row" style="gap: var(--space-4); margin-top: var(--space-5)"><svg class="glyph" id="any-icon" aria-hidden="true" style="width: 4rem; height: 4rem; stroke-width: 1.25"><use href="#icon-bell"/></svg><button class="button light" type="button" id="next-icon">Any other icon</button><code id="any-name" role="status">bell</code></div>
+  </section>
+  <section class="sample" id="icons-alone" aria-labelledby="icons-alone-title">
+    <h3 id="icons-alone-title">Icons by themselves</h3>
+    <p class="quiet">They need no other part of the system, and a page only loads the ones it uses. The markup is the same in all three ways.</p>
+    <div class="icons-alone">
+      <div><h4>With a bundler</h4><p class="quiet">One import for each icon.</p><figure class="listing" data-lang="js" data-title="main.js"><pre><code>import "living-ink/icons/bell";
+import "living-ink/icons/check";</code></pre></figure></div>
+      <div><h4>Without one</h4><p class="quiet">Each icon on the page fetches its own small file.</p><figure class="listing" data-lang="html" data-title="index.html"><pre><code>&lt;script type="module" src="icons/lazy.js">&lt;/script></code></pre></figure></div>
+      <div><h4>In one file</h4><p class="quiet">A plain script with only the icons you name.</p><figure class="listing" data-lang="sh" data-title="Terminal"><pre><code>npx living-ink@latest icons bell check --out icons.js</code></pre></figure></div>
+    </div>
+    <figure class="listing" data-lang="html" data-title="The markup"><pre><code>&lt;button type="button">
+  &lt;svg class="glyph" aria-hidden="true">&lt;use href="#icon-bell"/>&lt;/svg>
+  Alerts
+&lt;/button></code></pre></figure>
+  </section>
+</main>
+</div>
+<script src="../assets/foundations/ready.js?v=4db6d07f" defer></script>
+<script src="../assets/foundations/icons.js?v=a4a659a5" defer></script>
+<script src="../assets/foundations/flow.js?v=3df547b9" defer></script>
+<script src="../assets/selection/controls.js?v=30e1f41b" defer></script>
+<script src="../assets/inputs/fields.js?v=a0a56d3b" defer></script>
+<script src="../assets/navigation/tabs.js?v=e38fd770" defer></script>
+<script src="../assets/feedback/notices.js?v=962d0126" defer></script>
+<script src="../assets/overlays/dialogs.js?v=3bef843d" defer></script>
+<script src="../assets/feedback/tips.js?v=3401e24a" defer></script>
+<script src="../assets/foundations/links.js?v=fbdf1aed" defer></script>
+<script src="../assets/navigation/quick.js?v=b5fd4072" defer></script>
+<script src="../assets/data/code.js?v=ecc81089" defer></script>
+<script src="code.js?v=c7487e05" defer></script>
+<script src="display.js?v=ae8b79e8" defer></script>
+<script type="module" src="icons.js?v=080c87df"></script>
+</body>
+</html>

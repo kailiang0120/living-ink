@@ -8,3 +8,4 @@ export const inkReady = window.inkReady;
 export const chooseInk = window.chooseInk;
 export const playIcon = window.playIcon;
 export const morphIcon = window.morphIcon;
+export const addIcon = window.addIcon;

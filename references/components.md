@@ -206,7 +206,7 @@ A unit inside the field is hidden from screen readers, so name it in the label o
 </div>
 ```
 
-**Icon.** Load `assets/icons.css` and `assets/foundations/icons.js` once. It plays by itself inside a link, button or label. Add `data-play` to play it as it appears, such as a tick on a success message. When an icon has to become another one, never swap the markup: `morphIcon(button, "check")` bends its lines into the new icon, and gives back a promise for when it is done. It takes the `svg` or whatever holds it. Change the button's `aria-label` with it. The shape of `.status` and the switch for light and dark do this by themselves. Hide the icon from screen readers when there is a word beside it; an icon-only button needs an `aria-label`.
+**Icon.** Load `assets/icons.css` and `assets/foundations/icons.js` once. For only the icons, without the rest, see `icons/README.md`. Look for a name with `node scripts/cli.mjs icons --find money` instead of reading the set. It plays by itself inside a link, button or label. Add `data-play` to play it as it appears, such as a tick on a success message. When an icon has to become another one, never swap the markup: `morphIcon(button, "check")` bends its lines into the new icon, and gives back a promise for when it is done. It takes the `svg` or whatever holds it. Change the button's `aria-label` with it. The shape of `.status` and the switch for light and dark do this by themselves. Hide the icon from screen readers when there is a word beside it; an icon-only button needs an `aria-label`.
 
 ```html
 <svg class="glyph" aria-hidden="true"><use href="#icon-search"/></svg>

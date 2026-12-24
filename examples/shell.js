@@ -8,11 +8,14 @@
       ["type", "type", "Type", "font typography text"],
       ["sizes", "ruler", "Sizes", "small medium large scale height"],
       ["space", "space", "Space", "spacing"],
-      ["icons", "shapes", "Icons", ""],
-      ["icon-morph", "swap", "Icon morph", "change animate transform switch toggle"],
       ["cursor", "pointer", "Cursor", "mouse pointer arrow hand"],
       ["row-height", "rows", "Row height", "same row align"],
       ["bento", "tiles", "Bento tiles", "cards panel layout grid"],
+    ] },
+    { page: "icons", icon: "shapes", title: "Icons", parts: [
+      ["icons", "search", "Icon library", "icons glyph symbol svg pictogram"],
+      ["icon-morph", "swap", "Icon morph", "change animate transform switch toggle"],
+      ["icons-alone", "box", "Icons by themselves", "standalone import lazy load on demand tree shaking"],
     ] },
     { page: "actions", icon: "play", title: "Actions", parts: [
       ["buttons", "button", "Buttons", ""],
@@ -123,8 +126,8 @@
   const here = location.pathname.split("/").pop().replace(/\.html$/, "") || "index"; // some hosts leave out .html
   const address = (page, id) => (page === here ? `#${id}` : `${page}.html#${id}`);
 
-  // Everything was on one page once, so an old address still arrives
-  if (here === "index" && location.hash) { const old = groups.find(({ parts }) => parts.some(([id]) => `#${id}` === location.hash)); if (old) location.replace(`${old.page}.html${location.hash}`); }
+  // Parts have moved to other pages, so an old address still arrives
+  if (location.hash) { const now = groups.find(({ parts }) => parts.some(([id]) => `#${id}` === location.hash)); if (now && now.page !== here && (here === "index" || groups.some(({ page }) => page === here))) location.replace(`${now.page}.html${location.hash}`); }
 
   const item = (href, name, label, also = "") => `<li data-also="${also}"><a class="sidebar-item" href="${href}">${icon(name)}<span>${label}</span></a></li>`;
   const list = groups.map(({ page, icon: sign, title, parts }) => `<h2 data-icon-name="${sign}">${title}</h2><ul>${parts.map(([id, name, label, also]) => item(address(page, id), name, label, also)).join("")}</ul>`).join("");

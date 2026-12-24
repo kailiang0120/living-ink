@@ -1,0 +1,4 @@
+// Made from icons/set/business.js by: node scripts/check.mjs --stamp. Do not edit
+import { add } from "../core.js";
+
+export default add("meeting-table", { d: { table: "M7.500 7h5a1.500 1.500 0 0 1 1.500 1.500v3a1.500 1.500 0 0 1-1.500 1.500h-5A1.500 1.500 0 0 1 6 11.500v-3A1.500 1.500 0 0 1 7.500 7z", a: "M7.500 3.500v.01", b: "M12.500 3.500v.01", c: "M17.250 10v.01", d: "M12.500 16.500v.01", e: "M7.500 16.500v.01", f: "M2.750 10v.01" }, move: { table: { use: "pop", origin: "10px 10px" }, a: { use: "dot-in", origin: "7.500px 3.500px" }, b: { use: "dot-in", origin: "12.500px 3.500px", delay: 50 }, c: { use: "dot-in", origin: "17.250px 10px", delay: 100 }, d: { use: "dot-in", origin: "12.500px 16.500px", delay: 150 }, e: { use: "dot-in", origin: "7.500px 16.500px", delay: 200 }, f: { use: "dot-in", origin: "2.750px 10px", delay: 250 } } });
