@@ -116,9 +116,21 @@ export default {
     also: "person pedestrian foot steps",
     d: {
       head: "M9.1 4a1.4 1.4 0 1 0 2.8 0 1.4 1.4 0 1 0 -2.8 0",
-      body: "M10.25 7.5l-1 4.5 2.5 2 .75 3.25M9.25 12l-.75 2.5-2.25 2.75M10.25 7.5L7 9l-.5 2.5M10.25 7.5l1.5 2.25 2.5.75",
+      trunk: "M10.25 7.5l-1 4.5",
+      front: "M9.25 12l2.5 2 .75 3.25",
+      back: "M9.25 12l-.75 2.5-2.25 2.75",
+      left: "M10.25 7.5L7 9l-.5 2.5",
+      right: "M10.25 7.5l1.5 2.25 2.5.75",
     },
-    move: { head: { use: "nudge", x: 1.75 }, body: { use: "nudge", x: 1.75 } },
+    // Two steps: the legs change places and come back, and the arms swing clear of the body
+    move: {
+      head: { use: "step", turn: 0, time: 900, ease: "linear" },
+      trunk: { use: "step", turn: 0, time: 900, ease: "linear" },
+      front: { use: "step", turn: 58, origin: "9.25px 12px", time: 900, ease: "linear" },
+      back: { use: "step", turn: -58, origin: "9.25px 12px", time: 900, ease: "linear" },
+      left: { use: "step", turn: 16, origin: "10.25px 7.5px", time: 900, ease: "linear" },
+      right: { use: "step", turn: 32, origin: "10.25px 7.5px", time: 900, ease: "linear" },
+    },
   },
   wheelchair: {
     also: "access disabled mobility",
@@ -180,12 +192,12 @@ export default {
   phishing: {
     also: "scam fish hook bait fraud email attack",
     d: {
-      top: "M12.250 2.500v3",
-      bend: "M12.250 12.500v1a4 4 0 0 1-8 0v-3L6.500 12.750",
-      mail: "M7 5.500h10.500v7H7zM7 5.500l5.250 3.750 5.250-3.750",
+      top: "M13 2.5V5",
+      bend: "M13 10.75V13a4.25 4.25 0 0 1-8.5 0v-2L6 12.5",
+      mail: "M8.5 5h9v5.75h-9zM8.5 5L13 8l4.5-3",
     },
-    offset: [0.9, 0],
-    move: { top: { use: "nudge", y: -1 }, bend: { use: "nudge", y: -1 }, mail: { use: "nudge", y: -1 } },
+    offset: [1, 0],
+    move: { top: { use: "nudge", y: -1.5 }, bend: { use: "nudge", y: -1.5 }, mail: { use: "nudge", y: -1.5 } },
   },
   "two-step-code": {
     also: "verification otp 2fa authenticator sign in phone",

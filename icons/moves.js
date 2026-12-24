@@ -112,6 +112,7 @@ export const moves = {
   bubble: "30% { transform: rotate(-8deg) translateX(1px); } 70% { transform: rotate(5deg) translateX(-0.8px); }",
   "pull-tape-measure": "45%, 55% { transform: scaleX(0.3); }",
   stride: "30% { transform: skewX(7deg); } 65% { transform: skewX(-6deg); }",
+  step: "25%, 72% { transform: translateY(-0.6px) rotate(calc(var(--turn) / 2)); } 48% { transform: rotate(var(--turn)); }",
   shine: "20%, 35% { opacity: 0; transform: scale(0.85); } 70% { opacity: 1; transform: scale(1.08); }",
   tug: "35% { transform: scale(0.82, 1); } 70% { transform: scale(1.06, 1); }",
 };

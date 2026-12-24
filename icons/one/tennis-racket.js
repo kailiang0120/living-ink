@@ -1,4 +1,4 @@
 // Made from icons/set/sport-and-play.js by: node scripts/check.mjs --stamp. Do not edit
 import { add } from "../core.js";
 
-export default add("tennis-racket", { d: { racket: "M16.82 5.46A6 5.25-45 1 1 14.04 2.68M7.26 12.24L3 16.500", strings: "M11.500 2.41v11.18M5.91 8h11.18" }, offset: [0.07, -0.57], move: { racket: { use: "stroke", origin: "3px 16.5px" }, strings: { use: "stroke", origin: "3px 16.5px" } } });
+export default add("tennis-racket", { d: { racket: "M17.12 6.61A6.25 6.25 0 1 1 14.89 3.67M6.83 13.17L2.75 17.25", strings: "M9.35 2.8v11.9M13.15 2.8v11.9M5.3 6.85h11.9M5.3 10.65h11.9" }, move: { racket: { use: "stroke", origin: "2.75px 17.25px" }, strings: { use: "stroke", origin: "2.75px 17.25px" } } });
