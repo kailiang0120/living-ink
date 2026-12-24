@@ -1,127 +1,240 @@
 /* Icon motion. Each icon moves in the way its meaning suggests, once, in --icon-time.
-   Reduced motion is handled in components.css, which turns all animation off. */
+   Reduced motion is handled in components.css, which turns all animation off.
+   Made from icons/ by: node scripts/check.mjs --stamp. Do not edit */
 
 .glyph, .button svg { overflow: visible; }
 .glyph :is(path, circle), .button svg :is(path, circle) { transform-origin: 10px 10px; }
 
 /* While one icon bends into another, only the moving lines show */
 [data-morph] > :not(.i-morph) { visibility: hidden; }
+/* Parts that are only seen while they move */
+.glyph > .i-unseen, .button svg > .i-unseen { opacity: 0; }
 
-.play { --t: var(--icon-time) cubic-bezier(0.3, 0.7, 0.2, 1) both; }
-
-/* Drawn by the pen */
-.play:is([data-icon="search"], [data-icon="check"], [data-icon="folder"], [data-icon="minus"]) .i-all,
-.play[data-icon="home"] .i-door, .play[data-icon="mail"] .i-flap, .play[data-icon="success"] .i-check,
-.play[data-icon="image"] .i-hill, .play:is([data-icon="file"], [data-icon="calendar"]) .i-line,
-.play[data-icon="help"] .i-mark, .play[data-icon="sun"] .i-rays { animation: icon-draw var(--t); }
-@keyframes icon-draw {
-  from { stroke-dasharray: 1 1.02; stroke-dashoffset: 1.01; }
-  to { stroke-dasharray: 1 1.02; stroke-dashoffset: 0; }
-}
-
-.play[data-icon="type"] .i-all, .play:is([data-icon="window"], [data-icon="rows"], [data-icon="table"]) .i-line,
-.play[data-icon="eye-off"] .i-slash, .play[data-icon="checkbox"] .i-tick, .play[data-icon="colour"] .i-shine, .play[data-icon="mark"] .i-block { animation: icon-draw var(--t); }
-
-/* Lines written one after another */
-.play:is([data-icon="menu"], [data-icon="voice"]) path { animation: icon-draw var(--t); }
-.play:is([data-icon="menu"], [data-icon="more"]) .i-two { animation-delay: 80ms; }
-.play:is([data-icon="menu"], [data-icon="more"]) .i-three { animation-delay: 160ms; }
-
-/* Turn */
-.play:is([data-icon="add"], [data-icon="close"]) .i-all { --turn: 90deg; animation: icon-turn var(--t); }
-.play[data-icon="refresh"] .i-all, .play[data-icon="clock"] .i-minute { --turn: 360deg; animation: icon-turn var(--t); }
-.play[data-icon="clock"] .i-hour { --turn: 30deg; animation: icon-swing var(--t); }
-.play[data-icon="undo"] .i-all { --turn: -30deg; animation: icon-swing var(--t); }
-.play[data-icon="moon"] .i-all { --turn: -20deg; animation: icon-swing var(--t); }
+.play { --t: var(--icon-time, 600ms) cubic-bezier(0.3, 0.7, 0.2, 1) both; }
+.play > .m-draw { animation: icon-draw var(--t); }
+@keyframes icon-draw { from { stroke-dasharray: 1 1.02; stroke-dashoffset: 1.01; } to { stroke-dasharray: 1 1.02; stroke-dashoffset: 0; } }
+.play > .m-turn { animation: icon-turn var(--t); }
 @keyframes icon-turn { to { transform: rotate(var(--turn)); } }
+.play > .m-swing { animation: icon-swing var(--t); }
 @keyframes icon-swing { 45% { transform: rotate(var(--turn)); } }
-
-/* Grains drop through the funnel, which dips a little as they land */
-[data-icon="filter"]:is(.glyph, .button svg) :is(.i-grain, .i-last) { opacity: 0; }
-.play[data-icon="filter"] .i-funnel { --y: 1px; animation: icon-nudge var(--t); }
-.play[data-icon="filter"] .i-grain { animation: icon-grain calc(var(--icon-time) * 0.75) ease-in both; }
-.play[data-icon="filter"] .i-last { animation: icon-grain calc(var(--icon-time) * 0.75) calc(var(--icon-time) * 0.25) ease-in both; }
-@keyframes icon-grain {
-  from { opacity: 0; transform: translateY(-1px); }
-  15%, 80% { opacity: 1; }
-  to { opacity: 0; transform: translateY(18px); }
-}
-
-/* The hourglass turns over, then its sand runs through the neck */
-.play[data-icon="hourglass"] .i-glass { animation: icon-turn-over var(--t); }
-.play[data-icon="hourglass"] .i-sand { animation: icon-sand var(--t); }
+.play > .m-grain { animation: icon-grain var(--t); }
+@keyframes icon-grain { from { opacity: 0; transform: translateY(-1px); } 15%, 80% { opacity: 1; } to { opacity: 0; transform: translateY(18px); } }
+.play > .m-turn-over { animation: icon-turn-over var(--t); }
 @keyframes icon-turn-over { 55%, to { transform: rotate(180deg); } }
-@keyframes icon-sand {
-  55% { transform: rotate(180deg) scale(1); }
-  76% { transform: rotate(180deg) scale(0); }
-  77% { transform: rotate(0deg) scale(0); }
-}
-
-/* Move out and back */
-.play[data-icon="arrow-left"], .play[data-icon="chevron-left"] { --x: -2.5px; }
-.play:is([data-icon="arrow-right"], [data-icon="chevron-right"], [data-icon="sign-out"]) { --x: 2.5px; }
-.play:is([data-icon="arrow-up"], [data-icon="chevron-up"], [data-icon="upload"]) { --y: -2px; }
-.play:is([data-icon="arrow-down"], [data-icon="chevron-down"], [data-icon="download"]) { --y: 2px; }
-.play[data-icon="external"] { --x: 1.75px; --y: -1.75px; }
-.play:is([data-icon^="arrow-"], [data-icon^="chevron-"]) .i-all,
-.play:is([data-icon="external"], [data-icon="sign-out"], [data-icon="upload"], [data-icon="download"]) .i-arrow,
-.play:is([data-icon="copy"], [data-icon="sort"], [data-icon="settings"], [data-icon="more"]) path,
-.play[data-icon="user"] .i-head, .play[data-icon="users"] .i-two, .play[data-icon="calendar"] .i-pegs,
-.play[data-icon="lock"] .i-shackle, .play[data-icon="info"] .i-mark { animation: icon-nudge var(--t); }
-.play[data-icon="copy"] .i-front { --x: 1px; --y: 1px; }
-.play[data-icon="copy"] .i-back { --x: -1px; --y: -1px; }
-.play[data-icon="link"] path { --turn: -16deg; animation: icon-swing var(--t); }
-.play[data-icon="sort"] .i-down { --y: 2px; }
-.play[data-icon="sort"] .i-up { --y: -2px; }
-.play[data-icon="settings"] .i-one { --x: -2px; }
-.play[data-icon="settings"] .i-two { --x: 2px; }
-.play:is([data-icon="more"], [data-icon="info"]) path { --y: -2.5px; }
-.play[data-icon="user"] .i-head { --y: -1.25px; }
-.play[data-icon="users"] .i-two { --x: 1.5px; }
-.play:is([data-icon="calendar"], [data-icon="lock"]) path { --y: -1.75px; }
+.play > .m-sand { animation: icon-sand var(--t); }
+@keyframes icon-sand { 55% { transform: rotate(180deg) scale(1); } 76% { transform: rotate(180deg) scale(0); } 77% { transform: rotate(0deg) scale(0); } }
+.play > .m-nudge { animation: icon-nudge var(--t); }
 @keyframes icon-nudge { 45% { transform: translate(var(--x, 0), var(--y, 0)); } }
-
-.play:is([data-icon="space"], [data-icon="shapes"], [data-icon="tiles"], [data-icon="board"]) path, .play[data-icon="sidebar"] .i-line,
-.play[data-icon="colour"] .i-drop, .play[data-icon="button"] .i-pointer, .play[data-icon="text-field"] .i-caret,
-.play[data-icon="dropdown"] .i-arrow { animation: icon-nudge var(--t); }
-.play[data-icon="space"] .i-left, .play[data-icon="sidebar"] .i-line { --x: -1.5px; }
-.play[data-icon="space"] .i-right { --x: 1.5px; }
-.play[data-icon="shapes"] path { --y: -1px; }
-.play[data-icon="shapes"] .i-two { animation-delay: 60ms; }
-.play[data-icon="shapes"] .i-three { animation-delay: 120ms; }
-.play[data-icon="shapes"] .i-four { animation-delay: 180ms; }
-.play[data-icon="board"] .i-one { --y: 1.25px; }
-.play[data-icon="board"] .i-two { --y: -1.25px; }
-.play[data-icon="tiles"] .i-one { --x: -1.25px; }
-.play[data-icon="tiles"] .i-two { --x: 1.25px; --y: -1.25px; }
-.play[data-icon="tiles"] .i-three { --x: 1.25px; --y: 1.25px; }
-.play[data-icon="colour"] .i-drop, .play[data-icon="dropdown"] .i-arrow { --y: 1.5px; }
-.play[data-icon="button"] .i-pointer { --x: -1.75px; --y: -1.75px; }
-.play[data-icon="text-field"] .i-caret { --x: 7px; }
-
-/* One of a kind */
-.play[data-icon="status"] .i-dot { animation: icon-pulse var(--t); }
+.play > .m-pulse { animation: icon-pulse var(--t); }
 @keyframes icon-pulse { 45% { transform: scale(1.8); } }
-
-.play[data-icon="bell"] path { transform-origin: 10px 3px; animation: icon-ring var(--t); }
-.play[data-icon="bell"] .i-clapper { transform-origin: 10px -4px; }
+.play > .m-ring { animation: icon-ring var(--t); }
 @keyframes icon-ring { 20% { transform: rotate(14deg); } 45% { transform: rotate(-11deg); } 65% { transform: rotate(7deg); } 82% { transform: rotate(-3deg); } }
-
-.play[data-icon="delete"] .i-lid { transform-origin: 3.5px 5.5px; animation: icon-lid var(--t); }
+.play > .m-lid { animation: icon-lid var(--t); }
 @keyframes icon-lid { 40%, 60% { transform: translateY(-1px) rotate(-16deg); } }
-
-.play[data-icon="edit"] .i-all { animation: icon-write var(--t); }
+.play > .m-write { animation: icon-write var(--t); }
 @keyframes icon-write { 20% { transform: translate(-1px, 0.5px) rotate(-6deg); } 40% { transform: translate(1px, 0.5px) rotate(4deg); } 60% { transform: translate(2px, 0) rotate(-4deg); } 80% { transform: translate(1px, 0); } }
-
-
-.play[data-icon="eye"] .i-all { animation: icon-blink var(--t); }
+.play > .m-blink { animation: icon-blink var(--t); }
 @keyframes icon-blink { 45%, 55% { transform: scaleY(0.1); } }
-
-.play[data-icon="image"] .i-sun { --rise: 2.4px; animation: icon-rise var(--t); }
+.play > .m-rise { animation: icon-rise var(--t); }
 @keyframes icon-rise { from { transform: translateY(var(--rise, 5px)); opacity: 0; } }
-
-.play[data-icon="warning"] .i-mark { animation: icon-shake var(--t); }
+.play > .m-shake { animation: icon-shake var(--t); }
 @keyframes icon-shake { 20%, 60% { transform: translateX(-1px); } 40%, 80% { transform: translateX(1px); } }
+.play > .m-dot-in { animation: icon-dot-in var(--t); }
+@keyframes icon-dot-in { from { transform: scale(0); } 60% { transform: scale(1.25); } }
+.play > .m-slide-in { animation: icon-slide-in var(--t); }
+@keyframes icon-slide-in { from { transform: translateX(-6px); } }
+.play > .m-draw-late { animation: icon-draw-late var(--t); }
+@keyframes icon-draw-late { from { opacity: 0; stroke-dasharray: 1 1.02; stroke-dashoffset: 1.01; } 1% { opacity: 1; } to { stroke-dasharray: 1 1.02; stroke-dashoffset: 0; } }
+.play > .m-mirror { animation: icon-mirror var(--t); }
+@keyframes icon-mirror { to { transform: scaleX(-1); } }
+.play > .m-scale { animation: icon-scale var(--t); }
+@keyframes icon-scale { 45% { transform: scale(var(--scale)); } }
+.play > .m-beat { animation: icon-beat var(--t); }
+@keyframes icon-beat { 20%, 60% { transform: scale(1.14); } 40% { transform: scale(0.98); } }
+.play > .m-press { animation: icon-press var(--t); }
+@keyframes icon-press { 40% { transform: translateY(-2.5px); } 70% { transform: translateY(1px); } }
+.play > .m-fly { animation: icon-fly var(--t); }
+@keyframes icon-fly { 45% { transform: translate(9px, -9px); opacity: 0; } 46% { transform: translate(-9px, 9px); opacity: 0; } }
+.play > .m-snip { animation: icon-snip var(--t); }
+@keyframes icon-snip { 25%, 75% { transform: rotate(var(--turn)); } 50% { transform: rotate(0deg); } }
+.play > .m-wave { animation: icon-wave var(--t); }
+@keyframes icon-wave { 25% { transform: skewY(-9deg); } 55% { transform: skewY(7deg); } 80% { transform: skewY(-3deg); } }
+.play > .m-sweep { animation: icon-sweep var(--t); }
+@keyframes icon-sweep { 25% { transform: translateY(-4px); } 70% { transform: translateY(4px); } }
+.play > .m-light { animation: icon-light var(--icon-time, 600ms) linear both; }
+@keyframes icon-light { 15%, 50% { opacity: 0; } 65% { opacity: 1; } }
+.play > .m-reach { animation: icon-reach var(--t); }
+@keyframes icon-reach { 45%, 55% { transform: scaleX(1.62); } }
+.play > .m-crawl { animation: icon-crawl var(--t); }
+@keyframes icon-crawl { 20%, 60% { transform: skewY(18deg); } 40%, 80% { transform: skewY(-18deg); } }
+.play > .m-seek { animation: icon-seek var(--t); }
+@keyframes icon-seek { 30% { transform: rotate(-75deg); } 60% { transform: rotate(24deg); } 80% { transform: rotate(-9deg); } }
+.play > .m-climb { animation: icon-climb var(--t); }
+@keyframes icon-climb { from { transform: rotate(-105deg); } 65% { transform: rotate(12deg); } }
+.play > .m-thicken { animation: icon-thicken var(--t); }
+@keyframes icon-thicken { 45% { stroke-width: 3; } }
+.play > .m-lean { animation: icon-lean var(--t); }
+@keyframes icon-lean { 45% { transform: skewX(var(--skew)); } }
+.play > .m-flicker { animation: icon-flicker var(--t); }
+@keyframes icon-flicker { 25% { transform: skewX(7deg) scaleY(0.94); } 50% { transform: skewX(-6deg) scaleY(1.04); } 75% { transform: skewX(3deg); } }
+.play > .m-fold { animation: icon-fold var(--t); }
+@keyframes icon-fold { 45% { transform: scaleX(0.6); } }
+.play > .m-unroll { animation: icon-unroll var(--t); }
+@keyframes icon-unroll { from { transform: scaleY(0.2); } }
+.play > .m-take-off { animation: icon-take-off var(--t); }
+@keyframes icon-take-off { 45% { transform: translateY(-1.75px); opacity: 0; } 46% { transform: translateY(1.75px); opacity: 0; } }
+.play > .m-fall { animation: icon-fall var(--t); }
+@keyframes icon-fall { 40% { transform: translateY(2px); opacity: 0; } 41% { transform: translateY(-0.7px); opacity: 0; } }
+.play > .m-cast { animation: icon-cast var(--t); }
+@keyframes icon-cast { from, to { clip-path: inset(-2px -2px 0 -2px) fill-box; } 45%, 55% { transform: translateY(5.5px); clip-path: inset(-2px -2px 5.5px -2px) fill-box; } }
+.play > .m-grow { animation: icon-grow var(--t); }
+@keyframes icon-grow { from { transform: scale(0.2); } 65% { transform: scale(1.06); } }
+.play > .m-lift-off { animation: icon-lift-off var(--t); }
+@keyframes icon-lift-off { 45% { transform: translateY(-6px); opacity: 0; } 46% { transform: translateY(6px); opacity: 0; } }
+.play > .m-pour { animation: icon-pour var(--t); }
+@keyframes icon-pour { 40%, 60% { transform: translateY(-.5px) rotate(-10deg); } }
+.play > .m-flip { animation: icon-flip var(--t); }
+@keyframes icon-flip { 45% { transform: translateY(-2.5px) rotate(180deg); } 90%, to { transform: rotate(360deg); } }
+.play > .m-tip { animation: icon-tip var(--t); }
+@keyframes icon-tip { 40%, 60% { transform: translateY(-1px) rotate(-13deg); } }
+.play > .m-toast { animation: icon-toast var(--t); }
+@keyframes icon-toast { 45% { transform: scaleY(1.2); } }
+.play > .m-brush { animation: icon-brush var(--t); }
+@keyframes icon-brush { 30% { transform: rotate(11deg); } 65% { transform: rotate(-11deg); } }
+.play > .m-smooth { animation: icon-smooth var(--t); }
+@keyframes icon-smooth { 30% { transform: translateX(1px); } 70% { transform: translateX(-1px); } }
+.play > .m-pop { animation: icon-pop var(--t); }
+@keyframes icon-pop { from { transform: scale(0); } 65% { transform: scale(1.08); } }
+.play > .m-look { animation: icon-look var(--t); }
+@keyframes icon-look { 25% { transform: translate(-1px, -0.25px); } 55% { transform: translate(1px, -0.25px); } 80% { transform: translate(0, 0); } }
+.play > .m-feed { animation: icon-feed var(--t); }
+@keyframes icon-feed { 50% { transform: scaleY(0.6); } }
+.play > .m-draw-out { animation: icon-draw-out var(--t); }
+@keyframes icon-draw-out { 45% { transform: scaleY(0.7); } }
+.play > .m-settle { animation: icon-settle var(--t); }
+@keyframes icon-settle { 40% { transform: translate(var(--x, 0), var(--y, 0)); } 80% { transform: translate(0, 0); } }
+.play > .m-even { animation: icon-even var(--t); }
+@keyframes icon-even { 30% { transform: translateX(calc(var(--x) * -1)); } 65% { transform: translateX(var(--x)); } }
+.play > .m-tilt { animation: icon-tilt var(--t); }
+@keyframes icon-tilt { 30% { transform: rotate(-18deg); } 70% { transform: rotate(18deg); } }
+.play > .m-ollie { animation: icon-ollie var(--t); }
+@keyframes icon-ollie { 45% { transform: translateY(-2px) rotate(-14deg); } 75% { transform: translateY(0) rotate(4deg); } }
+.play > .m-sway { animation: icon-sway var(--t); }
+@keyframes icon-sway { 25% { transform: skewX(-9deg); } 55% { transform: skewX(7deg); } 80% { transform: skewX(-3deg); } }
+.play > .m-bore { animation: icon-bore var(--t); }
+@keyframes icon-bore { 20%, 65% { transform: translateX(0.75px); } 40% { transform: translateX(-0.5px); } }
+.play > .m-slosh { animation: icon-slosh var(--t); }
+@keyframes icon-slosh { 30% { transform: scaleY(-1.1); } 65% { transform: scaleY(0.6); } }
+.play > .m-wag { animation: icon-wag var(--t); }
+@keyframes icon-wag { 45% { transform: translate(0.75px, -0.75px) rotate(-12deg); } }
+.play > .m-fill { animation: icon-fill var(--t); }
+@keyframes icon-fill { 45% { transform: scaleY(0.5); } }
+.play > .m-ring-up { animation: icon-ring-up var(--t); }
+@keyframes icon-ring-up { 40% { transform: scaleY(1.18); } }
+.play > .m-froth { animation: icon-froth var(--t); }
+@keyframes icon-froth { 40% { transform: scaleY(1.3); } 70% { transform: scaleY(0.92); } }
+.play > .m-pull { animation: icon-pull var(--t); }
+@keyframes icon-pull { 45% { transform: scaleY(1.35); } }
+.play > .m-clap-film { animation: icon-clap-film var(--t); }
+@keyframes icon-clap-film { 45% { transform: rotate(16deg); } 60% { transform: rotate(16deg); } 80% { transform: rotate(-2deg); } }
+.play > .m-bend { animation: icon-bend var(--t); }
+@keyframes icon-bend { 45% { transform: scaleX(0.72); } }
+.play > .m-cock { animation: icon-cock var(--t); }
+@keyframes icon-cock { 35%, 65% { transform: rotate(-10deg); } }
+.play > .m-tick { animation: icon-tick var(--t); }
+@keyframes icon-tick { 30% { transform: rotate(-12deg); } 65% { transform: rotate(9deg); } }
+.play > .m-hop { animation: icon-hop var(--t); }
+@keyframes icon-hop { 35% { transform: translateY(-1.5px) rotate(-9deg); } 70% { transform: translateY(0) rotate(3deg); } }
+.play > .m-puff { animation: icon-puff var(--t); }
+@keyframes icon-puff { 40% { transform: translateY(-1.25px); } 70% { transform: translateY(0.5px); } }
+.play > .m-lay { animation: icon-lay var(--t); }
+@keyframes icon-lay { 45% { transform: scaleY(0.8); } }
+.play > .m-open { animation: icon-open var(--t); }
+@keyframes icon-open { 45% { transform: scaleX(0.9); } }
+.play > .m-open-insurance { animation: icon-open-insurance var(--t); }
+@keyframes icon-open-insurance { 0% { transform: none; } 30% { transform: scaleX(0.6); } 70% { transform: scaleX(1.03); } }
+.play > .m-thud { animation: icon-thud var(--t); }
+@keyframes icon-thud { 30% { transform: translateY(-1.25px); } 55% { transform: scaleY(0.92); } 75% { transform: scaleY(1.02); } }
+.play > .m-grow-poll { animation: icon-grow-poll var(--t); }
+@keyframes icon-grow-poll { from { transform: scaleY(0.2); } 65% { transform: scaleY(1.15); } }
+.play > .m-thump { animation: icon-thump var(--t); }
+@keyframes icon-thump { 30% { transform: scale(1.18); } 55% { transform: scale(0.94); } }
+.play > .m-send { animation: icon-send var(--t); }
+@keyframes icon-send { 0% { transform: none; } 30% { transform: translateX(1px); opacity: 0; } 70% { transform: translateX(0.75px); opacity: 1; } }
+.play > .m-pluck { animation: icon-pluck var(--t); }
+@keyframes icon-pluck { 25% { transform: translateX(0.6px); } 50% { transform: translateX(-0.5px); } 75% { transform: translateX(0.25px); } }
+.play > .m-peek { animation: icon-peek var(--t); }
+@keyframes icon-peek { 40%, 65% { transform: scaleY(1.5); } }
+.play > .m-spin { animation: icon-spin var(--t); }
+@keyframes icon-spin { 25%, 75% { transform: scaleY(0.25); } 50% { transform: scaleY(1); } }
+.play > .m-swing-swing-set { animation: icon-swing-swing-set var(--t); }
+@keyframes icon-swing-swing-set { 25% { transform: skewX(12deg); } 60% { transform: skewX(-12deg); } 82% { transform: skewX(4deg); } }
+.play > .m-gust { animation: icon-gust var(--t); }
+@keyframes icon-gust { 35% { transform: skewY(13deg); } 70% { transform: skewY(-6deg); } }
+.play > .m-flap-l { animation: icon-flap-l var(--t); }
+@keyframes icon-flap-l { 25%, 70% { transform: rotate(28deg); } 48% { transform: rotate(0deg); } }
+.play > .m-flap-r { animation: icon-flap-r var(--t); }
+@keyframes icon-flap-r { 25%, 70% { transform: rotate(-28deg); } 48% { transform: rotate(0deg); } }
+.play > .m-buzz { animation: icon-buzz var(--t); }
+@keyframes icon-buzz { 20%, 60% { transform: scaleY(0.7); } 40%, 80% { transform: scaleY(1.05); } }
+.play > .m-drift { animation: icon-drift var(--t); }
+@keyframes icon-drift { 30% { transform: translateY(0.5px) rotate(9deg); } 65% { transform: translateY(1px) rotate(-7deg); } }
+.play > .m-clam { animation: icon-clam var(--t); }
+@keyframes icon-clam { 45% { transform: scaleY(0.82); } }
+.play > .m-squeeze { animation: icon-squeeze var(--t); }
+@keyframes icon-squeeze { 30%, 55% { transform: scale(1.06, 0.88); } }
+.play > .m-roll { animation: icon-roll var(--t); }
+@keyframes icon-roll { 30% { transform: translate(1.25px, 1.25px); } 70% { transform: translate(-1px, -1px); } }
+.play > .m-drawback { animation: icon-drawback var(--t); }
+@keyframes icon-drawback { 45%, 60% { transform: scaleX(0.7); } }
+.play > .m-weigh { animation: icon-weigh var(--t); }
+@keyframes icon-weigh { 30% { transform: rotate(38deg); } 55% { transform: rotate(-22deg); } 80% { transform: rotate(9deg); } }
+.play > .m-stroke { animation: icon-stroke var(--t); }
+@keyframes icon-stroke { 35% { transform: rotate(-15deg); } 65% { transform: rotate(5deg); } }
+.play > .m-putt { animation: icon-putt var(--t); }
+@keyframes icon-putt { 50% { transform: translate(-2px, -0.2px); } }
+.play > .m-knock { animation: icon-knock var(--t); }
+@keyframes icon-knock { 45%, 60% { transform: rotate(-13deg); } }
+.play > .m-roll-bowling { animation: icon-roll-bowling var(--t); }
+@keyframes icon-roll-bowling { 45%, 60% { transform: translateX(-1px); } }
+.play > .m-punch { animation: icon-punch var(--t); }
+@keyframes icon-punch { 30% { transform: translate(1px, 0.8px); } 55% { transform: translate(-1.5px, -1px); } }
+.play > .m-glide { animation: icon-glide var(--t); }
+@keyframes icon-glide { 35% { transform: translateX(-1.5px); } 70% { transform: translateX(1px); } }
+.play > .m-throw { animation: icon-throw var(--t); }
+@keyframes icon-throw { 35% { transform: translate(1.5px, -1.5px); } 55% { transform: translate(-0.3px, 0.3px); } }
+.play > .m-thud-darts { animation: icon-thud-darts var(--t); }
+@keyframes icon-thud-darts { 55% { transform: none; } 70% { transform: translate(-0.6px, 0.6px); } }
+.play > .m-wobble { animation: icon-wobble var(--t); }
+@keyframes icon-wobble { 20% { transform: rotate(11deg); } 45% { transform: rotate(-9deg); } 70% { transform: rotate(5deg); } 85% { transform: rotate(-2deg); } }
+.play > .m-ride { animation: icon-ride var(--t); }
+@keyframes icon-ride { 40% { transform: translate(2.6px, 1.9px); } 70% { transform: translate(6px, 7.5px); opacity: 1; } 78% { transform: translate(7px, 8px); opacity: 0; } 79% { transform: none; opacity: 0; } }
+.play > .m-stomp { animation: icon-stomp var(--t); }
+@keyframes icon-stomp { 35% { transform: rotate(10deg); } 60% { transform: rotate(0deg); } 75% { transform: rotate(3deg); } }
+.play > .m-doff { animation: icon-doff var(--t); }
+@keyframes icon-doff { 45%, 60% { transform: rotate(-14deg); } }
+.play > .m-hat { animation: icon-hat var(--t); }
+@keyframes icon-hat { 45%, 55% { transform: translateY(-1.5px) rotate(-12deg); } }
+.play > .m-puff-perfume { animation: icon-puff-perfume var(--t); }
+@keyframes icon-puff-perfume { 20% { opacity: 0; transform: scale(0.85); } 21% { opacity: 0; transform: scale(0.85); } 60% { opacity: 1; transform: scale(1.12); } }
+.play > .m-chop { animation: icon-chop var(--t); }
+@keyframes icon-chop { 35% { transform: rotate(-16deg); } 60% { transform: rotate(10deg); } }
+.play > .m-dig { animation: icon-dig var(--t); }
+@keyframes icon-dig { 30% { transform: translateY(1.5px); } 65% { transform: translateY(-1px) rotate(-18deg); } }
+.play > .m-rock { animation: icon-rock var(--t); }
+@keyframes icon-rock { 30% { transform: rotate(-9deg); } 55% { transform: rotate(0deg); } 72% { transform: rotate(-4deg); } }
+.play > .m-tilt-spirit-level { animation: icon-tilt-spirit-level var(--t); }
+@keyframes icon-tilt-spirit-level { 30% { transform: rotate(-8deg); } 70% { transform: rotate(5deg); } }
+.play > .m-bubble { animation: icon-bubble var(--t); }
+@keyframes icon-bubble { 30% { transform: rotate(-8deg) translateX(1px); } 70% { transform: rotate(5deg) translateX(-0.8px); } }
+.play > .m-pull-tape-measure { animation: icon-pull-tape-measure var(--t); }
+@keyframes icon-pull-tape-measure { 45%, 55% { transform: scaleX(0.3); } }
+.play > .m-stride { animation: icon-stride var(--t); }
+@keyframes icon-stride { 30% { transform: skewX(7deg); } 65% { transform: skewX(-6deg); } }
+.play > .m-shine { animation: icon-shine var(--t); }
+@keyframes icon-shine { 20%, 35% { opacity: 0; transform: scale(0.85); } 70% { opacity: 1; transform: scale(1.08); } }
+.play > .m-tug { animation: icon-tug var(--t); }
+@keyframes icon-tug { 35% { transform: scale(0.82, 1); } 70% { transform: scale(1.06, 1); } }
 
 /* Theme switch: a sun in light mode that morphs into a moon in dark mode */
 [data-icon="theme"] * { transition: r var(--morph), stroke-dasharray var(--morph), stroke-dashoffset var(--morph), opacity var(--morph); --morph: 520ms cubic-bezier(0.4, 0, 0.2, 1); }
@@ -131,489 +244,3 @@
 [data-mode="dark"] [data-icon="theme"] .i-disc { r: 6.75px; stroke-dasharray: 0.664 1; }
 [data-mode="dark"] [data-icon="theme"] .i-rays { stroke-dashoffset: 1.01; opacity: 0; }
 [data-mode="dark"] [data-icon="theme"] .i-bite { stroke-dashoffset: 0; opacity: 1; }
-
-/* Radio dot lands; switch knob slides across */
-.play[data-icon="radio"] .i-dot { transform-origin: 10px 10px; animation: icon-dot-in var(--t); }
-.play[data-icon="switch"] .i-knob { animation: icon-slide-in var(--t); }
-@keyframes icon-dot-in { from { transform: scale(0); } 60% { transform: scale(1.25); } }
-@keyframes icon-slide-in { from { transform: translateX(-6px); } }
-.play[data-icon="tabs"] .i-next { --x: 2px; animation: icon-nudge var(--t); }
-
-/* --- The wider set, by motion --- */
-
-/* Drawn by the pen: outlines without a motion of their own, and the parts that get written, wired or lit */
-.play:is([data-icon="star"], [data-icon="attach"], [data-icon="bolt"], [data-icon="at"]) .i-all,
-.play:is([data-icon="percent"], [data-icon="grid"]) path, .play:is([data-icon^="trend-"], [data-icon="chart-line"]) :is(.i-line, .i-head),
-.play:is([data-icon="list"], [data-icon="chart-bar"], [data-icon="bulb"], [data-icon="id-card"], [data-icon="receipt"], [data-icon="clipboard"], [data-icon="note"]) :is(.i-one, .i-two, .i-three, .i-four, .i-five),
-.play[data-icon="share"] :is(.i-up, .i-down), .play[data-icon="shield"] .i-check, .play[data-icon="wallet"] .i-strap,
-.play[data-icon="box"] :is(.i-seam, .i-edge), .play[data-icon="signature"] .i-name, .play[data-icon="database"] .i-ring,
-.play[data-icon="code"] .i-slash, .play[data-icon="megaphone"] .i-sound, .play[data-icon="microphone"] .i-cup { animation: icon-draw var(--t); }
-/* Those that wait their turn stay hidden until the pen reaches them, or their round ends would show as dots */
-.play:is([data-icon="percent"], [data-icon="grid"], [data-icon="list"], [data-icon="chart-bar"], [data-icon="id-card"], [data-icon="receipt"], [data-icon="clipboard"], [data-icon="note"]) :is(.i-two, .i-three, .i-four),
-.play[data-icon^="trend-"] .i-head, .play[data-icon="box"] .i-edge { animation-name: icon-draw-late; }
-@keyframes icon-draw-late {
-  from { opacity: 0; stroke-dasharray: 1 1.02; stroke-dashoffset: 1.01; }
-  1% { opacity: 1; }
-  to { stroke-dasharray: 1 1.02; stroke-dashoffset: 0; }
-}
-.play:is([data-icon="percent"], [data-icon="grid"], [data-icon="list"], [data-icon="chart-bar"], [data-icon="id-card"], [data-icon="receipt"], [data-icon="clipboard"], [data-icon="note"], [data-icon="drag"], [data-icon="chat"]) .i-two { animation-delay: 80ms; }
-.play:is([data-icon="percent"], [data-icon="grid"], [data-icon="list"], [data-icon="chart-bar"], [data-icon="drag"], [data-icon="chat"]) .i-three { animation-delay: 160ms; }
-.play[data-icon="grid"] .i-four { animation-delay: 240ms; }
-.play[data-icon^="trend-"] .i-head, .play[data-icon="box"] .i-edge { animation-delay: 200ms; }
-
-/* Move out and back */
-.play:is([data-icon="expand"], [data-icon="shrink"], [data-icon="drag"], [data-icon="chat"], [data-icon="pause"], [data-icon="briefcase"], [data-icon="layers"]) path,
-.play:is([data-icon="card"], [data-icon="truck"], [data-icon="cart"], [data-icon="cloud"], [data-icon="play"], [data-icon="bookmark"]) .i-all,
-.play:is([data-icon="archive"], [data-icon="gift"]) .i-lid, .play[data-icon="code"] :is(.i-left, .i-right),
-.play[data-icon="save"] .i-shutter, .play[data-icon="target"] .i-arrow, .play[data-icon="chart-pie"] .i-slice,
-.play[data-icon="print"] .i-paper, .play[data-icon="video"] .i-lens { animation: icon-nudge var(--t); }
-.play[data-icon="chat"] .i-bubble { animation: none; }
-.play[data-icon="expand"] .i-one, .play[data-icon="chart-pie"] .i-slice { --x: 1.25px; --y: -1.25px; }
-.play[data-icon="expand"] .i-two { --x: -1.25px; --y: 1.25px; }
-.play[data-icon="shrink"] .i-one { --x: -1px; --y: 1px; }
-.play[data-icon="shrink"] .i-two { --x: 1px; --y: -1px; }
-.play:is([data-icon="drag"], [data-icon="chat"]) path { --y: -2px; }
-.play[data-icon="pause"] .i-left { --x: 1.5px; }
-.play[data-icon="pause"] .i-right { --x: -1.5px; }
-.play[data-icon="briefcase"] .i-handle { --y: -1.5px; }
-.play[data-icon="briefcase"] .i-body { --y: -0.75px; }
-.play[data-icon="layers"] .i-top { --y: -1.5px; }
-.play[data-icon="layers"] .i-bottom { --y: 1.5px; }
-.play:is([data-icon="card"], [data-icon="truck"], [data-icon="cart"], [data-icon="cloud"], [data-icon="play"]) { --x: 2.5px; }
-.play:is([data-icon="bookmark"], [data-icon="print"]) { --y: 2px; }
-.play:is([data-icon="archive"], [data-icon="gift"]) .i-lid { --y: -1.75px; }
-.play[data-icon="code"] .i-left { --x: -1.25px; }
-.play[data-icon="code"] .i-right, .play[data-icon="save"] .i-shutter, .play[data-icon="video"] .i-lens { --x: 1.25px; }
-.play[data-icon="target"] .i-arrow { --x: 2.5px; --y: -2.5px; }
-
-/* Turn, swing and ring */
-.play[data-icon="redo"] .i-all { --turn: 30deg; animation: icon-swing var(--t); }
-.play[data-icon="history"] .i-ring { --turn: -40deg; animation: icon-swing var(--t); }
-.play[data-icon="filter-off"] .i-cross { --turn: 90deg; transform-origin: 14.75px 15px; animation: icon-turn var(--t); }
-.play[data-icon="key"] .i-all { --turn: 45deg; animation: icon-swing var(--t); }
-.play[data-icon="wrench"] .i-all { --turn: -28deg; transform-origin: 13px 7px; animation: icon-swing var(--t); }
-.play[data-icon="megaphone"] .i-horn { --turn: -8deg; transform-origin: 5.5px 9.75px; animation: icon-swing var(--t); }
-.play:is([data-icon="tag"], [data-icon="phone"]) .i-all { animation: icon-ring var(--t); }
-.play[data-icon="tag"] .i-all { transform-origin: 6.75px 6.75px; }
-.play[data-icon="mobile"] .i-all { animation: icon-shake var(--t); }
-
-/* Seen edge on halfway: a page turns over, the globe spins, a coin flips. Each shape mirrors onto a line already there */
-.play[data-icon="book"] .i-page, .play[data-icon="globe"] .i-meridian { animation: icon-mirror var(--t); }
-.play[data-icon="coins"] .i-front { transform-origin: 7.5px 12.25px; animation: icon-mirror var(--t); }
-@keyframes icon-mirror { to { transform: scaleX(-1); } }
-
-/* Grow and shrink */
-.play[data-icon="heart"] .i-all { animation: icon-beat var(--t); }
-.play[data-icon="zoom-in"] .i-all { --scale: 1.18; animation: icon-scale var(--t); }
-.play[data-icon="zoom-out"] .i-all { --scale: 0.8; animation: icon-scale var(--t); }
-.play[data-icon="camera"] .i-lens { --scale: 0.35; transform-origin: 10px 10.5px; animation: icon-scale var(--t); }
-@keyframes icon-scale { 45% { transform: scale(var(--scale)); } }
-@keyframes icon-beat { 20%, 60% { transform: scale(1.14); } 40% { transform: scale(0.98); } }
-
-/* A laptop shuts and opens again */
-.play[data-icon="laptop"] .i-screen { transform-origin: 10px 14px; animation: icon-blink var(--t); }
-
-/* Lifted, then pushed in */
-.play:is([data-icon="pin"], [data-icon="map-pin"]) path { animation: icon-press var(--t); }
-@keyframes icon-press { 40% { transform: translateY(-2.5px); } 70% { transform: translateY(1px); } }
-
-/* The plane leaves at the top right and comes back in from the bottom left */
-.play[data-icon="send"] .i-all { animation: icon-fly var(--t); }
-@keyframes icon-fly {
-  45% { transform: translate(9px, -9px); opacity: 0; }
-  46% { transform: translate(-9px, 9px); opacity: 0; }
-}
-
-/* Two snips */
-.play[data-icon="cut"] path { transform-origin: 10.25px 10px; animation: icon-snip var(--t); }
-.play[data-icon="cut"] .i-one { --turn: -16deg; }
-.play[data-icon="cut"] .i-two { --turn: 16deg; }
-@keyframes icon-snip { 25%, 75% { transform: rotate(var(--turn)); } 50% { transform: rotate(0deg); } }
-
-/* The flag waves from its pole */
-.play[data-icon="flag"] .i-cloth { transform-origin: 4.5px 8px; animation: icon-wave var(--t); }
-@keyframes icon-wave { 25% { transform: skewY(-9deg); } 55% { transform: skewY(7deg); } 80% { transform: skewY(-3deg); } }
-
-/* The beam reads the page */
-.play[data-icon="scan"] .i-beam { animation: icon-sweep var(--t); }
-@keyframes icon-sweep { 25% { transform: translateY(-4px); } 70% { transform: translateY(4px); } }
-
-/* Windows and server lights go out and come back on, one row after the other */
-.play:is([data-icon="building"], [data-icon="server"]) :is(.i-low, .i-high, .i-one, .i-two) { animation: icon-light var(--icon-time) linear both; }
-.play[data-icon="building"] .i-high, .play[data-icon="server"] .i-two { animation-delay: 150ms; }
-@keyframes icon-light { 15%, 50% { opacity: 0; } 65% { opacity: 1; } }
-
-/* --- The set for wider products, by motion --- */
-
-/* Drawn by the pen: one-line drawings, and the parts that get written, ticked, wired or crossed out */
-.play:is([data-icon="heading"], [data-icon="inbox"], [data-icon="plugin"], [data-icon="pulse"]) .i-all,
-.play:is([data-icon="underline"], [data-icon="route"]) .i-line, .play:is([data-icon="user-remove"], [data-icon="calendar-check"]) .i-sign,
-.play:is([data-icon="bell-off"], [data-icon="microphone-off"], [data-icon="block"]) .i-slash,
-.play:is([data-icon="list-numbers"], [data-icon="comment"], [data-icon="language"], [data-icon="bank"], [data-icon="coffee"], [data-icon="temperature"]) :is(.i-one, .i-two, .i-three, .i-four),
-.play[data-icon="branch"] .i-limb, .play[data-icon="hierarchy"] .i-wires, .play[data-icon="desktop"] .i-screen, .play[data-icon="mail-open"] .i-flap,
-.play[data-icon="smile"] .i-mouth, .play[data-icon="bed"] .i-blanket { animation: icon-draw var(--t); }
-.play:is([data-icon="list-numbers"], [data-icon="comment"], [data-icon="language"], [data-icon="bank"], [data-icon="coffee"], [data-icon="temperature"]) :is(.i-two, .i-three, .i-four) { animation-name: icon-draw-late; }
-
-/* Move out and back */
-.play:is([data-icon="repeat"], [data-icon="crop"], [data-icon="quote"], [data-icon="pill"], [data-icon="meal"]) path,
-.play[data-icon^="align-"] .i-short, .play:is([data-icon="reply"], [data-icon="car"], [data-icon="trophy"]) .i-all,
-.play:is([data-icon="sign-in"], [data-icon="next"], [data-icon="previous"]) .i-arrow,
-.play[data-icon="bag"] .i-handle, .play[data-icon="power"] .i-line { animation: icon-nudge var(--t); }
-.play[data-icon="repeat"] .i-one, .play[data-icon="next"] .i-arrow { --x: 1.25px; }
-.play[data-icon="repeat"] .i-two, .play[data-icon="previous"] .i-arrow { --x: -1.25px; }
-.play[data-icon="crop"] .i-one { --x: -1.25px; --y: 1.25px; }
-.play[data-icon="crop"] .i-two, .play[data-icon="pill"] .i-one { --x: 1.25px; --y: -1.25px; }
-.play[data-icon="pill"] .i-two { --x: -1.25px; --y: 1.25px; }
-.play[data-icon="quote"] path { --y: -2px; }
-.play:is([data-icon="bag"], [data-icon="trophy"]) path, .play[data-icon="meal"] .i-fork { --y: -1.5px; }
-.play[data-icon="power"] .i-line, .play[data-icon="meal"] .i-knife { --y: 1.5px; }
-.play[data-icon="align-left"] .i-short { --x: 6px; }
-/* The short lines reach out to both sides, then draw back to the centre */
-/* The drop dips and the pool runs out from under it */
-.play[data-icon="ink"] .i-drop { --y: 2.5px; animation: icon-nudge var(--t); }
-.play[data-icon="ink"] .i-pool, .play[data-icon="encircle"] .i-ring { animation: icon-draw var(--t); }
-/* Each task starts where the last one ends */
-.play[data-icon="timeline"] path { animation: icon-draw var(--t); }
-.play[data-icon="timeline"] :is(.i-two, .i-three) { animation-name: icon-draw-late; }
-.play[data-icon="timeline"] .i-two { animation-delay: 140ms; }
-.play[data-icon="timeline"] .i-three { animation-delay: 280ms; }
-.play[data-icon="align-center"] .i-short { transform-origin: 10px 10px; animation: i-reach 640ms cubic-bezier(0.4, 0, 0.2, 1); }
-@keyframes i-reach { 45%, 55% { transform: scaleX(1.62); } }
-.play[data-icon="align-right"] .i-short { --x: -6px; }
-.play[data-icon="reply"] .i-all { --x: -2px; }
-.play[data-icon="sign-in"] .i-arrow { --x: 2px; }
-.play[data-icon="car"] .i-all { --x: 1.5px; }
-
-/* Turn, swing, ring and shake, each about its own hinge or middle */
-.play:is([data-icon="user-add"], [data-icon="file-add"], [data-icon="folder-add"]) .i-sign,
-.play:is([data-icon="error"], [data-icon="volume-off"]) .i-cross { --turn: 90deg; animation: icon-turn var(--t); }
-.play[data-icon="timer"] .i-hand, .play[data-icon="support"] .i-all { --turn: 360deg; animation: icon-turn var(--t); }
-.play[data-icon="user-add"] .i-sign { transform-origin: 15px 10.25px; }
-.play[data-icon="file-add"] .i-sign { transform-origin: 10px 12.75px; }
-.play[data-icon="folder-add"] .i-sign { transform-origin: 10px 11.25px; }
-.play[data-icon="volume-off"] .i-cross { transform-origin: 15.25px 10px; }
-.play[data-icon="timer"] .i-hand { transform-origin: 10px 11px; }
-.play:is([data-icon="thumbs-up"], [data-icon="thumbs-down"], [data-icon="hammer"], [data-icon="music"]) .i-all,
-.play[data-icon="leaf"] path, .play[data-icon="unlock"] .i-shackle { animation: icon-swing var(--t); }
-.play[data-icon="thumbs-up"] .i-all { --turn: -14deg; transform-origin: 5px 15px; }
-.play[data-icon="thumbs-down"] .i-all { --turn: 14deg; transform-origin: 5px 5px; }
-.play[data-icon="hammer"] .i-all { --turn: -18deg; transform-origin: 8.5px 16.75px; }
-.play[data-icon="music"] .i-all { --turn: -10deg; }
-.play[data-icon="leaf"] path { --turn: 10deg; transform-origin: 3.5px 17px; }
-.play[data-icon="unlock"] .i-shackle { --turn: -14deg; transform-origin: 6.5px 8.5px; }
-.play[data-icon="education"] .i-tassel { transform-origin: 17.5px 7.75px; animation: icon-ring var(--t); }
-.play[data-icon="alarm"] path { animation: icon-shake var(--t); }
-/* The legs stay fixed to the body, and only their feet move */
-@keyframes icon-crawl { 20%, 60% { transform: skewY(18deg); } 40%, 80% { transform: skewY(-18deg); } }
-.play[data-icon="bug"] :is(.i-left, .i-right) { transform-origin: 6px 11.75px; animation: icon-crawl var(--t); }
-.play[data-icon="bug"] .i-right { transform-origin: 14px 11.75px; }
-
-/* The compass finds north; the gauge climbs from empty */
-.play[data-icon="compass"] .i-needle { animation: icon-seek var(--t); }
-.play[data-icon="gauge"] .i-needle { transform-origin: 10px 11.5px; animation: icon-climb var(--t); }
-@keyframes icon-seek { 30% { transform: rotate(-75deg); } 60% { transform: rotate(24deg); } 80% { transform: rotate(-9deg); } }
-@keyframes icon-climb { from { transform: rotate(-105deg); } 65% { transform: rotate(12deg); } }
-
-/* Grow and shrink */
-.play[data-icon="stop"] .i-all { --scale: 0.86; animation: icon-scale var(--t); }
-.play[data-icon="first-aid"] .i-cross { transform-origin: 10px 11.25px; animation: icon-beat var(--t); }
-
-/* Bold thickens; italic starts upright and leans over; a folder's front leans open; a flame flickers */
-.play[data-icon="bold"] .i-all { animation: icon-thicken var(--t); }
-.play[data-icon="italic"] .i-all { --skew: 12deg; animation: icon-lean var(--t); }
-.play[data-icon="folder-open"] .i-front { --skew: -10deg; transform-origin: 10px 16.5px; animation: icon-lean var(--t); }
-.play[data-icon="flame"] .i-all { transform-origin: 10px 16.5px; animation: icon-flicker var(--t); }
-@keyframes icon-thicken { 45% { stroke-width: 3; } }
-@keyframes icon-lean { 45% { transform: skewX(var(--skew)); } }
-@keyframes icon-flicker { 25% { transform: skewX(7deg) scaleY(0.94); } 50% { transform: skewX(-6deg) scaleY(1.04); } 75% { transform: skewX(3deg); } }
-
-/* The map folds, the door opens on its hinge, the shop rolls out its awning, the clapperboard claps */
-.play[data-icon="map"] .i-all, .play[data-icon="door"] .i-leaf { animation: icon-fold var(--t); }
-.play[data-icon="door"] .i-leaf { transform-origin: 5px 10px; }
-.play[data-icon="store"] .i-awning { transform-origin: 10px 3.5px; animation: icon-unroll var(--t); }
-.play[data-icon="film"] .i-arm { transform-origin: 3px 9px; animation: icon-clap var(--t); }
-@keyframes icon-fold { 45% { transform: scaleX(0.6); } }
-@keyframes icon-unroll { from { transform: scaleY(0.2); } }
-@keyframes icon-clap { 30% { transform: rotate(-6deg); } 50%, 60% { transform: rotate(14.8deg); } }
-
-/* Eyes shut for a moment */
-.play:is([data-icon="smile"], [data-icon="bot"]) .i-eyes { animation: icon-blink var(--t); }
-.play[data-icon="smile"] .i-eyes { transform-origin: 10px 8px; }
-.play[data-icon="bot"] .i-eyes { transform-origin: 10px 11.5px; }
-
-/* The aeroplane climbs away and comes back in from below */
-.play[data-icon="plane"] .i-all { animation: icon-take-off var(--t); }
-@keyframes icon-take-off {
-  45% { transform: translateY(-1.75px); opacity: 0; }
-  46% { transform: translateY(1.75px); opacity: 0; }
-}
-
-/* Rain and snow fall from the cloud */
-.play:is([data-icon="rain"], [data-icon="snow"]) :is(.i-one, .i-two, .i-three) { animation: icon-fall var(--t); }
-@keyframes icon-fall {
-  40% { transform: translateY(2px); opacity: 0; }
-  41% { transform: translateY(-0.7px); opacity: 0; }
-}
-
-/* Raised hands */
-.play[data-icon="accessibility"] :is(.i-left, .i-right) { --turn: 40deg; transform-origin: 10px 8.75px; animation: icon-swing var(--t); }
-.play[data-icon="accessibility"] .i-right { --turn: -40deg; }
-
-/* Lights, keys and signals go out and come back on */
-.play:is([data-icon="password"], [data-icon="battery"]) :is(.i-one, .i-two, .i-three), .play:is([data-icon="volume"], [data-icon="wifi"]) :is(.i-near, .i-far),
-.play:is([data-icon="calculator"], [data-icon="qr-code"]) :is(.i-low, .i-high), .play[data-icon="terminal"] .i-cursor,
-.play[data-icon="storm"] .i-bolt { animation: icon-light var(--icon-time) linear both; }
-
-/* Parts that wait their turn */
-.play:is([data-icon="list-numbers"], [data-icon="comment"], [data-icon="bank"], [data-icon="coffee"], [data-icon="temperature"], [data-icon="quote"], [data-icon="rain"], [data-icon="snow"], [data-icon="password"], [data-icon="battery"]) .i-two { animation-delay: 80ms; }
-.play:is([data-icon="list-numbers"], [data-icon="bank"], [data-icon="temperature"], [data-icon="rain"], [data-icon="snow"], [data-icon="password"], [data-icon="battery"]) .i-three { animation-delay: 160ms; }
-.play[data-icon="list-numbers"] .i-four { animation-delay: 240ms; }
-.play:is([data-icon="volume"], [data-icon="wifi"]) .i-far, .play:is([data-icon="calculator"], [data-icon="qr-code"]) .i-high, .play[data-icon="language"] .i-two { animation-delay: 150ms; }
-
-/* --- The set for particular fields, by motion --- */
-
-/* Drawn by the pen: outlines without a motion of their own, and the parts that get signed, ticked, wired or measured */
-.play:is([data-icon="hash"], [data-icon="tooth"]) .i-all, .play:is([data-icon="user-check"], [data-icon="file-check"]) .i-sign,
-.play:is([data-icon="eraser"], [data-icon="columns"], [data-icon="spreadsheet"], [data-icon="contract"], [data-icon="stamp"], [data-icon="presentation"], [data-icon="strikethrough"], [data-icon="flask"], [data-icon="crown"]) .i-line,
-.play:is([data-icon="checklist"], [data-icon="newspaper"], [data-icon="barcode"], [data-icon="shuffle"], [data-icon="captions"], [data-icon="align-justify"], [data-icon="fingerprint"], [data-icon="ruler"]) :is(.i-one, .i-two, .i-three, .i-four, .i-five),
-.play[data-icon="verified"] .i-check, .play[data-icon="wifi-off"] .i-slash, .play:is([data-icon="neutral"], [data-icon="sad"]) .i-mouth,
-.play[data-icon="headset"] .i-mic, .play[data-icon="workflow"] .i-wire, .play[data-icon="network"] .i-wires, .play[data-icon="merge"] .i-limb,
-.play[data-icon="gavel"] .i-base, .play[data-icon="stethoscope"] .i-tube, .play[data-icon="fuel"] .i-hose { animation: icon-draw var(--t); }
-.play:is([data-icon="checklist"], [data-icon="newspaper"], [data-icon="barcode"], [data-icon="captions"], [data-icon="align-justify"], [data-icon="fingerprint"], [data-icon="ruler"]) :is(.i-two, .i-three, .i-four, .i-five) { animation-name: icon-draw-late; }
-
-/* Move out and back */
-.play:is([data-icon="swap"], [data-icon="move"], [data-icon="rewind"], [data-icon="fast-forward"], [data-icon="reply-all"], [data-icon="braces"]) path,
-.play:is([data-icon="pointer"], [data-icon="forward"], [data-icon="bus"], [data-icon="bicycle"], [data-icon="plug"]) .i-all,
-.play:is([data-icon="unfold"], [data-icon="fold"], [data-icon="lift"]) :is(.i-up, .i-down), .play[data-icon="unlink"] :is(.i-one, .i-two),
-.play:is([data-icon="paste"], [data-icon="first"], [data-icon="last"], [data-icon="indent"], [data-icon="outdent"]) .i-arrow,
-.play:is([data-icon="superscript"], [data-icon="subscript"]) .i-two, .play[data-icon="contacts"] .i-head, .play[data-icon="headset"] :is(.i-left, .i-right),
-.play[data-icon="crown"] .i-crown, .play[data-icon="luggage"] .i-handle, .play[data-icon="savings"] path,
-.play[data-icon="file-search"] .i-glass, .play[data-icon="syringe"] .i-plunger, .play[data-icon="microscope"] .i-tube, .play[data-icon="room-service"] .i-dome,
-.play[data-icon="forklift"] .i-fork, .play[data-icon="sofa"] .i-back, .play[data-icon="tractor"] path { animation: icon-nudge var(--t); }
-.play:is([data-icon="swap"], [data-icon="unlink"]) .i-one { --x: 1.25px; }
-.play:is([data-icon="swap"], [data-icon="unlink"]) .i-two { --x: -1.25px; }
-.play[data-icon="unlink"] .i-one, .play:is([data-icon="move"], [data-icon="unfold"], [data-icon="lift"]) .i-up, .play[data-icon="fold"] .i-down { --y: -1.25px; }
-.play[data-icon="unlink"] .i-two, .play:is([data-icon="move"], [data-icon="unfold"], [data-icon="lift"]) .i-down, .play[data-icon="fold"] .i-up { --y: 1.25px; }
-.play:is([data-icon="move"], [data-icon="braces"]) .i-left, .play[data-icon="headset"] .i-right { --x: -1.25px; }
-.play:is([data-icon="move"], [data-icon="braces"]) .i-right, .play[data-icon="headset"] .i-left { --x: 1.25px; }
-.play:is([data-icon="rewind"], [data-icon="reply-all"], [data-icon="first"], [data-icon="outdent"]) { --x: -1.75px; }
-.play:is([data-icon="fast-forward"], [data-icon="forward"], [data-icon="last"], [data-icon="indent"], [data-icon="bus"], [data-icon="bicycle"], [data-icon="tractor"]) { --x: 1.75px; }
-.play[data-icon="pointer"] { --x: -1.75px; --y: -1.75px; }
-.play:is([data-icon="plug"], [data-icon="superscript"], [data-icon="crown"], [data-icon="luggage"], [data-icon="savings"], [data-icon="room-service"]) { --y: -1.5px; }
-.play:is([data-icon="paste"], [data-icon="subscript"], [data-icon="microscope"]) { --y: 1.25px; }
-.play:is([data-icon="contacts"], [data-icon="sofa"]) { --y: -1.25px; }
-.play[data-icon="forklift"] { --y: -5px; }
-.play[data-icon="file-search"] { --x: -2px; --y: -1.5px; }
-.play[data-icon="syringe"] { --x: -1.75px; --y: 1.75px; }
-
-/* Turn, swing and rock, each about its own hinge or middle */
-.play:is([data-icon="gear"], [data-icon="fan"]) path, .play[data-icon="wind-turbine"] .i-blades { --turn: 360deg; animation: icon-turn var(--t); }
-.play[data-icon="wind-turbine"] .i-blades { transform-origin: 10px 8px; }
-.play[data-icon="exchange"] path { --turn: 180deg; animation: icon-turn var(--t); }
-.play[data-icon="recycle"] .i-all { --turn: 120deg; transform-origin: 10.35px 11px; animation: icon-turn var(--t); }
-.play[data-icon="calendar-add"] .i-sign, .play[data-icon="safe"] .i-dial { --turn: 90deg; animation: icon-turn var(--t); }
-.play[data-icon="calendar-add"] .i-sign { transform-origin: 10px 11.5px; }
-.play[data-icon="safe"] .i-dial { transform-origin: 10px 9.25px; }
-.play:is([data-icon="brush"], [data-icon="hard-hat"]) .i-all, .play[data-icon="gavel"] .i-mallet, .play[data-icon="cctv"] .i-camera,
-.play[data-icon="scales"] .i-beam, .play[data-icon="ship"] .i-boat, .play[data-icon="tree"] .i-top { animation: icon-swing var(--t); }
-.play[data-icon="brush"] .i-all { --turn: 14deg; transform-origin: 16.5px 3.5px; }
-.play[data-icon="hard-hat"] .i-all { --turn: -12deg; transform-origin: 3px 15.75px; }
-.play[data-icon="gavel"] .i-mallet { --turn: 14deg; transform-origin: 16.75px 16.25px; }
-.play[data-icon="cctv"] .i-camera { --turn: 12deg; transform-origin: 7px 6.5px; }
-.play[data-icon="scales"] .i-beam { --turn: 9deg; transform-origin: 10px 5.5px; }
-.play[data-icon="ship"] .i-boat { --turn: -6deg; transform-origin: 10px 14.5px; }
-.play[data-icon="tree"] .i-top { --turn: 6deg; transform-origin: 10px 17.25px; }
-.play[data-icon="navigate"] .i-all { animation: icon-seek var(--t); }
-.play[data-icon="ticket"] path, .play[data-icon="wheat"] .i-all { animation: icon-ring var(--t); }
-.play[data-icon="wheat"] .i-all { transform-origin: 10px 17.25px; }
-.play[data-icon="eraser"] .i-block, .play[data-icon="train"] path:not(.i-track), .play[data-icon="flask"] .i-glass { animation: icon-shake var(--t); }
-
-/* Grow, shrink and beat; leaves open from the stem, an umbrella folds, a strand of DNA turns */
-.play[data-icon="money"] .i-coin, .play[data-icon="hospital"] .i-cross { animation: icon-beat var(--t); }
-.play[data-icon="hospital"] .i-cross { transform-origin: 10px 8.25px; }
-.play[data-icon="locate"] :is(.i-ring, .i-ticks) { --scale: 0.82; animation: icon-scale var(--t); }
-.play[data-icon="plant"] .i-leaves { transform-origin: 10px 12px; animation: icon-grow var(--t); }
-/* The paper goes into the box: what is below the slot is cut off, by as much as the paper has moved */
-@keyframes icon-cast { from, to { clip-path: inset(-2px -2px 0 -2px) fill-box; } 45%, 55% { transform: translateY(5.5px); clip-path: inset(-2px -2px 5.5px -2px) fill-box; } }
-.play[data-icon="vote"] .i-paper { animation: icon-cast var(--t); }
-@keyframes icon-grow { from { transform: scale(0.2); } 65% { transform: scale(1.06); } }
-.play[data-icon="umbrella"] .i-canopy { animation: icon-fold var(--t); }
-.play[data-icon="dna"] path { animation: icon-mirror var(--t); }
-.play[data-icon="warehouse"] .i-door { transform-origin: 10px 10.5px; animation: icon-unroll var(--t); }
-.play[data-icon="crane"] .i-hook { transform-origin: 14px 6px; animation: icon-unroll var(--t); }
-
-/* Lifted, then pressed down */
-.play[data-icon="stamp"] .i-stamp, .play[data-icon="weight"] .i-all, .play[data-icon="stock"] .i-top, .play[data-icon="paw"] path { animation: icon-press var(--t); }
-
-.play[data-icon="certificate"] .i-seal { --scale: 1.12; transform-origin: 13.5px 11.25px; animation: icon-scale var(--t); }
-
-/* Eyes shut for a moment */
-.play:is([data-icon="neutral"], [data-icon="sad"]) .i-eyes { transform-origin: 10px 8px; animation: icon-blink var(--t); }
-
-/* The rocket leaves and comes back in from below; the tap drips */
-.play[data-icon="rocket"] path { animation: icon-lift-off var(--t); }
-@keyframes icon-lift-off {
-  45% { transform: translateY(-6px); opacity: 0; }
-  46% { transform: translateY(6px); opacity: 0; }
-}
-.play[data-icon="tap"] .i-drop { animation: icon-fall var(--t); }
-
-/* The sun comes up over the panel */
-.play[data-icon="solar"] .i-sun { --rise: 1.2px; animation: icon-rise var(--t); }
-
-/* Lights, signals and keys go out and come back on */
-.play:is([data-icon="palette"], [data-icon="chart-scatter"]) :is(.i-one, .i-two, .i-three, .i-four, .i-five), .play[data-icon="broadcast"] :is(.i-near, .i-far),
-.play[data-icon="siren"] .i-rays, .play:is([data-icon="keyboard"], [data-icon="factory"]) :is(.i-low, .i-high), .play[data-icon="till"] .i-keys,
-.play[data-icon="chip"] :is(.i-across, .i-along) { animation: icon-light var(--icon-time) linear both; }
-
-/* Parts that wait their turn */
-.play:is([data-icon="checklist"], [data-icon="newspaper"], [data-icon="barcode"], [data-icon="captions"], [data-icon="align-justify"], [data-icon="fingerprint"], [data-icon="ruler"], [data-icon="palette"], [data-icon="chart-scatter"]) .i-two, .play[data-icon="reply-all"] .i-one { animation-delay: 60ms; }
-.play:is([data-icon="checklist"], [data-icon="newspaper"], [data-icon="barcode"], [data-icon="align-justify"], [data-icon="fingerprint"], [data-icon="ruler"], [data-icon="palette"], [data-icon="chart-scatter"]) .i-three { animation-delay: 120ms; }
-.play:is([data-icon="barcode"], [data-icon="align-justify"], [data-icon="ruler"], [data-icon="chart-scatter"]) .i-four { animation-delay: 180ms; }
-.play:is([data-icon="barcode"], [data-icon="chart-scatter"]) .i-five { animation-delay: 240ms; }
-.play[data-icon="broadcast"] .i-far, .play[data-icon="keyboard"] .i-high, .play[data-icon="chip"] .i-along { animation-delay: 150ms; }
-.play:is([data-icon="stamp"], [data-icon="gavel"]) :is(.i-line, .i-base) { animation-name: icon-draw-late; animation-delay: 240ms; }
-
-/* The second set. Each movement once, with every icon that makes it, and then how far, round which point and how late */
-.play[data-icon="add-circle"] .i-sign, .play[data-icon="close-circle"] .i-sign, .play[data-icon="restart"] .i-all, .play[data-icon="sync"] .i-one, .play[data-icon="sync"] .i-two, .play[data-icon="sparkles"] .i-tiny,
-.play[data-icon="lifebuoy"] .i-ring, .play[data-icon="lifebuoy"] .i-ropes, .play[data-icon="shield-off"] .i-sign, .play[data-icon="calendar-close"] .i-sign, .play[data-icon="watch"] .i-hand,
-.play[data-icon="washing-machine"] .i-drum, .play[data-icon="disc"] .i-ring, .play[data-icon="disc"] .i-shine, .play[data-icon="clear-format"] .i-cross, .play[data-icon="variable"] .i-x, .play[data-icon="snowflake"] .i-all,
-.play[data-icon="atom"] .i-orbits, .play[data-icon="football"] .i-all, .play[data-icon="basketball"] .i-all, .play[data-icon="dice"] .i-box, .play[data-icon="dice"] .i-dots, .play[data-icon="plus-minus"] .i-plus { animation: icon-turn var(--t); }
-.play[data-icon="minus-circle"] .i-sign, .play[data-icon="nib"] .i-foot, .play[data-icon="backpack"] .i-pocket, .play[data-icon="cone"] .i-stripes, .play[data-icon="progress"] .i-done, .play[data-icon="infinity"] .i-all,
-.play[data-icon="basket"] .i-lines, .play[data-icon="medal"] .i-check, .play[data-icon="passport"] .i-line, .play[data-icon="chart-area"] .i-area, .play[data-icon="chart-donut"] .i-cuts, .play[data-icon="file-remove"] .i-sign,
-.play[data-icon="file-image"] .i-hill, .play[data-icon="folder-check"] .i-sign, .play[data-icon="chat-question"] .i-mark, .play[data-icon="parking"] .i-letter, .play[data-icon="stairs"] .i-all, .play[data-icon="tablet"] .i-home,
-.play[data-icon="bluetooth"] .i-all, .play[data-icon="signal"] .i-one, .play[data-icon="signal"] .i-two, .play[data-icon="signal"] .i-three, .play[data-icon="signal"] .i-four, .play[data-icon="video-off"] .i-slash,
-.play[data-icon="playlist"] .i-lines, .play[data-icon="paragraph"] .i-all, .play[data-icon="highlighter"] .i-line, .play[data-icon="text-wrap"] .i-turn, .play[data-icon="spellcheck"] .i-check, .play[data-icon="baby"] .i-mouth,
-.play[data-icon="pull-request"] .i-right, .play[data-icon="wind"] .i-one, .play[data-icon="wind"] .i-two, .play[data-icon="wind"] .i-three, .play[data-icon="water-drop"] .i-shine, .play[data-icon="rainbow"] .i-one,
-.play[data-icon="rainbow"] .i-two, .play[data-icon="rainbow"] .i-three, .play[data-icon="heart-pulse"] .i-line, .play[data-icon="burger"] .i-middle, .play[data-icon="bottle"] .i-label, .play[data-icon="circle"] .i-ring,
-.play[data-icon="square"] .i-box, .play[data-icon="triangle"] .i-all, .play[data-icon="hexagon"] .i-all, .play[data-icon="equals"] .i-one, .play[data-icon="equals"] .i-two, .play[data-icon="divide"] .i-line,
-.play[data-icon="plus-minus"] .i-minus, .play[data-icon="sigma"] .i-all, .play[data-icon="pi"] .i-all { animation: icon-draw var(--t); }
-.play[data-icon="select"] .i-corners, .play[data-icon="focus"] .i-corners, .play[data-icon="sparkles"] .i-big, .play[data-icon="sparkles"] .i-small, .play[data-icon="medal"] .i-disc, .play[data-icon="file-code"] .i-sign,
-.play[data-icon="record"] .i-dot, .play[data-icon="equaliser"] .i-one, .play[data-icon="equaliser"] .i-two, .play[data-icon="equaliser"] .i-three, .play[data-icon="text-size"] .i-big, .play[data-icon="text-size"] .i-small,
-.play[data-icon="commit"] .i-node, .play[data-icon="masks"] .i-mouth, .play[data-icon="divide"] .i-dots { animation: icon-scale var(--t); }
-.play[data-icon="select"] .i-sides, .play[data-icon="magic"] .i-sparks, .play[data-icon="diamond"] .i-facets, .play[data-icon="rss"] .i-near, .play[data-icon="rss"] .i-far, .play[data-icon="podcast"] .i-near,
-.play[data-icon="podcast"] .i-far, .play[data-icon="traffic-light"] .i-one, .play[data-icon="traffic-light"] .i-two, .play[data-icon="traffic-light"] .i-three, .play[data-icon="city"] .i-windows, .play[data-icon="gamepad"] .i-keys,
-.play[data-icon="router"] .i-waves, .play[data-icon="router"] .i-lights, .play[data-icon="hard-drive"] .i-lights, .play[data-icon="remote"] .i-keys, .play[data-icon="battery-low"] .i-one, .play[data-icon="battery-charging"] .i-bolt,
-.play[data-icon="cast"] .i-near, .play[data-icon="cast"] .i-far, .play[data-icon="piano"] .i-one, .play[data-icon="piano"] .i-two, .play[data-icon="baby"] .i-eyes, .play[data-icon="brain"] .i-folds, .play[data-icon="cat"] .i-eyes,
-.play[data-icon="ev-charger"] .i-bolt { animation: icon-light var(--icon-time) linear both; }
-.play[data-icon="flip"] .i-one, .play[data-icon="flip"] .i-two, .play[data-icon="arrow-up-right"] .i-all, .play[data-icon="arrow-up-left"] .i-all, .play[data-icon="arrow-down-right"] .i-all,
-.play[data-icon="arrow-down-left"] .i-all, .play[data-icon="corner-down-right"] .i-all, .play[data-icon="corner-down-left"] .i-all, .play[data-icon="more-vertical"] .i-one, .play[data-icon="more-vertical"] .i-two,
-.play[data-icon="more-vertical"] .i-three, .play[data-icon="nib"] .i-pen, .play[data-icon="nib"] .i-slit, .play[data-icon="nib"] .i-hole, .play[data-icon="paint-roller"] .i-roller, .play[data-icon="paint-roller"] .i-arm,
-.play[data-icon="backpack"] .i-handle, .play[data-icon="split"] .i-line, .play[data-icon="picture-in-picture"] .i-inset, .play[data-icon="slider"] .i-line, .play[data-icon="slider"] .i-knob, .play[data-icon="basket"] .i-handles,
-.play[data-icon="unbox"] .i-arrow, .play[data-icon="files"] .i-front, .play[data-icon="files"] .i-back, .play[data-icon="file-image"] .i-sun, .play[data-icon="file-download"] .i-sign, .play[data-icon="file-upload"] .i-sign,
-.play[data-icon="phone-incoming"] .i-arrow, .play[data-icon="phone-outgoing"] .i-arrow, .play[data-icon="chats"] .i-one, .play[data-icon="chats"] .i-two, .play[data-icon="road"] .i-dashes, .play[data-icon="signpost"] .i-one,
-.play[data-icon="signpost"] .i-two, .play[data-icon="scooter"] .i-frame, .play[data-icon="scooter"] .i-wheels, .play[data-icon="bath"] .i-bubbles, .play[data-icon="shower"] .i-one, .play[data-icon="shower"] .i-two,
-.play[data-icon="mouse"] .i-wheel, .play[data-icon="headphones"] .i-cups, .play[data-icon="usb"] .i-all, .play[data-icon="fridge"] .i-handles, .play[data-icon="playlist"] .i-play, .play[data-icon="repeat-one"] .i-one,
-.play[data-icon="repeat-one"] .i-two, .play[data-icon="eject"] .i-arrow, .play[data-icon="line-height"] .i-one, .play[data-icon="line-height"] .i-three, .play[data-icon="user-circle"] .i-head,
-.play[data-icon="user-search"] .i-glass, .play[data-icon="walk"] .i-head, .play[data-icon="walk"] .i-body, .play[data-icon="wheelchair"] .i-person, .play[data-icon="wheelchair"] .i-wheel, .play[data-icon="partly-cloudy"] .i-sun,
-.play[data-icon="fog"] .i-one, .play[data-icon="fog"] .i-two, .play[data-icon="sunrise"] .i-arrow, .play[data-icon="sunset"] .i-arrow, .play[data-icon="waves"] .i-one, .play[data-icon="waves"] .i-three,
-.play[data-icon="waves"] .i-two, .play[data-icon="fish"] .i-all, .play[data-icon="bird"] .i-all, .play[data-icon="dog"] .i-ears, .play[data-icon="sleep"] .i-big, .play[data-icon="sleep"] .i-small, .play[data-icon="beer"] .i-foam,
-.play[data-icon="pizza"] .i-all, .play[data-icon="burger"] .i-top, .play[data-icon="balloon"] .i-all { animation: icon-nudge var(--t); }
-.play[data-icon="magic"] .i-wand, .play[data-icon="lamp"] .i-shade, .play[data-icon="screwdriver"] .i-all, .play[data-icon="shirt"] .i-all, .play[data-icon="glasses"] .i-all, .play[data-icon="extinguisher"] .i-hose,
-.play[data-icon="steering-wheel"] .i-all, .play[data-icon="gamepad"] .i-pad, .play[data-icon="cookie"] .i-all, .play[data-icon="planet"] .i-all, .play[data-icon="telescope"] .i-tube, .play[data-icon="flower"] .i-bloom,
-.play[data-icon="flower"] .i-stem, .play[data-icon="cat"] .i-face, .play[data-icon="wine"] .i-glass, .play[data-icon="wine"] .i-level, .play[data-icon="cherries"] .i-all, .play[data-icon="ice-cream"] .i-all,
-.play[data-icon="cards"] .i-back { animation: icon-swing var(--t); }
-.play[data-icon="hand"] .i-all, .play[data-icon="hanger"] .i-all, .play[data-icon="anchor"] .i-all { animation: icon-ring var(--t); }
-.play[data-icon="magnet"] .i-all, .play[data-icon="shield-alert"] .i-sign, .play[data-icon="file-lock"] .i-sign, .play[data-icon="phone-missed"] .i-cross, .play[data-icon="tv"] .i-antenna, .play[data-icon="user-lock"] .i-lock { animation: icon-shake var(--t); }
-.play[data-icon="bucket"] .i-handle { animation: icon-lean var(--t); }
-.play[data-icon="passport"] .i-globe, .play[data-icon="contrast"] .i-half { animation: icon-mirror var(--t); }
-.play[data-icon="helicopter"] .i-rotor, .play[data-icon="tent"] .i-flap, .play[data-icon="butterfly"] .i-all { animation: icon-fold var(--t); }
-.play[data-icon="mountain"] .i-sun { animation: icon-rise var(--t); }
-.play[data-icon="speaker"] .i-cone { animation: icon-beat var(--t); }
-.play[data-icon="highlighter"] .i-pen { animation: icon-write var(--t); }
-.play[data-icon="flame"] .i-all, .play[data-icon="cake"] .i-flame { animation: icon-flicker var(--t); }
-.play[data-icon="mushroom"] .i-all, .play[data-icon="bandage"] .i-all, .play[data-icon="dumbbell"] .i-all, .play[data-icon="chef-hat"] .i-all, .play[data-icon="chess"] .i-all { animation: icon-press var(--t); }
-.play[data-icon="add-circle"] .i-sign, .play[data-icon="close-circle"] .i-sign, .play[data-icon="lifebuoy"] .i-ring, .play[data-icon="lifebuoy"] .i-ropes, .play[data-icon="shield-off"] .i-sign, .play[data-icon="variable"] .i-x,
-.play[data-icon="atom"] .i-orbits, .play[data-icon="dice"] .i-box, .play[data-icon="dice"] .i-dots { --turn: 90deg; }
-.play[data-icon="select"] .i-corners { --scale: 1.1; }
-.play[data-icon="focus"] .i-corners { --scale: 0.82; }
-.play[data-icon="restart"] .i-all { --turn: -360deg; }
-.play[data-icon="sync"] .i-one, .play[data-icon="sync"] .i-two { --turn: -180deg; }
-.play[data-icon="flip"] .i-one, .play[data-icon="repeat-one"] .i-two, .play[data-icon="waves"] .i-two { --x: -1.5px; }
-.play[data-icon="flip"] .i-two, .play[data-icon="slider"] .i-line, .play[data-icon="slider"] .i-knob, .play[data-icon="scooter"] .i-frame, .play[data-icon="scooter"] .i-wheels, .play[data-icon="fridge"] .i-handles,
-.play[data-icon="repeat-one"] .i-one, .play[data-icon="wheelchair"] .i-person, .play[data-icon="wheelchair"] .i-wheel, .play[data-icon="waves"] .i-one, .play[data-icon="waves"] .i-three { --x: 1.5px; }
-.play[data-icon="magic"] .i-wand { --turn: -14deg; transform-origin: 4px 16px; }
-.play[data-icon="sparkles"] .i-big { --scale: 0.7; transform-origin: 8.5px 10px; }
-.play[data-icon="sparkles"] .i-small { --scale: 1.5; transform-origin: 14.75px 5px; }
-.play[data-icon="sparkles"] .i-tiny { --turn: 90deg; transform-origin: 14.75px 15.1px; }
-.play[data-icon="hand"] .i-all, .play[data-icon="flame"] .i-all { transform-origin: 10px 17px; }
-.play[data-icon="arrow-up-right"] .i-all { --x: 1.75px; --y: -1.75px; }
-.play[data-icon="arrow-up-left"] .i-all { --x: -1.75px; --y: -1.75px; }
-.play[data-icon="arrow-down-right"] .i-all { --x: 1.75px; --y: 1.75px; }
-.play[data-icon="arrow-down-left"] .i-all { --x: -1.75px; --y: 1.75px; }
-.play[data-icon="corner-down-right"] .i-all, .play[data-icon="split"] .i-line, .play[data-icon="fog"] .i-one { --x: 2px; }
-.play[data-icon="corner-down-left"] .i-all, .play[data-icon="fog"] .i-two, .play[data-icon="fish"] .i-all { --x: -2px; }
-.play[data-icon="more-vertical"] .i-one { --x: 2.25px; }
-.play[data-icon="more-vertical"] .i-two { --x: 2.25px; animation-delay: 80ms; }
-.play[data-icon="more-vertical"] .i-three { --x: 2.25px; animation-delay: 160ms; }
-.play[data-icon="nib"] .i-pen, .play[data-icon="nib"] .i-slit, .play[data-icon="nib"] .i-hole, .play[data-icon="file-download"] .i-sign { --y: 1.25px; }
-.play[data-icon="lamp"] .i-shade { --turn: 8deg; transform-origin: 10px 9px; }
-.play[data-icon="bucket"] .i-handle { --skew: 22deg; transform-origin: 10px 7px; }
-.play[data-icon="paint-roller"] .i-roller, .play[data-icon="paint-roller"] .i-arm { --y: 2px; }
-.play[data-icon="screwdriver"] .i-all { --turn: 12deg; }
-.play[data-icon="shirt"] .i-all { --turn: 7deg; transform-origin: 10px 3px; }
-.play[data-icon="hanger"] .i-all { transform-origin: 10px 4px; }
-.play[data-icon="backpack"] .i-handle, .play[data-icon="file-image"] .i-sun, .play[data-icon="sleep"] .i-big, .play[data-icon="beer"] .i-foam { --y: -1px; }
-.play[data-icon="glasses"] .i-all { --turn: 6deg; }
-.play[data-icon="extinguisher"] .i-hose { --turn: 9deg; transform-origin: 9.5px 5px; }
-.play[data-icon="picture-in-picture"] .i-inset { --x: -2px; --y: -2px; }
-.play[data-icon="basket"] .i-handles, .play[data-icon="file-upload"] .i-sign, .play[data-icon="headphones"] .i-cups, .play[data-icon="sunrise"] .i-arrow, .play[data-icon="dog"] .i-ears, .play[data-icon="burger"] .i-top { --y: -1.25px; }
-.play[data-icon="medal"] .i-disc { --scale: 1.1; transform-origin: 10px 12.5px; }
-.play[data-icon="unbox"] .i-arrow, .play[data-icon="eject"] .i-arrow, .play[data-icon="line-height"] .i-one { --y: -1.5px; }
-.play[data-icon="files"] .i-front, .play[data-icon="phone-outgoing"] .i-arrow { --x: 0.75px; --y: -0.75px; }
-.play[data-icon="files"] .i-back { --x: -0.75px; --y: 0.75px; }
-.play[data-icon="file-code"] .i-sign { --scale: 1.2; transform-origin: 10px 12.75px; }
-.play[data-icon="phone-incoming"] .i-arrow { --x: -1px; --y: 1px; }
-.play[data-icon="chats"] .i-one { --x: -0.75px; --y: -0.75px; }
-.play[data-icon="chats"] .i-two { --x: 0.75px; --y: 0.75px; animation-delay: 80ms; }
-.play[data-icon="rss"] .i-far, .play[data-icon="podcast"] .i-far, .play[data-icon="router"] .i-lights, .play[data-icon="cast"] .i-far { animation-delay: 150ms; }
-.play[data-icon="calendar-close"] .i-sign { --turn: 90deg; transform-origin: 10px 12.75px; }
-.play[data-icon="traffic-light"] .i-two { animation-delay: 100ms; }
-.play[data-icon="traffic-light"] .i-three { animation-delay: 200ms; }
-.play[data-icon="road"] .i-dashes { --y: 2.5px; }
-.play[data-icon="signpost"] .i-one, .play[data-icon="playlist"] .i-play { --x: 1px; }
-.play[data-icon="signpost"] .i-two { --x: -1px; }
-.play[data-icon="anchor"] .i-all { transform-origin: 10px 3px; }
-.play[data-icon="steering-wheel"] .i-all { --turn: 40deg; }
-.play[data-icon="mountain"] .i-sun { --rise: 1.5px; }
-.play[data-icon="bath"] .i-bubbles, .play[data-icon="bird"] .i-all, .play[data-icon="balloon"] .i-all { --y: -2px; }
-.play[data-icon="shower"] .i-one, .play[data-icon="line-height"] .i-three { --y: 1.5px; }
-.play[data-icon="shower"] .i-two { --y: 1px; animation-delay: 80ms; }
-.play[data-icon="watch"] .i-hand, .play[data-icon="disc"] .i-ring, .play[data-icon="disc"] .i-shine { --turn: 360deg; }
-.play[data-icon="mouse"] .i-wheel { --y: 1.75px; }
-.play[data-icon="speaker"] .i-cone { transform-origin: 10px 12.25px; }
-.play[data-icon="gamepad"] .i-pad { --turn: 14deg; transform-origin: 7.25px 9.25px; }
-.play[data-icon="usb"] .i-all, .play[data-icon="pizza"] .i-all { --y: -1.75px; }
-.play[data-icon="signal"] .i-two, .play[data-icon="wind"] .i-two, .play[data-icon="rainbow"] .i-two { animation-delay: 60ms; }
-.play[data-icon="signal"] .i-three, .play[data-icon="piano"] .i-two, .play[data-icon="wind"] .i-three, .play[data-icon="rainbow"] .i-three { animation-delay: 120ms; }
-.play[data-icon="signal"] .i-four { animation-delay: 180ms; }
-.play[data-icon="washing-machine"] .i-drum { --turn: 360deg; transform-origin: 10px 11.25px; }
-.play[data-icon="record"] .i-dot, .play[data-icon="divide"] .i-dots { --scale: 0.6; }
-.play[data-icon="equaliser"] .i-one { --scale: 1, 1.5; }
-.play[data-icon="equaliser"] .i-two { --scale: 1, 0.5; }
-.play[data-icon="equaliser"] .i-three { --scale: 1, 1.8; }
-.play[data-icon="text-size"] .i-big { --scale: 0.85; transform-origin: 7px 15.5px; }
-.play[data-icon="text-size"] .i-small { --scale: 1.2; transform-origin: 14.6px 15.5px; }
-.play[data-icon="clear-format"] .i-cross { --turn: 90deg; transform-origin: 14.75px 14.25px; }
-.play[data-icon="user-circle"] .i-head { --y: 1px; }
-.play[data-icon="user-search"] .i-glass { --x: 0.75px; --y: 0.75px; }
-.play[data-icon="walk"] .i-head, .play[data-icon="walk"] .i-body { --x: 1.75px; }
-.play[data-icon="commit"] .i-node { --scale: 0.7; }
-.play[data-icon="cookie"] .i-all { --turn: 25deg; }
-.play[data-icon="partly-cloudy"] .i-sun { --x: 0.6px; --y: -0.6px; }
-.play[data-icon="sunset"] .i-arrow { --y: 1.1px; }
-.play[data-icon="snowflake"] .i-all { --turn: 60deg; }
-.play[data-icon="planet"] .i-all { --turn: 18deg; }
-.play[data-icon="telescope"] .i-tube { --turn: -10deg; transform-origin: 10px 11px; }
-.play[data-icon="flower"] .i-bloom, .play[data-icon="flower"] .i-stem, .play[data-icon="ice-cream"] .i-all { --turn: 9deg; transform-origin: 10px 17px; }
-.play[data-icon="cat"] .i-face { --turn: 4deg; }
-.play[data-icon="sleep"] .i-small { --x: 1px; --y: -1px; animation-delay: 80ms; }
-.play[data-icon="wine"] .i-glass, .play[data-icon="wine"] .i-level { --turn: 12deg; transform-origin: 10px 17px; }
-.play[data-icon="cake"] .i-flame { transform-origin: 10px 4.75px; }
-.play[data-icon="cherries"] .i-all { --turn: 9deg; transform-origin: 13px 3px; }
-.play[data-icon="football"] .i-all { --turn: 72deg; }
-.play[data-icon="basketball"] .i-all { --turn: 180deg; }
-.play[data-icon="cards"] .i-back { --turn: -8deg; transform-origin: 10px 16px; }
-.play[data-icon="masks"] .i-mouth { --scale: 1, -1; transform-origin: 10px 12.2px; }
-.play[data-icon="equals"] .i-two { animation-delay: 80ms; }
-.play[data-icon="plus-minus"] .i-plus { --turn: 90deg; transform-origin: 10px 7.5px; }

@@ -24,6 +24,9 @@ const help = `${name} ${version}
   copy <dir> --force   The same, and replace files there that differ
   css <dir...>         Write one stylesheet with only the styles the files in these folders use
   css ... --out <file> Where to write it (ink.css)
+  icons <name...>      Write one plain script with only the icons you name. It needs nothing else
+  icons ... --out <file> Where to write it (icons.js)
+  icons --find <word>  List the icons that fit a word, such as money
   parts                List every script, what it is for and what it needs
   tags <part...>       Print the HTML tags for the parts you name, in the right order
   tags ... --base x/   The same, with the folder the files are served from
@@ -70,7 +73,7 @@ function install() {
     renameSync(target, backup);
   }
   mkdirSync(target, { recursive: true });
-  for (const item of ["SKILL.md", "AGENTS.md", "README.md", "CHANGELOG.md", "LICENSE", "package.json", "references", "assets", "import", "examples", "scripts"]) cpSync(join(root, item), join(target, item), { recursive: true });
+  for (const item of ["SKILL.md", "AGENTS.md", "README.md", "CHANGELOG.md", "LICENSE", "package.json", "references", "assets", "icons", "import", "examples", "scripts"]) cpSync(join(root, item), join(target, item), { recursive: true });
   console.log(`Installed ${name} ${version} in ${target}`);
   if (backup) console.log(`The old copy is in ${backup}\nIf you had changed it, copy your changes back from there, such as references/taste.md.`);
   console.log(`Start a new session, then ask for a page or say "use ${name}".`);
@@ -138,6 +141,26 @@ function css() {
   console.log(`Wrote ${out}\n${size(less)}. Everything would be ${size(full)}.\nParts found: ${found.join(", ")}\nLoad it after tokens.css, in the place of components.css and icons.css.`);
 }
 
+// Icons by themselves: one file with only the chosen ones, or the names that fit a word
+async function icons() {
+  const chosen = options([], ["--out", "--find"]), { bundle, find, icons: all } = await import("./icons.mjs");
+  if (chosen["--find"]) {
+    const some = find([chosen["--find"], ...chosen.words].join(" "));
+    return console.log(some.length ? some.join("\n") : "No icon fits that. Try another word.");
+  }
+  if (!chosen.words.length) stop(`Say which icons: ${run} icons bell check\nTo look for one: ${run} icons --find money`);
+  const names = [...new Set(chosen.words)];
+  for (const word of names) if (!all[word]) { const near = find(word); stop(`There is no icon called ${word}.${near.length ? ` These fit the word: ${near.slice(0, 8).join(", ")}` : ""}`); }
+  const out = resolve(chosen["--out"] ?? "icons.js"), mark = "// Living Ink icons: ";
+  if (extname(out) !== ".js") stop("--out has to be a .js file.");
+  if (out.startsWith(root + sep)) stop("That file is inside this package. Choose another place.");
+  if (existsSync(out) && !readFileSync(out, "utf8").startsWith(mark)) stop(`${out} is there already, and this command did not make it. Nothing was changed.`);
+  const text = bundle(names);
+  mkdirSync(dirname(out), { recursive: true });
+  writeFileSync(out, text);
+  console.log(`Wrote ${out} with ${names.length} ${names.length === 1 ? "icon" : "icons"}: ${Math.round(gzipSync(text).length / 102.4) / 10} KB compressed.\nLoad it: <script src="${basename(out)}" defer></script>`);
+}
+
 function list() {
   options([]);
   console.log(`In a project with a bundler: npm install ${name}, then import "${name}/<part>".\n`);
@@ -147,7 +170,7 @@ function list() {
   }
 }
 
-const commands = { install, copy, css, parts: list, tags, show: () => import("./serve.mjs"), help: () => console.log(help), "--help": () => console.log(help), "-h": () => console.log(help), "--version": () => console.log(version) };
+const commands = { install, copy, css, icons, parts: list, tags, show: () => import("./serve.mjs"), help: () => console.log(help), "--help": () => console.log(help), "-h": () => console.log(help), "--version": () => console.log(version) };
 if (!Object.hasOwn(commands, command)) stop(`Unknown command: ${command}\n\n${help}`);
 try {
   await commands[command]();

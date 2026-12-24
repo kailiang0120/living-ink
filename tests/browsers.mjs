@@ -483,7 +483,7 @@ test("colour picker: dragging, and a grey keeps its hue", async (page) => {
   const inside = await page.evaluate(() => { const pad = document.querySelector(".mixer:popover-open .mixer-pad").getBoundingClientRect(), drop = document.querySelector(".mixer:popover-open .mixer-drop").getBoundingClientRect(); return drop.left >= pad.left && drop.right <= pad.right && drop.top >= pad.top && drop.bottom <= pad.bottom; });
   same(inside, true, "the drop stays on the pad");
 }, { page: "selection" });
-for (const page of ["foundations", "actions", "inputs", "selection", "navigation", "data", "planning", "people", "ai", "feedback", "overlays", "states", "website"]) test(`nothing on ${page} grows by itself`, async (view) => {
+for (const page of ["foundations", "icons", "actions", "inputs", "selection", "navigation", "data", "planning", "people", "ai", "feedback", "overlays", "states", "website"]) test(`nothing on ${page} grows by itself`, async (view) => {
   const sizes = () => view.evaluate(() => [...document.querySelectorAll(".sample .panel, .sample .field, .sample .slider-box, .sample > *")].map((one) => one.offsetWidth));
   await view.waitForTimeout(800);
   const before = await sizes();
@@ -1042,7 +1042,7 @@ test("cursor: ours on every part, in the colour of the page, and never in the wa
   const worn = (part) => page.locator(part).first().evaluate((one) => { const { cursor } = getComputedStyle(one); return [cursor.includes("svg"), cursor.split(",").at(-1).trim()]; });
   same(await worn("main"), [true, "default"], "the page");
   same(await worn("#colour button"), [true, "pointer"], "a button");
-  same(await worn("#find-icon"), [true, "text"], "a field");
+  same(await worn("#ink-draws"), [true, "text"], "a field");
   same(await worn("#cursor li:nth-child(8)"), [true, "not-allowed"], "a tile");
   // The browser can draw every one of them
   same(await page.evaluate(async () => {
@@ -1290,7 +1290,7 @@ test("long table: only the rows in sight are there, and every row is counted", a
   await page.locator("#long-table [data-clear-filters]").click();
   await until(page, "all of them again", () => document.querySelector("#long-table [data-results]").innerText === "10,000 loans" && !document.querySelector("#long-table .table-wrap").hidden);
 }, { page: "data" });
-for (const file of ["foundations", "actions", "inputs", "selection", "navigation", "data", "planning", "people", "ai", "feedback", "overlays", "states", "website", "screen-desk", "screen-record", "screen-home", "screen-borrow", "screen-account", "sign-in"]) for (const width of [375, 1280]) test(`layout: ${file} at ${width}`, async (page) => {
+for (const file of ["foundations", "icons", "actions", "inputs", "selection", "navigation", "data", "planning", "people", "ai", "feedback", "overlays", "states", "website", "screen-desk", "screen-record", "screen-home", "screen-borrow", "screen-account", "sign-in"]) for (const width of [375, 1280]) test(`layout: ${file} at ${width}`, async (page) => {
   for (const button of await page.locator(".sample-head button").all()) { await button.click(); await page.waitForTimeout(150); }
   await page.waitForTimeout(400);
   same(await page.evaluate(readFileSync(join(root, "scripts/layout.js"), "utf8")), []);
@@ -1439,7 +1439,7 @@ test("icons: one bends into another, turns round halfway, and all of them can", 
     }
     return wrong;
   }), [], "icons that cannot");
-}, { page: "foundations" });
+}, { page: "icons" });
 test("icons: every one moves, and no moving part runs into another", async (page) => {
   const found = await page.evaluate(async () => {
     // Allowed: paper that goes into its box, out of sight, and sand that runs through the neck
@@ -1459,7 +1459,7 @@ test("icons: every one moves, and no moving part runs into another", async (page
       if (!apart.length || allowed.has(names[n])) continue;
       for (const move of moves) move.pause();
       const end = Math.max(...moves.map((move) => move.effect.getComputedTiming().endTime));
-      for (const at of [0.05, 0.2, 0.35, 0.45, 0.6, 0.8]) {
+      for (const at of Array.from({ length: 24 }, (_, i) => (i + 0.5) / 24)) {
         for (const move of moves) move.currentTime = end * at;
         const then = now(), seen = parts.map((part) => +getComputedStyle(part).opacity > 0.05);
         const hit = apart.find(([i, j]) => seen[i] && seen[j] && gap(then[i], then[j]) < 1.1);
@@ -1470,12 +1470,131 @@ test("icons: every one moves, and no moving part runs into another", async (page
     return bad;
   });
   same(found, [], "icons whose parts collide");
-}, { page: "foundations" });
+}, { page: "icons" });
 
-test("icons: finding one", async (page) => {
+test("icons: every movement is large enough to see", async (page) => {
+  // Pictures of all of them at rest and at eight moments, compared pixel by pixel. An animation that runs is not enough: it can move nothing
+  await page.evaluate(async () => {
+    const sheet = document.createElement("div");
+    sheet.id = "sheet";
+    sheet.style.cssText = "position: fixed; inset: 0 auto auto 0; z-index: 999; width: 1280px; display: grid; grid-template-columns: repeat(32, 40px); grid-auto-rows: 40px; background: white; color: black";
+    sheet.innerHTML = Object.values(window.designIcons).flat().map((name) => `<svg class="glyph" aria-hidden="true" style="width: 32px; height: 32px; margin: 4px; stroke-width: 1.25"><use href="#icon-${name}"/></svg>`).join("");
+    document.body.append(sheet);
+    await new Promise((done) => setTimeout(done, 300));
+  });
+  const picture = async () => (await page.locator("#sheet").screenshot()).toString("base64"), pictures = [await picture()];
+  await page.evaluate(() => {
+    window.movements = [...document.querySelectorAll("#sheet svg")].map((svg) => {
+      window.playIcon(svg);
+      const moves = svg.getAnimations({ subtree: true });
+      for (const move of moves) move.pause();
+      return { moves, end: Math.max(...moves.map((move) => move.effect.getComputedTiming().endTime)) };
+    });
+  });
+  for (let i = 0; i < 8; i++) {
+    await page.evaluate((part) => { for (const { moves, end } of window.movements) for (const move of moves) move.currentTime = end * part; }, (i + 0.5) / 8);
+    pictures.push(await picture());
+  }
+  const still = await page.evaluate(async (pictures) => {
+    const names = Object.values(window.designIcons).flat(), [rest, ...moments] = await Promise.all(pictures.map(async (picture) => {
+      const image = new Image(), paper = document.createElement("canvas");
+      image.src = `data:image/png;base64,${picture}`;
+      await image.decode();
+      Object.assign(paper, { width: 1280, height: image.naturalHeight * 1280 / image.naturalWidth });
+      const pen = paper.getContext("2d", { willReadFrequently: true });
+      pen.drawImage(image, 0, 0, paper.width, paper.height);
+      return pen.getImageData(0, 0, paper.width, paper.height).data;
+    }));
+    return names.flatMap((name, n) => {
+      const left = n % 32 * 40, top = Math.floor(n / 32) * 40;
+      const most = Math.max(...moments.map((moment) => { let sum = 0; for (let y = top; y < top + 40; y++) for (let x = left; x < left + 40; x++) { const at = (y * 1280 + x) * 4; sum += Math.abs(moment[at] - rest[at]); } return sum / 255; }));
+      return most < 25 ? [`${name}: ${Math.round(most)}`] : [];
+    });
+  }, pictures);
+  same(still, [], "icons that hardly move, in pixels of ink at 32px");
+}, { page: "icons", size: { width: 1280, height: 1040 } });
+
+test("icons: at 16px the lines do not run together", async (page) => {
+  const found = await page.evaluate(async () => {
+    const names = Object.values(window.designIcons).flat(), paper = document.createElement("canvas"), pen = paper.getContext("2d", { willReadFrequently: true }), sheet = document.createElement("div"), bad = [];
+    sheet.innerHTML = names.map((name) => `<svg class="glyph" aria-hidden="true"><use href="#icon-${name}"/></svg>`).join("");
+    document.body.append(sheet);
+    await new Promise((done) => setTimeout(done, 300));
+    // Drawn 8 times as large, with the line of a 16px icon. Paper that a dot of one pixel does not fit in is grey, not white
+    const fine = 8, wide = 16 * fine, dot = [];
+    for (let y = -4; y <= 4; y++) for (let x = -4; x <= 4; x++) if (Math.hypot(x, y) <= 0.475 * fine) dot.push(y * wide + x);
+    paper.width = paper.height = wide;
+    for (const [n, svg] of [...sheet.children].entries()) {
+      const [right, down] = svg.getAttribute("viewBox").split(" ").map(Number);
+      pen.setTransform(1, 0, 0, 1, 0, 0);
+      pen.clearRect(0, 0, wide, wide);
+      pen.setTransform(wide / 20, 0, 0, wide / 20, -right * wide / 20, -down * wide / 20);
+      Object.assign(pen, { lineWidth: 1.75, lineCap: "round", lineJoin: "round" });
+      for (const part of svg.querySelectorAll(":not(.i-unseen)")) pen.stroke(new Path2D(part.getAttribute("d")));
+      const { data } = pen.getImageData(0, 0, wide, wide), white = (at) => !(data[at * 4 + 3] > 127), open = new Uint8Array(wide * wide);
+      for (let at = 0; at < open.length; at++) if (white(at) && dot.every((step) => white(at + step))) for (const step of dot) if (at + step >= 0 && at + step < open.length) open[at + step] = 1;
+      const grey = open.reduce((sum, one, at) => sum + (!one && white(at) ? 1 : 0), 0) / fine / fine;
+      if (grey > 4) bad.push(`${names[n]}: ${grey.toFixed(1)}`);
+    }
+    sheet.remove();
+    return bad;
+  });
+  same(found, [], "icons with too much paper that is too narrow, in pixels");
+}, { page: "icons" });
+test("icons: searching every group, choosing one, and drawing only what is near", async (page) => {
+  const drawn = () => page.evaluate(() => document.querySelectorAll(".icon-list svg").length), all = await page.locator(".icon-list li").count();
+  await until(page, "the first ones", () => document.querySelectorAll(".icon-list svg").length > 0);
+  if (await drawn() > all) throw new Error(`${await drawn()} drawings at the start`);
+  // Down to the end: what was left behind is wiped, and nothing that is seen is empty
+  await see(page, ".icon-group:last-child li:last-child");
+  await until(page, "the last one, and the first one gone", () => document.querySelector(".icon-group:last-child li:last-child svg") && !document.querySelector(".icon-list svg:not(.icon-group:nth-last-child(-n + 4) svg)"));
+  if (await drawn() > all) throw new Error(`${await drawn()} drawings at the end`);
+  // One group, and then a word: the word is looked for in all of them
+  await page.locator("#icon-group").evaluate((one) => { one.value = "Charts"; one.dispatchEvent(new Event("change", { bubbles: true })); });
+  await until(page, "one group", () => [...document.querySelectorAll(".icon-group")].filter((one) => !one.hidden).length === 1);
   await page.locator("#find-icon").fill("trash");
-  await until(page, "only a few are left", () => { const many = [...document.querySelectorAll("#icon-groups li")].filter((one) => one.offsetWidth).length; return many > 0 && many < 12; });
-}, { page: "foundations" });
+  await until(page, "only a few are left, drawn", () => { const left = [...document.querySelectorAll("#icon-groups li")].filter((one) => one.offsetWidth); return left.length > 0 && left.length < 12 && left.every((one) => one.querySelector("svg path")); });
+  same(await page.locator("#icon-group").inputValue(), "", "every group");
+  await page.locator("#find-icon").fill("");
+  await until(page, "all of them", (many) => [...document.querySelectorAll("#icon-groups li")].filter((one) => !one.hidden).length === many, all);
+}, { page: "icons" });
+test("icons: only what is in sight moves", async (page) => {
+  await see(page, ".icon-list");
+  await until(page, "drawn", () => document.querySelector(".icon-list svg path"));
+  await page.locator("#play-seen").evaluate((one) => one.click());
+  await until(page, "they move", () => document.querySelector(".icon-list .play"));
+  const hidden = () => [...document.querySelectorAll(".icon-list .play")].filter((one) => { const { top, bottom } = one.closest("li").getBoundingClientRect(); return bottom < -40 || top > innerHeight + 40; }).length;
+  same(await page.evaluate(hidden), 0, "moving below the window");
+  await page.evaluate(() => scrollTo({ top: 1600, behavior: "instant" }));
+  await page.waitForTimeout(150);
+  same(await page.evaluate(hidden), 0, "still moving after they left");
+}, { page: "icons" });
+test("icons by themselves: only those on the page are fetched, and one that comes later", async (page) => {
+  const asked = [];
+  page.on("request", (one) => { const name = /icons\/one\/([\w-]+)\.js/.exec(one.url())?.[1]; if (name) asked.push(name); });
+  await page.route("**/alone.html", (route) => route.fulfill({ contentType: "text/html", body: `<!DOCTYPE html><title>Alone</title><button><svg class="glyph" aria-hidden="true"><use href="#icon-bell"/></svg> Alerts</button><p></p><script type="module" src="/icons/lazy.js"></script>` }));
+  await page.goto(address.replace("examples", "alone.html"));
+  await until(page, "the bell", () => document.querySelectorAll("button svg path").length === 2);
+  same(await page.evaluate(() => { const svg = document.querySelector("svg"), look = getComputedStyle(svg); return [svg.clientWidth, look.fill, look.strokeWidth]; }), [20, "none", "1.5px"], "its look");
+  await page.locator("button").hover();
+  await until(page, "it rings", () => document.querySelector("svg.play")?.getAnimations({ subtree: true }).length > 0);
+  await page.evaluate(() => { document.querySelector("p").innerHTML = '<svg class="glyph"><use href="#icon-kettle"/></svg>'; });
+  await until(page, "the kettle", () => document.querySelector("p svg path"));
+  await page.evaluate(async () => { const { morph } = await import(`${location.origin}/icons/lazy.js`); await morph(document.querySelector("button"), "check"); });
+  same(await page.evaluate(() => document.querySelector("button svg").dataset.icon), "check", "bent into one that had to be fetched");
+  same([...new Set(asked)].sort(), ["bell", "check", "kettle"], "fetched");
+});
+test("icons by themselves: one plain script, and markup made on a server", async (page) => {
+  const { bundle, find } = await import("../scripts/icons.mjs"), { svg } = await import("../icons/core.js");
+  await import("../icons/one/bell.js");
+  same([find("cash").includes("money"), find("nothing like this")], [true, []], "looking for a name");
+  await page.route("**/alone.html", (route) => route.fulfill({ contentType: "text/html", body: `<!DOCTYPE html><title>Alone</title><button><svg class="glyph" aria-hidden="true"><use href="#icon-check"/></svg></button><a href="#">${svg("bell", { size: 16, label: 'A "bell"' })}</a><script>${bundle(["bell", "check"])}</script>` }));
+  await page.goto(address.replace("examples", "alone.html"));
+  await until(page, "the tick", () => document.querySelector("button svg path"));
+  same(await page.evaluate(() => { const one = document.querySelector("a svg"); return [one.clientWidth, getComputedStyle(one).strokeWidth, one.getAttribute("aria-label"), one.querySelectorAll("path").length]; }), [16, "1.75px", 'A "bell"', 2], "from the server");
+  await page.locator("a").hover();
+  await until(page, "the server's bell rings", () => document.querySelector("a svg.play")?.getAnimations({ subtree: true }).length === 2);
+});
 
 /* ---------- Layout ---------- */
 
@@ -1651,7 +1770,7 @@ test("asking for access", async (page) => {
   await page.locator("[data-asked]").waitFor({ timeout: 5000 });
 }, { page: "no-access" });
 const screens = ["screen-desk", "screen-record", "screen-home", "screen-borrow", "screen-account"];
-const groups = ["foundations", "actions", "inputs", "selection", "navigation", "data", "planning", "people", "ai", "feedback", "overlays", "states", "website"];
+const groups = ["foundations", "icons", "actions", "inputs", "selection", "navigation", "data", "planning", "people", "ai", "feedback", "overlays", "states", "website"];
 for (const file of ["index", ...groups, ...screens, "sign-in", "not-found", "no-access"]) for (const scheme of ["light", "dark"]) {
   test(`${file} fits a phone, ${scheme}`, async (page) => {
     // Every section comes into view once, so everything that wakes up on scrolling does

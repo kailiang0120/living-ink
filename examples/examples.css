@@ -50,6 +50,13 @@
 
 @media (max-width: 30rem) { .type-row { grid-template-columns: minmax(0, 1fr); } }
 
+.icon-group { display: grid; gap: var(--space-4); content-visibility: auto; contain-intrinsic-height: auto 60rem; } /* a group out of sight is not laid out */
+.icon-group[hidden] { display: none; }
+.icon-group > h4 { margin: 0; }
+.icon-drawn { display: grid; justify-items: center; align-content: start; gap: var(--space-3); height: calc(56px + var(--space-3)); } /* its place is kept while it is not drawn */
+.icons-alone { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
+.icons-alone > div { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--space-2); }
+.icons-alone :is(h4, p, figure) { margin: 0; }
 .icon-list { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); gap: var(--space-3); }
 .icon-list button { display: grid; justify-items: center; gap: var(--space-3); width: 100%; background: none; color: inherit; font-family: inherit; cursor: var(--cursor-pointer, pointer); padding: var(--space-4) var(--space-2); border: 1px solid var(--line); border-radius: var(--radius); font-size: var(--text-s); }
 
@@ -99,6 +106,7 @@
 .ink-pours p { color: var(--ink); font-weight: var(--weight-medium); }
 
 .find-icon .input-wrap { flex: 0 1 18rem; }
+.find-icon { align-items: center; }
 .find-icon p { margin: 0; font-size: var(--text-control); }
 
 /* From one page to the next: only what differs seems to change */

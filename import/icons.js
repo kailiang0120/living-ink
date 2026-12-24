@@ -2,3 +2,4 @@
 import "./index.js";
 export const playIcon = window.playIcon;
 export const morphIcon = window.morphIcon;
+export const addIcon = window.addIcon;

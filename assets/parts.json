@@ -3,7 +3,7 @@
   {"name": "sidebar", "in": "navigation", "use": "Collapsing sidebar", "head": true, "needs": ["flow"]},
   {"name": "loaders", "in": "states", "use": "Loader, and the busy state of a button", "head": true},
   {"name": "ready", "in": "foundations", "use": "Sets up a part whenever its markup appears", "always": true, "gives": ["inkReady"]},
-  {"name": "icons", "in": "foundations", "use": "The animated icon set", "always": true, "gives": ["playIcon", "morphIcon"]},
+  {"name": "icons", "in": "foundations", "use": "The animated icon set", "always": true, "gives": ["playIcon", "morphIcon", "addIcon"]},
   {"name": "flow", "in": "foundations", "use": "The block of ink that flows to the chosen thing"},
   {"name": "empty", "in": "states", "use": "Empty states"},
   {"name": "controls", "in": "selection", "use": "Dropdown, date picker and time picker", "needs": ["flow"], "gives": ["enhanceControls"]},

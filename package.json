@@ -1,6 +1,6 @@
 {
   "name": "living-ink",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "A design system for people and their coding agents: taste, rules, components and animated icons, with no dependencies.",
   "keywords": [
     "design-system",
@@ -21,6 +21,11 @@
     "./css": "./assets/living-ink.css",
     "./*.css": "./assets/*.css",
     "./assets/*": "./assets/*",
+    "./icons/core": { "types": "./icons/core.d.ts", "default": "./icons/core.js" },
+    "./icons/all": { "types": "./icons/core.d.ts", "default": "./icons/all.js" },
+    "./icons/lazy": { "types": "./icons/core.d.ts", "default": "./icons/lazy.js" },
+    "./icons/names": { "types": "./icons/names.d.ts", "default": "./icons/names.js" },
+    "./icons/*": { "types": "./icons/one.d.ts", "default": "./icons/one/*.js" },
     "./package.json": "./package.json",
     "./*": "./import/*.js"
   },
@@ -33,6 +38,7 @@
     "CHANGELOG.md",
     "references",
     "assets",
+    "icons",
     "import",
     "examples",
     "scripts"

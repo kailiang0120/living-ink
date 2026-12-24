@@ -261,7 +261,7 @@ How long and with what is here. Where motion starts, how it ends and what it may
 ## Icons and images
 
 - Use an icon only when it is faster to recognise than its word. Otherwise use the word.
-- Use our own set in `assets/foundations/icons.js`; see it in `examples/foundations.html`. Do not mix in icons from another library.
+- Use our own set in `assets/foundations/icons.js`; see it in `examples/icons.html`. They also work by themselves: `icons/README.md`. Do not mix in icons from another library.
 - **An icon looks as big as the words beside it.** Judge it by eye, not only by its number: too small and it is a speck, too big and it shouts over the word. The same place has the same size on every screen.
 - Use only these sizes, in the colour of the text beside it:
 
@@ -279,8 +279,11 @@ How long and with what is here. Where motion starts, how it ends and what it may
 - **Icon and text share one middle line.** Line the icon up with the middle of the capital letters, not the middle of the text's line. `components.css` does this with `--cap-shift`.
 - The motion happens inside the icon's fixed box and ends exactly where it began, so the text beside it never moves.
 - Drawing a new one: 20 by 20 grid with 2.5 clear at the edges, 1.5 stroke, round ends and corners. One idea per icon. The longest side of the drawing is 13 to 15, so every icon weighs the same to the eye: round and pointed shapes take the larger end, full squares the smaller. Only plain signs such as a chevron, a cross or three dots are smaller.
-- **Every icon moves.** This is the signature of the system, so a new icon is not finished until it has a motion in `assets/icons.css`.
-- **An icon plays when people point at the thing it belongs to,** such as a button, a row, a notice or a field. If a new part holds an icon, add it to `triggers` in `assets/foundations/icons.js`.
+- **Clear at 16px is the first test.** One unit is less than a pixel there, so lines that do not touch stand 3 units apart, 2.75 at the very least, and a closed shape is 4 units or more inside. Leave out every detail that is not needed to name the thing: one seam says "bricks", two say "mud". Look at the real pixels at 16, 20 and 24.
+- **Every drawing is our own.** Start from the thing itself: choose a view and the one detail that tells it apart. Never copy, trace or adapt a drawing or a movement of another icon set, and if the first idea is the one every set has, look for another. What makes ours ours: the pen lift, few long strokes with paper between them, and one living part that moves by a real hinge, weight or flow.
+- No near copies: an icon says something no other icon here says.
+- **Every icon moves.** This is the signature of the system, so a new icon is not finished until its record in `icons/set/` says how it moves.
+- **An icon plays when people point at the thing it belongs to,** such as a button, a row, a notice or a field. If a new part holds an icon, add it to `triggers` in `icons/engine.js`.
 - The motion shows the meaning: the bell rings, the bin lid lifts, the arrow goes where it points, a tick is drawn. Never just fade or bounce.
 - **An icon that changes bends into the next one,** with `morphIcon`: copy into a tick, play into pause. The same button then keeps one icon that changes its mind, instead of two that take turns.
 - **Moving parts never cut through each other.** Parts that are apart stay apart for the whole movement, with at least a stroke of paper between them. Parts that are joined stay joined. A drop falls away from the tap, a lid lifts clear of its box, and a sun comes up beside the hill, not through it. If there is no room for a part to move, move the whole icon, or draw or light the part where it is.

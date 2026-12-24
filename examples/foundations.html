@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>CSS Design Tokens and Animated SVG Icons | Living Ink</title>
-  <meta name="description" content="Explore Living Ink colour palettes, type, spacing and animated icons. Switch themes and see how the same design tokens shape each component.">
+  <title>CSS Design Tokens, Colour Palettes and Type | Living Ink</title>
+  <meta name="description" content="Explore Living Ink colour palettes, type, spacing and cursors. Switch themes and see how the same design tokens shape each component.">
   <link rel="canonical" href="https://living-ink.kailiang.dev/foundations">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Living Ink">
-  <meta property="og:title" content="CSS Design Tokens and Animated SVG Icons | Living Ink">
-  <meta property="og:description" content="Explore Living Ink colour palettes, type, spacing and animated icons. Switch themes and see how the same design tokens shape each component.">
+  <meta property="og:title" content="CSS Design Tokens, Colour Palettes and Type | Living Ink">
+  <meta property="og:description" content="Explore Living Ink colour palettes, type, spacing and cursors. Switch themes and see how the same design tokens shape each component.">
   <meta property="og:url" content="https://living-ink.kailiang.dev/foundations">
   <meta property="og:image" content="https://living-ink.kailiang.dev/pictures/screen-desk.png">
   <meta property="og:image:alt" content="A tool lending dashboard built with Living Ink">
@@ -30,15 +30,15 @@
   <link rel="stylesheet" href="../assets/ink-meadow.css?v=32b0673e">
   <link rel="stylesheet" href="../assets/components.css?v=ae8460b0">
   <link rel="stylesheet" href="../assets/cursor.css?v=941ba9bc">
-  <link rel="stylesheet" href="../assets/icons.css?v=428aaffd">
-  <link rel="stylesheet" href="examples.css?v=dd13c526">
+  <link rel="stylesheet" href="../assets/icons.css?v=79892efa">
+  <link rel="stylesheet" href="examples.css?v=29cf5666">
   <script src="../assets/foundations/theme.js?v=289c3f3a"></script>
   <script src="../assets/navigation/sidebar.js?v=c07a75c0"></script>
   <script src="../assets/states/loaders.js?v=82d049a1"></script>
 </head>
 <body>
 <div class="shell">
-<script src="shell.js?v=401bbe81"></script>
+<script src="shell.js?v=8a6f1df1"></script>
 <main class="page">
   <h1 class="visually-hidden">Living Ink: Foundations</h1>
   <h2 class="category">Foundations</h2>
@@ -137,24 +137,6 @@
     <h3 id="space-title">Space</h3>
     <div class="bars" id="spaces"></div>
   </section>
-  <section class="sample" id="icons" data-code aria-labelledby="icons-title">
-    <h3 id="icons-title">Icons</h3>
-    <p class="quiet">The signature of the system: every icon moves in a way that shows what it means. Point at one, tap it or Tab to it.</p>
-    <div class="row find-icon"><div class="input-wrap"><svg class="glyph lead" aria-hidden="true"><use href="#icon-search"/></svg><input class="input" id="find-icon" type="search" placeholder="Find an icon" aria-label="Find an icon" autocomplete="off" aria-describedby="icon-count"><button type="button" data-clear aria-label="Clear search"><svg class="glyph" aria-hidden="true"><use href="#icon-close"/></svg></button></div><button class="button" type="button" id="play-all">Play all</button><p class="quiet" id="icon-count" role="status"></p></div>
-    <div id="icon-groups"></div>
-  </section>
-  <section class="sample" id="icon-morph" data-code aria-labelledby="icon-morph-title">
-    <h3 id="icon-morph-title">Icon morph</h3>
-    <p class="quiet">One line of code bends any icon into any other. Press each one. If you press again halfway, it turns round from where it is.</p>
-    <div class="row" style="gap: var(--space-3)">
-      <button class="button secondary icon size-xl" type="button" aria-label="Copy" data-morphs="copy check" data-says="Copy, Copied"><svg aria-hidden="true"><use href="#icon-copy"/></svg></button>
-      <button class="button secondary icon size-xl" type="button" aria-label="Play" data-morphs="play pause" data-says="Play, Pause"><svg aria-hidden="true"><use href="#icon-play"/></svg></button>
-      <button class="button secondary icon size-xl" type="button" aria-label="Open the menu" data-morphs="menu close" data-says="Open the menu, Close the menu"><svg aria-hidden="true"><use href="#icon-menu"/></svg></button>
-      <button class="button secondary icon size-xl" type="button" aria-label="Lock" data-morphs="unlock lock" data-says="Lock, Unlock"><svg aria-hidden="true"><use href="#icon-unlock"/></svg></button>
-      <button class="button secondary icon size-xl" type="button" aria-label="Turn notifications off" data-morphs="bell bell-off" data-says="Turn notifications off, Turn notifications on"><svg aria-hidden="true"><use href="#icon-bell"/></svg></button>
-    </div>
-    <div class="row" style="gap: var(--space-4); margin-top: var(--space-5)"><svg class="glyph" id="any-icon" aria-hidden="true" style="width: 4rem; height: 4rem; stroke-width: 1.25"><use href="#icon-bell"/></svg><button class="button light" type="button" id="next-icon">Any other icon</button><code id="any-name" role="status">bell</code></div>
-  </section>
   <section class="sample" id="cursor" data-code aria-labelledby="cursor-title">
     <h3 id="cursor-title">Cursor</h3>
     <p class="quiet">The arrow is empty, and fills with ink over something you can press. Point at each one to try it. A touch screen has no cursor, and people who ask for more contrast keep their own.</p>
@@ -189,7 +171,7 @@
 </main>
 </div>
 <script src="../assets/foundations/ready.js?v=4db6d07f" defer></script>
-<script src="../assets/foundations/icons.js?v=2897416e" defer></script>
+<script src="../assets/foundations/icons.js?v=a4a659a5" defer></script>
 <script src="../assets/foundations/flow.js?v=3df547b9" defer></script>
 <script src="../assets/selection/controls.js?v=30e1f41b" defer></script>
 <script src="../assets/inputs/fields.js?v=a0a56d3b" defer></script>
@@ -208,6 +190,6 @@
 <script src="../assets/data/code.js?v=ecc81089" defer></script>
 <script src="code.js?v=c7487e05" defer></script>
 <script src="display.js?v=ae8b79e8" defer></script>
-<script src="foundations.js?v=26feace0" defer></script>
+<script src="foundations.js?v=c6f8580a" defer></script>
 </body>
 </html>

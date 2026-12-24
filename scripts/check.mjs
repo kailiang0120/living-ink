@@ -10,6 +10,7 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, extname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { icons as records, made as iconFiles, problems as iconProblems } from "./icons.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (file) => readFileSync(join(root, file), "utf8");
@@ -19,7 +20,8 @@ const everything = (dir) => [...list(dir), ...folders(dir).flatMap(everything)];
 const problems = [];
 
 const tokens = read("assets/tokens.css");
-const defined = new Set([...(tokens + read("assets/cursor.css")).matchAll(/^\s*(--[\w-]+):/gm)].map((m) => m[1]));
+const settings = ["--turn", "--skew", "--scale", "--x", "--y", "--rise", "--t"]; // how far a part of an icon moves: set by its record
+const defined = new Set([...settings, ...[...(tokens + read("assets/cursor.css")).matchAll(/^\s*(--[\w-]+):/gm)].map((m) => m[1])]);
 const coloursIn = (text) => Object.fromEntries([...text.matchAll(/(--[\w-]+):\s*light-dark\((#\w{6}),\s*(#\w{6})\)/g)].map((m) => [m[1], [m[2], m[3]]]));
 const colours = coloursIn(tokens);
 const inkFiles = list("assets").filter((file) => /^assets\/ink-[\w-]+\.css$/.test(file));
@@ -90,14 +92,19 @@ for (const [palette, colours] of Object.entries(palettes)) ["light", "dark"].for
   }
 });
 
-const icons = new Set(["theme", ...[...read("assets/foundations/icons.js").matchAll(/^ {6}"?([\w-]+)"?: ["{]/gm)].map((m) => m[1])]);
+// Every icon's record is sound, and the files made from the records are up to date
+const icons = new Set(["theme", ...Object.keys(records)]), stamp = process.argv.includes("--stamp"), iconMade = iconFiles();
+problems.push(...iconProblems());
+if (stamp) mkdirSync(join(root, "icons/one"), { recursive: true });
+for (const [file, text] of Object.entries(iconMade)) if (!existsSync(join(root, file)) || read(file).replace(/\r/g, "") !== text) { if (stamp) writeFileSync(join(root, file), text); else problems.push(`${file} is out of date. Run: node scripts/check.mjs --stamp`); }
+for (const file of list("icons/one")) if (!iconMade[file]) problems.push(`${file}: no icon has this name. Delete it`);
 
 // A browser may send "out of sight" and "in sight" together. Whoever reads only the first keeps waiting for ever
 for (const file of [...everything("assets"), ...everything("examples")].filter((f) => f.endsWith(".js"))) if (/IntersectionObserver\(\(\[/.test(read(file))) problems.push(`${file}: read the last message of an IntersectionObserver, not the first`);
 
 // Tokens used, raw colours, paths in docs
-const docs = ["README.md", "SKILL.md", "AGENTS.md", "CHANGELOG.md", ...list("references")];
-const code = [...everything("assets"), ...everything("examples")].filter((f) => [".css", ".html", ".js"].includes(extname(f)));
+const docs = ["README.md", "SKILL.md", "AGENTS.md", "CHANGELOG.md", "icons/README.md", ...list("references")];
+const code = [...everything("assets"), ...everything("icons"), ...everything("examples")].filter((f) => [".css", ".html", ".js"].includes(extname(f)));
 for (const file of [...docs, ...code]) {
   const text = read(file);
   for (const [, name] of text.matchAll(/var\((--[\w-]+)\)/g)) {
@@ -111,14 +118,14 @@ for (const file of [...docs, ...code]) {
   }
   if (code.includes(file)) {
     const outside = /(?:src|href)="(?:https?:)?\/\/[^"]*\.(?:m?js|css)\b|@import(?! "\.\/)|url\(["']?(?:https?:)?\/\/|\bimport\s+[^"'\n;=]*\bfrom\s*["'](?!\.)|\bimport\s*\(?\s*["'](?!\.|living-ink[\/"])[\w@\/:-]+["']\s*[;)]/;
-    const found = text.match(outside);
+    const found = (file.startsWith("icons/") ? text.replace(/^\/\/.*$/gm, "") : text).match(outside);
     if (found) problems.push(`${file}: outside library or remote file: ${found[0]}`);
   }
   if (docs.includes(file)) {
     for (const [, link] of text.matchAll(/\]\((?!https?:|#)([^)\s]+)\)/g)) {
       if (!existsSync(resolve(root, dirname(file), link.split("#")[0]))) problems.push(`${file}: broken link ${link}`);
     }
-    for (const [, path] of text.matchAll(/`((?:references|assets|examples|scripts)\/[\w./-]+)`/g)) {
+    for (const [, path] of text.matchAll(/`((?:references|assets|icons|examples|scripts)\/[\w./-]+)`/g)) {
       if (!existsSync(join(root, path))) problems.push(`${file}: missing file ${path}`);
     }
   }
@@ -150,7 +157,7 @@ for (const page of pages) {
   if (text === old) continue;
   if (process.argv.includes("--stamp")) writeFileSync(join(root, page), text); else problems.push(`${page}: a file it loads has changed. Run: node scripts/check.mjs --stamp`);
 }
-for (const file of pages) for (const [, link] of read(file).matchAll(/(?:src|href)="((?!#|https?:|mailto:|tel:|data:)[^"$]+)"/g)) {
+for (const file of pages) for (const [, link] of read(file).replace(/<pre>[^]*?<\/pre>/g, "").matchAll(/(?:src|href)="((?!#|https?:|mailto:|tel:|data:)[^"$]+)"/g)) {
   const path = link.split(/[?#]/)[0], id = link.split("#")[1], to = join(root, "examples", path);
   if (!/\.(?:html|js|css|jpg|png|svg)$/.test(path)) continue;
   if (!existsSync(to)) problems.push(`${file}: missing file ${path}`);
@@ -202,11 +209,11 @@ const readme = read("README.md");
 const { version } = JSON.parse(read("package.json"));
 if (!new RegExp(`^## ${version.replaceAll(".", "\\.")}\r?$`, "m").test(read("CHANGELOG.md"))) problems.push(`CHANGELOG.md: nothing is written about ${version}`);
 if (!readme.includes(`Version ${version} `)) problems.push(`README.md: the version is not ${version}`);
-for (const file of [...list("references"), ...everything("assets"), ...everything("examples"), ...list("scripts"), ...list("tests")]) if (!/\/fonts\/|examples\/code\//.test(file) && !readme.includes(` ${file.split("/").pop()}`)) problems.push(`README.md: ${file} is not in the file list`);
+for (const file of [...list("references"), ...everything("assets"), ...list("icons"), ...everything("examples"), ...list("scripts"), ...list("tests")]) if (!/\/fonts\/|examples\/code\//.test(file) && !readme.includes(` ${file.split("/").pop()}`)) problems.push(`README.md: ${file} is not in the file list`);
 if (!read("SKILL.md").includes(`name: ${pack.name}\n`)) problems.push("SKILL.md and package.json have different names");
 
 if (problems.length) {
   console.error(problems.join("\n"));
   process.exit(1);
 }
-console.log(`All good: ${pairs.length * 2 * Object.keys(palettes).length} contrast checks, ${Object.keys(palettes).length} palettes, ${defined.size} tokens, ${icons.size} icons, ${docs.length} documents.`);
+console.log(`All good: ${pairs.length * 2 * Object.keys(palettes).length} contrast checks, ${Object.keys(palettes).length} palettes, ${defined.size - settings.length} tokens, ${icons.size} icons, ${docs.length} documents.`);
