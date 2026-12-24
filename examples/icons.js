@@ -52,6 +52,7 @@ playSeen.addEventListener("click", () => {
 function find() {
   const words = field.value.trim().toLowerCase().split(/\s+/).filter(Boolean), one = group.value;
   let many = 0;
+  room.classList.toggle("chosen", words.length > 0 || !!one);
   for (const { tile, text, group } of all) {
     const fits = (!one || group === one) && words.every((word) => text.includes(word));
     if (tile.hidden === fits) tile.hidden = !fits;
@@ -60,6 +61,8 @@ function find() {
   for (const { section, tiles } of lists) section.hidden = tiles.every((tile) => tile.hidden);
   count.textContent = many ? `${words.length || one ? `${many} of ${all.length}` : all.length} icons` : `No icon for “${field.value.trim()}”. Try another word.`;
   playSeen.disabled = !many;
+  // Someone further down the page would look at what is below the few that are left
+  if ((words.length || one) && room.getBoundingClientRect().top < 0) field.closest(".row").scrollIntoView({ block: "center", behavior: "instant" });
 }
 // A search goes through every group, also when one was chosen before
 field.addEventListener("input", () => {

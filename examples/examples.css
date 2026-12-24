@@ -50,7 +50,9 @@
 
 @media (max-width: 30rem) { .type-row { grid-template-columns: minmax(0, 1fr); } }
 
-.icon-group { display: grid; gap: var(--space-4); content-visibility: auto; contain-intrinsic-height: auto 60rem; } /* a group out of sight is not laid out */
+.icon-group { display: grid; gap: var(--space-4); }
+/* A group out of sight is not laid out. Not while a few are chosen: Safari would keep the height the group had before */
+#icon-groups:not(.chosen) > .icon-group { content-visibility: auto; contain-intrinsic-height: auto 60rem; }
 .icon-group[hidden] { display: none; }
 .icon-group > h4 { margin: 0; }
 .icon-drawn { display: grid; justify-items: center; align-content: start; gap: var(--space-3); height: calc(56px + var(--space-3)); } /* its place is kept while it is not drawn */

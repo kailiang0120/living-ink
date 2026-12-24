@@ -870,7 +870,7 @@
       dna: { d: { one: "M6 2.75c0 4.75 8 9.75 8 14.5", two: "M14 2.75c0 4.75-8 9.75-8 14.5", rungs: "M7 5.5h6M7 14.5h6" }, move: { one: { use: "mirror" }, two: { use: "mirror" }, rungs: { use: "mirror" } } },
       hospital: { d: { walls: "M16 7v10M4 17V3h9M2.75 17h14.5", cross: "M10 6.5v6M7 9.5h6" }, move: { walls: { use: "draw" }, cross: { use: "thump", delay: 150, origin: "10px 9.5px" } } },
       "room-service": { d: { dome: "M3.75 13.5a6.25 6.25 0 0 1 9.5-5.35M15.1 9.85a6.2 6.2 0 0 1 1.15 3.65M10 7.25V5.25M8.5 5.25h3", tray: "M2.75 13.5h14.5M5 16.5h10" }, offset: [0, 0.9], move: { dome: { use: "nudge", y: -1.5 } } },
-      bandage: { d: "M4 10.9L10.9 4A3.6 3.6 0 0 1 16 9.1L9.1 16A3.6 3.6 0 0 1 4 10.9zM10 8.6v.01M11.4 10v.01M10 11.4v.01M8.6 10v.01", move: { all: { use: "press" } } },
+      bandage: { d: "M4 10.9L10.9 4A3.6 3.6 0 0 1 16 9.1L9.1 16A3.6 3.6 0 0 1 4 10.9zM8.75 11.25v.01M11.25 8.75v.01", move: { all: { use: "press" } } },
       "heart-pulse": { d: { heart: "M13.3 3.97A3.7 3.7 0 0 0 10 6a3.7 3.7 0 0 0-7 1.7c0 3.2 3.2 6 7 8.8 3.8-2.8 7-5.6 7-8.8a3.7 3.7 0 0 0-.5-1.88", line: "M5.75 9.75h2L9 7.75l1.75 4 1.25-2h2.25" }, move: { line: { use: "draw" } } },
       dumbbell: { d: "M6.5 4.75v10.5M13.5 4.75v10.5M3 7.5v5M17 7.5v5M3 10h14", move: { all: { use: "press" } } },
       sleep: { d: { big: "M4 9.5h5.5L4 16.5h5.5", small: "M12 3.5h4.25L12 9h4.25" }, move: { big: { use: "nudge", y: -1 }, small: { use: "nudge", x: 1, y: -1, delay: 80 } } },
