@@ -1,4 +1,4 @@
 // Made from icons/set/people-and-access.js by: node scripts/check.mjs --stamp. Do not edit
 import { add } from "../core.js";
 
-export default add("phishing", { d: { top: "M12.250 2.500v3", bend: "M12.250 12.500v1a4 4 0 0 1-8 0v-3L6.500 12.750", mail: "M7 5.500h10.500v7H7zM7 5.500l5.250 3.750 5.250-3.750" }, offset: [0.9, 0], move: { top: { use: "nudge", y: -1 }, bend: { use: "nudge", y: -1 }, mail: { use: "nudge", y: -1 } } });
+export default add("phishing", { d: { top: "M13 2.5V5", bend: "M13 10.75V13a4.25 4.25 0 0 1-8.5 0v-2L6 12.5", mail: "M8.5 5h9v5.75h-9zM8.5 5L13 8l4.5-3" }, offset: [1, 0], move: { top: { use: "nudge", y: -1.5 }, bend: { use: "nudge", y: -1.5 }, mail: { use: "nudge", y: -1.5 } } });

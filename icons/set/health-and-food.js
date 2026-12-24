@@ -294,8 +294,8 @@ export default {
   },
   banana: {
     also: "fruit peel yellow potassium snack",
-    d: "M15.75 7.75C18.5 13.5 11 19.5 3.5 14C8.5 13.5 10.75 11 10.75 6.5L12 5V3H14V5L15 6",
-    offset: [-0.05, -0.4],
+    d: "M16.43 9.58C15.7 13.5 12.4 16.75 7.5 16.75c-2 0-3.75-.75-4.75-2V12.5c5.5.5 10-2.5 11.25-7V2.75h2.25V5.5",
+    offset: [-0.25, -0.25],
     move: { all: { use: "swing", turn: -14, origin: "10px 16px" } },
   },
   pear: {
