@@ -10,7 +10,7 @@ What changed in each version of Living Ink, newest first. **Change your code** l
 - **Long table:** thousands of rows that scroll, sort and search at once. Only the rows in sight are drawn.
 - **Resizable panels:** areas side by side whose sizes people drag, and which can close.
 - **Colour picker:** a pad, a hue strip, a code to type, and a line that says how well text in that colour reads.
-- **Sound and video player:** a recording is drawn as one line of handwriting. Captions, speed and full screen for video.
+- **Sound and video player:** a recording is drawn as a thin line that ink runs along. Captions, speed and full screen for video.
 - **Sign-in in several forms:** sign in, sign up, a code by email and a forgotten password share one page and one signature.
 - **A whole visit to try:** get a card, borrow a tool, pay, print the receipt and change your account.
 - **This changelog.**

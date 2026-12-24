@@ -1,4 +1,4 @@
-// Sound and video player: a recording is one line of handwriting, a video wears a quiet bar. Load after ready.js, icons.js and loaders.js.
+// Sound and video player: a recording is a thin line that ink runs along, a video wears a quiet bar. Load after ready.js, icons.js and loaders.js.
 //   <figure class="player">
 //     <audio controls preload="none" src="call.mp3" data-peaks="[4, 38, 71, …]"></audio>
 //     <figcaption>Call with the supplier, 18 Dec 2026</figcaption>
@@ -13,7 +13,7 @@
 // The script takes the browser's controls away and draws these. Without it the browser's own stay.
 (() => {
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
-  const SPEEDS = [1, 1.25, 1.5, 2], EDGE = 7, STEP = 3.5, BIG = 10e6;
+  const SPEEDS = [1, 1.25, 1.5, 2], EDGE = 7, STEP = 5, BIG = 10e6;
   const make = (tag, className = "", text = "") => { const one = document.createElement(tag); if (className) one.className = className; if (text) one.textContent = text; return one; };
   const between = (low, n, high) => Math.max(low, Math.min(high, n));
   const probe = document.createElement("video");
@@ -74,17 +74,23 @@
     return said.join(" ") || "0 seconds";
   }
 
-  // One stroke of a pen that goes up and down as it travels, taller where it is louder. The same every time
+  // A line that goes up and down as it travels, taller where it is louder. The same every time. way: points along it, with how far each is along the line
   function scrawl(width, middle, tall) {
     const long = width - 2 * EDGE, many = Math.max(2, Math.round(long / STEP));
     let x = EDGE, y = middle, path = `M${x} ${y}`;
+    const way = [{ x, y, far: 0 }];
     for (let i = 1; i <= many; i++) {
       const nx = EDGE + (long * i) / many, odd = Math.sin(i * 12.9898) * 43758.5453, ny = middle + (i % 2 ? -1 : 1) * tall((i - 1) / many, i / many, i) * (0.75 + 0.35 * (odd - Math.floor(odd))), half = (nx - x) / 2, lean = (middle - ny) * 0.12; // leaning forward, as writing does
       path += `C${(x + half).toFixed(1)} ${y.toFixed(1)} ${(nx - half + lean).toFixed(1)} ${ny.toFixed(1)} ${(nx + lean).toFixed(1)} ${ny.toFixed(1)}`;
+      for (let k = 1; k <= 8; k++) {
+        const t = k / 8, u = 1 - t, last = way.at(-1);
+        const px = u ** 3 * x + 3 * u * u * t * (x + half) + 3 * u * t * t * (nx - half + lean) + t ** 3 * (nx + lean), py = y + (ny - y) * t * t * (3 - 2 * t);
+        way.push({ x: px, y: py, far: last.far + Math.hypot(px - last.x, py - last.y) });
+      }
       x = nx + lean;
       y = ny;
     }
-    return path;
+    return { path, way };
   }
   // A line that is nearly flat, breathing a little as a hand does
   function level(width, middle) {
@@ -114,8 +120,8 @@
     const bar = make("div", "player-bar"), play = button("light icon player-play", "Play"), glyph = shape("play");
     play.append(glyph);
     const line = make("div", "player-line"), drop = make("span", "player-drop"), tag = make("span", "player-at"), seek = make("input", "player-seek");
-    const layer = (kind) => { const one = make("span", `player-ink ${kind}`); one.innerHTML = '<svg aria-hidden="true"><path/></svg>'; return one; };
-    const rest = layer("rest"), loaded = video ? layer("loaded") : null, heard = layer("heard");
+    const layer = (kind) => { const one = make("span", `player-ink ${kind}`); one.innerHTML = `<svg aria-hidden="true"><path/></svg>`; return one; };
+    const rest = layer("rest"), loaded = video ? layer("loaded") : null, heard = layer("heard"), ink = heard.querySelector("path");
     Object.assign(seek, { type: "range", min: 0, max: 1, step: "any", value: 0 });
     seek.setAttribute("aria-label", `Place in the ${video ? "video" : "recording"}`);
     drop.setAttribute("aria-hidden", "true");
@@ -185,7 +191,7 @@
     const source = () => media.currentSrc || media.src || media.querySelector("source")?.src;
     const long = () => (Number.isFinite(media.duration) ? media.duration : 0);
     const given = () => (media.dataset.peaks ?? host.dataset.peaks)?.match(/\d+(\.\d+)?/g)?.map(Number);
-    let width = 0, peaks = null, measured = null, held = null, frame = 0, inSight = false, grown = 1, second = -1, started = false;
+    let width = 0, way = null, peaks = null, measured = null, held = null, frame = 0, inSight = false, grown = 1, second = -1, started = false;
 
     /* ---------- The line ---------- */
 
@@ -196,25 +202,35 @@
       const tall = (from, to) => {
         let most = 0;
         for (let i = Math.floor(from * peaks.length); i < Math.max(Math.floor(from * peaks.length) + 1, Math.ceil(to * peaks.length)); i++) most = Math.max(most, peaks[i] ?? 0);
-        return 0.7 + grown * (most / 100) * (middle - 3);
+        return 0.7 + grown * (most / 100) * (middle - 3.5);
       };
-      const d = video ? level(width, middle) : scrawl(width, middle, peaks ? tall : (from, to, i) => 0.5 + 0.35 * Math.abs(Math.sin(i / 9)));
-      for (const one of line.querySelectorAll(".player-ink path")) one.setAttribute("d", d);
+      const drawn = video ? { path: level(width, middle) } : scrawl(width, middle, peaks ? tall : (from, to, i) => 0.5 + 0.35 * Math.abs(Math.sin(i / 9)));
+      for (const one of line.querySelectorAll(".player-ink path")) one.setAttribute("d", drawn.path);
+      way = drawn.way;
+      if (way) ink.setAttribute("pathLength", way.at(-1).far.toFixed(2)); // so its lengths are those of way
       for (const one of line.querySelectorAll(".player-ink svg")) one.setAttribute("viewBox", `0 0 ${width} ${high}`);
       paint();
     }
-    // Only transforms and clips change from here on, so nothing is measured while it plays
-    function paint(moment) {
+    // Where the ink has come to on the line, at this distance from the left
+    function reach(x) {
+      let low = 0, high = way.length - 1;
+      while (high - low > 1) { const half = (low + high) >> 1; if (way[half].x <= x) low = half; else high = half; }
+      const a = way[low], b = way[high], k = between(0, (x - a.x) / (b.x - a.x || 1), 1);
+      return { y: a.y + (b.y - a.y) * k, far: a.far + (b.far - a.far) * k };
+    }
+    // Nothing is measured while it plays
+    function paint() {
       const all = long(), at = held ?? media.currentTime, share = all ? between(0, at / all, 1) : 0;
       const x = EDGE + share * Math.max(0, width - 2 * EDGE);
-      heard.style.clipPath = `inset(-6px ${Math.max(0, width - x)}px -6px -6px)`;
-      let swell = 1, shake = 0;
-      if (moment && peaks && !media.paused && !calm.matches) {
-        const loud = media.muted ? 0 : (peaks[Math.floor(share * (peaks.length - 1))] ?? 0) / 100;
-        swell = 1 + loud * 0.2;
-        shake = Math.sin(moment / 43) * loud * 0.09;
+      if (way) {
+        // The ink runs through every bend, so it hurries where the sound is loud
+        const { y, far } = reach(share === 1 ? way.at(-1).x : x);
+        ink.setAttribute("stroke-dasharray", `${far.toFixed(2)} ${Math.ceil(way.at(-1).far) + 20}`);
+        drop.style.transform = `translate(${x.toFixed(2)}px, ${(y - 16).toFixed(2)}px)`;
+      } else {
+        heard.style.clipPath = `inset(-6px ${Math.max(0, width - x)}px -6px -6px)`;
+        drop.style.transform = `translate(${x.toFixed(2)}px, 0)`;
       }
-      drop.style.transform = `translate(${x.toFixed(2)}px, -50%) scale(${(swell + shake).toFixed(3)}, ${(swell - shake).toFixed(3)})`;
       const whole = Math.floor(at);
       if (whole !== second) {
         second = whole;
@@ -245,8 +261,8 @@
       tell(media.currentTime);
     }
 
-    function tick(at) {
-      paint(at);
+    function tick() {
+      paint();
       frame = media.paused || !inSight ? 0 : requestAnimationFrame(tick);
     }
     const run = () => { if (!frame && !media.paused && inSight) frame = requestAnimationFrame(tick); };

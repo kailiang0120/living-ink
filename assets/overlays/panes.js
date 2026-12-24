@@ -16,7 +16,7 @@
   const NS = "http://www.w3.org/2000/svg";
   const calm = matchMedia("(prefers-reduced-motion: reduce)"), narrow = matchMedia("(max-width: 40rem)");
   const HANDLE = 12, TIME = 220; // how wide the line is beside a closed panel, and how long a panel takes to close
-  const DROP = "M0-13C0-7 4-6 4 0S0 7 0 13C0 7-4 6-4 0S0-7 0-13Z";
+  const REACH = 72, SWELL = 1.6; // how far along the line bends and swells, and how thick the ink stands on each side
   const sum = (all) => all.reduce((total, one) => total + one, 0);
   const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
   let ids = 0;
@@ -55,7 +55,7 @@
       line.setAttribute("aria-label", `Between ${names[i]} and ${names[i + 1]}`);
       const svg = document.createElementNS(NS, "svg");
       svg.setAttribute("aria-hidden", "true");
-      svg.innerHTML = `<path class="stroke"/><path class="drop" d="${DROP}"/>`;
+      svg.innerHTML = `<path/>`;
       line.append(svg);
       host.insertBefore(line, pane);
       return line;
@@ -200,17 +200,26 @@
       tell();
     }
 
-    // The line that bends. It is only drawn on top, so the panels stay exactly under the pointer
+    // The line and its ink are one shape: it swells where people point, tapers back into itself, and bends as a whole.
+    // It is only drawn on top, so the panels stay exactly under the pointer
     function draw(line) {
       const ink = line.ink;
-      const way = down ? 1 : 0, v = line.dataset.edge === "before" !== rtl() && line.dataset.edge ? widths[lines.indexOf(line)] - 0.5 : 0.5;
-      const at = (u, over) => (way ? `${u.toFixed(1)} ${over.toFixed(2)}` : `${over.toFixed(2)} ${u.toFixed(1)}`);
-      const u = clamp(ink.u ?? across / 2, 14, Math.max(14, across - 14)), b = ink.bend;
-      const path = Math.abs(b) < 0.05 ? `M${at(0, v)}L${at(across, v)}`
-        : `M${at(0, v)}L${at(Math.max(0, u - 72), v)}C${at(u - 36, v)} ${at(u - 26, v + b)} ${at(u, v + b)}C${at(u + 26, v + b)} ${at(u + 36, v)} ${at(Math.min(across, u + 72), v)}L${at(across, v)}`;
-      line.querySelector(".stroke").setAttribute("d", path);
-      line.querySelector(".drop").setAttribute("transform", `translate(${at(u, v + b)})${way ? " rotate(90)" : ""}`);
+      const v = line.dataset.edge === "before" !== rtl() && line.dataset.edge ? widths[lines.indexOf(line)] - 0.5 : 0.5;
+      const at = (u, over) => (down ? `${u.toFixed(1)} ${over.toFixed(2)}` : `${over.toFixed(2)} ${u.toFixed(1)}`);
+      const u = clamp(ink.u ?? across / 2, 14, Math.max(14, across - 14)), one = [], other = [];
+      const edge = (spot, over, half) => { one.push(at(spot, over - half)); other.unshift(at(spot, over + half)); };
+      edge(0, v, 0.5);
+      for (let far = -REACH; far <= REACH; far += 3) {
+        if (u + far <= 0 || u + far >= across) continue;
+        const turn = Math.PI * far / REACH, slope = ink.bend * Math.sin(turn) * Math.PI / REACH / 2;
+        const half = 0.5 + ink.wet * (0.12 * (1 + Math.cos(turn)) + SWELL * Math.exp(-((far / 9) ** 2)));
+        edge(u + far, v + ink.bend * (1 + Math.cos(turn)) / 2, half * Math.hypot(1, slope)); // as thick on a slope as on the straight
+      }
+      edge(across, v, 0.5);
+      line.querySelector("path").setAttribute("d", `M${[...one, ...other].join("L")}Z`);
     }
+    const near = (line) => line.ink.over || drag?.line === line || line.ink.keys;
+    const wetness = (line) => (drag?.line === line ? 1.3 : near(line) ? 1 : 0);
     function wake(line) {
       const ink = line.ink;
       if (ink.frame) return;
@@ -218,25 +227,27 @@
       const tick = (time) => {
         let left = Math.min(0.04, before ? (time - before) / 1000 : 1 / 60);
         before = time;
-        const held = drag?.line === line;
+        const held = drag?.line === line, wet = wetness(line);
         const want = held && !calm.matches ? drag.pull + drag.lead : 0;
+        ink.wet = calm.matches ? wet : ink.wet + (wet - ink.wet) * (1 - Math.exp(-left * 20));
         for (; left > 0; left -= 1 / 240) {
           ink.speed += ((want - ink.bend) * (held ? 1400 : 700) - ink.speed * (held ? 60 : 22)) / 240;
           ink.bend += ink.speed / 240;
         }
         if (held) drag.lead *= 0.82;
-        const still = Math.abs(want - ink.bend) < 0.1 && Math.abs(ink.speed) < 2 && (!held || Math.abs(drag.lead) < 0.1);
-        if (still) { ink.bend = want; ink.speed = 0; }
+        const still = Math.abs(want - ink.bend) < 0.1 && Math.abs(ink.speed) < 2 && Math.abs(wet - ink.wet) < 0.02 && (!held || Math.abs(drag.lead) < 0.1);
+        if (still) { ink.bend = want; ink.speed = 0; ink.wet = wet; }
         draw(line);
         ink.frame = still ? 0 : requestAnimationFrame(tick);
         if (still) light(line);
       };
       ink.frame = requestAnimationFrame(tick);
     }
-    // Lit while pointed at, held, reached by keyboard or still swinging
+    // Lit while pointed at, held, reached by keyboard, still swinging or still drying
     function light(line) {
-      const ink = line.ink, on = ink.over || drag?.line === line || ink.keys || Math.abs(ink.bend) > 0.1;
+      const ink = line.ink, on = near(line) || Math.abs(ink.bend) > 0.1 || ink.wet > 0.02;
       if (on) draw(line);
+      if (ink.wet !== wetness(line)) wake(line);
       line.toggleAttribute("data-lit", on);
       line.toggleAttribute("data-held", drag?.line === line);
     }
@@ -293,7 +304,7 @@
     }
 
     lines.forEach((line, i) => {
-      const ink = line.ink = { bend: 0, speed: 0, frame: 0, u: null, over: false, keys: false, pressed: false };
+      const ink = line.ink = { bend: 0, speed: 0, wet: 0, frame: 0, u: null, over: false, keys: false, pressed: false };
       const along = (event) => (down ? event.offsetX : event.offsetY);
       const hover = (event) => {
         if (event.pointerType === "touch" || drag) return;

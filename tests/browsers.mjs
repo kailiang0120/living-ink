@@ -753,8 +753,23 @@ async function tune(page) {
   await until(page, "the recording is ready", () => document.querySelector("#player audio").readyState > 0 && Boolean(document.querySelector("#player .player-ink path").getAttribute("d")));
   return true;
 }
+// Some test machines cannot play any sound. The same tune in the browser's own player tells: if that plays, ours must too
+async function plays(page) {
+  await page.evaluate(() => {
+    const press = document.createElement("button"), plain = window.plain = new Audio(document.querySelector("#player audio").src);
+    press.id = "plain";
+    press.style.cssText = "position: fixed; inset: 0 auto auto 0; z-index: 9999; width: 4rem; height: 4rem";
+    press.onclick = () => { plain.play().catch(() => {}); };
+    document.body.append(press);
+  });
+  await page.locator("#plain").click();
+  const heard = await page.waitForFunction(() => window.plain.currentTime > 0.3, null, { timeout: 5000 }).then(() => true, () => false);
+  await page.evaluate(() => { window.plain.pause(); document.querySelector("#plain").remove(); });
+  if (!heard) console.log("note: this machine plays no sound, not even in the browser's own player");
+  return heard;
+}
 test("player: plays and pauses, one at a time, and rests", async (page) => {
-  if (!await tune(page)) return;
+  if (!await tune(page) || !await plays(page)) return;
   const sound = page.locator(recording), playing = () => page.evaluate(() => [...document.querySelectorAll("#player audio")].map((one) => !one.paused));
   await sound.locator(".player-play").click();
   await until(page, "it plays on", () => document.querySelector("#player audio").currentTime > 0.3);
@@ -775,6 +790,13 @@ test("player: the line by keys and by dragging", async (page) => {
   await page.keyboard.press("ArrowRight");
   same(await at(), 5, "arrow");
   same(await line.getAttribute("aria-valuetext"), "5 seconds of 20 seconds");
+  // The drop is on the line, at the front of the ink
+  const off = await sound.locator(".player-line").evaluate((one) => {
+    const ink = one.querySelector(".heard path"), share = parseFloat(ink.getAttribute("stroke-dasharray")) / ink.getAttribute("pathLength"), at = ink.getPointAtLength(share * ink.getTotalLength());
+    const box = one.getBoundingClientRect(), drop = one.querySelector(".player-drop").getBoundingClientRect();
+    return Math.hypot(drop.x - box.x - at.x, drop.y - box.y - at.y);
+  });
+  if (off > 1) throw new Error(`the drop is ${off.toFixed(1)}px from the front of the ink`);
   await page.keyboard.press("Shift+ArrowRight");
   same(await at(), 20, "arrow with Shift");
   await page.keyboard.press("ArrowLeft");
@@ -796,13 +818,14 @@ test("player: speed, sound off, and the space bar", async (page) => {
   same(await of("muted"), true, "M");
   await page.keyboard.press("m");
   same(await of("muted"), false, "M again");
+  if (!await plays(page)) return;
   await sound.locator("input[type=range]").focus();
   await page.keyboard.press(" ");
   await until(page, "the space bar plays", () => !document.querySelector("#player audio").paused);
 }, { page: "overlays" });
 test("player: a file that does not load says so, and can be tried again", async (page) => {
   await see(page, "#player");
-  const broken = page.locator("#player figure[data-failed]");
+  const broken = page.locator("#player figure[data-failed]:has([src$=\"missing.mp3\"])");
   await broken.locator(".player-fail").waitFor();
   same((await broken.locator(".player-fail p").textContent()).trim(), "This sound did not load.");
   await broken.getByRole("button", { name: "Try again" }).click();
@@ -823,7 +846,7 @@ test("player on a video: captions, and its sound", async (page) => {
 }, { page: "overlays" });
 test("player on a phone: it fits, and a finger finds the place", async (page) => {
   if (!await tune(page)) return;
-  same(await page.evaluate(() => document.documentElement.scrollWidth), 375, "nothing sticks out");
+  same(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, "nothing sticks out"); // on a Mac the scrollbar takes some of it
   const sound = page.locator(recording), box = await sound.locator(".player-line").boundingBox();
   await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
   const at = await sound.locator("audio").evaluate((one) => Math.round(one.currentTime));
@@ -1177,6 +1200,7 @@ test("sign-in: forms share the paper, and the back button goes back", async (pag
 }, { page: "sign-in" });
 test("long table: only the rows in sight are there, and every row is counted", async (page) => {
   await see(page, "#long-table .table-wrap");
+  await until(page, "the rows are made", () => document.querySelector("#every-loan").hasAttribute("aria-rowcount"));
   const table = page.locator("#every-loan"), wrap = page.locator("#long-table .table-wrap"), wide = () => table.evaluate((one) => [...one.tHead.rows[0].cells].map((cell) => Math.round(cell.getBoundingClientRect().width)).join());
   const before = await wide();
   same(await table.evaluate((one) => [one.rows.length < 60, one.getAttribute("aria-rowcount")]), [true, "10001"], "few are drawn, all are told");

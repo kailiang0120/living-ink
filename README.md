@@ -254,7 +254,7 @@ living-ink/
 │   │   ├── peek.js         A short look at the person or record behind a link
 │   │   ├── beside.js       A record beside its list, joined by a flowing edge
 │   │   ├── panes.js        Panels whose sizes people change by dragging the line between them
-│   │   ├── player.js       Sound drawn as one line of handwriting, and video with a quiet bar
+│   │   ├── player.js       Sound as a thin line ink runs along, and video with a quiet bar
 │   │   ├── viewer.js       Photos that open like a drop, and a pen to circle what is wrong
 │   ├── states/             Loading, empty and errors
 │   │   ├── loaders.js      Loader: a drop of ink that falls and soaks in

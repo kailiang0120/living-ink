@@ -8,6 +8,8 @@ Corrections that apply everywhere, newest first. This is how the system learns t
 
 | Date | Decision | Reason |
 |---|---|---|
+| 2026-12-24 | A line that gets wet swells itself: line and drop are one shape that tapers on both sides, never a drop laid on a line | Asked for by the owner, who could see two things bound together |
+| 2026-12-24 | A sound is one thin pale line, and ink runs along every bend of it as it plays, leaving it thick and dark. The front of the ink swells into a drop only when pointed at or held. It replaces the line of handwriting with a ball | Asked for by the owner: a ball sliding straight over a zigzag did not belong to it. A tube with two walls was tried and was too much |
 | 2026-12-24 | The Living Ink logo and name never appear in a product made with it. The AI's face is a wave of the pen instead of our two letters | Asked for by the owner. The logo is ours, and every product with a chat would have shown it |
 | 2026-12-24 | Nothing is measured while people scroll. A script asks the browser to tell it what comes into view, watches only what is new, and makes each date format once | Asked for by the owner. On a slow phone one step of a scroll took up to 0.4 seconds, because scripts measured the page again and again |
 | 2026-12-24 | Signing in, getting a card, the code and a forgotten password are forms on one sheet, and the signature stays while they change | Asked for by the owner, who wanted the whole visit in one flow |

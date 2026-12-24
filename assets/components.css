@@ -2538,9 +2538,7 @@ input[type="color"].input { padding: 3px; cursor: pointer; } /* the browser's ow
 .down > .panes-line svg { top: -1px; }
 .panes-line:not([data-edge]) svg { left: -1px; }
 .down > .panes-line:not([data-edge]) svg { left: 0; }
-.panes-line .stroke { fill: none; stroke: var(--ink); stroke-width: 1; }
-.panes-line .drop { fill: var(--ink); }
-.panes-line[data-held] .stroke { stroke-width: 1.5; }
+.panes-line path { fill: var(--ink); }
 .panes-line[data-lit] { border-color: transparent; }
 .panes-line[data-lit] svg { opacity: 1; }
 html[data-panes-drag] * { cursor: col-resize !important; -webkit-user-select: none !important; user-select: none !important; }
@@ -2580,16 +2578,21 @@ html[data-panes-drag] iframe { pointer-events: none !important; }
 .player[data-muted] .player-time > .glyph { opacity: 1; }
 .player[data-muted] .player-time > .player-of { opacity: 0; }
 
-/* The line: what is to come in watered ink, what has been heard in full ink, and a wet drop between them */
+/* The line. Of a recording: a thin pale line that ink runs along, round every bend. Of a video: a line in watered ink, full ink up to a drop */
 .player-line { position: relative; flex: 1 1 0; min-width: 2.5rem; height: 2rem; cursor: pointer; touch-action: pan-y; }
 .player-ink { position: absolute; inset: 0; pointer-events: none; }
 .player-ink svg { display: block; width: 100%; height: 100%; overflow: visible; fill: none; stroke: var(--live); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
 .player-ink.rest svg { stroke: color-mix(in srgb, var(--live) 30%, var(--ground)); }
+.player[data-kind="sound"] .player-ink.rest svg { stroke-width: 1; }
+.player[data-kind="sound"] .player-ink.heard svg { stroke-width: 2.75; }
 .player-drop { position: absolute; top: 50%; left: 0; width: 0; height: 0; pointer-events: none; }
 .player-drop > i { position: absolute; top: -0.375rem; left: -0.375rem; width: 0.75rem; height: 0.75rem; border: 2px solid var(--live); border-radius: 52% 48% 50% 46% / 46% 52% 48% 54%; background: radial-gradient(circle at 34% 30%, color-mix(in srgb, var(--live) 55%, var(--ground)) 0 12%, var(--live) 30%); box-shadow: 0 0 0 1.5px var(--ground); transition: scale var(--draw); }
-.player-line[data-held] .player-drop > i { scale: 1.35; }
+/* On a recording the front of the ink is only its rounded end. It swells into a drop when people point at it or hold it */
+.player[data-kind="sound"] .player-drop > i { top: -0.3125rem; left: -0.3125rem; width: 0.625rem; height: 0.625rem; background: var(--live); box-shadow: none; scale: 0.275; } /* as wide as the ink, so they are one line */
+.player[data-kind="sound"] .player-line[data-at] .player-drop > i { scale: 0.7; }
+.player-line[data-held] .player-drop > i, .player[data-kind="sound"] .player-line[data-held] .player-drop > i { scale: 1.35; }
 /* The keyboard is here: the drop turns hollow and grows */
-.player-line:has(input:focus-visible) .player-drop > i { background: var(--ground); box-shadow: 0 0 0 1.5px var(--ground); scale: 1.4; }
+.player-line:has(input:focus-visible) .player-drop > i, .player[data-kind="sound"] .player-line:has(input:focus-visible) .player-drop > i { background: var(--ground); box-shadow: 0 0 0 1.5px var(--ground); scale: 1.4; }
 .player-seek { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; margin: 0; opacity: 0; pointer-events: none; }
 .player-seek:focus { outline: none; }
 /* The time at the place pointed at. It rises out of the line, and above a finger */
