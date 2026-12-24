@@ -7,6 +7,9 @@ document.querySelector("#next-status").addEventListener("click", () => {
   [status.className, status.textContent] = [`status ${states[state][0]}`, states[state][1]];
 });
 
+/* Status tag: how thick the ring is, and how much rings differ */
+for (const name of ["ring", "ring-loose"]) document.querySelector(`#${name}`).addEventListener("input", ({ target }) => document.documentElement.style.setProperty(`--${name}`, target.value));
+
 /* Mark: how neat the hand is */
 document.querySelector("#tidy").addEventListener("input", ({ target }) => document.documentElement.style.setProperty("--tidy", target.value));
 

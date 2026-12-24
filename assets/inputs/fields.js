@@ -99,7 +99,7 @@
       const show = input.type === "password";
       input.type = show ? "text" : "password";
       reveal.setAttribute("aria-label", show ? "Hide password" : "Show password");
-      reveal.innerHTML = icon(show ? "eye-off" : "eye");
+      window.morphIcon?.(reveal, show ? "eye-off" : "eye");
     }
   });
   document.addEventListener("focusin", (event) => {

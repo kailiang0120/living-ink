@@ -4,6 +4,9 @@
 .glyph, .button svg { overflow: visible; }
 .glyph :is(path, circle), .button svg :is(path, circle) { transform-origin: 10px 10px; }
 
+/* While one icon bends into another, only the moving lines show */
+[data-morph] > :not(.i-morph) { visibility: hidden; }
+
 .play { --t: var(--icon-time) cubic-bezier(0.3, 0.7, 0.2, 1) both; }
 
 /* Drawn by the pen */

@@ -12,6 +12,7 @@ Styles are in [`assets/components.css`](../assets/components.css). Working marku
 | Joined buttons | `.joined[role="group"][aria-label]` around 2 to 4 `.button`. Add `.split` for a main action with a small arrow button, whose `.menu` goes inside it too | An action with a few variants, or a few actions on one thing | Choosing one of several: use a filter. Actions that have nothing to do with each other |
 | Link | `a`, with an arrow icon after the words, plus `links.js` for the line under it and the glide to a place on the same page | Going to another page; `external` icon for another site | Doing something: use a button |
 | Cursor | `assets/cursor.css` after `components.css`. In your own styles: `cursor: var(--cursor-pointer, pointer)` | A product people spend time in with a mouse. Leave the file out to keep people's own cursor | Making a cursor bigger, coloured or animated, or a script that follows the mouse |
+| Sizes | `.size-s` `.size-m` `.size-l` `.size-xl` on a control, or around a row, a form or a page | Small in dense tables and toolbars, large on public pages, extra large for the one action of a page or a kiosk | Two sizes in one row, or a size on a single button to make it louder: use the filled button |
 | Icon | `svg.glyph` + `use` | Helping people find an action or status faster | Decoration |
 | Text field | `.field` > `label`, `.input`, then `.hint` or `.error` | Short text, numbers, passwords | Choosing from a known list |
 | Text field with a part inside | `.input-wrap` around `.lead`, `.input`, `.trail` or a button | A search icon, a unit such as RM or days, clear, show password | A second action: put a button beside the field |
@@ -33,9 +34,9 @@ Styles are in [`assets/components.css`](../assets/components.css). Working marku
 | Filter, one choice | `.filter` > `button[aria-pressed]` + `tabs.js` | 2 to 5 short ways to narrow a list; add `.count` for numbers | Moving between pages |
 | Filter, several choices | `.filter.several`, with `button[data-none]` to clear | Choices that can be combined | Only one can be true: use one choice |
 | Tabs | `.tabs[role="tablist"]` > `button[role="tab"]`, each with a `.tab-panel` | 2 to 5 views of the same thing | Steps in order, or content people need to compare |
-| Mark | `mark.mark`. `--tidy` in `tokens.css`, 0 to 1, is how neat it is drawn | The one thing that needs attention | Decoration, search hits, headings |
+| Mark | `mark.mark`. `--tidy` in `tokens.css`, 0 to 1, is how neat it is drawn, and links and ticked rows with it | The one thing that needs attention | Decoration, search hits, headings |
 | Status | `.status` + `.info` `.ok` `.warn` `.danger` | The state of an item, in one or two words | Counts or categories |
-| Status tag | add `.tag` | A status beside a heading, away from a table | Every row of a table: too many borders |
+| Status tag | add `.tag`. A pen rings the word, once more for `.danger`. In `tokens.css`: `--ring` 1, 2 or 3 is how thick, `--ring-loose` 0 to 1 is how much rings differ | A status beside a heading, away from a table | Every row of a table: too many rings. Something people should look at first: use the mark |
 | Badge | `.badge` inside a `.button.icon` | How many new things are waiting | A total that never changes |
 | Notice | `.notice` > icon + `div` + buttons; `.info` `.ok` `.warn` `.danger`; `data-close` to close | Something true about the page while people are on it | The result of a click: use a pop-up notice |
 | Pop-up notice | `notify("…", { tone, action, onAction })` from `notices.js` | The result of what someone just did, with Undo | Anything people must read or keep |
@@ -65,7 +66,7 @@ Styles are in [`assets/components.css`](../assets/components.css). Working marku
 | Folder tree | `ul.tree[aria-label]` > `li` with a `span` or link, `small` for a detail, and a `ul` inside for a folder, plus `tree.js`. `data-load` fetches a folder when it opens, and `data-pick="folders"` chooses a folder | Things inside things, 2 to 5 levels deep, that people know by place | Places in the product: use the sidebar. One level: use a table |
 | Top bar | `.topbar` > `.inner`: `.name`, `nav`, `.tools`, plus `topbar.js` and `dialogs.js` | Up to about 7 main links, with search, notifications and account on the right | With a sidebar: leave the links out |
 | Bar search | `form.bar-search.input-wrap` in `.tools` | Search across the whole product | Searching one list: a field above that list |
-| Avatar | `.avatar`, with `.small` or `.large`; `.person` with a name; `.avatars` for a group of up to 4 and a `.more` | A person | A company, tool or file: use an icon |
+| Avatar | `.avatar` with typed initials, `.small` or `.large`; with `avatar.js` a pen writes them; `.person` with a name; `.avatars` for a group of up to 4 and a `.more` | A person | A company, tool or file: use an icon |
 | Statistics | `.stats.drawn` > `.stat.panel`: name, `.figure`, `.change`, plus `stats.js`. `data-edge` over time, `data-level` for a share or goal, `data-tally` for a count up to 25. `.wide` leads the page, `.stats.plain` has no boxes | 2 to 4 numbers people check often | Numbers nobody acts on. More than 4: use a table |
 | Questions and answers | `.qa` > `header` + `.questions` > `details`, plus `questions.js` | 3 to 8 things people really ask | Steps people must follow, or anything they must not miss: write it on the page |
 | Footer | `footer.footer` > `.footer-name` > `span`, then `.footer-body` > `.footer-groups` + `.footer-end`, plus `ink.js` and `footer.js`. Inside an app: `footer.footer-line` | The end of a public page | Dialogs, and screens that scroll without end |
@@ -89,7 +90,7 @@ Styles are in [`assets/components.css`](../assets/components.css). Working marku
 | Edit in place | `.edit[data-name][data-label]` around the words, plus `inplace.js`. `data-long`, `data-number` or `data-choices` for other kinds | Correcting one fact on a record or in a table | Several values that belong together, and anything that sends, pays or deletes: use a form |
 | Writing editor | `textarea.input[data-writer]` in a `.field`, plus `writer.js`. `data-saves` saves by itself. Show the words elsewhere with `written(text)` | Notes, guides and answers that need headings, lists or links | A sentence or two: use long text. Whole documents with pictures and tables |
 | Save bar | `form[data-save]` with a `name` on every field, ending in `.save-bar` > `button.button`, plus `saving.js`. `data-draft` keeps changes on phones too | Settings and records with several fields that are saved together | One fact: edit in place. Creating something new in a dialog: its own button is enough |
-| Board | `.board` > `.board-column[data-id]` > a heading and `ul.board-cards` > `li.board-card[data-id]`, plus `board.js` | Work that goes through 3 to 5 stages | Comparing many facts, or more than about 40 cards: use a table with a status |
+| Board | `.board` > `.board-column[data-id]` > a heading and `ul.board-cards` > `li.board-card[data-id]`, plus `board.js`. The card that moved last keeps a dab of ink (`data-last`) | Work that goes through 3 to 5 stages | Comparing many facts, or more than about 40 cards: use a table with a status |
 | Month calendar | `.month[data-month]` > `ul.month-events` > `li[data-from][data-to]`, plus `month.js`, which draws the rest | Bookings, leave and due dates that last days | Choosing one date: use the date picker. A day planned by the hour: use a table |
 | Timeline | `.timeline` > `ul.timeline-tasks` > `li[data-id][data-from][data-to][data-done]`, or `li[data-on]` for one moment, plus `brush.js` and `timeline.js` | A plan where tasks overlap or wait for each other, over 2 weeks to 6 months | Bookings: use the month calendar. Stages without dates: use a board |
 | Comments and activity | `.thread[data-me]` > `ol.thread-list` with `.event` and `.comment`, plus `thread.js`, which adds the writing box and buttons | Talk about one record, beside what happened to it | Live chat: use chat for a machine. Decisions that need a name: use approval |
@@ -205,7 +206,7 @@ A unit inside the field is hidden from screen readers, so name it in the label o
 </div>
 ```
 
-**Icon.** Load `assets/icons.css` and `assets/foundations/icons.js` once. It plays by itself inside a link, button or label. Add `data-play` to play it as it appears, such as a tick on a success message. Hide the icon from screen readers when there is a word beside it; an icon-only button needs an `aria-label`.
+**Icon.** Load `assets/icons.css` and `assets/foundations/icons.js` once. It plays by itself inside a link, button or label. Add `data-play` to play it as it appears, such as a tick on a success message. When an icon has to become another one, never swap the markup: `morphIcon(button, "check")` bends its lines into the new icon, and gives back a promise for when it is done. It takes the `svg` or whatever holds it. Change the button's `aria-label` with it. The shape of `.status` and the switch for light and dark do this by themselves. Hide the icon from screen readers when there is a word beside it; an icon-only button needs an `aria-label`.
 
 ```html
 <svg class="glyph" aria-hidden="true"><use href="#icon-search"/></svg>
@@ -326,7 +327,7 @@ A number goes in a second `span` after the name: `<span class="count">148</span>
 
 **Error pages.** Say what happened, what it means for the person's work, and give one way on. Never blame them and never show a stack trace. The number is decoration: the heading carries the meaning.
 
-**Page header.** One `h1.page-title`. At most three buttons, the main one last; put the rest in a menu. The trail leaves out the current page, because the title says it, and its last link holds `<svg class="glyph back">` for phones. Use a `.lead` sentence for a list and `.facts` for one item, not both.
+**Page header.** One `h1.page-title`. It draws its own dash and closing line, so put no border or rule under it. At most three buttons, the main one last; put the rest in a menu. The trail leaves out the current page, because the title says it, and its last link holds `<svg class="glyph back">` for phones. Use a `.lead` sentence for a list and `.facts` for one item, not both.
 
 **Loader.** Load `loaders.js` in the head. Always say what is loading. Use one loader per screen.
 

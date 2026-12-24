@@ -686,8 +686,8 @@ test("hover card on a phone: a tap only follows the link", async (page) => {
   same(await page.evaluate(() => [document.querySelector("[data-peek=peek-farid]").hasAttribute("data-pressed"), document.querySelector(".peek").matches(":popover-open")]), [true, false]);
 }, { ...phone, page: "overlays", touch: true });
 test("right-click menu: opens at the pointer, for the right row, and stays in the window", async (page) => {
-  await see(page, "#context");
-  const row = await page.locator("#context tbody tr").nth(1).boundingBox(), at = [row.x + 120, row.y + 20];
+  await see(page, "#menu-part");
+  const row = await page.locator("#menu-part tbody tr").nth(1).boundingBox(), at = [row.x + 120, row.y + 20];
   await page.mouse.click(...at, { button: "right" });
   await until(page, "it opens", () => document.querySelector("#menu-loan").matches(":popover-open"));
   const menu = await rest(page, "#menu-loan");
@@ -697,17 +697,17 @@ test("right-click menu: opens at the pointer, for the right row, and stays in th
   await page.getByText("Return recorded for: Extension ladder.").waitFor();
   // In the corner of a small window it turns to the other side
   await page.setViewportSize({ width: 700, height: 420 });
-  await see(page, "#context tbody tr:last-child");
-  const last = await page.locator("#context tbody tr").last().boundingBox();
+  await see(page, "#menu-part tbody tr:last-child");
+  const last = await page.locator("#menu-part tbody tr").last().boundingBox();
   await page.mouse.click(last.x + last.width - 60, last.y + 10, { button: "right" });
   await until(page, "it opens again", () => document.querySelector("#menu-loan").matches(":popover-open"));
   const box = await rest(page, "#menu-loan");
   if (box.x < 0 || box.y < 0 || box.x + box.width > 700 || box.y + box.height > 420) throw new Error(`outside the window: ${JSON.stringify(box)}`);
   await page.mouse.click(3, 3);
   await until(page, "a press outside closes it", () => !document.querySelector("#menu-loan").matches(":popover-open"));
-}, { page: "overlays" });
+}, { page: "actions" });
 test("right-click menu: with the keyboard, and its button says the same row", async (page) => {
-  await see(page, "#context");
+  await see(page, "#menu-part");
   const button = page.getByRole("button", { name: "More actions, Heat gun" }), open = () => document.querySelector("#menu-loan").matches(":popover-open"), about = () => page.evaluate(() => document.querySelector("#menu-loan").about?.dataset.name);
   await button.focus();
   await page.keyboard.press("Shift+F10");
@@ -719,20 +719,20 @@ test("right-click menu: with the keyboard, and its button says the same row", as
   await page.getByRole("button", { name: "More actions, Belt sander" }).click();
   await until(page, "its button opens it", open);
   same(await about(), "Belt sander", "from the button");
-}, { page: "overlays" });
+}, { page: "actions" });
 test("right-click menu: links and selected text keep the browser's own", async (page) => {
-  await see(page, "#context");
+  await see(page, "#menu-part");
   const ours = (part) => page.evaluate((where) => { const one = document.querySelector(where), box = one.getBoundingClientRect(), at = { bubbles: true, cancelable: true, clientX: box.left + 8, clientY: box.top + 8 }; one.dispatchEvent(new PointerEvent("pointerdown", { ...at, pointerType: "mouse", button: 2 })); const taken = !one.dispatchEvent(new MouseEvent("contextmenu", at)); document.querySelector("#menu-loan:popover-open")?.hidePopover(); return taken; }, part);
-  await page.evaluate(() => document.querySelector("#context tbody th .quiet").insertAdjacentHTML("afterend", ' <a href="#context" id="own-link">Open</a>'));
+  await page.evaluate(() => document.querySelector("#menu-part tbody th .quiet").insertAdjacentHTML("afterend", ' <a href="#menu-part" id="own-link">Open</a>'));
   same(await ours("#own-link"), false, "on a link");
-  same(await ours("#context tbody th .quiet"), true, "on words");
-  await page.evaluate(() => getSelection().selectAllChildren(document.querySelector("#context tbody th .quiet")));
-  same(await ours("#context tbody th .quiet"), false, "on selected words");
-}, { page: "overlays" });
+  same(await ours("#menu-part tbody th .quiet"), true, "on words");
+  await page.evaluate(() => getSelection().selectAllChildren(document.querySelector("#menu-part tbody th .quiet")));
+  same(await ours("#menu-part tbody th .quiet"), false, "on selected words");
+}, { page: "actions" });
 test("right-click menu on a phone: a long press opens it and stays open, a scroll does not", async (page) => {
-  await see(page, "#context");
+  await see(page, "#menu-part");
   // Playwright has no long press, so the finger is played by its events
-  const finger = (type, down = 0) => page.evaluate(([kind, dy]) => { const one = document.querySelector("#context tbody th .quiet"), box = one.getBoundingClientRect(); one.dispatchEvent(new PointerEvent(kind, { bubbles: true, cancelable: true, pointerType: "touch", isPrimary: true, clientX: box.left + 10, clientY: box.top + 8 + dy })); }, [type, down]);
+  const finger = (type, down = 0) => page.evaluate(([kind, dy]) => { const one = document.querySelector("#menu-part tbody th .quiet"), box = one.getBoundingClientRect(); one.dispatchEvent(new PointerEvent(kind, { bubbles: true, cancelable: true, pointerType: "touch", isPrimary: true, clientX: box.left + 10, clientY: box.top + 8 + dy })); }, [type, down]);
   const open = () => document.querySelector("#menu-loan").matches(":popover-open");
   await finger("pointerdown");
   await finger("pointermove", 30);
@@ -744,7 +744,7 @@ test("right-click menu on a phone: a long press opens it and stays open, a scrol
   await finger("pointerup");
   await page.waitForTimeout(200);
   same(await page.evaluate(open), true, "after letting go");
-}, { ...phone, page: "overlays", touch: true });
+}, { ...phone, page: "actions", touch: true });
 const recording = '#player figure[data-kind="sound"] >> nth=0';
 // The sample's tune is made in the page, and is ready once its length is known
 async function tune(page) {
@@ -999,6 +999,36 @@ test("sidebar: collapsed, each group is one icon that opens", async (page) => {
   same(await group.getAttribute("aria-expanded"), "true");
   await page.locator("#menu [data-sidebar-toggle]").click();
 }, { page: "navigation" });
+test("sizes: one class around a row sizes everything in it, on one line", async (page) => {
+  const rows = await page.locator(".size-row").evaluateAll((all) => all.map((row) => {
+    const box = (what) => row.querySelector(what).getBoundingClientRect(), middle = (r) => r.top + r.height / 2;
+    const high = [".button", ".button.icon", ".input-wrap .input", ".dropdown > .input", ".filter > button", ".avatar"].map((what) => Math.round(box(what).height * 10) / 10);
+    const tick = box(".check input"), words = box(".check span");
+    return [[...new Set(high)].join(), Math.round(tick.width), Math.abs(middle(tick) - middle(words)) < 1.6];
+  }));
+  same(rows, [["24", 16, true], ["30", 18, true], ["36", 20, true], ["44", 24, true]], "heights, ticks and their line");
+}, { page: "foundations" });
+test("table: a ticked row is one stroke of ink, and its words change sides", async (page) => {
+  const row = page.locator("#table tbody tr").nth(1);
+  const look = () => row.evaluate((one) => { const cell = one.cells[2], ink = getComputedStyle(cell, "::before"); return [ink.backgroundSize, getComputedStyle(cell).colorScheme, ink.clipPath]; });
+  await row.locator("[data-row-select]").click({ force: true });
+  await until(page, "the stroke", () => { const cell = document.querySelector("#table tbody tr:nth-child(2)").cells[2]; return getComputedStyle(cell, "::before").backgroundSize === "100% 100%"; });
+  const [size, side, edge] = await look();
+  same([size, side], ["100% 100%", "dark"], "a ticked row");
+  await page.locator("#tidy").evaluate((one) => { one.value = 0; one.dispatchEvent(new Event("input", { bubbles: true })); });
+  if ((await look())[2] === edge) throw new Error("the tidiness does not change the stroke");
+  await row.locator("[data-row-select]").click({ force: true });
+  await until(page, "the stroke", () => { const cell = document.querySelector("#table tbody tr:nth-child(2)").cells[2], before = getComputedStyle(cell, "::before"); return before.content === "none" || before.backgroundSize.startsWith("0%"); });
+}, { page: "data" });
+test("status tag: three thicknesses, once more round when something is wrong", async (page) => {
+  const times = () => page.evaluate(() => [".tag.ok", ".tag.danger"].map((one) => getComputedStyle(document.querySelector(`#status ${one}`), "::before").maskSize.split(",").filter((size, i) => i % 3 === 0 && !size.trim().startsWith("0px") && !size.includes("* 0)")).length));
+  const set = (id, value) => page.locator(id).evaluate((one, value) => { one.value = value; one.dispatchEvent(new Event("input", { bubbles: true })); }, value);
+  const seen = []; for (const ring of [1, 2, 3]) { await set("#ring", ring); seen.push(await times()); }
+  same(seen, [[1, 2], [2, 3], [3, 3]], "times round");
+  const looks = () => page.locator("#status .tag").evaluateAll((all) => new Set(all.map((one) => { const { rotate, scale } = getComputedStyle(one, "::before"); return `${rotate} ${scale}`; })).size);
+  await set("#ring-loose", 0); same(await looks(), 1, "all the same at 0");
+  await set("#ring-loose", 1); same(await looks(), 5, "five rings, all different");
+}, { page: "feedback" });
 test("cursor: ours on every part, in the colour of the page, and never in the way", async (page) => {
   const worn = (part) => page.locator(part).first().evaluate((one) => { const { cursor } = getComputedStyle(one); return [cursor.includes("svg"), cursor.split(",").at(-1).trim()]; });
   same(await worn("main"), [true, "default"], "the page");
@@ -1037,6 +1067,17 @@ test("sidebar: every name ends well before the edge of its row", async (page) =>
   });
   same(tight, [], "names without room");
 }, { page: "inputs" });
+test("sidebar: a search that hides the current page hides its line too", async (page) => {
+  const line = () => { const stem = document.querySelector(".sidebar-stem"); return stem.style.display !== "none" && stem.getBoundingClientRect().height > 0; };
+  await until(page, "the line", line);
+  await page.locator(".sidebar-find input").fill("board");
+  await until(page, "no line", () => document.querySelector(".sidebar-stem").style.display === "none" && !document.querySelector(".sidebar [aria-current].sidebar-item")?.offsetHeight);
+  // The bar stays under the current item while the list gets shorter
+  await page.locator(".sidebar-find input").fill(await page.locator(".sidebar-item[aria-current] span").first().innerText());
+  await until(page, "the bar and the line", () => { const [bar, item] = [".sidebar-scroll > .flow-ink", ".sidebar-item[aria-current]"].map((one) => document.querySelector(one).getBoundingClientRect()); return item.height > 0 && Math.abs(bar.top - item.top) < 1 && Math.abs(bar.height - item.height) < 1 && document.querySelector(".sidebar-stem").style.display !== "none"; });
+  await page.locator(".sidebar-find input").fill("");
+  await until(page, "the line again", line);
+}, { page: "feedback" });
 test("sidebar: a group folds, is remembered, and is still found", async (page) => {
   const group = page.locator(".sidebar h2 button", { hasText: "Inputs" }), item = page.locator('.sidebar a[href$="#upload"]');
   same(await item.isVisible(), false, "folded at first");
@@ -1368,6 +1409,28 @@ test("activity heatmap: the arrow keys", async (page) => {
   await page.keyboard.press("ArrowLeft");
   if (await name() === first) throw new Error("it stayed on the same day");
 }, { page: "data" });
+test("icons: one bends into another, turns round halfway, and all of them can", async (page) => {
+  const button = page.locator('#icon-morph [data-morphs="copy check"]'), clean = () => { const svg = document.querySelector('#icon-morph [data-morphs="copy check"] svg'); return !svg.querySelector(".i-morph") && !svg.hasAttribute("data-morph") && svg.dataset.icon; };
+  await button.click();
+  await until(page, "the tick", () => document.querySelector("#icon-morph [data-morphs] svg").dataset.icon === "check" && !document.querySelector("#icon-morph .i-morph"));
+  same(await button.getAttribute("aria-label"), "Copied");
+  // Pressed twice at once: it ends as it began, with nothing left over
+  await button.evaluate(async (one) => { one.click(); await new Promise((done) => setTimeout(done, 120)); one.click(); });
+  await until(page, "back to the tick", () => !document.querySelector("#icon-morph .i-morph"));
+  same(await page.evaluate(clean), "check");
+  // Every line of every icon can be read, and stays inside its box
+  same(await page.evaluate(async () => {
+    const svg = document.querySelector("#any-icon"), wrong = [];
+    for (const name of Object.values(window.designIcons).flat()) {
+      if (name === svg.dataset.icon) continue;
+      const done = window.morphIcon(svg, name), d = svg.querySelector(".i-morph")?.getAttribute("d") ?? "";
+      if (!d || d.includes("NaN") || d.match(/-?[\d.]+/g).some((one) => +one < -3 || +one > 23)) wrong.push(name);
+      window.morphIcon(svg, name);
+      if (Math.random() < 0.01) await done;
+    }
+    return wrong;
+  }), [], "icons that cannot");
+}, { page: "foundations" });
 test("icons: finding one", async (page) => {
   await page.locator("#find-icon").fill("trash");
   await until(page, "only a few are left", () => { const many = [...document.querySelectorAll("#icon-groups li")].filter((one) => one.offsetWidth).length; return many > 0 && many < 12; });
@@ -1375,6 +1438,26 @@ test("icons: finding one", async (page) => {
 
 /* ---------- Layout ---------- */
 
+test("avatar: a pen writes the initials, follows a change, and leaves other letters typed", async (page) => {
+  const seen = (part) => page.locator(part).first().evaluate((one) => { const ink = one.querySelector(".avatar-ink")?.getBoundingClientRect(), box = one.getBoundingClientRect(); return [one.innerText.trim(), Boolean(ink), !ink || Math.abs(ink.x + ink.width / 2 - box.x - box.width / 2) < 1.5 && Math.abs(ink.y + ink.height / 2 - box.y - box.height / 2) < 1.5]; });
+  same(await seen("#avatar .avatar"), ["MT", true, true], "in the middle");
+  same(await seen("#avatar .button.avatar"), ["MT", true, true], "in the middle of a button");
+  await page.locator("#avatar .avatar").first().evaluate((one) => { one.firstChild.nextSibling.data = "陈"; });
+  await until(page, "typed again", () => { const one = document.querySelector("#avatar .avatar"); return !one.querySelector(".avatar-ink") && !one.hasAttribute("data-written"); });
+  await page.locator("#avatar .avatar").first().evaluate((one) => { one.textContent = "ZÉ"; });
+  await until(page, "written again", () => document.querySelector("#avatar .avatar").dataset.written === "ZE" && document.querySelectorAll("#avatar .avatar:first-child > .avatar-ink").length > 0);
+}, { page: "people" });
+test("board: only the card that moved last has a dab of ink, and a move that fails gives it back", async (page) => {
+  const last = () => page.locator(".board-card[data-last]").evaluateAll((all) => all.map((one) => one.querySelector("strong").innerText));
+  const move = async (name) => { const card = page.locator(".board-card", { hasText: name }).first(); await card.locator(".board-move").click(); await page.locator('.menu:popover-open [role^="menuitem"][aria-checked="false"]').last().click(); await until(page, "it is saved", () => !document.querySelector(".board-card[data-wet]")); };
+  same(await last(), []);
+  await move("Belt sander");
+  same(await last(), ["Belt sander"]);
+  await move("Jigsaw"); // the sample fails this one the first time
+  same(await last(), ["Belt sander"], "it went back");
+  await move("Workbench");
+  same(await last(), ["Workbench"]);
+}, { page: "planning" });
 test("board: dragging a card to another stage", async (page) => {
   await see(page, ".board");
   const from = await rest(page, '.board-card[data-id="1"] strong'), to = await rest(page, '.board-card[data-id="6"] strong');

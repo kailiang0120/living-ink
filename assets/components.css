@@ -104,10 +104,17 @@ a .glyph { width: 1em; height: 1em; margin-left: 0.2em; vertical-align: -0.12em;
 /* Icon: 20px, or 16px inside a button */
 .glyph, .button svg { width: 1.25rem; height: 1.25rem; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 
+/* Sizes. On one part, or around several: everything inside follows. Without a class a part has the usual size, 30px */
+.size-s { --control: 1.5rem; --control-pad: var(--space-2); --text-control: var(--text-xs); --beside: 0.875rem; --alone: 1rem; --box: 0.89; }
+.size-m { --control: 1.875rem; --control-pad: var(--space-3); --text-control: 0.875rem; --beside: 1rem; --alone: 1.25rem; --box: 1; }
+.size-l { --control: 2.25rem; --control-pad: var(--space-4); --text-control: 0.9375rem; --beside: 1rem; --alone: 1.25rem; --box: 1.12; }
+.size-xl { --control: 2.75rem; --control-pad: var(--space-4-5); --text-control: 1rem; --beside: 1.25rem; --alone: 1.5rem; --box: 1.34; }
+:is(.size-s, .size-m, .size-l, .size-xl) :is(.check, .field label), .check:is(.size-s, .size-m, .size-l, .size-xl) { font-size: var(--text-control); }
+
 /* Button */
 .button {
   display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
-  height: var(--control); padding: 0 var(--space-3);
+  height: var(--control); padding: 0 var(--control-pad, var(--space-3));
   border: 1px solid transparent; border-radius: var(--radius);
   background: var(--accent); color: var(--on-accent);
   font: var(--weight-medium) var(--text-control) / 1 var(--font-sans);
@@ -127,8 +134,8 @@ a .glyph { width: 1em; height: 1em; margin-left: 0.2em; vertical-align: -0.12em;
 @media (hover: hover) { .button.danger:hover { background: var(--danger-hover); } }
 .button:disabled { background: var(--sunken); border-color: transparent; color: var(--ink-2); cursor: var(--cursor-not-allowed, not-allowed); }
 .button:disabled:active { scale: none; }
-.button svg { width: 1rem; height: 1rem; stroke-width: 1.75; }
-.button.icon svg { width: 1.25rem; height: 1.25rem; stroke-width: 1.5; } /* alone in its button, so it can be larger */
+.button svg { width: var(--beside, 1rem); height: var(--beside, 1rem); stroke-width: 1.75; }
+.button.icon svg { width: var(--alone, 1.25rem); height: var(--alone, 1.25rem); stroke-width: 1.5; } /* alone in its button, so it can be larger */
 .button.icon { width: var(--control); padding: 0; }
 .button[aria-busy="true"] { cursor: var(--cursor-progress, progress); }
 .button .loader-ink.busy-ink { width: 1.125rem; height: 1.125rem; }
@@ -183,7 +190,7 @@ a .glyph { width: 1em; height: 1em; margin-left: 0.2em; vertical-align: -0.12em;
 :is(.field, .sign-pad, .comment-failed, .edit, .chat, .save-bar, .writer-foot) .error { color: var(--danger); font-size: var(--text-s); font-weight: var(--weight-medium); }
 :is(.field, .sign-pad, .comment-failed, .edit, .chat, .save-bar, .writer-foot) .error::before { content: "!"; display: inline-grid; place-items: center; width: 1rem; height: 1rem; margin-right: var(--space-1); border-radius: 50%; background: var(--danger); color: var(--ground); font-size: 0.6875rem; font-weight: var(--weight-strong); line-height: 1; }
 .input {
-  width: 100%; height: var(--control); padding: 0 var(--space-3);
+  width: 100%; height: var(--control); padding: 0 var(--control-pad, var(--space-3));
   border: 1px solid var(--line-strong); border-radius: var(--radius);
   background: var(--ground); color: var(--ink); font: inherit; font-size: var(--text-control);
 }
@@ -344,7 +351,7 @@ textarea.input { display: block; height: auto; min-height: calc(var(--control) *
 .check.end { width: 100%; justify-content: space-between; gap: var(--space-4); }
 :is(.check, .choice) input {
   --edge: 1.5px; --edge-ink: var(--line-strong);
-  appearance: none; position: relative; flex: none; font: inherit; width: 18px; height: 18px; margin: calc((1lh - 18px) / 2) 0 0;
+  appearance: none; position: relative; flex: none; font: inherit; zoom: var(--box, 1); width: 18px; height: 18px; margin: calc((1lh / var(--box, 1) - 18px) / 2) 0 0;
   border-radius: 5px; background: var(--ground); box-shadow: inset 0 0 0 var(--edge) var(--edge-ink); cursor: inherit;
   transition: box-shadow var(--draw), background-color var(--draw), scale var(--draw);
 }
@@ -368,7 +375,7 @@ textarea.input { display: block; height: auto; min-height: calc(var(--control) *
 :is(.check, .choice) input[type="radio"]:checked { --edge: 5.5px; }
 
 /* Switch: the knob stretches as it slides */
-.check input[role="switch"] { width: 34px; height: 20px; margin-top: calc((1lh - 20px) / 2); border-radius: 10px; }
+.check input[role="switch"] { width: 34px; height: 20px; margin-top: calc((1lh / var(--box, 1) - 20px) / 2); border-radius: 10px; }
 .check input[role="switch"]:checked { --edge: 10px; }
 .check input[role="switch"]::before {
   content: ""; position: absolute; inset: 4px 18px 4px 4px; border-radius: 6px; background: var(--line-strong);
@@ -406,11 +413,11 @@ fieldset.field:has(.choices) { max-width: none; }
 .filter::-webkit-scrollbar, .tabs::-webkit-scrollbar { display: none; }
 .filter > button, .tabs > button {
   position: relative; flex: none; display: inline-flex; align-items: center; gap: var(--space-2);
-  height: var(--control); padding: 0 var(--space-3); border: 0; border-radius: var(--radius);
+  height: var(--control); padding: 0 var(--control-pad, var(--space-3)); border: 0; border-radius: var(--radius);
   background: transparent; color: var(--ink-2); font: var(--weight-medium) var(--text-control) / 1 var(--font-sans); white-space: nowrap; cursor: var(--cursor-pointer, pointer);
   transition: color var(--draw), background-color var(--draw), box-shadow var(--draw), scale var(--draw);
 }
-:is(.filter, .tabs) > button .glyph { width: 1rem; height: 1rem; margin: calc(var(--cap-shift) * -1) -2px 0; }
+:is(.filter, .tabs) > button .glyph { width: var(--beside, 1rem); height: var(--beside, 1rem); margin: calc(var(--cap-shift) * -1) -2px 0; }
 :is(.filter, .tabs) > button .count { color: inherit; font-weight: var(--weight-regular); font-variant-numeric: tabular-nums; }
 :is(.filter, .tabs) > button:focus { outline: 2px solid transparent; }
 :is(.filter, .tabs) > button:focus-visible { box-shadow: inset 0 0 0 1.5px var(--accent); }
@@ -503,14 +510,37 @@ fieldset.field:has(.choices) { max-width: none; }
 .status.danger { --tone: var(--danger); --fill: 100%; color: var(--danger); font-weight: var(--weight-strong); }
 .status.danger::before { border-radius: 1px; rotate: 45deg; }
 
-/* Tag: a status with a border, for use away from a table */
-.status.tag { height: 1.5rem; padding: var(--cap-shift) var(--space-2) 0; border: 1px solid var(--line-strong); border-radius: var(--radius); font-size: var(--text-s); line-height: 1; }
-.status.tag::before { margin-top: calc(var(--cap-shift) * -1); }
-.status.tag:is(.info, .ok, .warn, .danger) { border-color: color-mix(in srgb, var(--tone) 40%, transparent); }
-.status.tag.info { background: var(--info-soft); }
-.status.tag.ok { background: var(--ok-soft); }
-.status.tag.warn { background: var(--warn-soft); }
-.status.tag.danger { background: var(--danger-soft); border-color: currentColor; }
+/* Tag: the word in a ring drawn with a pen, for use away from a table. --ring says how thick: the pen goes round 1, 2 or 3 times.
+   When something is wrong it goes round once more, and presses harder. --ring-loose says how much rings differ: each place in a row
+   starts the pen somewhere else and tilts a little, always the same way, so nothing jumps when a page loads again.
+   A ring says what state a thing is in. A brush stroke behind words is the mark, and means look here */
+.status.tag { position: relative; height: 1.5rem; padding: var(--cap-shift) var(--space-3) 0; font-size: var(--text-s); font-weight: var(--weight-medium); line-height: 1; }
+.status.tag::before {
+  --times: var(--ring); --turned: clamp(0, var(--ring-loose) * 100, 1);
+  position: absolute; inset: -3px -1px; width: auto; height: auto; border: 0; border-radius: 0; background: currentColor; transition: color var(--draw); pointer-events: none;
+  rotate: calc(var(--ring-loose) * var(--tilt, 0) * 1deg); translate: calc(var(--ring-loose) * var(--aside, 0) * 1px) 0; scale: calc(1 - 2 * var(--turned) * var(--turn-x, 0)) calc(1 - 2 * var(--turned) * var(--turn-y, 0));
+  mask-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 30' preserveAspectRatio='none' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round'><path d='M19 3.6C10 3.4 2.6 7 2 14.6C1.4 22 7 26.2 19 26'/></svg>"), url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 30' preserveAspectRatio='none' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round'><path d='M-1 3.6C24 3.2 46 4.6 66 4.6'/><path d='M36 1.6C56 1 84 2.6 101 4.2'/><path d='M-1 26C30 27.4 66 26.6 101 26'/></svg>"), url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 30' preserveAspectRatio='none' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round'><path d='M-1 4.2C9 4.8 16.4 8 16.2 15.2C16 22.4 9.4 26 -1 26'/></svg>"),
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 30' preserveAspectRatio='none' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round'><path d='M19 1.8C8 2 .9 8 1 15.6C1.2 23.4 8 27.6 19 28'/></svg>"), url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 30' preserveAspectRatio='none' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round'><path d='M-1 1.8C28 1.2 66 3 101 2.2'/><path d='M-1 28C34 29 70 28.2 101 28.4'/></svg>"), url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 30' preserveAspectRatio='none' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round'><path d='M-1 2.2C11 2 17.4 8.4 17.2 15.4C17 23.6 10 28.4 -1 28.4'/></svg>"),
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 30' preserveAspectRatio='none' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round'><path d='M19 5C9 5.4 3.4 8 3 14C2.6 20.4 6 24.6 19 24.8'/></svg>"), url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 30' preserveAspectRatio='none' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round'><path d='M-1 5C32 4.4 60 2.6 101 3.4'/><path d='M-1 24.8C36 25.6 64 27.6 101 27.2'/></svg>"), url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 30' preserveAspectRatio='none' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round'><path d='M-1 3.4C10 3.4 15 7.6 15.2 14C15.4 21.6 12 27 -1 27.2'/></svg>");
+  mask-position: left, center, right; mask-repeat: no-repeat;
+  mask-size: 18px 100%, calc(100% - 33px) 100%, 18px 100%,
+    calc(18px * clamp(0, var(--times) - 1, 1)) 100%, calc((100% - 33px) * clamp(0, var(--times) - 1, 1)) 100%, calc(18px * clamp(0, var(--times) - 1, 1)) 100%,
+    calc(18px * clamp(0, var(--times) - 2, 1)) 100%, calc((100% - 33px) * clamp(0, var(--times) - 2, 1)) 100%, calc(18px * clamp(0, var(--times) - 2, 1)) 100%;
+}
+.status.tag:is(.info, .ok) { color: var(--tone); }
+.status.tag.danger::before {
+  --times: min(3, var(--ring) + 1);
+  mask-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 30' preserveAspectRatio='none' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round'><path d='M19 3.6C10 3.4 2.6 7 2 14.6C1.4 22 7 26.2 19 26'/></svg>"), url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 30' preserveAspectRatio='none' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round'><path d='M-1 3.6C24 3.2 46 4.6 66 4.6'/><path d='M36 1.6C56 1 84 2.6 101 4.2'/><path d='M-1 26C30 27.4 66 26.6 101 26'/></svg>"), url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 30' preserveAspectRatio='none' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round'><path d='M-1 4.2C9 4.8 16.4 8 16.2 15.2C16 22.4 9.4 26 -1 26'/></svg>"),
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 30' preserveAspectRatio='none' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round'><path d='M19 1.8C8 2 .9 8 1 15.6C1.2 23.4 8 27.6 19 28'/></svg>"), url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 30' preserveAspectRatio='none' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round'><path d='M-1 1.8C28 1.2 66 3 101 2.2'/><path d='M-1 28C34 29 70 28.2 101 28.4'/></svg>"), url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 30' preserveAspectRatio='none' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round'><path d='M-1 2.2C11 2 17.4 8.4 17.2 15.4C17 23.6 10 28.4 -1 28.4'/></svg>"),
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 30' preserveAspectRatio='none' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round'><path d='M19 5C9 5.4 3.4 8 3 14C2.6 20.4 6 24.6 19 24.8'/></svg>"), url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 30' preserveAspectRatio='none' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round'><path d='M-1 5C32 4.4 60 2.6 101 3.4'/><path d='M-1 24.8C36 25.6 64 27.6 101 27.2'/></svg>"), url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 30' preserveAspectRatio='none' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round'><path d='M-1 3.4C10 3.4 15 7.6 15.2 14C15.4 21.6 12 27 -1 27.2'/></svg>");
+}
+.status.tag:nth-child(even), :nth-child(3n) > .status.tag:only-child { --turn-x: 1; }
+.status.tag:nth-child(3n), :nth-child(even) > .status.tag:only-child { --turn-y: 1; }
+.status.tag:nth-child(5n + 1) { --tilt: -1.4; --aside: 0.6; }
+.status.tag:nth-child(5n + 2) { --tilt: 1.8; --aside: -0.8; }
+.status.tag:nth-child(5n + 3) { --tilt: 1; --aside: 1; }
+.status.tag:nth-child(5n + 4) { --tilt: -2; --aside: -0.4; }
+.status.tag:nth-child(5n) { --tilt: 1.5; --aside: 0.8; }
 
 /* Badge: a number on the corner of a button. The button's label says the number too. */
 .badge { position: absolute; top: -9px; left: calc(100% - 9px); display: grid; place-items: center; min-width: 1.125rem; height: 1.125rem; padding: 0 5px; border-radius: 0.5625rem; background: var(--accent); color: var(--on-accent); box-shadow: 0 0 0 2px var(--ground); font-size: 0.6875rem; font-weight: var(--weight-medium); font-variant-numeric: tabular-nums; line-height: 1; }
@@ -578,16 +608,16 @@ fieldset.field:has(.choices) { max-width: none; }
 
 /* Table */
 /* position keeps .visually-hidden text inside from widening the page */
-.table-wrap { position: relative; isolation: isolate; overflow: auto hidden; border: 1px solid var(--line); border-radius: var(--radius); }
+.table-wrap { position: relative; isolation: isolate; overflow: auto hidden; border: 1px solid transparent; border-radius: var(--radius); }
 .table { width: 100%; border-collapse: collapse; }
 .table time { white-space: nowrap; }
 .table th, .table td { padding: var(--space-3) var(--space-4); text-align: left; vertical-align: middle; }
-.table thead th { background: var(--sunken); color: var(--ink-2); font-size: var(--text-s); font-weight: var(--weight-strong); white-space: nowrap; }
-.table tbody tr { border-top: 1px solid var(--line); }
+.table thead th { position: relative; background: var(--ground); color: var(--ink-2); font-size: var(--text-s); font-weight: var(--weight-strong); white-space: nowrap; }
+/* No box and no ruled lines: the page is paper, and ink shows what people did. The heading that sorts has darker words and an arrow */
 .table tbody th { font-weight: var(--weight-strong); min-width: 11rem; }
 .table .num { text-align: right; white-space: nowrap; }
 .table tbody tr { transition: background-color var(--fast); }
-@media (hover: hover) { .table tbody tr:hover { background: var(--sunken); } }
+@media (hover: hover) { .table tbody tr:hover { background-color: var(--sunken); } }
 
 /* Sorting: the arrow is pale until its column is the one in order, and turns over with the direction */
 .sort { display: inline-flex; vertical-align: middle; align-items: center; gap: var(--space-1); height: var(--control); margin-inline: calc(var(--space-2) * -1); padding: 0 var(--space-2); border: 0; border-radius: var(--radius); background: none; color: inherit; font: inherit; cursor: var(--cursor-pointer, pointer); transition: color var(--fast), background-color var(--fast); }
@@ -603,10 +633,48 @@ fieldset.field:has(.choices) { max-width: none; }
 .table .select { position: sticky; left: 0; width: 3rem; min-width: 3rem; padding-block: 0; padding-right: 0; }
 .table tbody .select { background: inherit; }
 .table-wrap.scrolls thead .select { z-index: 2; }
-.table[data-selectable] tbody tr:not([data-picked], :hover) { background: var(--ground); }
+.table[data-selectable] tbody tr:not(:hover) { background-color: var(--ground); }
 .table .select + th, .table .select + td { padding-left: var(--space-3); }
-.table tbody tr[data-picked] { background: var(--accent-soft); }
-/* The black runs under the tick box too, and its colours swap so it still shows */
+/* A ticked row is one stroke of the brush. Each cell paints its own part, so it also holds when columns stay put. Inside the stroke
+   the colours change sides, light for dark, so every status, link and button on it can still be read */
+:root { --page-side: light; --ink-side: dark; }
+:root[data-theme="dark"] { --page-side: dark; --ink-side: light; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --page-side: dark; --ink-side: light; } }
+.table[data-selectable] tbody tr:is([data-picked], :hover) > * { position: relative; isolation: isolate; }
+.table[data-selectable] tbody tr > .select { position: sticky; }
+/* Its edges are as neat as --tidy says, like those of a mark. All parts meet at the same height, and no two neighbours are alike */
+/* At 0 the edge only wavers: a row is much longer than a word, so the same mess would look torn */
+.table[data-selectable] { --off: calc(1 - var(--tidy)); --rough: calc(var(--off) * (0.9 - var(--off) * 0.45)); }
+.table[data-selectable] tbody tr:is([data-picked], :hover) > *::before {
+  content: ""; position: absolute; inset: 0 -0.75px; z-index: -1; color-scheme: var(--page-side); pointer-events: none;
+  background: linear-gradient(var(--accent) 0 0) left / 0% 100% no-repeat; transition: background-size 60ms linear var(--later, 0ms);
+  clip-path: polygon(0% calc(1px + var(--rough) * 2.8px), 8.33% calc(1px + var(--rough) * 1.54px), 16.67% calc(1px + var(--rough) * 0.7px), 25% calc(1px + var(--rough) * 2.1px), 33.33% calc(1px + var(--rough) * 4.62px), 41.67% calc(1px + var(--rough) * 6.3px), 50% calc(1px + var(--rough) * 5.18px), 58.33% calc(1px + var(--rough) * 2.94px), 66.67% calc(1px + var(--rough) * 0.98px), 75% calc(1px + var(--rough) * 0.28px), 83.33% calc(1px + var(--rough) * 1.96px), 91.67% calc(1px + var(--rough) * 4.06px), 100% calc(1px + var(--rough) * 2.8px), 100% calc(100% - 1px - var(--rough) * 2.8px), 91.67% calc(100% - 1px - var(--rough) * 3.5px), 83.33% calc(100% - 1px - var(--rough) * 4.9px), 75% calc(100% - 1px - var(--rough) * 6.72px), 66.67% calc(100% - 1px - var(--rough) * 5.74px), 58.33% calc(100% - 1px - var(--rough) * 3.5px), 50% calc(100% - 1px - var(--rough) * 1.26px), 41.67% calc(100% - 1px - var(--rough) * 0.56px), 33.33% calc(100% - 1px - var(--rough) * 2.1px), 25% calc(100% - 1px - var(--rough) * 4.34px), 16.67% calc(100% - 1px - var(--rough) * 6.02px), 8.33% calc(100% - 1px - var(--rough) * 4.62px), 0% calc(100% - 1px - var(--rough) * 2.8px));
+}
+.table[data-selectable] tbody tr:is([data-picked], :hover) > .select::before { clip-path: polygon(calc(var(--rough) * 5px) calc(100% - 1px - var(--rough) * 3.5px), calc(var(--rough) * 1px) 80%, 0 62%, calc(var(--rough) * 3.5px) 44%, 0 24%, calc(var(--rough) * 5px) calc(1px + var(--rough) * 1.4px), 16.67% calc(1px + var(--rough) * 0.7px), 25% calc(1px + var(--rough) * 2.1px), 33.33% calc(1px + var(--rough) * 4.62px), 41.67% calc(1px + var(--rough) * 6.3px), 50% calc(1px + var(--rough) * 5.18px), 58.33% calc(1px + var(--rough) * 2.94px), 66.67% calc(1px + var(--rough) * 0.98px), 75% calc(1px + var(--rough) * 0.28px), 83.33% calc(1px + var(--rough) * 1.96px), 91.67% calc(1px + var(--rough) * 4.06px), 100% calc(1px + var(--rough) * 2.8px), 100% calc(100% - 1px - var(--rough) * 2.8px), 91.67% calc(100% - 1px - var(--rough) * 3.5px), 83.33% calc(100% - 1px - var(--rough) * 4.9px), 75% calc(100% - 1px - var(--rough) * 6.72px), 66.67% calc(100% - 1px - var(--rough) * 5.74px), 58.33% calc(100% - 1px - var(--rough) * 3.5px), 50% calc(100% - 1px - var(--rough) * 1.26px), 41.67% calc(100% - 1px - var(--rough) * 0.56px), 33.33% calc(100% - 1px - var(--rough) * 2.1px), 25% calc(100% - 1px - var(--rough) * 4.34px), 16.67% calc(100% - 1px - var(--rough) * 6.02px)); }
+.table[data-selectable] tbody tr:is([data-picked], :hover) > :last-child::before { clip-path: polygon(0% calc(1px + var(--rough) * 2.8px), 8.33% calc(1px + var(--rough) * 1.54px), 16.67% calc(1px + var(--rough) * 0.7px), 25% calc(1px + var(--rough) * 2.1px), 33.33% calc(1px + var(--rough) * 4.62px), 41.67% calc(1px + var(--rough) * 6.3px), 50% calc(1px + var(--rough) * 5.18px), 58.33% calc(1px + var(--rough) * 2.94px), 66.67% calc(1px + var(--rough) * 0.98px), 75% calc(1px + var(--rough) * 0.28px), 83.33% calc(1px + var(--rough) * 1.96px), 91.67% calc(1px + var(--rough) * 4.06px), calc(100% - var(--rough) * 4px) calc(1px + var(--rough) * 2.1px), calc(100% - var(--rough) * 1px) 18%, calc(100% - var(--rough) * 7px) 38%, 100% 58%, calc(100% - var(--rough) * 8px) 78%, calc(100% - var(--rough) * 3px) calc(100% - 1px - var(--rough) * 2.1px), 91.67% calc(100% - 1px - var(--rough) * 3.5px), 83.33% calc(100% - 1px - var(--rough) * 4.9px), 75% calc(100% - 1px - var(--rough) * 6.72px), 66.67% calc(100% - 1px - var(--rough) * 5.74px), 58.33% calc(100% - 1px - var(--rough) * 3.5px), 50% calc(100% - 1px - var(--rough) * 1.26px), 41.67% calc(100% - 1px - var(--rough) * 0.56px), 33.33% calc(100% - 1px - var(--rough) * 2.1px), 25% calc(100% - 1px - var(--rough) * 4.34px), 16.67% calc(100% - 1px - var(--rough) * 6.02px), 8.33% calc(100% - 1px - var(--rough) * 4.62px), 0% calc(100% - 1px - var(--rough) * 2.8px)); }
+.table[data-selectable]:not([data-long]) tbody tr:nth-child(even):is([data-picked], :hover) > *::before { scale: 1 -1; }
+/* The columns take their turn. Those far to the right go together */
+.table[data-selectable] tbody tr:is([data-picked], :hover) > :nth-child(2)::before { --later: 45ms; }
+.table[data-selectable] tbody tr:is([data-picked], :hover) > :nth-child(3)::before { --later: 90ms; }
+.table[data-selectable] tbody tr:is([data-picked], :hover) > :nth-child(4)::before { --later: 135ms; }
+.table[data-selectable] tbody tr:is([data-picked], :hover) > :nth-child(5)::before { --later: 180ms; }
+.table[data-selectable] tbody tr:is([data-picked], :hover) > :nth-child(n + 6)::before { --later: 225ms; }
+.table[data-selectable] tbody tr[data-picked] > *::before { background-size: 100% 100%; }
+.table tbody tr[data-picked] > * { --ink-2: var(--ink); color: var(--ink); color-scheme: var(--ink-side); }
+@media screen { .table tbody tr[data-picked] .status { --tone: currentColor; color: inherit; } } /* its shape and its word still say it */
+.table[data-selectable] tbody tr[data-picked] > * { background: none; }
+/* The row itself fills the middle, or a hair of paper shows between two cells */
+.table[data-selectable] tbody tr:is([data-picked], :hover) { background-image: linear-gradient(var(--accent) 0 0); background-position: 0 50%; background-repeat: no-repeat; background-size: 0% calc(100% - 3px - var(--rough) * 14px); transition: background-color var(--fast), background-size 285ms linear; }
+.table[data-selectable] tbody tr[data-picked] { background-color: var(--ground); background-size: 100% calc(100% - 3px - var(--rough) * 14px); }
+/* A long table may have every row ticked while it scrolls, so there the whole row is cut out once, instead of cell by cell. Browsers
+   paint a row cell by cell with soft sides: several coats leave no seam */
+.table[data-long] tbody tr[data-picked] {
+  --coat: linear-gradient(var(--accent) 0 0); background: var(--coat), var(--coat), var(--coat), var(--coat), var(--coat), var(--coat), var(--accent);
+  clip-path: polygon(calc(var(--rough) * 5px) calc(1px + var(--rough) * 2px), 2.5% calc(1px + var(--rough) * 4.56px), 5% calc(1px + var(--rough) * 3px), 7.5% calc(1px + var(--rough) * 3.85px), 10% calc(1px + var(--rough) * 0.59px), 12.5% calc(1px + var(--rough) * 2.22px), 15% calc(1px + var(--rough) * 4.45px), 17.5% calc(1px + var(--rough) * 6.48px), 20% calc(1px + var(--rough) * 3.97px), 22.5% calc(1px + var(--rough) * 2.96px), 25% calc(1px + var(--rough) * 3.22px), 27.5% calc(1px + var(--rough) * 1.67px), 30% calc(1px + var(--rough) * 2px), 32.5% calc(1px + var(--rough) * 3.68px), 35% calc(1px + var(--rough) * 7px), 37.5% calc(1px + var(--rough) * 4.06px), 40% calc(1px + var(--rough) * 3.16px), 42.5% calc(1px + var(--rough) * 1.88px), 45% calc(1px + var(--rough) * 3.16px), 47.5% calc(1px + var(--rough) * 1.46px), 50% calc(1px + var(--rough) * 3.93px), 52.5% calc(1px + var(--rough) * 6.1px), 55% calc(1px + var(--rough) * 5.47px), 57.5% calc(1px + var(--rough) * 2.58px), 60% calc(1px + var(--rough) * 1.48px), 62.5% calc(1px + var(--rough) * 3.24px), 65% calc(1px + var(--rough) * 2.06px), 67.5% calc(1px + var(--rough) * 3.9px), 70% calc(1px + var(--rough) * 5.01px), 72.5% calc(1px + var(--rough) * 6.65px), 75% calc(1px + var(--rough) * 2.18px), 77.5% calc(1px + var(--rough) * 1.72px), 80% calc(1px + var(--rough) * 2.03px), 82.5% calc(1px + var(--rough) * 3.7px), 85% calc(1px + var(--rough) * 3.2px), 87.5% calc(1px + var(--rough) * 4.99px), 90% calc(1px + var(--rough) * 6.18px), 92.5% calc(1px + var(--rough) * 3.2px), 95% calc(1px + var(--rough) * 1.31px), 97.5% calc(1px + var(--rough) * 1.3px), calc(100% - var(--rough) * 4px) calc(1px + var(--rough) * 2px), calc(100% - var(--rough) * 1px) 18%, calc(100% - var(--rough) * 7px) 38%, 100% 58%, calc(100% - var(--rough) * 8px) 78%, calc(100% - var(--rough) * 3px) calc(100% - 1px - var(--rough) * 2px), 97.5% calc(100% - 1px - var(--rough) * 5.22px), 95% calc(100% - 1px - var(--rough) * 6.11px), 92.5% calc(100% - 1px - var(--rough) * 4.41px), 90% calc(100% - 1px - var(--rough) * 2.47px), 87.5% calc(100% - 1px - var(--rough) * 2.51px), 85% calc(100% - 1px - var(--rough) * 2.74px), 82.5% calc(100% - 1px - var(--rough) * 1.4px), 80% calc(100% - 1px - var(--rough) * 4.68px), 77.5% calc(100% - 1px - var(--rough) * 5.79px), 75% calc(100% - 1px - var(--rough) * 5.68px), 72.5% calc(100% - 1px - var(--rough) * 1.47px), 70% calc(100% - 1px - var(--rough) * 2.68px), 67.5% calc(100% - 1px - var(--rough) * 2.25px), 65% calc(100% - 1px - var(--rough) * 2.91px), 62.5% calc(100% - 1px - var(--rough) * 3.26px), 60% calc(100% - 1px - var(--rough) * 6.19px), 57.5% calc(100% - 1px - var(--rough) * 5.65px), 55% calc(100% - 1px - var(--rough) * 2.16px), 52.5% calc(100% - 1px - var(--rough) * 1.66px), 50% calc(100% - 1px - var(--rough) * 2.27px), 47.5% calc(100% - 1px - var(--rough) * 3.83px), 45% calc(100% - 1px - var(--rough) * 2.78px), 42.5% calc(100% - 1px - var(--rough) * 6.06px), 40% calc(100% - 1px - var(--rough) * 5.21px), 37.5% calc(100% - 1px - var(--rough) * 3.59px), 35% calc(100% - 1px - var(--rough) * 0.26px), 32.5% calc(100% - 1px - var(--rough) * 2.71px), 30% calc(100% - 1px - var(--rough) * 3.57px), 27.5% calc(100% - 1px - var(--rough) * 3.94px), 25% calc(100% - 1px - var(--rough) * 4.72px), 22.5% calc(100% - 1px - var(--rough) * 5.51px), 20% calc(100% - 1px - var(--rough) * 4.01px), 17.5% calc(100% - 1px - var(--rough) * 0.28px), 15% calc(100% - 1px - var(--rough) * 2.16px), 12.5% calc(100% - 1px - var(--rough) * 3.44px), 10% calc(100% - 1px - var(--rough) * 5.2px), 7.5% calc(100% - 1px - var(--rough) * 3.61px), 5% calc(100% - 1px - var(--rough) * 5.76px), 2.5% calc(100% - 1px - var(--rough) * 3.6px), calc(var(--rough) * 5px) calc(100% - 1px - var(--rough) * 3px), calc(var(--rough) * 1px) 80%, 0 62%, calc(var(--rough) * 3.5px) 44%, 0 24%);
+}
+.table[data-long] tbody tr > :not(.select)::before { content: none !important; }
+.table[data-long] tbody tr:is([data-picked], :hover) > .select::before { clip-path: none; }
+/* While rows are ticked, the bar covers the header, and its tick box joins it */
 .table-wrap:has(> .table-bar:not([hidden])) thead .select { --live: var(--accent); --on-live: var(--on-accent); background: var(--accent); }
 .table-wrap:has(> .table-bar:not([hidden])) thead .select input { --edge-ink: var(--on-accent); background-color: var(--accent); }
 .table-wrap:has(> .table-bar:not([hidden])) thead .select input::before { filter: invert(1); }
@@ -621,8 +689,7 @@ fieldset.field:has(.choices) { max-width: none; }
 
 /* Long table: the header stays and the scrollbar starts at the first data row */
 .table-wrap.scrolls { max-height: var(--table-height, 22rem); overflow-y: auto; }
-.table-wrap.scrolls thead th { position: sticky; top: 0; z-index: 1; height: var(--table-head); padding-block: 0; box-shadow: inset 0 -1px var(--line); }
-.table-wrap.scrolls tbody tr:first-child { border-top: 0; }
+.table-wrap.scrolls thead th { position: sticky; top: 0; z-index: 1; height: var(--table-head); padding-block: 0; box-shadow: inset 0 -1px var(--line); } /* rows pass under it */
 .table tr[hidden], .table-wrap[hidden], .empty[hidden] { display: none; }
 
 /* Thousands of rows (rows.js): one line each, and only those in sight are there. The gaps are ruled like rows, so a fast
@@ -631,7 +698,7 @@ fieldset.field:has(.choices) { max-width: none; }
 .table[data-long] tbody th { min-width: 0; }
 .table[data-long] .select { overflow: visible; }
 .table tbody .table-gap, .table tbody .table-gap:hover { border: 0; background: none; }
-.table .table-gap td { padding: 0; background: repeating-linear-gradient(transparent 0 calc(var(--row) - 1px), var(--line) calc(var(--row) - 1px) var(--row)); }
+.table .table-gap td { padding: 0; }
 
 /* Search and filters above a table: one row, one height. The number of results sits at the far end */
 .table-block { display: grid; gap: var(--space-3); min-width: 0; }
@@ -670,7 +737,7 @@ fieldset.field:has(.choices) { max-width: none; }
 /* A wide table keeps its first column in sight while the rest scrolls sideways */
 .table.pins :is(td, th) { white-space: nowrap; }
 @media (min-width: 40.01rem) {
-  .table.pins tbody tr:not([data-picked], :hover) { background: var(--ground); }
+  .table.pins tbody tr:not(:hover) { background-color: var(--ground); }
   .table.pins tr > th:first-child { position: sticky; left: 0; z-index: 1; box-shadow: inset -1px 0 var(--line); }
   .table.pins tbody th:first-child { background: inherit; }
 }
@@ -704,7 +771,9 @@ fieldset.field:has(.choices) { max-width: none; }
 :is(.flow-ink, .flow-tone)[hidden] { display: none; }
 .topbar nav > :is(.flow-ink, .flow-tone) { left: 0; right: auto; }
 .menu[data-flows] { --flow-side: var(--space-1); position: fixed; background: var(--raised); }
-:is(.menu, .option-list) > :is(.flow-ink, .flow-tone) { border-radius: calc(var(--radius) - var(--space-1)); }
+.option-list > :is(.flow-ink, .flow-tone) { border-radius: calc(var(--radius) - var(--space-1)); }
+/* In a menu the ink is one stroke of the brush */
+.menu > :is(.flow-ink, .flow-tone) { border-radius: 0; mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 190 30' preserveAspectRatio='none'><path d='M4.0 0.89C19.1 0.89 19.1 0.83 34.2 0.83C49.3 0.83 49.3 1.60 64.3 1.60C79.4 1.60 79.4 1.07 94.5 1.07C109.6 1.07 109.6 1.97 124.7 1.97C139.8 1.97 139.8 1.12 154.8 1.12C169.9 1.12 169.9 0.95 185.0 0.95C189.0 2 190.0 12.6 187.5 16.5S189.0 28.5 185.0 29.57C169.9 29.57 169.9 29.08 154.8 29.08C139.8 29.08 139.8 28.52 124.7 28.52C109.6 28.52 109.6 28.99 94.5 28.99C79.4 28.99 79.4 28.25 64.3 28.25C49.3 28.25 49.3 29.20 34.2 29.20C19.1 29.20 19.1 29.48 4.0 29.48C0 29 0.4 18.0 0.8 15.0S0 1.5 4.0 0.89Z'/></svg>") 0 0 / 100% 100% no-repeat; }
 .option-list[data-flows] { background: var(--raised); }
 .sidebar-scroll[data-flows] { --flow-side: var(--pad); }
 .menu[data-flows] [role^="menuitem"]:is(:hover, :focus, :active), .option-list[data-flows] [role="option"].active,
@@ -813,6 +882,11 @@ html:has(> body > .topbar) { scroll-padding-top: 4rem; }
    Initials sit under the photo, so they show while it loads. Give the img onerror="this.remove()"
    and they also show if it fails. */
 .avatar { --size: var(--control); position: relative; flex: none; display: inline-grid; place-items: center; width: var(--size); height: var(--size); padding: var(--cap-shift) 0 0; border-radius: 50%; background: var(--accent-soft); color: var(--ink); font-size: calc(var(--size) * 0.42); font-weight: var(--weight-medium); line-height: 1; white-space: nowrap; }
+/* With avatar.js a pen writes the initials. The typed ones stay underneath, unseen */
+.avatar[data-written] { -webkit-text-fill-color: transparent; }
+.avatar[data-written] > .avatar-ink { position: absolute; inset: 0; width: 64%; height: 46%; margin: auto; overflow: visible; fill: currentColor; stroke: currentColor; stroke-width: 0.35; pointer-events: none; }
+.avatar.small > .avatar-ink { stroke-width: 0.9; }
+@media (forced-colors: active) { .avatar[data-written] > .avatar-ink { display: none; } }
 .avatar.small { --size: 1.5rem; }
 .avatar.large { --size: 3rem; }
 .avatar > img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
@@ -857,7 +931,7 @@ html:has(> body > .topbar) { scroll-padding-top: 4rem; }
 .chart { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; margin: 0; }
 .chart figcaption { display: flex; align-items: flex-start; flex-wrap: wrap; }
 .chart figcaption > :first-child { flex: 1; padding-block: calc((var(--control) - 1lh) / 2); }
-.chart figcaption > p { order: 1; flex-basis: 100%; color: var(--ink-2); font-size: var(--text-control); }
+.chart figcaption > p { order: 1; flex-basis: 100%; max-width: none; color: var(--ink-2); font-size: var(--text-control); }
 .chart-plot { position: relative; height: var(--chart-height, 14rem); border-radius: var(--radius); touch-action: pan-y; }
 .chart-plot:focus-visible { outline: 2px solid transparent; box-shadow: 0 0 0 6px var(--accent-soft); }
 .chart-plot > svg { display: block; overflow: visible; }
@@ -1568,10 +1642,10 @@ input.slider::-moz-range-thumb { width: var(--knob, 30px); height: var(--control
 .approval-sign[data-busy] :is(.sign-pad, [data-send-back]) { pointer-events: none; }
 @media (max-width: 48rem) { .approval { grid-template-columns: minmax(0, 1fr); } .approval-sign, .approval-done { border-radius: 0 0 var(--radius) var(--radius); padding: var(--space-4); } .approval-ask { padding: var(--space-4); } .approval-sign .actions .button { flex: 1; justify-content: center; } }
 
-/* Board (board.js): a lifted card leaves a damp mark, and ink runs ahead to where it will land */
-.board { position: relative; isolation: isolate; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(12.5rem, 1fr); gap: var(--space-3); align-items: stretch; overflow-x: auto; }
+/* Board (board.js): no boxes round the stages, only the cards on the paper. A lifted card leaves a damp mark, and ink runs ahead to where it will land */
+.board { position: relative; isolation: isolate; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(12.5rem, 1fr); gap: var(--space-5); align-items: stretch; overflow-x: auto; }
 .board p { margin: 0; }
-.board-column { display: flex; flex-direction: column; min-width: 0; padding: var(--space-3); border-radius: var(--radius); background: var(--sunken); }
+.board-column { display: flex; flex-direction: column; min-width: 0; }
 .board-column > :is(h2, h3, h4, h5) { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); min-height: 1.5rem; margin: 0 0 var(--space-3); padding: 0 var(--space-1); font-size: var(--text-control); font-weight: var(--weight-strong); line-height: 1.3; }
 .board-count { color: var(--ink-2); font-size: var(--text-s); font-weight: var(--weight-regular); font-variant-numeric: tabular-nums; }
 .board-column[data-over] .board-count { padding: var(--cap-shift) var(--space-2) 0; border: 1px solid color-mix(in srgb, var(--warn) 40%, transparent); border-radius: 6px; background: var(--warn-soft); color: var(--warn); font-weight: var(--weight-medium); }
@@ -1590,6 +1664,9 @@ input.slider::-moz-range-thumb { width: var(--knob, 30px); height: var(--control
 .board-gap { list-style: none; }
 .board-damp { border: 1.5px dashed var(--line-strong); border-radius: var(--radius); }
 .board-ink { position: absolute; top: 0; left: 0; z-index: 1; border-radius: var(--radius); background: var(--accent); pointer-events: none; }
+/* The card that moved last keeps a dab of the brush */
+.board-card::before { content: ""; position: absolute; top: var(--space-2); left: 3px; width: 5px; height: min(2.75rem, 100% - var(--space-4)); background: var(--accent); mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 44' preserveAspectRatio='none'><path transform='translate(7 0) rotate(90)' d='M4.0 1.66C12.8 1.66 12.8 1.67 21.5 1.67C30.3 1.67 30.3 0.59 39.0 0.59C43.0 2 44.0 2.9 41.5 3.9S43.0 5.5 39.0 6.13C30.3 6.13 30.3 5.33 21.5 5.33C12.8 5.33 12.8 5.81 4.0 5.81C0 6 0.4 4.2 0.8 3.5S0 1.5 4.0 1.66Z'/></svg>") 0 0 / 100% 100% no-repeat; clip-path: inset(0 0 100%); pointer-events: none; }
+.board-card[data-last]::before { clip-path: inset(0); transition: clip-path 260ms cubic-bezier(0.3, 0.7, 0.2, 1); }
 /* Wet until it is saved, and then the ink dries */
 .board-card[data-wet] { z-index: 3; border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
 .board-card[data-drying] { transition: border-color 900ms, box-shadow 900ms; }
@@ -1849,6 +1926,7 @@ input.slider::-moz-range-thumb { width: var(--knob, 30px); height: var(--control
 /* The pencil waits beside the words, and takes no room */
 .edit-show > .glyph { position: absolute; top: calc(50% - 0.5rem); left: 100%; width: 1rem; height: 1rem; color: var(--ink-2); opacity: 0; pointer-events: none; transition: opacity var(--fast); }
 .num .edit-show > .glyph { left: auto; right: 100%; }
+:is(h1, h2, h3) .edit-show > .glyph { top: calc(50% - 0.625rem); width: 1.25rem; height: 1.25rem; stroke-width: 1.5; }
 @media (hover: hover) { .edit-show:hover { background: var(--accent-soft); } .edit-show:hover > .edit-pencil { opacity: 1; } }
 @media (hover: none) { .num .edit { margin-left: 1.25rem; } .edit-show > .edit-pencil { opacity: 0.7; } .edit-show::before { content: ""; position: absolute; inset: -6px 0; } }
 .edit-show:focus-visible { outline: 2px solid transparent; box-shadow: inset 0 0 0 1.5px var(--accent); }
@@ -1881,7 +1959,7 @@ textarea.input[hidden] { display: none; }
 .writer-group { display: flex; gap: 2px; }
 .writer-group:last-child { margin-left: auto; }
 .writer-group > button { position: relative; display: grid; place-items: center; width: var(--control); height: var(--control); padding: 0; border: 0; border-radius: var(--radius); background: transparent; color: var(--ink-2); cursor: var(--cursor-pointer, pointer); transition: background-color var(--draw), color var(--draw), scale var(--draw); }
-.writer-group > button .glyph { width: 1.125rem; height: 1.125rem; }
+.writer-group > button .glyph { width: 1.25rem; height: 1.25rem; }
 .writer-group > button:focus { outline: 2px solid transparent; }
 .writer-group > button:focus-visible { box-shadow: inset 0 0 0 1.5px var(--accent); color: var(--ink); }
 .writer-group > button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
@@ -2288,6 +2366,12 @@ a.chat-cite:is(:hover, :focus-visible) { background: var(--accent); color: var(-
 .page > .page-header + * { margin-top: var(--space-6); }
 .page-header .top { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3) var(--space-5); }
 .page-header .name { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-4); min-width: 0; }
+/* One dash of the brush under the title. The space for it is on everything in the row, so a status stays level with the words */
+.page-header .page-title { position: relative; }
+.page-header .name > * { margin-bottom: 0.75rem; }
+.page-header .page-title::after { content: ""; position: absolute; top: calc(100% + 0.125rem); left: 0; width: min(5.5rem, 100%); height: 0.5rem; background: var(--ink); mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 88 8' preserveAspectRatio='none'><path d='M4.0 0.89C17.2 0.89 17.2 0.83 30.3 0.83C43.5 0.83 43.5 1.60 56.7 1.60C69.8 1.60 69.8 1.07 83.0 1.07C87.0 2 88.0 3.4 85.5 4.4S87.0 6.5 83.0 6.99C69.8 6.99 69.8 6.25 56.7 6.25C43.5 6.25 43.5 7.20 30.3 7.20C17.2 7.20 17.2 7.48 4.0 7.48C0 7 0.4 4.8 0.8 4.0S0 1.5 4.0 0.89Z'/></svg>") 0 0 / 100% 100% no-repeat; }
+/* A pen line closes the header. Straight, as a steady hand draws it: it drifts by a pixel, and presses harder in places */
+.page-header::after { content: ""; height: 7px; margin-top: var(--space-1); background: var(--ink); mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 7' preserveAspectRatio='none'><path d='M0 3.1C60 2.5 130 2.3 215 2.6S345 3.3 430 2.9S590 1.7 680 1.9S850 3 915 3S980 2.7 1000 2.9V3.3C965 4 925 4.5 860 4.6S730 3.6 660 3.7S520 4.7 420 4.9S250 4.1 180 4S50 4.5 0 3.8Z'/></svg>") 0 0 / 100% 100% no-repeat; }
 .page-header .actions { flex: none; margin: calc((var(--title-line) - var(--control)) / 2) 0 0; padding: 0; }
 .page-header .lead { color: var(--ink-2); font-size: var(--text-l); }
 .trail ol { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); margin: 0; padding: 0; list-style: none; font-size: var(--text-control); }
@@ -2771,7 +2855,8 @@ a:not(.button):focus-visible { outline: 2px solid transparent; border-radius: 3p
   .table.stacks thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .table.stacks thead button { visibility: hidden; } /* nobody can see them, so the keyboard skips them */
   .table.stacks tbody tr { display: block; padding: var(--space-4); }
-  .table.stacks tbody tr:first-child { border-top: 0; }
+  .table.stacks tbody tr + tr { border-top: 1px solid var(--line); } /* cards, one under the other */
+  .table.stacks[data-selectable] tbody tr:is([data-picked], :hover) > *::before { content: attr(data-label); position: static; background: none; clip-path: none; scale: none; } /* the card is one block of ink */
   .table.stacks tbody th { padding: 0 0 var(--space-2); font-size: var(--text-l); }
   .table.stacks td { display: flex; justify-content: space-between; gap: var(--space-4); padding: var(--space-1) 0; text-align: right; }
   .table.stacks td[data-label]::before { content: attr(data-label); color: var(--ink-2); }
@@ -2809,6 +2894,9 @@ a:not(.button):focus-visible { outline: 2px solid transparent; border-radius: 3p
   .table-wrap *, .qa > header, .beside-inner { position: static !important; }
   .table tbody tr[data-away]:not([hidden]) { display: table-row !important; } /* every page of the table */
   .table thead { display: table-header-group; } /* headings again on each sheet */
+  .table tbody tr { border-top: 1px solid var(--line); } /* paper has nothing to point with */
+  .table tbody tr[data-picked] > * { color-scheme: light; }
+  .table tbody tr, .table tbody tr > *::before { background: none !important; }
   tr, .panel, .stat, .stats, .chart, .empty, .notice, .approval-trail li, .month-week, .timeline-row, .questions details { break-inside: avoid; }
   h1, h2, h3, h4 { break-after: avoid; }
   .empty[data-inked] { border-color: var(--line); }

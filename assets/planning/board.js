@@ -134,7 +134,9 @@
       const now = spot(card);
       if (now.column === was.column && now.index === was.index) return;
       card.saving = (card.saving ?? 0) + 1;
-      const turn = card.saving;
+      const turn = card.saving, before = box.querySelector(".board-card[data-last]");
+      before?.removeAttribute("data-last");
+      card.toggleAttribute("data-last", true);
       card.toggleAttribute("data-wet", true);
       card.removeAttribute("data-drying");
       const words = now.column === was.column ? `${titleOf(card)}, place ${now.index + 1} of ${cardsIn(card.parentElement).length} in ${nameOf(now.column)}.` : `${titleOf(card)} moved to ${nameOf(now.column)}.`;
@@ -144,6 +146,7 @@
         saved: () => { if (!last()) return; card.toggleAttribute("data-drying", true); setTimeout(() => card.removeAttribute("data-drying"), 1000); },
         failed: (message = "Not saved. Check your connection.") => {
           if (!last()) return;
+          if (card.hasAttribute("data-last") && before !== card) { card.removeAttribute("data-last"); before?.toggleAttribute("data-last", true); } // it never moved
           glide(() => put(card, was.column, was.index));
           const text = `${titleOf(card)} went back to ${nameOf(was.column)}. ${message}`;
           if (window.notify) window.notify(text, { tone: "danger", action: "Try again", onAction: () => shift(card, now.column, now.index) }); else said.textContent = text;

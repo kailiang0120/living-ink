@@ -1,0 +1,14 @@
+<!-- parts: -->
+<!-- One line bends the icon of a button into another. Change the button's name with it -->
+<button class="button secondary icon" type="button" id="alerts" aria-label="Turn alerts off">
+  <svg aria-hidden="true"><use href="#icon-bell"/></svg>
+</button>
+
+<script type="module">
+  let on = true;
+  document.querySelector("#alerts").addEventListener("click", ({ currentTarget }) => {
+    on = !on;
+    morphIcon(currentTarget, on ? "bell" : "bell-off");
+    currentTarget.setAttribute("aria-label", on ? "Turn alerts off" : "Turn alerts on");
+  });
+</script>

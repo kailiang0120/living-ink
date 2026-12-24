@@ -122,13 +122,13 @@
     stem.setAttribute("aria-hidden", "true");
     host.append(stem);
     const LINE = 0.6; // this part of the way is the line, the rest is the item
-    let list = null, group = null, picked = null, closing = null, start = 0, end = 0, bare = false, out = 1, goal = 1, frame = 0;
+    let list = null, group = null, held = null, picked = null, closing = null, start = 0, end = 0, bare = false, out = 1, goal = 1, frame = 0;
     function paint() {
       const top = group?.offsetTop ?? 0, down = (start + end) / 2 - top, part = Math.min(1, out / LINE), fill = Math.max(0, (out - LINE) / (1 - LINE));
       const cut = closing && closing === list ? Math.max(0, end - list.offsetTop - list.offsetHeight) : 0; // never below a list that is closing
       const clip = fill < 1 || cut ? `inset(0 ${((1 - fill) * 100).toFixed(1)}% ${cut.toFixed(1)}px 0 round var(--radius))` : "";
       for (const layer of flow.layers) layer.style.clipPath = clip;
-      const shown = !bare && group?.offsetHeight && down > 8 && part > 0;
+      const shown = !bare && held?.offsetHeight && group?.offsetHeight && down > 8 && part > 0;
       stem.style.display = shown ? "" : "none";
       if (!shown) return;
       stem.style.top = `${top}px`;
@@ -153,10 +153,12 @@
     }
     const move = (how) => {
       const here = picked ?? host.querySelector("[aria-current]");
+      held = here;
       list = here?.closest("ul") ?? null;
       group = list?.previousElementSibling?.matches("[data-icon-name]") ? list : null;
       host.toggleAttribute("data-stepped", Boolean(group));
       flow.to(here, how);
+      paint(); // a search may have hidden the item, and its line goes with it
       if (!goal && !closing && !picked && here?.offsetHeight) draw(1);
     };
     settle = () => move({ jump: true });
@@ -187,6 +189,7 @@
       later = setTimeout(() => { picked = null; move(); }, 1600);
       draw(0, () => { settle(); draw(1); });
     }, true);
+    new MutationObserver((changes) => { if (changes.some(({ target }) => target.matches("li, h2, ul"))) settle(); }).observe(host, { subtree: true, attributes: true, attributeFilter: ["hidden"] });
     new MutationObserver(() => { if (picked && !picked.hasAttribute("aria-current")) return; if (picked) { picked = null; clearTimeout(later); if (!goal) return; } move(); }).observe(host, { subtree: true, attributes: true, attributeFilter: ["aria-current"] });
   });
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", begin); else begin();

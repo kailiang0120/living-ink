@@ -7,3 +7,4 @@ import "../assets/foundations/links.js";
 export const inkReady = window.inkReady;
 export const chooseInk = window.chooseInk;
 export const playIcon = window.playIcon;
+export const morphIcon = window.morphIcon;

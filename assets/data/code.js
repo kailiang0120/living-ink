@@ -54,11 +54,11 @@
   }
   async function copy(button, text) {
     try { await navigator.clipboard.writeText(text); } catch { window.notify?.("Copying is blocked here. Select the words instead."); return false; }
-    const icon = button.querySelector("svg"), was = button.dataset.was ??= button.getAttribute("aria-label") ?? "", old = '<svg class="glyph" aria-hidden="true"><use href="#icon-copy"/></svg>';
-    if (icon) icon.outerHTML = old.replace("copy", "check");
+    const was = button.dataset.was ??= button.getAttribute("aria-label") ?? "";
+    window.morphIcon?.(button, "check");
     button.setAttribute("aria-label", "Copied");
     clearTimeout(button.timer);
-    button.timer = setTimeout(() => { const now = button.querySelector("svg"); if (now) now.outerHTML = old; if (was) button.setAttribute("aria-label", was); else button.removeAttribute("aria-label"); }, 1600);
+    button.timer = setTimeout(() => { window.morphIcon?.(button, "copy"); if (was) button.setAttribute("aria-label", was); else button.removeAttribute("aria-label"); }, 1600);
     return true;
   }
   function set(box) {

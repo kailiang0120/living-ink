@@ -2,3 +2,4 @@
 export const inkReady: any;
 export const chooseInk: any;
 export const playIcon: any;
+export const morphIcon: any;

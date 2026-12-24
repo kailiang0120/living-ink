@@ -6,5 +6,9 @@
 <span class="status warn">Due today</span>
 <span class="status danger">Overdue</span>
 
-<!-- With a border, for use away from a table -->
-<span class="status tag warn">Due today</span>
+<!-- In a ring, for use away from a table. Thicker: --ring 1, 2 or 3.
+     More alike or more different: --ring-loose, 0 to 1. Set them here or for the whole page -->
+<div class="row" style="--ring: 2; --ring-loose: 0.6">
+  <span class="status tag warn">Due today</span>
+  <span class="status tag ok">Returned</span>
+</div>

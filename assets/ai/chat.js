@@ -115,7 +115,8 @@
       const now = live ? "Stop" : talks && !input.value.trim() && !files.length ? "Talk" : "Send";
       if (send.getAttribute("aria-label") === now) return;
       send.type = now === "Send" ? "submit" : "button";
-      send.innerHTML = icon({ Stop: "stop", Talk: "voice", Send: "send" }[now]);
+      const name = { Stop: "stop", Talk: "voice", Send: "send" }[now];
+      if (send.querySelector("svg") && window.morphIcon) window.morphIcon(send, name); else send.innerHTML = icon(name);
       send.setAttribute("aria-label", now);
     };
 
@@ -394,10 +395,10 @@
     async function copied(button, text) {
       try { await navigator.clipboard.writeText(text); } catch { said.textContent = "Copying is blocked here."; window.notify?.("Copying is blocked here. Select the words instead."); return; }
       const name = button.getAttribute("aria-label");
-      button.innerHTML = icon("check");
+      window.morphIcon?.(button, "check");
       button.setAttribute("aria-label", "Copied");
       said.textContent = "Copied.";
-      setTimeout(() => { button.innerHTML = icon("copy"); button.setAttribute("aria-label", name); }, 1600);
+      setTimeout(() => { window.morphIcon?.(button, "copy"); button.setAttribute("aria-label", name); }, 1600);
     }
     function tools(turn) {
       const row = make("div", "chat-tools"), last = turn === turns.at(-1);

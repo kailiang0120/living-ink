@@ -9,7 +9,7 @@ Every colour has a job. Choose by job, never by how it looks.
 | Token | Job |
 |---|---|
 | `--ground` | Page background |
-| `--sunken` | Areas set back from the page: table headers, code, page margins |
+| `--sunken` | Areas set back from the page: code, page margins, the row people point at |
 | `--raised` | Things that float: dialogs, menus |
 | `--ink` | Main text |
 | `--ink-2` | Supporting text. Still readable, so never use it for disabled only |
@@ -48,8 +48,9 @@ These are global. They mean the same thing in every product and every theme.
 
 - **A theme never changes them**, and never uses blue, green, amber or red from this list as its own colour. `check.mjs` fails if a palette does, or comes too close to one.
 - **Never as decoration**, and never for categories, chart series, links or selection.
-- Only attention and danger colour the word. Information and good colour the marker alone, so a table of good news stays quiet.
+- In a table or list, only attention and danger colour the word. Information and good colour the marker alone, so a table of good news stays quiet.
 - Words on a `-soft` background are `--ink`. Only the icon or marker takes the strong colour.
+- **A ring is a state, a brush stroke is the mark.** A status tag is circled with a pen, once more when something is wrong. Only `.mark` puts a stroke behind words, because it says "look here". Never swap them.
 - When unsure between two, use the calmer one.
 
 ### Palettes
@@ -96,14 +97,20 @@ Each colour token holds both values through `light-dark()`. Pages follow the dev
 
 | Token | Size | Use |
 |---|---|---|
+| `--text-xs` | 12px | Numbers and codes in tight places. Never a sentence |
 | `--text-s` | 13px | Table headers, hints, captions |
 | `--text-control` | 14px | Text inside buttons, inputs and filters |
 | `--text-m` | 15px | Body, tables |
 | `--text-l` | 18px | Panel and dialog headings, lead text |
 | `--text-xl` | 22 to 28px | Section headings |
 | `--text-2xl` | 30 to 44px | Page title, one per page |
+| `--text-3xl` | 36 to 56px | A title on a public page |
+| `--text-4xl` | 44 to 72px | The one big line of a public page |
+| `--text-5xl` | 52 to 96px | A few words, or a number that is the whole point |
+| `--text-6xl` | 60 to 128px | One word or number, alone on the screen |
 
-- The two largest sizes scale with the window by themselves. Do not add breakpoints for them.
+- From `--text-xl` up, sizes scale with the window by themselves.
+- A page uses about four sizes. More sizes give more choice, not a reason to use them all. An app never goes above `--text-2xl`. Do not add breakpoints for them.
 - Three weights: 400 for reading, 500 for buttons and filters, 650 for headings and labels. Never make a button bolder than 600.
 - Headings are left-aligned, in sentence case, with a tight line height.
 - Keep prose under 68 characters a line (`--measure`).
@@ -111,12 +118,30 @@ Each colour token holds both values through `light-dark()`. Pages follow the dev
 
 ## Space
 
-`--space-1` to `--space-8`: 4, 8, 12, 16, 24, 32, 48, 72px.
+`--space-1` to `--space-11`: 4, 8, 12, 16, 24, 32, 48, 72, 96, 128, 160px.
+
+Half steps sit between them: `--space-0-5` is 2px, then `1-5`, `2-5`, `3-5`, `4-5`, `5-5`, `6-5`, `7-5`: 6, 10, 14, 20, 28, 40, 60px.
+
+- Reach for a whole step first. A half step is for when the one below is tight and the one above is loose.
+- 9 to 11 are for the air around sections of a public page.
 
 - Inside a component: 1 to 4. Between components: 5 to 6. Between sections: `--section`, which scales with the window.
 - Buttons are as wide as their text plus 12px on each side. Do not set a width, except to fill a row on a phone.
 - Space inside a group is always smaller than the space around it.
 - Set spacing on the parent with `gap`, so children carry no margins of their own.
+
+## Sizes
+
+| Class | Height | Text | Icon beside words, alone | Use |
+|---|---|---|---|---|
+| `.size-s` | 24px | 12px | 14, 16px | Dense tables, toolbars, inside a card |
+| none, or `.size-m` | 30px | 14px | 16, 20px | Everything else |
+| `.size-l` | 36px | 15px | 16, 20px | Sign-in, public pages, short forms |
+| `.size-xl` | 44px | 16px | 20, 24px | The one action of a page, a kiosk, a till |
+
+- Put the class around the whole row or form, not on each part, so everything in it lines up.
+- One row has one size. Size is for the place, never to make one button louder than its neighbour.
+- On a touch screen, small controls keep their large tap area.
 
 ## Layout
 
@@ -221,6 +246,7 @@ How long and with what is here. Where motion starts, how it ends and what it may
 
 - Avoid them: let content flow with the page, and make something scroll inside itself only when it must.
 - When one is needed, it is a thin pale line with no track or arrows. It darkens a little when used. `components.css` applies this everywhere; do not restyle it.
+- **A table has no box and no ruled lines.** Ink shows only what people did: a ticked row is one stroke of the brush. The heading that sorts has darker words and an arrow, and needs no line as well. In that stroke light and dark change sides, and a status is told by its shape and its word.
 - A table uses our own scrollbar (`tables.js`). It floats over the data rows and takes no space. The header stands alone: it runs the full width, and the scrollbar starts at the first data row.
 
 ### Collapsing the sidebar
@@ -236,13 +262,27 @@ How long and with what is here. Where motion starts, how it ends and what it may
 
 - Use an icon only when it is faster to recognise than its word. Otherwise use the word.
 - Use our own set in `assets/foundations/icons.js`; see it in `examples/foundations.html`. Do not mix in icons from another library.
-- 20px on its own or alone in a button, 19px in the sidebar, open or collapsed, and 16px beside words in any other control, always in the colour of the text beside it.
+- **An icon looks as big as the words beside it.** Judge it by eye, not only by its number: too small and it is a speck, too big and it shouts over the word. The same place has the same size on every screen.
+- Use only these sizes, in the colour of the text beside it:
+
+  | Size | Where | Line |
+  |---|---|---|
+  | 14px | A small mark inside another part: the sort arrow, the remove cross on a tag | 1.75 to 2 |
+  | 16px | Beside words in a control, a row or a line of text | 1.75 |
+  | 19px | The sidebar, open or collapsed | 1.6 |
+  | 20px | Alone in a button, beside a heading, or leading a notice | 1.5 |
+  | 24px | Leading a card or a drop area | 1.4 |
+  | 32px and up | The one picture of an empty or full-screen place | 1 to 1.25 |
+
+- The line gets thinner as the icon grows, so all of them look drawn with one pen. An arrow inside a link is the one that follows its text: 1em.
+- Icons in one row, list or toolbar share one size. If one still looks bigger or smaller than its neighbours, redraw it inside its box; never give it a size of its own.
 - **Icon and text share one middle line.** Line the icon up with the middle of the capital letters, not the middle of the text's line. `components.css` does this with `--cap-shift`.
 - The motion happens inside the icon's fixed box and ends exactly where it began, so the text beside it never moves.
-- Drawing a new one: 20 by 20 grid with 2.5 clear at the edges, 1.5 stroke, round ends and corners. One idea per icon.
+- Drawing a new one: 20 by 20 grid with 2.5 clear at the edges, 1.5 stroke, round ends and corners. One idea per icon. The longest side of the drawing is 13 to 15, so every icon weighs the same to the eye: round and pointed shapes take the larger end, full squares the smaller. Only plain signs such as a chevron, a cross or three dots are smaller.
 - **Every icon moves.** This is the signature of the system, so a new icon is not finished until it has a motion in `assets/icons.css`.
 - **An icon plays when people point at the thing it belongs to,** such as a button, a row, a notice or a field. If a new part holds an icon, add it to `triggers` in `assets/foundations/icons.js`.
 - The motion shows the meaning: the bell rings, the bin lid lifts, the arrow goes where it points, a tick is drawn. Never just fade or bounce.
+- **An icon that changes bends into the next one,** with `morphIcon`: copy into a tick, play into pause. The same button then keeps one icon that changes its mind, instead of two that take turns.
 - An icon plays once, in `--icon-time` (600ms), when its button is pointed at, tapped or reached by keyboard, or when it reports something new. It never loops and never plays because a page loaded.
 - Only one group of icons moves at a time. The motion is an extra: the icon must be clear when still.
 - **The pen lift:** each closed main shape has one gap of about 3.5 units, at the top right where possible. Open shapes such as arrows need none, and small inner details stay closed. Never put the gap where it changes the meaning, such as on a lock's shackle.

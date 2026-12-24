@@ -22,9 +22,9 @@ function showValues() {
 document.addEventListener("themechange", showValues);
 showValues();
 
-for (let step = 1; step <= 8; step++) {
+for (const step of ["0-5", 1, "1-5", 2, "2-5", 3, "3-5", 4, "4-5", 5, "5-5", 6, "6-5", 7, "7-5", 8, 9, 10, 11]) {
   document.querySelector("#spaces").insertAdjacentHTML("beforeend",
-    `<div class="space-row"><code>--space-${step}</code><span style="width: var(--space-${step})"></span></div>`);
+    `<div class="space-row"><code>--space-${step}</code><span style="width: var(--space-${step})"></span><small class="quiet">${parseFloat(getComputedStyle(document.documentElement).getPropertyValue(`--space-${step}`)) * 16}px</small></div>`);
 }
 
 // Every icon, at 32px and at its two working sizes
@@ -39,6 +39,21 @@ document.querySelector("#play-all").addEventListener("click", () => {
 document.querySelector("#icon-groups").addEventListener("click", (event) => {
   const tile = event.target.closest("button");
   if (tile) playAll(tile);
+});
+
+// Icon morph: there and back, and any icon into any other
+document.querySelector("#icon-morph").addEventListener("click", ({ target }) => {
+  const button = target.closest("[data-morphs]");
+  if (!button) return;
+  const [first, second] = button.dataset.morphs.split(" "), next = button.querySelector("svg").dataset.icon === first ? 1 : 0;
+  window.morphIcon(button, [first, second][next]);
+  button.setAttribute("aria-label", button.dataset.says.split(", ")[next]);
+});
+document.querySelector("#next-icon").addEventListener("click", () => {
+  const svg = document.querySelector("#any-icon"), names = Object.values(window.designIcons).flat().filter((name) => name !== svg.dataset.icon);
+  const name = names[Math.floor(Math.random() * names.length)];
+  window.morphIcon(svg, name);
+  document.querySelector("#any-name").textContent = name;
 });
 
 // Find an icon by its name, its group, or what people may call it instead

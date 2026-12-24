@@ -1,4 +1,5 @@
-<!-- parts: dialogs -->
+<!-- parts: context -->
+<!-- Opened by a button -->
 <button
   class="button secondary icon"
   type="button"
@@ -28,5 +29,67 @@
 document.querySelector("#more").addEventListener("click", (event) => {
   const item = event.target.closest("[data-do]");
   if (item) console.log(item.dataset.do);
+});
+</script>
+
+<!-- Opened by the right button or a long press on a row too. The button stays,
+     because nobody can see that a row has a menu -->
+<table class="table">
+  <thead>
+    <tr>
+      <th scope="col">Tool</th>
+      <th scope="col">
+        <span class="visually-hidden">Actions</span>
+      </th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr data-context="loan-menu" data-id="418">
+      <th scope="row">Belt sander</th>
+      <td class="num">
+        <button
+          class="button secondary icon"
+          type="button"
+          popovertarget="loan-menu"
+          aria-haspopup="menu"
+          aria-label="More actions, belt sander"
+        >
+          <svg aria-hidden="true"><use href="#icon-more"/></svg>
+        </button>
+      </td>
+    </tr>
+    <tr data-context="loan-menu" data-id="421">
+      <th scope="row">Heat gun</th>
+      <td class="num">
+        <button
+          class="button secondary icon"
+          type="button"
+          popovertarget="loan-menu"
+          aria-haspopup="menu"
+          aria-label="More actions, heat gun"
+        >
+          <svg aria-hidden="true"><use href="#icon-more"/></svg>
+        </button>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<div class="menu" id="loan-menu" popover role="menu" aria-label="Loan">
+  <button type="button" role="menuitem" data-do="return">
+    <svg class="glyph" aria-hidden="true"><use href="#icon-check"/></svg>
+    <span>Record return</span>
+  </button>
+  <button type="button" role="menuitem" data-do="remind">
+    <svg class="glyph" aria-hidden="true"><use href="#icon-mail"/></svg>
+    <span>Send a reminder</span>
+  </button>
+</div>
+
+<script>
+const loanMenu = document.querySelector("#loan-menu");
+loanMenu.addEventListener("click", (event) => {
+  const item = event.target.closest("[data-do]");
+  // about is the row it is open for
+  if (item) console.log(item.dataset.do, loanMenu.about.dataset.id);
 });
 </script>

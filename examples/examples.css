@@ -35,7 +35,7 @@
 .swatches .swatch { height: 3.5rem; border: 1px solid var(--line); border-radius: var(--radius); }
 
 .type-row { display: grid; gap: var(--space-1) var(--space-5); grid-template-columns: 7rem minmax(0, 1fr); align-items: baseline; }
-.space-row { display: grid; grid-template-columns: 7rem auto; align-items: center; gap: var(--space-5); justify-content: start; }
+.space-row { display: grid; grid-template-columns: 7rem 11rem auto; align-items: center; gap: var(--space-5); justify-content: start; }
 .space-row span { height: var(--space-3); background: var(--accent); }
 .bars { display: grid; gap: var(--space-2); }
 
@@ -85,7 +85,6 @@
 /* Edit in place sample */
 .edit-title { font-size: var(--text-xl); }
 .between { justify-content: space-between; }
-.sidebar-find:has(input:not(:placeholder-shown)) + .sidebar-scroll > :is(.flow-ink, .flow-tone) { display: none; } /* the list is moving under it */
 .find-none { padding: var(--space-3) var(--space-1); font-size: var(--text-control); }
 
 /* One sheet the ink can cross from edge to edge */
@@ -120,7 +119,7 @@ a.brand, .menu-home { color: var(--ink); font-weight: var(--weight-strong); text
 .all-parts ul { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
 .all-parts li a { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--ink-2); font-weight: var(--weight-regular); }
 .all-parts li a:hover { color: var(--ink); }
-.all-parts li .glyph { width: 1.125rem; height: 1.125rem; margin: 0; stroke-width: 1.5; }
+.all-parts li .glyph { width: 1.25rem; height: 1.25rem; margin: 0; stroke-width: 1.5; }
 
 /* Right-click menu sample */
 .context-sample tbody th { min-width: 0; }
@@ -158,7 +157,7 @@ a.brand, .menu-home { color: var(--ink); font-weight: var(--weight-strong); text
 .receipt-no { font-size: var(--text-s); }
 .account { max-width: 58rem; }
 .account form { display: grid; }
-.set { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: var(--space-4) var(--space-7); padding-block: var(--space-6); border-top: 1px solid var(--line); }
+.set { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: var(--space-4) var(--space-7); padding-block: var(--space-6); border-top: 1px solid var(--line); } .set:first-child { border-top: 0; padding-top: 0; }
 .set h2 { font-size: var(--text-l); }
 .set > :first-child p { margin: var(--space-1) 0 0; font-size: var(--text-control); }
 .set-list { display: grid; align-content: start; gap: var(--space-4); }
@@ -184,3 +183,11 @@ a.brand, .menu-home { color: var(--ink); font-weight: var(--weight-strong); text
 .cursor-list span { color: var(--ink-2); font-size: var(--text-s); }
 @media (max-width: 80rem) { .cursor-list { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 @media (max-width: 40rem) { .cursor-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* The four sizes, one row for each */
+.size-rows { display: grid; gap: var(--space-5); }
+.size-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+.size-row > .quiet { flex: none; width: 4.5rem; font-size: var(--text-s); }
+.size-row > .input-wrap { width: 9rem; }
+.size-row > .dropdown { width: 7.5rem; }
+@media (max-width: 40rem) { .space-row { grid-template-columns: 6rem 10rem auto; gap: var(--space-3); } }

@@ -53,6 +53,12 @@ for (const [palette, colours] of Object.entries(palettes)) for (const [front, ba
   });
 }
 
+// On a ticked row the colours change sides: the dark theme's words stand on the light theme's ink, and the other way round
+for (const [palette, colours] of Object.entries(palettes)) for (const i of [0, 1]) {
+  const ratio = contrast(colours["--ink"][1 - i], colours["--accent"][i]);
+  if (ratio < 4.5) problems.push(`Contrast ${ratio.toFixed(2)} (needs 4.5): words on a ticked row, ${palette}, ${["light", "dark"][i]}`);
+}
+
 // A palette sets every colour that Graphite sets, leaves the status colours alone, and does not look like one of them
 const status = ["--info", "--ok", "--warn", "--danger"];
 const own = Object.keys(coloursIn(tokens.slice(tokens.indexOf("[data-ink"), tokens.indexOf("color-scheme:"))));
@@ -153,6 +159,7 @@ for (const file of pages) for (const [, link] of read(file).matchAll(/(?:src|hre
 for (const [, page, inside] of read("examples/shell.js").matchAll(/page: "(\w+)".*parts: \[\n([^]*?)\n {2,4}\] \}/g)) {
   const text = read(`examples/${page}.html`), named = [...inside.matchAll(/^ +\["([\w-]+)"/gm)].map((one) => one[1]), there = [...text.matchAll(/class="sample" id="([\w-]+)"/g)].map((one) => one[1]);
   if (named.join() !== there.join()) problems.push(`examples/shell.js: the parts of ${page} differ from examples/${page}.html`);
+  for (const [, id, icon] of inside.matchAll(/^ +\["([\w-]+)", "([\w-]+)"/gm)) if (!icons.has(icon)) problems.push(`examples/shell.js: ${id} has an unknown icon, ${icon}`);
 }
 
 const parts = JSON.parse(read("assets/parts.json"));

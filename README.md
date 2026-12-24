@@ -236,7 +236,8 @@ living-ink/
 │   │   ├── board.js        Cards that move between stages, with ink running ahead
 │   │   ├── month.js        Month calendar whose events are brush strokes
 │   │   ├── timeline.js     Tasks across weeks: strokes that fill as work gets done
-│   ├── people/             Sign-in, comments and approval
+│   ├── people/             Avatars, sign-in, comments and approval
+│   │   ├── avatar.js       Initials written by a pen
 │   │   ├── signin.js       A pen that signs while people sign in
 │   │   ├── approval.js     Signing on paper, and the approval trail
 │   │   ├── mentions.js     Naming people with @
@@ -278,7 +279,7 @@ living-ink/
 │   ├── _headers            Keeps standalone code snippets out of search results
 │   ├── index.html          The start page, with every part by group
 │   ├── foundations.html    Ink, colour, type, space and icons, with foundations.js
-│   ├── actions.html        Buttons, joined buttons, links and menus
+│   ├── actions.html        Buttons, joined buttons, links and menus, with actions.js
 │   ├── inputs.html         Text fields, tags, codes, uploads and long forms, with inputs.js
 │   ├── selection.html      Dropdown, dates, checkbox, radio, switch, slider and colour picker
 │   ├── navigation.html     Bars, tabs, folding sections, filters, search and folders, with navigation.js
@@ -287,7 +288,7 @@ living-ink/
 │   ├── people.html         Sign-in, avatars, comments and approval, with people.js
 │   ├── ai.html             Chat, voice and agent steps, with ai.js
 │   ├── feedback.html       Status, notices, mark, tooltip and guide, with feedback.js
-│   ├── overlays.html       Dialogs, hover card, right-click menu, viewer and players, with overlays.js
+│   ├── overlays.html       Dialogs, hover card, viewer and players, with overlays.js
 │   ├── states.html         Loading, progress, empty states and errors, with states.js
 │   ├── website.html        Hero, features, questions, call to action and footer
 │   ├── screen-desk.html    Full screen: a loans desk, where people work, with screens.js

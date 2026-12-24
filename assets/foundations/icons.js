@@ -2,6 +2,7 @@
 //   <svg class="glyph" aria-hidden="true"><use href="#icon-bell"/></svg>
 // An icon plays once when its link, button or label is pointed at, tapped or reached by keyboard.
 // Add data-play to play it as it appears, or call playIcon(svg).
+// morphIcon(button, "check") bends the lines of its icon into another icon. Give it the svg or whatever holds it.
 // Grid 20 by 20, stroke 1.5, round ends. Closed shapes have one gap: the "pen lift".
 (() => {
   const circle = "M16.06 6.5A7 7 0 1 1 13.5 3.94";
@@ -404,6 +405,75 @@
       .then(() => svg.classList.remove("play"));
   }
 
+  // Morph: every line of an icon as many points along it, so any line can bend into any other
+  const POINTS = 48, unseen = { filter: ["grain", "last"] }, drawings = new Map(), moving = new WeakMap();
+  function linesOf(name) {
+    if (drawings.has(name)) return drawings.get(name);
+    const icon = icons[name], [right, down] = offset[name] ?? [0, 0], path = document.createElementNS("http://www.w3.org/2000/svg", "path"), found = [];
+    for (const d of typeof icon === "string" ? [icon] : Object.keys(icon).filter((key) => !unseen[name]?.includes(key)).map((key) => icon[key])) {
+      let from = "M0 0"; // where the pen was lifted: a small m counts from there
+      for (const piece of d.split(/(?=[Mm])/)) {
+        path.setAttribute("d", from + piece);
+        const long = path.getTotalLength(), line = Array.from({ length: POINTS }, (_, i) => { const { x, y } = path.getPointAtLength(Math.max(0.001, long * i / (POINTS - 1))); return [x - right, y - down]; });
+        found.push(line);
+        const [x, y] = line[/z\s*$/i.test(piece) ? 0 : POINTS - 1];
+        from = `M${x + right} ${y + down}`;
+      }
+    }
+    drawings.set(name, found);
+    return found;
+  }
+  const gap = (a, b) => a.reduce((sum, [x, y], i) => sum + Math.hypot(x - b[i][0], y - b[i][1]), 0);
+  // One line that has to become many is cut into as many pieces, the longest line first. Copies of it would scribble over each other
+  const length = (line) => line.reduce((sum, [x, y], i) => i ? sum + Math.hypot(x - line[i - 1][0], y - line[i - 1][1]) : 0, 0);
+  function cut(lines, many) {
+    const parts = lines.map(() => 1), long = lines.map(length);
+    for (let left = many - lines.length; left > 0; left--) { let most = 0; for (const i of parts.keys()) if (long[i] / parts[i] > long[most] / parts[most]) most = i; parts[most]++; }
+    const at = (line, place) => { const i = Math.min(POINTS - 2, Math.floor(place)), rest = place - i; return [0, 1].map((k) => line[i][k] + (line[i + 1][k] - line[i][k]) * rest); };
+    return lines.flatMap((line, i) => Array.from({ length: parts[i] }, (_, k) => line.map((_, n) => at(line, (POINTS - 1) * (k + n / (POINTS - 1)) / parts[i]))));
+  }
+  // Which old line becomes which new one: the nearest first. When one side has more lines, some split or run together
+  function pairs(old, next) {
+    if (next.length > old.length * 2) old = cut(old, next.length); else if (old.length > next.length * 2) next = cut(next, old.length);
+    const all = old.flatMap((a, i) => next.map((b, j) => { const back = [...b].reverse(), one = gap(a, b), two = gap(a, back); return { i, j, a, b: one <= two ? b : back, far: Math.min(one, two) }; })).sort((x, y) => x.far - y.far);
+    const usedOld = new Set(), usedNext = new Set(), chosen = [];
+    const take = (free) => { for (const pair of all) if (free(pair)) { usedOld.add(pair.i); usedNext.add(pair.j); chosen.push(pair); } };
+    take(({ i, j }) => !usedOld.has(i) && !usedNext.has(j));
+    take(({ i, j }) => !usedOld.has(i) || !usedNext.has(j));
+    return chosen;
+  }
+  function morph(target, name) {
+    const svg = target?.localName === "svg" ? target : target?.querySelector("svg");
+    if (!svg) return Promise.resolve();
+    if (!icons[name]) { console.warn(`morphIcon: there is no icon called "${name}"`); return Promise.resolve(svg); }
+    if (svg.querySelector(":scope > use")) fill(svg);
+    const was = svg.dataset.icon;
+    if (was === name) return moving.get(svg)?.done ?? Promise.resolve(svg);
+    const old = moving.get(svg)?.now ?? (icons[was] ? linesOf(was) : null); // changed its mind halfway: go on from there
+    cancelAnimationFrame(moving.get(svg)?.frame);
+    moving.get(svg)?.end();
+    svg.classList.remove("play");
+    svg.innerHTML = `<use href="#icon-${name}"/>`;
+    fill(svg);
+    if (!old || document.hidden || !svg.isConnected || matchMedia("(prefers-reduced-motion: reduce)").matches) return Promise.resolve(svg);
+    const [right, down] = offset[name] ?? [0, 0], both = pairs(old, linesOf(name)), pen = document.createElementNS("http://www.w3.org/2000/svg", "path"), state = {};
+    pen.setAttribute("class", "i-morph");
+    svg.append(pen);
+    svg.setAttribute("data-morph", "");
+    moving.set(svg, state);
+    state.done = new Promise((resolve) => { state.end = () => { pen.remove(); svg.removeAttribute("data-morph"); moving.delete(svg); resolve(svg); }; });
+    let start;
+    const step = (time) => {
+      start ??= time;
+      const part = Math.min(1, (time - start) / 380), ease = part < 0.5 ? 4 * part ** 3 : 1 - (2 - 2 * part) ** 3 / 2;
+      state.now = both.map(({ a, b }) => a.map(([x, y], i) => [x + (b[i][0] - x) * ease, y + (b[i][1] - y) * ease]));
+      pen.setAttribute("d", state.now.map((line) => `M${line.map(([x, y]) => `${(x + right).toFixed(2)} ${(y + down).toFixed(2)}`).join("L")}`).join(""));
+      if (part < 1 && svg.isConnected) state.frame = requestAnimationFrame(step); else state.end();
+    };
+    step(performance.now());
+    return state.done;
+  }
+
   const triggers = ".empty, .points > li, .drop, .files li, .notice, .avatar, .input-wrap, .page-header li, [role=\"option\"], a, button, label, summary, [data-animate]";
   const playIn = (trigger) => trigger?.querySelectorAll("svg[data-icon]").forEach((svg) => { if (svg.closest(triggers) === trigger) play(svg); }); // a button inside plays its own
   document.addEventListener("pointerover", (event) => {
@@ -427,5 +497,6 @@
   }).observe(document.documentElement, { childList: true, subtree: true });
 
   window.playIcon = play;
+  window.morphIcon = morph;
   window.designIcons = Object.fromEntries(Object.entries(groups).map(([group, set]) => [group, Object.keys(set)]));
 })();

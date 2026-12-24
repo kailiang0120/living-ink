@@ -296,7 +296,7 @@
       own.muted = !own.muted;
       if (own.sound instanceof MediaStream) for (const track of own.sound.getAudioTracks()) track.enabled = !own.muted;
       mute.setAttribute("aria-pressed", String(own.muted));
-      mute.innerHTML = icon(own.muted ? "microphone-off" : "microphone");
+      window.morphIcon?.(mute, own.muted ? "microphone-off" : "microphone");
       mute.setAttribute("aria-label", own.muted ? "Turn the microphone on" : "Turn the microphone off");
       said.textContent = own.muted ? "Microphone off." : "Microphone on.";
       if (["listening", "hearing", "muted"].includes(state)) show(own.muted ? "muted" : "listening");

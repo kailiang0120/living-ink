@@ -17,7 +17,7 @@
   <link rel="icon" href="pictures/logo-tab.png" type="image/png" sizes="32x32">
   <link rel="icon" href="pictures/logo-tab.svg" type="image/svg+xml" sizes="any">
   <link rel="apple-touch-icon" href="pictures/logo-touch.png">
-  <link rel="stylesheet" href="../assets/tokens.css?v=6df7dfce">
+  <link rel="stylesheet" href="../assets/tokens.css?v=d6999117">
   <link rel="stylesheet" href="../assets/ink-copying-pencil.css?v=d5bb2f90">
   <link rel="stylesheet" href="../assets/ink-verdigris.css?v=3ae2db5b">
   <link rel="stylesheet" href="../assets/ink-black.css?v=12b5c8c1">
@@ -28,17 +28,17 @@
   <link rel="stylesheet" href="../assets/ink-terrace.css?v=8a85201a">
   <link rel="stylesheet" href="../assets/ink-bouquet.css?v=b1e1921c">
   <link rel="stylesheet" href="../assets/ink-meadow.css?v=32b0673e">
-  <link rel="stylesheet" href="../assets/components.css?v=fb92a9b2">
+  <link rel="stylesheet" href="../assets/components.css?v=203cf043">
   <link rel="stylesheet" href="../assets/cursor.css?v=941ba9bc">
-  <link rel="stylesheet" href="../assets/icons.css?v=fc0c2f63">
-  <link rel="stylesheet" href="examples.css?v=c9985247">
+  <link rel="stylesheet" href="../assets/icons.css?v=deddefb4">
+  <link rel="stylesheet" href="examples.css?v=dd13c526">
   <script src="../assets/foundations/theme.js?v=289c3f3a"></script>
-  <script src="../assets/navigation/sidebar.js?v=38e7696f"></script>
+  <script src="../assets/navigation/sidebar.js?v=c07a75c0"></script>
   <script src="../assets/states/loaders.js?v=82d049a1"></script>
 </head>
 <body>
 <div class="shell">
-<script src="shell.js?v=b09a840b"></script>
+<script src="shell.js?v=401bbe81"></script>
 <main class="page">
   <h1 class="visually-hidden">Living Ink: Feedback</h1>
   <h2 class="category">Feedback</h2>
@@ -51,6 +51,10 @@
     <div class="bento" style="--columns: 2">
       <div class="panel"><h4>When it changes</h4><div class="row" style="gap: var(--space-4)"><button class="button light" type="button" id="next-status">Next status</button><span class="status" id="changing" role="status">Reserved</span></div></div>
       <div class="panel"><h4>Badge</h4><div class="row" style="gap: var(--space-5)"><button class="button light icon" type="button" aria-label="Messages, 3 new"><svg aria-hidden="true"><use href="#icon-bell"/></svg><span class="badge" aria-hidden="true">3</span></button><button class="button light icon" type="button" aria-label="Mail, 12 new"><svg aria-hidden="true"><use href="#icon-mail"/></svg><span class="badge" aria-hidden="true">12</span></button></div></div>
+    </div>
+    <div class="row" style="gap: var(--space-4) var(--space-7)">
+      <div class="field"><label for="ring">Thickness of the ring</label><input type="range" class="slider" id="ring" min="1" max="3" step="1" value="1" data-ticks data-ends aria-describedby="ring-hint"><span class="hint" id="ring-hint">1 goes round once, 3 goes round three times.</span></div>
+      <div class="field"><label for="ring-loose">Difference between rings</label><input type="range" class="slider" id="ring-loose" min="0" max="1" step="0.1" value="0.6" data-ticks data-ends aria-describedby="ring-loose-hint"><span class="hint" id="ring-loose-hint">0 draws every ring the same, 1 varies them the most.</span></div>
     </div>
   </section>
   <section class="sample" id="notice" data-code aria-labelledby="notice-title">
@@ -72,7 +76,7 @@
       <div class="panel"><h4>Do: mark one thing</h4><p>5 tools are out. <mark class="mark">The belt sander is 6 days late.</mark> Two more are due today.</p></div>
       <div class="panel"><h4>Don't: mark everything</h4><p><mark class="mark">5 tools</mark> are out. <mark class="mark">The belt sander</mark> is <mark class="mark">6 days late</mark>. <mark class="mark">Two more</mark> are due today.</p></div>
     </div>
-    <div class="field"><label for="tidy">Tidiness</label><input type="range" class="slider" id="tidy" min="0" max="1" step="0.1" value="0.7" data-ticks data-ends aria-describedby="tidy-hint"><span class="hint" id="tidy-hint">0 is messy, 1 is neat. The line under a link follows it too.</span></div>
+    <div class="field"><label for="tidy">Tidiness</label><input type="range" class="slider" id="tidy" min="0" max="1" step="0.1" value="0.7" data-ticks data-ends aria-describedby="tidy-hint"><span class="hint" id="tidy-hint">0 is messy, 1 is neat. The line under a link and a ticked row in a table follow it too.</span></div>
   </section>
   <section class="sample" id="tooltip" data-code aria-labelledby="tooltip-title">
     <h3 id="tooltip-title">Tooltip</h3>
@@ -95,9 +99,9 @@
 </main>
 </div>
 <script src="../assets/foundations/ready.js?v=4db6d07f" defer></script>
-<script src="../assets/foundations/icons.js?v=a0560dde" defer></script>
+<script src="../assets/foundations/icons.js?v=45db5e82" defer></script>
 <script src="../assets/foundations/flow.js?v=3df547b9" defer></script>
-<script src="../assets/inputs/fields.js?v=51fadb65" defer></script>
+<script src="../assets/inputs/fields.js?v=a0a56d3b" defer></script>
 <script src="../assets/feedback/notices.js?v=962d0126" defer></script>
 <script src="../assets/overlays/dialogs.js?v=3bef843d" defer></script>
 <script src="../assets/website/questions.js?v=1cbbff25" defer></script>
@@ -107,9 +111,9 @@
 <script src="../assets/selection/slider.js?v=d74945d7" defer></script>
 <script src="../assets/navigation/quick.js?v=b5fd4072" defer></script>
 <script src="../assets/navigation/tabs.js?v=e38fd770" defer></script>
-<script src="../assets/data/code.js?v=ea66fb94" defer></script>
+<script src="../assets/data/code.js?v=ecc81089" defer></script>
 <script src="code.js?v=c7487e05" defer></script>
 <script src="display.js?v=ae8b79e8" defer></script>
-<script src="feedback.js?v=fc0dd772" defer></script>
+<script src="feedback.js?v=51c4e927" defer></script>
 </body>
 </html>

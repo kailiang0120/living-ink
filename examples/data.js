@@ -56,3 +56,6 @@ document.querySelectorAll("#activity :is([data-form=strokes], [data-form=ring])"
     notify(`${many.toLocaleString("en-US")} ${many === 1 ? "reminder" : "reminders"} sent.`, { tone: "ok" });
   });
 }
+
+// How neat a ticked row, a mark and a link are drawn
+document.querySelector("#tidy").addEventListener("input", ({ target }) => document.documentElement.style.setProperty("--tidy", target.value));
