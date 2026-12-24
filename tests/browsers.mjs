@@ -1554,6 +1554,7 @@ test("icons: searching every group, choosing one, and drawing only what is near"
   await until(page, "one group", () => [...document.querySelectorAll(".icon-group")].filter((one) => !one.hidden).length === 1);
   await page.locator("#find-icon").fill("trash");
   await until(page, "only a few are left, drawn", () => { const left = [...document.querySelectorAll("#icon-groups li")].filter((one) => one.offsetWidth); return left.length > 0 && left.length < 12 && left.every((one) => one.querySelector("svg path")); });
+  if (!await page.evaluate(() => { const { top, bottom } = [...document.querySelectorAll("#icon-groups li")].find((one) => one.offsetWidth).getBoundingClientRect(); return top >= 0 && bottom <= innerHeight; })) throw new Error("what was found is out of sight");
   same(await page.locator("#icon-group").inputValue(), "", "every group");
   await page.locator("#find-icon").fill("");
   await until(page, "all of them", (many) => [...document.querySelectorAll("#icon-groups li")].filter((one) => !one.hidden).length === many, all);
