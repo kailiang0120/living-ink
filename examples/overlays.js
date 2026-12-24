@@ -40,3 +40,37 @@ for (const menu of document.querySelectorAll("#menu-loan, #menu-file")) menu.add
   const item = event.target.closest("[data-does]");
   if (item) notify(`${item.dataset.does}${menu.about.dataset.name}.`, { tone: "ok" });
 });
+
+// Resizable panels: the list chooses the message beside it
+document.querySelector(".resize-list")?.addEventListener("click", (event) => {
+  const row = event.target.closest("button");
+  if (!row) return;
+  for (const one of row.closest("ul").querySelectorAll("button")) one.toggleAttribute("aria-current", one === row);
+  const [subject, from, body, more] = document.querySelector(".resize-message").children;
+  [subject.textContent, from.textContent, body.textContent, more.textContent] = [row.dataset.subject, row.dataset.from, row.dataset.body, row.dataset.more];
+});
+// Sound and video: a short tune of plucked notes, made here so there is no file to fetch
+{
+  const RATE = 22050, LONG = 20;
+  const tune = [[0.3, 262, 0.5], [0.8, 330, 0.6], [1.3, 392, 0.8], [1.8, 523, 1], [3.4, 440, 0.7], [3.9, 392, 0.5], [4.4, 330, 0.4], [6.2, 294, 0.5], [6.6, 349, 0.6], [7, 440, 0.8], [7.4, 587, 1], [8.2, 523, 0.7], [10, 392, 0.3], [10.6, 330, 0.25], [11.2, 262, 0.35], [13, 330, 0.6], [13.4, 392, 0.7], [13.8, 494, 0.8], [14.2, 523, 1], [14.6, 659, 0.9], [15.4, 523, 0.6], [17, 440, 0.5], [17.8, 392, 0.4], [18.6, 262, 0.7]];
+  const samples = new Float32Array(RATE * LONG);
+  for (const [at, pitch, strength] of tune) for (let i = 0; i < RATE * 1.4 && at * RATE + i < samples.length; i++) {
+    const t = i / RATE, wave = Math.sin(2 * Math.PI * pitch * t) + 0.3 * Math.sin(4 * Math.PI * pitch * t);
+    samples[Math.floor(at * RATE) + i] += 0.3 * strength * wave * Math.min(1, t / 0.008) * Math.exp(-t * 3.2);
+  }
+  // A WAV file: a short header, then the samples as whole numbers
+  const file = new DataView(new ArrayBuffer(44 + samples.length * 2));
+  const write = (at, text) => [...text].forEach((one, i) => file.setUint8(at + i, one.charCodeAt(0)));
+  write(0, "RIFF"); file.setUint32(4, 36 + samples.length * 2, true); write(8, "WAVEfmt ");
+  for (const [at, value, size] of [[16, 16, 4], [20, 1, 2], [22, 1, 2], [24, RATE, 4], [28, RATE * 2, 4], [32, 2, 2], [34, 16, 2]]) file[size === 4 ? "setUint32" : "setUint16"](at, value, true);
+  write(36, "data"); file.setUint32(40, samples.length * 2, true);
+  samples.forEach((one, i) => file.setInt16(44 + i * 2, Math.max(-1, Math.min(1, one)) * 32767, true));
+  const address = URL.createObjectURL(new Blob([file], { type: "audio/wav" }));
+  const each = samples.length / 160;
+  const peaks = Array.from({ length: 160 }, (_, n) => Math.max(...samples.subarray(Math.floor(n * each), Math.floor((n + 1) * each)).map(Math.abs)));
+  const top = Math.max(...peaks);
+  for (const audio of document.querySelectorAll("audio[data-sample]")) {
+    audio.dataset.peaks = JSON.stringify(peaks.map((one) => Math.round((one / top) * 100)));
+    audio.src = address;
+  }
+}

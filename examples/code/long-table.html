@@ -1,0 +1,29 @@
+<!-- parts: tables rows -->
+<div class="table-wrap scrolls" role="region" aria-label="Loans" tabindex="0">
+  <table class="table" id="all-loans" data-long>
+    <thead>
+      <tr>
+        <th scope="col" data-key="tool" data-sort="text">Tool</th>
+        <th scope="col" data-key="who" data-sort="text">Borrower</th>
+        <th scope="col" data-key="days" data-sort="number" class="num">Days</th>
+      </tr>
+    </thead>
+  </table>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  // Your own rows, from your server. Each one needs an id
+  const rows = Array.from({ length: 5000 }, (_, i) => ({
+    id: i,
+    tool: ["Belt sander", "Jigsaw", "Heat gun"][i % 3],
+    who: ["Farah", "Mei", "Arjun", "Siti"][i % 4],
+    days: (i * 7) % 15,
+  }));
+
+  inkRows(document.querySelector("#all-loans"), {
+    rows,
+    cells: { days: (row) => `${row.days} days` },
+  });
+});
+</script>

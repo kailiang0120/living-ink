@@ -416,8 +416,14 @@
 
   const fillAll = (root) => root.querySelectorAll("svg:has(> use[href^='#icon-'])").forEach(fill);
   fillAll(document);
+  // Only what is new is searched, never all that is around it: a list of a thousand rows would be read a thousand times
   new MutationObserver((changes) => {
-    for (const change of changes) for (const node of change.addedNodes) if (node.nodeType === 1 && node.isConnected) fillAll(node.parentNode);
+    for (const { addedNodes } of changes) for (const node of addedNodes) {
+      if (node.nodeType !== 1 || !node.isConnected) continue;
+      const svg = node.localName === "use" ? node.parentNode : node;
+      if (svg.localName === "svg" && svg.querySelector(":scope > use[href^='#icon-']")) fill(svg);
+      else if (svg.namespaceURI !== "http://www.w3.org/2000/svg") fillAll(svg);
+    }
   }).observe(document.documentElement, { childList: true, subtree: true });
 
   window.playIcon = play;

@@ -13,19 +13,38 @@ if (target) {
 }
 const links = [...menu.querySelectorAll('.sidebar-scroll a[href^="#"]')], parts = links.map((link) => document.querySelector(link.hash));
 let chosen = links.findIndex((link) => link.hash === location.hash); // a chosen link stays marked until the reader scrolls on their own
+// The browser says which part crosses a line near the top, and when the end is in sight. Measuring them on every step of a
+// scroll made the browser lay out the whole page again and again
+const across = new Set(), last = document.createElement("div");
+let here = 0, atEnd = false, line;
+function look() {
+  line?.disconnect();
+  across.clear();
+  line = new IntersectionObserver((news) => {
+    for (const { target, isIntersecting } of news) across[isIntersecting ? "add" : "delete"](parts.indexOf(target));
+    here = across.size ? Math.max(...across) : Math.max(0, parts.findLastIndex((part) => part.getBoundingClientRect().top < 120)); // between two parts
+    follow();
+  }, { rootMargin: `-119px 0px ${Math.min(0, 121 - innerHeight)}px 0px` });
+  for (const part of parts) line.observe(part);
+}
 function follow() {
   if (!links.length) return;
-  const atEnd = innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
-  const read = chosen >= 0 ? chosen : atEnd ? parts.length - 1 : Math.max(0, parts.findLastIndex((part) => part.getBoundingClientRect().top < 120));
+  const read = chosen >= 0 ? chosen : atEnd ? parts.length - 1 : here;
   if (links[read].hasAttribute("aria-current")) return;
   links.forEach((link, i) => (i === read ? link.setAttribute("aria-current", "true") : link.removeAttribute("aria-current")));
   if (!links[read].offsetHeight) return; // its group is folded
   const box = links[read].getBoundingClientRect(), frame = scroller.getBoundingClientRect();
   if (box.top < frame.top || box.bottom > frame.bottom) scroller.scrollTop += box.top - frame.top - frame.height / 2;
 }
-addEventListener("scroll", follow, { passive: true });
-follow();
-for (const type of ["wheel", "touchmove", "keydown"]) addEventListener(type, () => { chosen = -1; }, { passive: true });
+if (links.length) {
+  document.body.append(last);
+  new IntersectionObserver((news) => { atEnd = news.at(-1).isIntersecting; follow(); }, { rootMargin: "0px 0px 4px 0px" }).observe(last); // the end can be part of a pixel out of sight
+  let tall = innerHeight;
+  addEventListener("resize", () => { if (innerHeight !== tall) { tall = innerHeight; look(); } });
+  look();
+  follow();
+}
+for (const type of ["wheel", "touchmove", "keydown"]) addEventListener(type, () => { if (chosen >= 0) { chosen = -1; follow(); } }, { passive: true });
 links.forEach((link, i) => link.addEventListener("click", () => { chosen = i; follow(); }));
 menu.addEventListener("click", (event) => { if (event.target.closest("a") && menu.matches(":popover-open")) menu.hidePopover(); });
 menu.querySelector('a[href$="#icons"]').insertAdjacentHTML("beforeend", `<span class="count">${Object.values(window.designIcons).flat().length}</span>`);

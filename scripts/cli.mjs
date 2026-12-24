@@ -1,9 +1,11 @@
 #!/usr/bin/env node
 // The living-ink command. It uses only what comes with Node.js. Help: node scripts/cli.mjs help
-import { cpSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, renameSync } from "node:fs";
+import { cpSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
-import { basename, dirname, join, relative, resolve, sep } from "node:path";
+import { basename, dirname, extname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { gzipSync } from "node:zlib";
+import { stylesFor } from "./slim.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const { name, version } = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
@@ -20,6 +22,8 @@ const help = `${name} ${version}
   install --update     Replace an installed copy. The old one is moved to a backup folder, not deleted
   copy <dir>           Copy the CSS, scripts, icons and font into a project, without the skill
   copy <dir> --force   The same, and replace files there that differ
+  css <dir...>         Write one stylesheet with only the styles the files in these folders use
+  css ... --out <file> Where to write it (ink.css)
   parts                List every script, what it is for and what it needs
   tags <part...>       Print the HTML tags for the parts you name, in the right order
   tags ... --base x/   The same, with the folder the files are served from
@@ -66,7 +70,7 @@ function install() {
     renameSync(target, backup);
   }
   mkdirSync(target, { recursive: true });
-  for (const item of ["SKILL.md", "AGENTS.md", "README.md", "LICENSE", "package.json", "references", "assets", "import", "examples", "scripts"]) cpSync(join(root, item), join(target, item), { recursive: true });
+  for (const item of ["SKILL.md", "AGENTS.md", "README.md", "CHANGELOG.md", "LICENSE", "package.json", "references", "assets", "import", "examples", "scripts"]) cpSync(join(root, item), join(target, item), { recursive: true });
   console.log(`Installed ${name} ${version} in ${target}`);
   if (backup) console.log(`The old copy is in ${backup}\nIf you had changed it, copy your changes back from there, such as references/taste.md.`);
   console.log(`Start a new session, then ask for a page or say "use ${name}".`);
@@ -109,6 +113,31 @@ function tags() {
     ...some.filter((part) => !part.head).map((part) => `<script src="${base}${part.in}/${part.name}.js" defer></script>`)].join("\n"));
 }
 
+// Only what a project uses. It reads the project's own files, and the scripts of the parts they name
+function css() {
+  const chosen = options([], ["--out"]), out = resolve(chosen["--out"] ?? "ink.css");
+  if (!chosen.words.length) stop(`Say which folders or files use it: ${run} css src`);
+  if (extname(out) !== ".css") stop("--out has to be a .css file.");
+  if (out.startsWith(root + sep)) stop("That file is inside this package. Choose another place.");
+  const mark = "/* Made by living-ink css";
+  if (existsSync(out) && !readFileSync(out, "utf8").startsWith(mark)) stop(`${out} is there already, and this command did not make it. Nothing was changed.`);
+  const look = (path) => {
+    if (!there(path)) stop(`There is no ${path}`);
+    if (!there(path).isDirectory()) return [path];
+    return readdirSync(path, { withFileTypes: true }).flatMap((one) => (one.name === "node_modules" || one.name.startsWith(".") ? [] : one.isDirectory() ? look(join(path, one.name)) : [join(path, one.name)]));
+  };
+  // The system's own files name every part there is, so a copy of them in the project says nothing about what it uses
+  const own = new Set([...parts.map((part) => join(part.in, `${part.name}.js`)), join("import", "index.js"), "tokens.css", "components.css", "icons.css", "living-ink.css"]);
+  const read = [...new Set(chosen.words.flatMap((word) => look(resolve(word))))].filter((file) => /\.(?:html?|[mc]?[jt]sx?|vue|svelte|astro|mdx?|php|erb|py|rb|cshtml|razor|twig|liquid|hbs|ejs|njk|css)$/i.test(file) && file !== out && ![...own].some((one) => file.endsWith(sep + one)));
+  if (!read.length) stop("No pages or scripts were found there.");
+  const { css: kept, full, parts: found } = stylesFor(read.map((file) => readFileSync(file, "utf8")).join("\n"));
+  const less = `${mark} ${version} from ${read.length} ${read.length === 1 ? "file" : "files"}. Run the command again after using something new */\n${kept}`;
+  mkdirSync(dirname(out), { recursive: true });
+  writeFileSync(out, less);
+  const size = (some) => `${Math.round(Buffer.byteLength(some) / 1024)} KB, ${Math.round(gzipSync(some).length / 1024)} KB compressed`;
+  console.log(`Wrote ${out}\n${size(less)}. Everything would be ${size(full)}.\nParts found: ${found.join(", ")}\nLoad it after tokens.css, in the place of components.css and icons.css.`);
+}
+
 function list() {
   options([]);
   console.log(`In a project with a bundler: npm install ${name}, then import "${name}/<part>".\n`);
@@ -118,7 +147,7 @@ function list() {
   }
 }
 
-const commands = { install, copy, parts: list, tags, show: () => import("./serve.mjs"), help: () => console.log(help), "--help": () => console.log(help), "-h": () => console.log(help), "--version": () => console.log(version) };
+const commands = { install, copy, css, parts: list, tags, show: () => import("./serve.mjs"), help: () => console.log(help), "--help": () => console.log(help), "-h": () => console.log(help), "--version": () => console.log(version) };
 if (!Object.hasOwn(commands, command)) stop(`Unknown command: ${command}\n\n${help}`);
 try {
   await commands[command]();

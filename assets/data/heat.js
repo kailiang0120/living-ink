@@ -20,7 +20,9 @@
   const add = (date, n) => { const day = dayOf(date); day.setUTCDate(day.getUTCDate() + n); return day.toISOString().slice(0, 10); };
   const between = (a, b) => Math.round((dayOf(b) - dayOf(a)) / 864e5);
   const lang = document.documentElement.lang === "en" ? "en-GB" : document.documentElement.lang || undefined;
-  const say = (date, how) => dayOf(date).toLocaleDateString(lang, { timeZone: "UTC", ...how });
+  // Making a formatter takes far longer than using it, and a year has hundreds of labels, so each is made once
+  const formats = new Map(), whole = new Intl.NumberFormat("en-US");
+  const say = (date, how) => { const key = JSON.stringify(how); if (!formats.has(key)) formats.set(key, new Intl.DateTimeFormat(lang, { timeZone: "UTC", ...how })); return formats.get(key).format(dayOf(date)); };
   const long = (date) => say(date, { weekday: "short", day: "numeric", month: "short", year: "numeric" });
   const some = (n) => { const x = Math.sin(n * 12.9898) * 43758.5453; return x - Math.floor(x); };
   const CELL = 14, SIDE = 34;
@@ -30,7 +32,7 @@
     const [one, many = one] = (box.dataset.unit ?? "event events").split(" "), able = box.hasAttribute("data-pick");
     const to = box.dataset.to ?? new Intl.DateTimeFormat("en-CA").format(new Date()), from = box.dataset.from ?? add(to, -364);
     const start = add(from, -((dayOf(from).getUTCDay() - first + 7) % 7)), weeks = Math.floor(between(start, to) / 7) + 1;
-    const count = (n) => `${n ? n.toLocaleString("en-US") : "No"} ${n === 1 ? one : many}`;
+    const count = (n) => `${n ? whole.format(n) : "No"} ${n === 1 ? one : many}`;
     let numbers = JSON.parse(data?.textContent || "{}"), shown = 0, last = weeks, cursor = to;
 
     const head = make("div", "heat-head"), sum = make("p", "quiet"), moves = make("div", "actions"), grid = make("div", "heat-grid"), foot = make("div", "heat-foot");
@@ -72,7 +74,8 @@
           if (n) {
             // The area of a drop is its number, so twice as many is twice as much ink. No two are quite as round
             const drop = make("i"), s = w * 7 + d, r = (k) => Math.round(42 + some(s + k) * 16);
-            drop.style.cssText = `--n: ${Math.min(1, n / top).toFixed(3)}; --late: ${(w - begin) * 9 + Math.round(some(s) * 90)}ms; border-radius: ${r(1)}% ${r(2)}% ${r(3)}% ${r(4)}% / ${r(5)}% ${r(6)}% ${r(7)}% ${r(8)}%`;
+            if (w >= last - 8) drop.dataset.new = "";
+            drop.style.cssText = `--n: ${Math.min(1, n / top).toFixed(3)}; --late: ${w < last - 8 ? 0 : 380 + (w - last + 8) * 45 + Math.round(some(s) * 90)}ms; border-radius: ${r(1)}% ${r(2)}% ${r(3)}% ${r(4)}% / ${r(5)}% ${r(6)}% ${r(7)}% ${r(8)}%`;
             cell.append(drop);
           }
           row.append(cell);
@@ -82,7 +85,7 @@
       grid.replaceChildren(...rows);
       const left = [from, add(start, begin * 7)].sort()[1], right = [to, add(start, last * 7 - 1)].sort()[0];
       const seen = Object.entries(numbers).filter(([date]) => date >= left && date <= right), all = seen.reduce((total, [, n]) => total + n, 0), best = seen.sort((a, b) => b[1] - a[1])[0];
-      sum.textContent = `${count(all)} since ${say(left, { day: "numeric", month: "short", year: "numeric" })}.${best?.[1] ? ` Busiest: ${say(best[0], { weekday: "long", day: "numeric", month: "short" })}, ${best[1].toLocaleString("en-US")}.` : ""}`;
+      sum.textContent = `${count(all)} since ${say(left, { day: "numeric", month: "short", year: "numeric" })}.${best?.[1] ? ` Busiest: ${say(best[0], { weekday: "long", day: "numeric", month: "short" })}, ${whole.format(best[1])}.` : ""}`;
       moves.hidden = shown >= weeks;
       moves.firstChild.disabled = begin <= 0;
       moves.lastChild.disabled = last >= weeks;
@@ -114,7 +117,8 @@
       last = Math.max(shown, Math.min(weeks, last));
       draw();
     })).observe(box);
-    // The drops fall in once, when they are first seen
+    // The year is wiped in and its last weeks land drop by drop, once, when they are first seen. A year of drops that each
+    // move by themselves is more than a phone can follow
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     box.toggleAttribute("data-waiting", true);
     new IntersectionObserver((news, watch) => { const { isIntersecting } = news.at(-1); if (!isIntersecting) return; watch.disconnect(); box.removeAttribute("data-waiting"); box.toggleAttribute("data-landing", true); setTimeout(() => box.removeAttribute("data-landing"), 1400); }, { threshold: 0.4 }).observe(grid);
@@ -160,7 +164,7 @@
     body.addEventListener("click", (event) => { const cell = event.target.closest("[role=gridcell]"); if (cell && all().includes(cell)) { go(cell); press(cell); } });
     return go;
   }
-  const units = (box) => { const [one, many = one] = (box.dataset.unit ?? "event events").split(" "); return (n) => `${n ? n.toLocaleString("en-US") : "No"} ${n === 1 ? one : many}`; };
+  const units = (box) => { const [one, many = one] = (box.dataset.unit ?? "event events").split(" "); return (n) => `${n ? whole.format(n) : "No"} ${n === 1 ? one : many}`; };
 
   // One stroke for each row, pressed harder where more happened. rows: [{ name, long, off, cells: [{ n, tip, detail } or null] }]
   function strokes(box, read) {
@@ -220,7 +224,7 @@
         return row;
       }));
       const all = flat.reduce((total, one) => total + one.n, 0);
-      sum.textContent = `${words(all)}.${best ? ` Busiest: ${best.said}, ${best.n.toLocaleString("en-US")}.` : ""}`;
+      sum.textContent = `${words(all)}.${best ? ` Busiest: ${best.said}, ${whole.format(best.n)}.` : ""}`;
       go(flat.length ? cells.flat().filter(Boolean).at(box.dataset.form === "hours" ? 0 : -1) : null);
     };
     arrive(box, 1600);
@@ -302,7 +306,7 @@
           cells.forEach((one) => one.toggleAttribute("data-on", one === cell));
           if (cell) part.setAttribute("d", cell.wedge);
           const n = cell ? cell.detail.count : all;
-          figure.textContent = n.toLocaleString("en-US");
+          figure.textContent = whole.format(n);
           unit.textContent = `${words(n || 2).split(" ").slice(1).join(" ")} ${cell ? `in ${say(`${cell.detail.month}-01`, { month: "long" })}` : "in 12 months"}`;
           if (!cell && months.length !== 12) unit.textContent = words(n || 2).split(" ").slice(1).join(" ");
         };
@@ -314,7 +318,7 @@
         body.replaceChildren(drawn, middle, row);
         tell(null);
         const best = [...cells].sort((a, b) => b.detail.count - a.detail.count)[0].detail;
-        sum.textContent = `${words(all)}.${best.count ? ` Busiest: ${say(`${best.month}-01`, { month: "long" })}, ${best.count.toLocaleString("en-US")}.` : ""}`;
+        sum.textContent = `${words(all)}.${best.count ? ` Busiest: ${say(`${best.month}-01`, { month: "long" })}, ${whole.format(best.count)}.` : ""}`;
         go(cells[0]);
       };
       arrive(box, 1500);

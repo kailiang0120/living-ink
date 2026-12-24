@@ -34,8 +34,7 @@
       group.prepend(block);
       group.classList.add("ready");
       if (group.matches(".tabs")) roving(group);
-      place(group, false);
-      const size = new ResizeObserver(() => place(group, false));
+      const size = new ResizeObserver(() => place(group, false)); // it also speaks once at the start, when all is laid out
       for (const item of [group, ...group.querySelectorAll(":scope > button")]) size.observe(item);
       new MutationObserver(() => { if (group.matches(".tabs")) roving(group); place(group, true); })
         .observe(group, { subtree: true, attributeFilter: ["aria-pressed", "aria-selected"] });

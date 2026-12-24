@@ -28,16 +28,16 @@
   <link rel="stylesheet" href="../assets/ink-terrace.css?v=8a85201a">
   <link rel="stylesheet" href="../assets/ink-bouquet.css?v=b1e1921c">
   <link rel="stylesheet" href="../assets/ink-meadow.css?v=32b0673e">
-  <link rel="stylesheet" href="../assets/components.css?v=8e1a4119">
+  <link rel="stylesheet" href="../assets/components.css?v=1006fdc1">
   <link rel="stylesheet" href="../assets/icons.css?v=fc0c2f63">
-  <link rel="stylesheet" href="examples.css?v=9847ff68">
+  <link rel="stylesheet" href="examples.css?v=e8541c4d">
   <script src="../assets/foundations/theme.js?v=289c3f3a"></script>
   <script src="../assets/navigation/sidebar.js?v=38e7696f"></script>
   <script src="../assets/states/loaders.js?v=82d049a1"></script>
 </head>
 <body>
 <div class="shell">
-<script src="shell.js?v=a6fb3a88"></script>
+<script src="shell.js?v=eeba13e8"></script>
 <main class="page">
   <h1 class="visually-hidden">Living Ink: Data</h1>
   <h2 class="category">Data</h2>
@@ -126,6 +126,25 @@
       <div class="empty" data-for="wide-table" hidden><svg class="glyph" aria-hidden="true"><use href="#icon-search"/></svg><div><h4>No tools match</h4><p class="quiet">Take a filter away, or start again.</p></div><div class="actions"><button class="button secondary" type="button" data-clear-filters>Clear search and filters</button></div></div>
     </div>
   </section>
+  <section class="sample" id="long-table" data-code aria-labelledby="long-table-title">
+    <h3 id="long-table-title">Long table</h3>
+    <p class="quiet">Ten thousand loans. Only the rows in sight are drawn, so scrolling, sorting and searching stay quick.</p>
+    <div class="table-block">
+      <div class="table-tools" data-for="every-loan" role="search" aria-label="All loans">
+        <div class="input-wrap"><svg class="glyph lead" aria-hidden="true"><use href="#icon-search"/></svg><input class="input" type="search" data-search placeholder="Tool or person" aria-label="Find a loan" autocomplete="off"><button type="button" data-clear aria-label="Clear search"><svg class="glyph" aria-hidden="true"><use href="#icon-close"/></svg></button></div>
+        <div class="filter" role="group" aria-label="Status" data-column="status"><button type="button" data-value="" aria-pressed="true">All <span class="count"></span></button><button type="button" data-value="Returned" aria-pressed="false">Returned <span class="count"></span></button><button type="button" data-value="On loan" aria-pressed="false">On loan <span class="count"></span></button><button type="button" data-value="Overdue" aria-pressed="false">Overdue <span class="count"></span></button></div>
+        <p data-results data-one="loan" data-many="loans" role="status"></p>
+      </div>
+      <div class="table-wrap scrolls" role="region" aria-label="All loans" tabindex="0">
+        <div class="table-bar" role="group" aria-label="Actions for ticked rows" hidden><span data-selected role="status"></span><button class="button light" type="button" id="long-remind">Send a reminder</button><button class="button light icon" type="button" data-deselect aria-label="Untick all"><svg aria-hidden="true"><use href="#icon-close"/></svg></button></div>
+        <table class="table" id="every-loan" data-long data-selectable>
+          <thead><tr><th scope="col" data-key="tool" data-sort="text">Tool</th><th scope="col" data-key="status" data-sort="text">Status</th><th scope="col" data-key="who" data-sort="text">Borrower</th><th scope="col" data-key="due" data-sort="text" aria-sort="descending">Due</th><th scope="col" class="num" data-key="fee" data-sort="number">Late fee</th></tr></thead>
+        </table>
+      </div>
+      <div class="empty" data-for="every-loan" hidden><svg class="glyph" aria-hidden="true"><use href="#icon-search"/></svg><div><h4>No loans match</h4><p class="quiet">Try another word, or start again.</p></div><div class="actions"><button class="button secondary" type="button" data-clear-filters>Clear search and filters</button></div></div>
+    </div>
+  </section>
+
   <section class="sample" id="pages" data-code aria-labelledby="pages-title">
     <h3 id="pages-title">Page numbers</h3>
     <p class="quiet">The edge of a book: one line for each page, parted where you are. Point along it to find a page, press to go, or type over the black number.</p>
@@ -204,27 +223,28 @@ npx living-ink@latest tags chat --base ink/
   </section>
 </main>
 </div>
-<script src="../assets/foundations/ready.js?v=57c3cda0" defer></script>
-<script src="../assets/foundations/icons.js?v=9403612e" defer></script>
+<script src="../assets/foundations/ready.js?v=4db6d07f" defer></script>
+<script src="../assets/foundations/icons.js?v=a0560dde" defer></script>
 <script src="../assets/foundations/flow.js?v=3df547b9" defer></script>
 <script src="../assets/states/empty.js?v=dce48452" defer></script>
 <script src="../assets/selection/controls.js?v=30e1f41b" defer></script>
 <script src="../assets/inputs/fields.js?v=51fadb65" defer></script>
-<script src="../assets/navigation/tabs.js?v=bfed1422" defer></script>
+<script src="../assets/navigation/tabs.js?v=e38fd770" defer></script>
 <script src="../assets/feedback/notices.js?v=962d0126" defer></script>
 <script src="../assets/data/pages.js?v=d1f2b20c" defer></script>
-<script src="../assets/data/tables.js?v=5a1c1ff6" defer></script>
+<script src="../assets/data/tables.js?v=2f46e494" defer></script>
+<script src="../assets/data/rows.js?v=790c28fb" defer></script>
 <script src="../assets/overlays/dialogs.js?v=3bef843d" defer></script>
 <script src="../assets/foundations/ink.js?v=6fabf515" defer></script>
 <script src="../assets/data/stats.js?v=def38704" defer></script>
 <script src="../assets/feedback/tips.js?v=3401e24a" defer></script>
 <script src="../assets/foundations/links.js?v=fbdf1aed" defer></script>
 <script src="../assets/navigation/quick.js?v=b5fd4072" defer></script>
-<script src="../assets/data/charts.js?v=ae5b0bb2" defer></script>
-<script src="../assets/data/heat.js?v=0db830a4" defer></script>
+<script src="../assets/data/charts.js?v=db41d781" defer></script>
+<script src="../assets/data/heat.js?v=d0e6e833" defer></script>
 <script src="../assets/data/code.js?v=ea66fb94" defer></script>
-<script src="display.js?v=dd0daf5b" defer></script>
+<script src="display.js?v=ae8b79e8" defer></script>
 <script src="code.js?v=c7487e05" defer></script>
-<script src="data.js?v=9b98f092" defer></script>
+<script src="data.js?v=545c4d42" defer></script>
 </body>
 </html>

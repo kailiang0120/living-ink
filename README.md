@@ -104,7 +104,26 @@ import { notify } from "living-ink/notices";
 
 The **Code** button beside every part in the sample display gives you this, ready to copy. For another palette, add `import "living-ink/ink-verdigris.css"`.
 
+### Only the styles you use
+
+`components.css` holds every part. When a project is ready to go live, make a smaller file with only what its pages use:
+
+```
+npx living-ink@latest css src --out src/ink.css
+```
+
+It reads the files in `src`, finds the parts and classes in them, and keeps those styles in the same order, so nothing looks different. A page with one part goes from 53 KB to about 8 KB, compressed. Load it after `tokens.css`, in the place of `components.css` and `icons.css`:
+
+```js
+import "living-ink/tokens.css";
+import "./ink.css";
+```
+
+Run it again when you use something new. If your code puts class names together in a way the command cannot see, write the whole name in a comment.
+
 ### Update or remove
+
+Read the [changelog](CHANGELOG.md) before you update.
 
 If you installed with `skills add`, run `npx skills update living-ink` to update or `npx skills remove living-ink` to remove it. If you used `skills sync`, update or remove the npm package and run `npx skills sync --include living-ink` again.
 
@@ -134,7 +153,7 @@ npx living-ink@latest show
 
 Then open <http://localhost:4870>. Every part is there, by what it is for. Type "modal" or "gantt" in the sidebar to find one by the name you know.
 
-Three full screens show the parts working together: a loans desk, one tool, and a public website. Start from the nearest one when you make a page.
+Whole screens show the parts working together: a loans desk, one tool, a public website, and a full visit from getting a card to paying. Start from the nearest one when you make a page.
 
 ## Repo structure
 
@@ -143,6 +162,7 @@ living-ink/
 ├── README.md               For people: what this repo is and how to use it
 ├── SKILL.md                For agents: when to use the system and which file to read
 ├── AGENTS.md               For agents without skills, and for changing the system
+├── CHANGELOG.md            What changed in each version, and what to do when you update
 ├── CLAUDE.md               Points Claude to AGENTS.md when it works on this repo
 ├── LICENSE                 MIT
 ├── package.json            The npm package. No dependencies
@@ -191,9 +211,10 @@ living-ink/
 │   │   ├── inplace.js      Changing words where they stand
 │   │   ├── writer.js       Writing editor, stored as plain text with a few signs
 │   │   ├── saving.js       Save bar: a line that stays wet until everything is saved
-│   ├── selection/          Dropdown, dates and slider
+│   ├── selection/          Dropdown, dates, slider and colour picker
 │   │   ├── controls.js     Our dropdown, date picker and time picker
 │   │   ├── slider.js       Sliders whose ink swells with the value
+│   │   ├── picker.js       Colour picker: a drop on a pad, with a note on how words read
 │   ├── navigation/         Bars, tabs, search and folders
 │   │   ├── sidebar.js      Collapsing sidebar, with groups that fold
 │   │   ├── tabs.js         Sliding block for filters and tabs
@@ -205,6 +226,7 @@ living-ink/
 │   ├── data/               Tables, charts, statistics and heatmap
 │   │   ├── pages.js        Page numbers as the edge of a book
 │   │   ├── tables.js       Table scrollbar, sorting, ticking and filtering
+│   │   ├── rows.js         Long table: thousands of rows, drawn only where people look
 │   │   ├── charts.js       Columns, rows, line and donut, drawn from a table
 │   │   ├── stats.js        Rolling numbers, trend edges, ink levels and tally marks
 │   │   ├── code.js         Code, logs and differences, in one ink
@@ -226,11 +248,13 @@ living-ink/
 │   │   ├── notices.js      Pop-up notices, and closing a notice in the page
 │   │   ├── tips.js         Tooltips that grow like a drop of ink
 │   │   ├── guide.js        First-time guide that runs from one thing to the next
-│   ├── overlays/           Dialogs, side panel and viewer
+│   ├── overlays/           Dialogs, side panel, viewer and player
 │   │   ├── dialogs.js      Opening dialogs, side panels and menus
 │   │   ├── context.js      The same menus with the right button, a long press or the keyboard
 │   │   ├── peek.js         A short look at the person or record behind a link
 │   │   ├── beside.js       A record beside its list, joined by a flowing edge
+│   │   ├── panes.js        Panels whose sizes people change by dragging the line between them
+│   │   ├── player.js       Sound drawn as one line of handwriting, and video with a quiet bar
 │   │   ├── viewer.js       Photos that open like a drop, and a pen to circle what is wrong
 │   ├── states/             Loading, empty and errors
 │   │   ├── loaders.js      Loader: a drop of ink that falls and soaks in
@@ -255,20 +279,23 @@ living-ink/
 │   ├── foundations.html    Ink, colour, type, space and icons, with foundations.js
 │   ├── actions.html        Buttons, joined buttons, links and menus
 │   ├── inputs.html         Text fields, tags, codes, uploads and long forms, with inputs.js
-│   ├── selection.html      Dropdown, dates, checkbox, radio, switch and slider
+│   ├── selection.html      Dropdown, dates, checkbox, radio, switch, slider and colour picker
 │   ├── navigation.html     Bars, tabs, folding sections, filters, search and folders, with navigation.js
 │   ├── data.html           Tables, page numbers, statistics, charts and heatmap, with data.js
 │   ├── planning.html       Board, calendar and timeline, with planning.js
 │   ├── people.html         Sign-in, avatars, comments and approval, with people.js
 │   ├── ai.html             Chat, voice and agent steps, with ai.js
 │   ├── feedback.html       Status, notices, mark, tooltip and guide, with feedback.js
-│   ├── overlays.html       Dialogs, hover card, right-click menu and viewer, with overlays.js
+│   ├── overlays.html       Dialogs, hover card, right-click menu, viewer and players, with overlays.js
 │   ├── states.html         Loading, progress, empty states and errors, with states.js
 │   ├── website.html        Hero, features, questions, call to action and footer
 │   ├── screen-desk.html    Full screen: a loans desk, where people work, with screens.js
 │   ├── screen-record.html  Full screen: one tool, its facts, photos and comments
 │   ├── screen-home.html    Full screen: the public website
-│   ├── sign-in.html        Sample sign-in page
+│   ├── screen-borrow.html  Sample checkout: dates, extras, payment and a receipt
+│   ├── screen-account.html Sample account page, with a save bar
+│   ├── journey.js          Plays the server for sign-in, checkout and the account
+│   ├── sign-in.html        Sample sign-in, sign-up, code and forgotten password
 │   ├── not-found.html      Sample error page
 │   ├── no-access.html      Sample page for asking for access
 │   ├── screens.js          Makes the three full screens work
@@ -277,15 +304,16 @@ living-ink/
 │   ├── code.js             Shows that code beside the part, on every page
 │   ├── display.js          What every page does: following, finding, quick search
 │   ├── examples.css        Layout for the sample pages only
-│   └── pictures/           The logo, a picture of the loans desk, photos of a belt sander, and a stand-in for a person
+│   └── pictures/           The logo, a picture of the loans desk, photos of a belt sander, a short ink film, and a stand-in for a person
 │                           logo.svg, logo-dark.svg, logo-tab.svg, logo-tab.png, logo-touch.png
-│                           screen-desk.png, photo-side.jpg, photo-cord.jpg, photo-bench.jpg, portrait.svg
+│                           screen-desk.png, photo-side.jpg, photo-cord.jpg, photo-bench.jpg, portrait.svg, ink.mp4, ink.jpg, ink.vtt
 │
 ├── tests/
 │   └── browsers.mjs        Uses every part in a real browser. GitHub runs it in three
 │
 └── scripts/
-    ├── cli.mjs             The living-ink command: install, copy, parts, tags, show
+    ├── cli.mjs             The living-ink command: install, copy, css, parts, tags, show
+    ├── slim.mjs            Keeps only the styles a project uses, for the css command
     ├── layout.js           Run in a page: finds what is not centred, not joined or cut off
     ├── check.mjs           Checks contrast, tokens, icons, links, and that nothing outside is used
     └── serve.mjs           Serves the sample display at http://localhost:4870

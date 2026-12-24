@@ -1,0 +1,15 @@
+<!-- parts: loaders player -->
+<!-- Nothing is fetched until it is in sight. data-peaks is its loudness, 0 to 100 -->
+<figure class="player">
+  <audio controls preload="none" src="pictures/ink.mp4"
+    data-peaks="[5, 8, 70, 45, 30, 12, 80, 62, 40, 20, 6, 55, 90, 48, 25, 9, 66, 4]"></audio>
+  <figcaption>Voice note from the desk</figcaption>
+</figure>
+
+<figure class="player">
+  <video controls playsinline preload="none" width="640" height="360"
+    poster="pictures/ink.jpg" src="pictures/ink.mp4">
+    <track kind="captions" src="pictures/ink.vtt" srclang="en" label="English" default>
+  </video>
+  <figcaption>A drop of ink, drawn out into a line</figcaption>
+</figure>

@@ -24,7 +24,7 @@
   function watch() {
     look(document, kinds);
     new MutationObserver((changes) => {
-      for (const { addedNodes } of changes) for (const node of addedNodes) if (node.nodeType === 1 && node.isConnected && any && (node.matches(any) || node.querySelector(any))) look(node, kinds);
+      for (const { addedNodes } of changes) for (const node of addedNodes) if (node.nodeType === 1 && node.isConnected && any && !(node instanceof SVGElement) && (node.matches(any) || node.querySelector(any))) look(node, kinds);
     }).observe(document.documentElement, { childList: true, subtree: true });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", watch); else watch(); // never half a part

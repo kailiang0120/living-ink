@@ -46,6 +46,7 @@ Press each thing, press it again while it moves, then press its neighbour. The r
 - [ ] In a bento grid, titles, controls and buttons share the same lines, nothing is centred, and no tile is left alone in a row.
 - [ ] Every icon moves, and nothing shows a focus ring or a default browser control.
 - [ ] Every corner uses `--radius`.
+- [ ] The logo, the tab icon and the name are the product's own. The Living Ink ones appear nowhere, also not in the footer.
 - [ ] Nothing from the "What we avoid" list in `taste.md`.
 - [ ] It passes the squint, remove and swap tests.
 

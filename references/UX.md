@@ -68,6 +68,16 @@ A part that changes shape keeps being the same part. A search field that becomes
 
 **See it before you call it done.** Press each thing, press it again while it moves, and press the one next to it. Slow it down and look at single frames: in the browser's animation panel, or by taking pictures while it runs. Most of these mistakes last a tenth of a second, and people still feel them.
 
+## Staying quick
+
+- Never measure the page while it scrolls (`getBoundingClientRect`, `offsetTop`, `scrollHeight`). Use an `IntersectionObserver`, which tells you when something comes into view.
+- Watching for new elements? Look inside what was added, never at everything around it.
+- Make a date or number formatter once and keep it. Making one takes far longer than using it.
+- Do not move more than about 50 things at the same time. Wipe the group in as one, and let the last few move.
+- Several heavy drawings that come into view together are drawn one in each frame.
+- Nothing runs while it is at rest or out of sight.
+- Test with the processor slowed down 4 times, and aim for no step of a scroll over 50 ms.
+
 ## Forms
 
 - One column. Labels above fields, always visible, and hints below them. A placeholder is not a label.

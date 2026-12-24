@@ -90,7 +90,7 @@ const icons = new Set(["theme", ...[...read("assets/foundations/icons.js").match
 for (const file of [...everything("assets"), ...everything("examples")].filter((f) => f.endsWith(".js"))) if (/IntersectionObserver\(\(\[/.test(read(file))) problems.push(`${file}: read the last message of an IntersectionObserver, not the first`);
 
 // Tokens used, raw colours, paths in docs
-const docs = ["README.md", "SKILL.md", "AGENTS.md", ...list("references")];
+const docs = ["README.md", "SKILL.md", "AGENTS.md", "CHANGELOG.md", ...list("references")];
 const code = [...everything("assets"), ...everything("examples")].filter((f) => [".css", ".html", ".js"].includes(extname(f)));
 for (const file of [...docs, ...code]) {
   const text = read(file);
@@ -148,7 +148,7 @@ for (const file of pages) for (const [, link] of read(file).matchAll(/(?:src|hre
   const path = link.split(/[?#]/)[0], id = link.split("#")[1], to = join(root, "examples", path);
   if (!/\.(?:html|js|css|jpg|png|svg)$/.test(path)) continue;
   if (!existsSync(to)) problems.push(`${file}: missing file ${path}`);
-  else if (id && !readFileSync(to, "utf8").includes(`id="${id}"`)) problems.push(`${file}: ${link} has no such part`);
+  else if (id && ![`id="${id}"`, `data-view="${id}"`].some((one) => readFileSync(to, "utf8").includes(one))) problems.push(`${file}: ${link} has no such part`);
 }
 for (const [, page, inside] of read("examples/shell.js").matchAll(/page: "(\w+)".*parts: \[\n([^]*?)\n {2,4}\] \}/g)) {
   const text = read(`examples/${page}.html`), named = [...inside.matchAll(/^ +\["([\w-]+)"/gm)].map((one) => one[1]), there = [...text.matchAll(/class="sample" id="([\w-]+)"/g)].map((one) => one[1]);
@@ -193,6 +193,7 @@ parts.forEach((part, i) => {
 });
 const readme = read("README.md");
 const { version } = JSON.parse(read("package.json"));
+if (!new RegExp(`^## ${version.replaceAll(".", "\\.")}\r?$`, "m").test(read("CHANGELOG.md"))) problems.push(`CHANGELOG.md: nothing is written about ${version}`);
 if (!readme.includes(`Version ${version} `)) problems.push(`README.md: the version is not ${version}`);
 for (const file of [...list("references"), ...everything("assets"), ...everything("examples"), ...list("scripts"), ...list("tests")]) if (!/\/fonts\/|examples\/code\//.test(file) && !readme.includes(` ${file.split("/").pop()}`)) problems.push(`README.md: ${file} is not in the file list`);
 if (!read("SKILL.md").includes(`name: ${pack.name}\n`)) problems.push("SKILL.md and package.json have different names");

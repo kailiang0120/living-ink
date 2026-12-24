@@ -33,6 +33,7 @@
       ["radio", "radio", "Radio", "option"],
       ["switch", "switch", "Switch", "toggle"],
       ["slider", "settings", "Slider", "range"],
+      ["colour-picker", "colour", "Colour picker", "color swatch hex eyedropper label brand"],
     ] },
     { page: "navigation", icon: "map", title: "Navigation", parts: [
       ["top-bar", "window", "Top bar", "navbar header notifications"],
@@ -48,6 +49,7 @@
       ["table", "table", "Table", "grid list sort"],
       ["table-filter", "filter", "Table with filter", ""],
       ["table-columns", "table", "Table with many filters", ""],
+      ["long-table", "rows", "Long table", "virtual scroll thousands big data rows"],
       ["pages", "book", "Page numbers", "pagination"],
       ["statistics", "trend-up", "Statistics", "kpi metric stat progress"],
       ["charts", "chart-bar", "Charts", "graph bar line donut pie"],
@@ -81,9 +83,11 @@
     { page: "overlays", icon: "copy", title: "Overlays", parts: [
       ["dialog-part", "window", "Dialog", "modal confirm"],
       ["side-panel", "window", "Side panel", "drawer detail record"],
+      ["resize", "columns", "Resizable panels", "split pane splitter resizer divider drag columns"],
       ["peek", "id-card", "Hover card", "hovercard popover preview profile"],
       ["context", "pointer", "Right-click menu", "context menu contextmenu long press actions"],
       ["viewer", "image", "Photo viewer", "lightbox gallery image file"],
+      ["player", "play", "Sound and video", "audio player media recording podcast captions waveform"],
     ] },
     { page: "states", icon: "hourglass", title: "States", parts: [
       ["loader", "refresh", "Loader", "spinner busy"],

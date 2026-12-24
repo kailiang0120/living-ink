@@ -318,6 +318,6 @@
   };
   prepare(document);
   new MutationObserver((changes) => {
-    for (const { addedNodes } of changes) for (const node of addedNodes) if (node.nodeType === 1 && node.isConnected) prepare(node.parentElement ?? node);
+    for (const { addedNodes } of changes) for (const node of addedNodes) if (node.nodeType === 1 && node.isConnected && (node.matches("input") || node.querySelector("input"))) prepare(node.parentElement ?? node);
   }).observe(document.body, { childList: true, subtree: true });
 })();

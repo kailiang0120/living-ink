@@ -39,6 +39,15 @@
 .space-row span { height: var(--space-3); background: var(--accent); }
 .bars { display: grid; gap: var(--space-2); }
 
+.resize-sample > section:first-child { padding: var(--space-2); }
+.resize-list { display: grid; gap: 2px; padding: 0; list-style: none; }
+.resize-list button { display: grid; width: 100%; padding: var(--space-2); border: 1px solid transparent; border-radius: var(--radius); background: none; color: inherit; font: inherit; font-size: var(--text-control); line-height: 1.4; text-align: left; cursor: pointer; }
+.resize-list button > * { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.resize-list span { color: var(--ink-2); }
+.resize-list button:hover { border-color: var(--line); }
+.resize-list button[aria-current] { background: var(--accent-soft); }
+.resize-message { display: grid; gap: var(--space-3); align-content: start; }
+
 @media (max-width: 30rem) { .type-row { grid-template-columns: minmax(0, 1fr); } }
 
 .icon-list { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); gap: var(--space-3); }
@@ -68,7 +77,7 @@
 .whole { display: grid; min-height: 100dvh; }
 .whole main { max-width: none; width: 100%; padding: 0; margin: 0; display: grid; }
 .whole .sign-in { min-height: 100dvh; border: 0; border-radius: 0; }
-@media (max-width: 48rem) { .whole .sign-in { grid-template-rows: 15rem 1fr; } .whole .sign-in > :first-child { align-content: start; } }
+@media (max-width: 48rem) { .whole .sign-in { grid-template-rows: 15rem 1fr; } .whole .sign-in > :first-child, .whole .sign-forms > form { align-content: start; } }
 
 /* Status colours: the strong one above the soft one */
 .tones .tone { display: grid; grid-template-rows: 3.5rem 1.5rem; border-radius: var(--radius); overflow: hidden; }
@@ -121,3 +130,49 @@ a.brand, .menu-home { color: var(--ink); font-weight: var(--weight-strong); text
 .context-files > li > div { flex: 1; display: grid; min-width: 0; font-size: var(--text-control); }
 .context-files > li > div > .quiet { font-size: var(--text-s); }
 #peek .panel a { white-space: nowrap; } /* the arrow stays beside its name */
+
+/* The journey: getting a card, borrowing a tool, the account */
+.visit-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); }
+.checkout { display: grid; grid-template-columns: minmax(0, 1fr) 19rem; align-items: start; gap: var(--space-7); }
+.checkout[hidden], .card-fields[hidden] { display: none; }
+.checkout fieldset { max-width: none; }
+.card-fields { display: grid; gap: var(--space-4); max-width: 24rem; }
+.bill { position: sticky; top: var(--space-5); overflow: hidden; }
+.bill img { width: calc(100% + 2 * var(--space-5)); max-width: none; height: 10rem; margin: calc(var(--space-5) * -1) calc(var(--space-5) * -1) var(--space-1); object-fit: cover; }
+.bill h2 { font-size: var(--text-l); }
+.bill-note, .set .hint { color: var(--ink-2); font-size: var(--text-s); }
+#refused p { margin: 0; }
+.bill p { margin: 0; }
+.bill-total { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); }
+.bill-total strong { font-size: var(--text-l); font-variant-numeric: tabular-nums; }
+.receipt-place { display: grid; justify-items: center; gap: var(--space-5); padding-top: var(--space-6); }
+.receipt-place[hidden] { display: none; }
+.receipt-slot { width: min(100%, 25rem); overflow: clip; border-top: 2px solid var(--ink); }
+/* Its lower edge is torn: small teeth cut out of the paper */
+.receipt { --tooth: 0.5rem; display: grid; gap: var(--space-4); padding: var(--space-6) var(--space-5) calc(var(--space-5) + var(--tooth)); background: var(--sunken); mask: conic-gradient(from -45deg at bottom, transparent, black 1deg 89deg, transparent 90deg) 50% / calc(2 * var(--tooth)) 100%; }
+.receipt h2 { font-size: var(--text-xl); outline: none; }
+.receipt p { margin: 0; }
+.receipt .record { font-variant-numeric: tabular-nums; }
+.receipt .sum { border: 0; font-weight: var(--weight-strong); }
+.receipt .sum dt { color: var(--ink); }
+.receipt-no { font-size: var(--text-s); }
+.account { max-width: 58rem; }
+.account form { display: grid; }
+.set { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: var(--space-4) var(--space-7); padding-block: var(--space-6); border-top: 1px solid var(--line); }
+.set h2 { font-size: var(--text-l); }
+.set > :first-child p { margin: var(--space-1) 0 0; font-size: var(--text-control); }
+.set-list { display: grid; align-content: start; gap: var(--space-4); }
+.set-list .hint { display: block; }
+.devices { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+.devices li { display: flex; align-items: center; gap: var(--space-3); min-height: var(--control); }
+.devices li > span { flex: 1; min-width: 0; }
+.devices strong, .devices .hint { display: block; }
+.devices strong { font-weight: var(--weight-medium); }
+.account > .set .actions { align-content: start; }
+@media (max-width: 56rem) {
+  .checkout { grid-template-columns: minmax(0, 1fr); gap: var(--space-6); }
+  .bill { position: static; order: -1; }
+  .bill img { display: none; }
+}
+@media (max-width: 40rem) { .set { grid-template-columns: minmax(0, 1fr); } }
+@media print { .receipt-place > .actions { display: none; } }

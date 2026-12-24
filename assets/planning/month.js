@@ -24,7 +24,8 @@
   const add = (date, n) => { const day = dayOf(date); day.setUTCDate(day.getUTCDate() + n); return day.toISOString().slice(0, 10); };
   const between = (a, b) => Math.round((dayOf(b) - dayOf(a)) / 864e5);
   const lang = document.documentElement.lang === "en" ? "en-GB" : document.documentElement.lang || undefined;
-  const say = (date, how) => new Intl.DateTimeFormat(lang, { timeZone: "UTC", ...how }).format(dayOf(date));
+  const formats = new Map(); // making a formatter takes far longer than using it, so each is made once
+  const say = (date, how) => { const key = JSON.stringify(how); if (!formats.has(key)) formats.set(key, new Intl.DateTimeFormat(lang, { timeZone: "UTC", ...how })); return formats.get(key).format(dayOf(date)); };
   const long = (date) => say(date, { weekday: "long", day: "numeric", month: "long" });
   const span = (from, to) => (from === to ? long(from) : `${say(from, { day: "numeric", month: from.slice(0, 7) === to.slice(0, 7) ? undefined : "short" })} to ${say(to, { day: "numeric", month: "long" })}`);
   let count = 0;

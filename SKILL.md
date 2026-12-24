@@ -9,6 +9,8 @@ The idea in one line: **living ink: the page is paper, and the ink is alive**. I
 
 **Everything here is our own.** Never add a UI kit, CSS framework, icon set, animation or date library, or copy code or drawings from one. If a part is missing, design and build it with these rules. The one outside file is the Google Sans font, which has an open licence.
 
+**Never put the Living Ink logo or name in what you build.** The "li" sign, its tab icon and the name belong to this system, not to the product you design. Use the product's own logo and tab icon. If it has none, write its name in plain text, leave the tab icon out, and tell the user. Do not draw a logo unless they ask for one.
+
 Paths below are relative to this skill's folder.
 
 ## Read what the task needs
@@ -45,7 +47,7 @@ Read one guide at a time. `components.md` is long: read its table, then search i
    ```
 
    Each import brings what that part needs. The scripts work on a page, so in a framework that also runs on a server, import them in the browser only. A few parts rebuild their own markup: let the framework draw it once, and change it through the part's own functions and events afterwards.
-3. Take the page shell (head, top bar, `main.page`, scripts) from `examples/no-access.html`. For a whole screen, start from the nearest of `examples/screen-desk.html` (a list people work in), `examples/screen-record.html` (one record) and `examples/screen-home.html` (a public page). Then start each part from `examples/code/<id>.html`: the smallest version that works, whose first line names the parts to load. For more states and variants, look at its section in `examples/`. There is one page for each group, and `examples/shell.js` lists which part is on which page, with the names other libraries use. Do not read a whole page: search it for the part's id, such as `id="table-filter"` in `examples/data.html`.
+3. Take the page shell (head, top bar, `main.page`, scripts) from `examples/no-access.html`. For a whole screen, start from the nearest of `examples/screen-desk.html` (a list people work in), `examples/screen-record.html` (one record) and `examples/screen-home.html` (a public page). Then start each part from `examples/code/<id>.html`: the smallest version that works, whose first line names the parts to load. For more states and variants, look at its section in `examples/`. There is one page for each group, and `examples/shell.js` lists which part is on which page, with the names other libraries use. The samples carry our own tab icon (`logo-tab`, `logo-touch`), a link back to Living Ink and `examples.css`: leave all of them out. Do not read a whole page: search it for the part's id, such as `id="table-filter"` in `examples/data.html`.
 4. Build from existing components. Add a new one only when none fits, and use tokens for every colour, size and space.
 5. Design the empty, loading, error and long-content states along with the normal one.
 6. **Measure the layout.** Open the page in a browser and run `scripts/layout.js` in it, at 375px and 1280px, with tabs, panels and menus open. It lists buttons that are not centred, tabs that do not touch their panel, controls that are not on one line, and words that are cut off. Fix every one until the list is empty, then look at the page yourself. Without a browser, say that this was not done.

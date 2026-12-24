@@ -7,6 +7,7 @@ import { mkdirSync, readdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { stylesFor } from "../scripts/slim.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const [name, ...words] = process.argv.slice(2), only = words.join(" ").toLowerCase(), port = (Number(process.env.PORT_FROM) || 4900) + ["chromium", "firefox", "webkit"].indexOf(name);
@@ -429,6 +430,59 @@ test("slider: the number can be typed, and names pressed", async (page) => {
   await page.locator("#slider .slider-ends button", { hasText: "Daily" }).click();
   same(await value("#slide-remind"), "3", "pressed a name");
 }, { page: "selection" });
+test("colour picker: keys say each value, Escape gives it back and Enter keeps it", async (page) => {
+  await see(page, "#tag-colour");
+  const value = () => page.inputValue("#tag-colour"), was = await value();
+  const button = page.locator("#colour-picker .mixer-field > .input").first(), open = () => button.getAttribute("aria-expanded");
+  const now = () => page.evaluate(() => [document.activeElement.getAttribute("aria-label"), document.activeElement.getAttribute("aria-valuetext")]);
+  await button.focus();
+  await page.keyboard.press("Enter");
+  same((await now())[0], "Strength", "starts on the pad");
+  await page.keyboard.press("Shift+ArrowUp");
+  same((await now())[0], "Lightness", "up and down are lightness");
+  if (!/^\d+%, \w+$/.test((await now())[1])) throw new Error(`not said in words: ${(await now())[1]}`);
+  if (await value() === was) throw new Error("the keys changed nothing");
+  await page.keyboard.press("Escape");
+  same([await value(), await open()], [was, "false"], "Escape");
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("Enter");
+  same([await value() === was, await open()], [false, "false"], "Enter");
+}, { page: "selection" });
+test("colour picker: a typed code, a ready colour, and words on how it reads", async (page) => {
+  await see(page, "#tag-colour");
+  const value = () => page.inputValue("#tag-colour"), hex = (digits) => "#" + digits;
+  await page.evaluate(() => { window.heard = []; for (const type of ["input", "change"]) document.querySelector("#colour-picker").addEventListener(type, (event) => window.heard.push(`${type} ${event.target.id}`)); });
+  await page.locator("#colour-picker .mixer-field > .input").first().click();
+  const panel = page.locator(".mixer:popover-open"), code = panel.getByRole("textbox", { name: "Colour code" }), words = panel.locator(".mixer-note > :first-child");
+  await code.fill("fff");
+  await code.press("Enter");
+  same(await value(), hex("ffffff"), "three digits");
+  same(await page.evaluate(() => window.heard), ["input tag-colour", "change tag-colour"], "only the real input is heard");
+  await page.locator("#colour-picker .mixer-field > .input").first().click();
+  same(await words.innerText(), "Too pale for text on paper");
+  await code.fill("rgb(0, 0, 0)");
+  same(await value(), hex("000000"));
+  await until(page, "the words follow in the next frame", () => document.querySelector(".mixer:popover-open .mixer-note > :first-child").innerText === "Easy to read on paper");
+  await code.fill("nonsense");
+  await code.press("Enter");
+  same([await value(), await code.getAttribute("aria-invalid")], [hex("000000"), "true"], "a wrong code changes nothing");
+  await panel.locator(".ink-choice").nth(1).click();
+  await until(page, "the ready colour is chosen", () => document.querySelector(".mixer:popover-open input[type=radio]:checked")?.value === document.querySelector("#tag-colour").value);
+  same(await code.inputValue(), (await value()).toUpperCase(), "the code follows");
+  await atRest(page);
+}, { page: "selection" });
+test("colour picker: dragging, and a grey keeps its hue", async (page) => {
+  await see(page, "#tag-colour");
+  await page.locator("#colour-picker .mixer-field > .input").first().click();
+  const hue = () => page.locator(".mixer:popover-open").getByRole("slider", { name: "Hue" }).inputValue(), before = await hue();
+  const pad = await rest(page, ".mixer:popover-open .mixer-pad");
+  await drag(page, pad.x + pad.width / 2, pad.y + pad.height / 2, pad.x - 60, pad.y + pad.height / 2);
+  const [r, g, b] = (await page.inputValue("#tag-colour")).slice(1).match(/../g);
+  same([r === g && g === b, await hue()], [true, before], "grey, and the hue stays");
+  const inside = await page.evaluate(() => { const pad = document.querySelector(".mixer:popover-open .mixer-pad").getBoundingClientRect(), drop = document.querySelector(".mixer:popover-open .mixer-drop").getBoundingClientRect(); return drop.left >= pad.left && drop.right <= pad.right && drop.top >= pad.top && drop.bottom <= pad.bottom; });
+  same(inside, true, "the drop stays on the pad");
+}, { page: "selection" });
 for (const page of ["foundations", "actions", "inputs", "selection", "navigation", "data", "planning", "people", "ai", "feedback", "overlays", "states", "website"]) test(`nothing on ${page} grows by itself`, async (view) => {
   const sizes = () => view.evaluate(() => [...document.querySelectorAll(".sample .panel, .sample .field, .sample .slider-box, .sample > *")].map((one) => one.offsetWidth));
   await view.waitForTimeout(800);
@@ -456,6 +510,69 @@ test("steps: an empty first step says so", async (page) => {
 /* ---------- Feedback and navigation ---------- */
 
 const inked = (page, name) => until(page, `the ink reaches ${name}`, (one) => document.querySelector("#tree-files [data-inked] > .tree-row > .tree-name")?.textContent === one, name);
+const paneWidths = (page) => page.evaluate(() => [...document.querySelector("#resize .panes").children].filter((one) => !one.matches(".panes-line")).map((one) => Math.round(one.getBoundingClientRect().width)));
+const paneLine = async (page, i) => { const box = await page.locator("#resize .panes-line").nth(i).boundingBox(); return { x: box.x + box.width / 2, y: box.y + 100 }; };
+test("resizable panels: dragging, the smallest size, closing and opening", async (page) => {
+  await see(page, "#resize .panes");
+  const start = await paneWidths(page);
+  let at = await paneLine(page, 0);
+  await drag(page, at.x, at.y, at.x + 80);
+  same(await paneWidths(page), [start[0] + 80, start[1] - 80, start[2]], "follows the pointer");
+  at = await paneLine(page, 0);
+  await drag(page, at.x, at.y, at.x - 600);
+  same((await paneWidths(page))[0], 170, "stops at its smallest");
+  // Just past the smallest it resists. Well past half of it, the last panel closes
+  at = await paneLine(page, 1);
+  await drag(page, at.x, at.y, at.x + start[2] - 100);
+  same((await paneWidths(page))[2], 160, "resists");
+  at = await paneLine(page, 1);
+  await drag(page, at.x, at.y, at.x + 140);
+  await until(page, "closed", () => document.querySelector("#resize .panes").lastElementChild.getBoundingClientRect().width < 1);
+  same(await page.locator("#resize .panes-line").nth(1).getAttribute("aria-valuetext"), "Borrower closed");
+  await rest(page, "#resize .panes-line >> nth=1");
+  at = await paneLine(page, 1);
+  await page.mouse.click(at.x, at.y);
+  await until(page, "a press opens it again", () => document.querySelector("#resize .panes").lastElementChild.getBoundingClientRect().width > 150);
+  await page.mouse.move(0, 0);
+  await page.waitForTimeout(600);
+  await atRest(page);
+}, { page: "overlays" });
+test("resizable panels: keys, Escape, double click, and remembered", async (page) => {
+  await see(page, "#resize .panes");
+  const start = await paneWidths(page), line = page.locator("#resize .panes-line").first();
+  await line.focus();
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("Shift+ArrowRight");
+  same((await paneWidths(page))[0], start[0] + 80, "arrows");
+  await page.keyboard.press("Home");
+  same([(await paneWidths(page))[0], await line.getAttribute("aria-valuenow") === await line.getAttribute("aria-valuemin")], [170, true], "Home");
+  await page.locator("#resize .panes-line").nth(1).focus();
+  await page.keyboard.press("Enter");
+  await until(page, "Enter closes", () => document.querySelector("#resize .panes").lastElementChild.getBoundingClientRect().width < 1);
+  await page.reload();
+  await see(page, "#resize .panes");
+  same([(await paneWidths(page))[0], (await paneWidths(page))[2]], [170, 0], "after a reload");
+  await page.locator("#resize .panes-line").nth(1).focus();
+  await page.keyboard.press("Enter");
+  await until(page, "Enter opens", () => document.querySelector("#resize .panes").lastElementChild.getBoundingClientRect().width > 150);
+  await rest(page, "#resize .panes-line >> nth=1");
+  let at = await paneLine(page, 0);
+  await page.mouse.dblclick(at.x, at.y);
+  await until(page, "the starting sizes", (wide) => Math.abs(document.querySelector("#resize .panes").firstElementChild.getBoundingClientRect().width - wide) < 2, start[0]);
+  await rest(page, "#resize .panes-line >> nth=0");
+  at = await paneLine(page, 0);
+  await page.mouse.move(at.x, at.y);
+  await page.mouse.down();
+  await page.mouse.move(at.x + 90, at.y, { steps: 6 });
+  await page.keyboard.press("Escape");
+  await page.mouse.up();
+  await until(page, "Escape puts it back", (wide) => Math.abs(document.querySelector("#resize .panes").firstElementChild.getBoundingClientRect().width - wide) < 2, start[0]);
+}, { page: "overlays" });
+test("resizable panels on a phone: they follow each other, with no lines", async (page) => {
+  await see(page, "#resize .panes");
+  same(await page.locator("#resize .panes-line:visible").count(), 0, "lines");
+  same(await page.evaluate(() => { const all = [...document.querySelector("#resize .panes").children].filter((one) => !one.matches(".panes-line")).map((one) => one.getBoundingClientRect()); return all.every((one, i) => one.height > 0 && (!i || one.top >= all[i - 1].bottom - 1)); }), true, "stacked in order");
+}, { ...phone, page: "overlays" });
 test("folder tree: choosing, closing and keys", async (page) => {
   await see(page, "#tree-files");
   await inked(page, "Loose cord.jpg");
@@ -628,6 +745,90 @@ test("right-click menu on a phone: a long press opens it and stays open, a scrol
   await page.waitForTimeout(200);
   same(await page.evaluate(open), true, "after letting go");
 }, { ...phone, page: "overlays", touch: true });
+const recording = '#player figure[data-kind="sound"] >> nth=0';
+// The sample's tune is made in the page, and is ready once its length is known
+async function tune(page) {
+  if (name === "webkit" && process.platform === "win32") return false; // WebKit for Windows loads no sound. Safari does, and GitHub tests it on a Mac
+  await see(page, "#player");
+  await until(page, "the recording is ready", () => document.querySelector("#player audio").readyState > 0 && Boolean(document.querySelector("#player .player-ink path").getAttribute("d")));
+  return true;
+}
+test("player: plays and pauses, one at a time, and rests", async (page) => {
+  if (!await tune(page)) return;
+  const sound = page.locator(recording), playing = () => page.evaluate(() => [...document.querySelectorAll("#player audio")].map((one) => !one.paused));
+  await sound.locator(".player-play").click();
+  await until(page, "it plays on", () => document.querySelector("#player audio").currentTime > 0.3);
+  same(await sound.locator(".player-play").getAttribute("aria-label"), "Pause");
+  await page.evaluate(() => { const one = document.querySelector("#player figure").cloneNode(false); one.innerHTML = `<audio controls src="${document.querySelector("#player audio").src}"></audio>`; one.id = "second"; document.querySelector("#player figure").after(one); });
+  await page.locator("#second .player-play").click();
+  await until(page, "the first one stops", () => document.querySelector("#player audio").paused);
+  same((await playing()).slice(0, 2), [false, true], "one at a time");
+  await page.keyboard.press("k");
+  await until(page, "K pauses", () => document.querySelector("#second audio").paused);
+  await page.waitForTimeout(700);
+  await atRest(page);
+}, { page: "overlays" });
+test("player: the line by keys and by dragging", async (page) => {
+  if (!await tune(page)) return;
+  const sound = page.locator(recording), line = sound.locator("input[type=range]"), at = () => sound.locator("audio").evaluate((one) => Math.round(one.currentTime));
+  await line.focus();
+  await page.keyboard.press("ArrowRight");
+  same(await at(), 5, "arrow");
+  same(await line.getAttribute("aria-valuetext"), "5 seconds of 20 seconds");
+  await page.keyboard.press("Shift+ArrowRight");
+  same(await at(), 20, "arrow with Shift");
+  await page.keyboard.press("ArrowLeft");
+  await page.keyboard.press("Home");
+  same(await at(), 0, "Home");
+  const box = await sound.locator(".player-line").boundingBox();
+  await drag(page, box.x + 8, box.y + box.height / 2, box.x + box.width / 2);
+  const half = await at();
+  if (half < 9 || half > 11) throw new Error(`dragged to the middle of 20 seconds, got ${half}`);
+}, { page: "overlays" });
+test("player: speed, sound off, and the space bar", async (page) => {
+  if (!await tune(page)) return;
+  const sound = page.locator(recording), speed = sound.locator(".player-speed"), of = (key) => sound.locator("audio").evaluate((one, key) => one[key], key);
+  const size = () => speed.evaluate((one) => one.offsetWidth), width = await size(); // the box itself, not as it swells under the pointer
+  await speed.click();
+  same([await of("playbackRate"), (await speed.textContent()).trim()], [1.25, "1.25×"]);
+  same(await size(), width, "the button keeps its size");
+  await page.keyboard.press("m");
+  same(await of("muted"), true, "M");
+  await page.keyboard.press("m");
+  same(await of("muted"), false, "M again");
+  await sound.locator("input[type=range]").focus();
+  await page.keyboard.press(" ");
+  await until(page, "the space bar plays", () => !document.querySelector("#player audio").paused);
+}, { page: "overlays" });
+test("player: a file that does not load says so, and can be tried again", async (page) => {
+  await see(page, "#player");
+  const broken = page.locator("#player figure[data-failed]");
+  await broken.locator(".player-fail").waitFor();
+  same((await broken.locator(".player-fail p").textContent()).trim(), "This sound did not load.");
+  await broken.getByRole("button", { name: "Try again" }).click();
+  await broken.locator(".player-fail").waitFor();
+}, { page: "overlays" });
+test("player on a video: captions, and its sound", async (page) => {
+  await see(page, "#player .player-screen");
+  const screen = page.locator("#player .player-screen"), captions = screen.getByRole("button", { name: "Captions" });
+  same(await captions.getAttribute("aria-pressed"), "true", "on to begin with");
+  await screen.hover(); // before the first play the bar waits for a pointer or a key
+  await captions.click();
+  same(await captions.getAttribute("aria-pressed"), "false");
+  await page.keyboard.press("c");
+  same(await captions.getAttribute("aria-pressed"), "true", "C");
+  await screen.getByRole("button", { name: "Turn sound off" }).click();
+  same(await screen.locator("video").evaluate((one) => one.muted), true);
+  same(await screen.locator("video").evaluate((one) => [one.controls, one.paused]), [false, true], "our controls, and nothing starts by itself");
+}, { page: "overlays" });
+test("player on a phone: it fits, and a finger finds the place", async (page) => {
+  if (!await tune(page)) return;
+  same(await page.evaluate(() => document.documentElement.scrollWidth), 375, "nothing sticks out");
+  const sound = page.locator(recording), box = await sound.locator(".player-line").boundingBox();
+  await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+  const at = await sound.locator("audio").evaluate((one) => Math.round(one.currentTime));
+  if (at < 9 || at > 11) throw new Error(`tapped the middle of 20 seconds, got ${at}`);
+}, { page: "overlays", ...phone, touch: true });
 test("progress bar: moves, rests, finishes, fails, and does not invent an amount", async (page) => {
   await see(page, "#progress");
   const front = () => page.evaluate(() => { const strip = document.querySelector("#job-run .progress-strip").getBoundingClientRect(), ink = document.querySelector("#job-run .progress-ink"); return new DOMMatrix(getComputedStyle(ink).transform).e / strip.width; });
@@ -675,6 +876,8 @@ test("chat: a pressed thumb is filled with ink", async (page) => {
   await see(page, ".chat");
   await page.locator(".chat [data-ask]").first().tap();
   await thumb.waitFor({ timeout: 20000 }); // once the answer is written
+  // The sources and the next questions still push it down for a moment
+  await until(page, "it holds still for 20 frames", () => { const { top } = document.querySelector("#chat .chat-tools [aria-pressed]").getBoundingClientRect(); window.still = window.topWas === top ? (window.still ?? 0) + 1 : 0; window.topWas = top; return window.still > 20; });
   await thumb.tap();
   await page.waitForTimeout(500);
   same(await thumb.getAttribute("aria-pressed"), "true", "pressed");
@@ -827,6 +1030,21 @@ for (const file of readdirSync(join(root, "examples/code"))) test(`code to copy:
   await page.goto(`${address}/try.html`);
   await page.waitForTimeout(600);
   same(wrong, []);
+  // The smaller stylesheet that "living-ink css" writes must look the same, down to every element
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.evaluate(() => { window.looks = () => [...document.querySelectorAll("body, body *")].map((one) => [null, "::before", "::after"].map((side) => { const look = getComputedStyle(one, side); return `${one.tagName}.${one.getAttribute("class")}${side ?? ""} ${[...look].filter((name) => !/^(?:--|animation|transition|will-change)/.test(name)).map((name) => `${name}: ${look.getPropertyValue(name)}`).join("; ")}`; })).flat(); });
+  same(await page.evaluate(async (css) => {
+    for (const move of document.getAnimations()) move.cancel();
+    looks(); // Firefox does not know the columns inside a closed section until it is asked a second time
+    const before = looks(), full = [...document.querySelectorAll('link[href$="components.css"], link[href$="icons.css"]')], style = document.createElement("style");
+    style.textContent = css;
+    full[0].before(style);
+    full.forEach((one) => one.remove());
+    const after = looks(), other = before.findIndex((look, i) => look !== after[i]);
+    if (other < 0) return "the same";
+    const [a, b] = [before[other], after[other]].map((look) => look.split("; "));
+    return `${a[0].slice(0, 80)} ${a.filter((one, i) => one !== b[i]).slice(0, 3)} became ${b.filter((one, i) => one !== a[i]).slice(0, 3)}`;
+  }, stylesFor(text + tags.join("")).css), "the same", "with only its own styles");
   same(await page.evaluate(() => [document.body.offsetHeight > 20, [...document.querySelectorAll("svg use")].every((use) => document.querySelector(use.getAttribute("href"))), document.documentElement.scrollWidth <= innerWidth, [...document.querySelectorAll("button, input, select")].filter((one) => one.checkVisibility({ visibilityProperty: true })).every((one) => one.innerText?.trim() || one.getAttribute("aria-label") || one.labels?.length || one.getAttribute("aria-labelledby") || one.hidden || one.tabIndex < 0)]), [true, true, true, true], "seen, icons, width, names");
 }, phone);
 test("code panel: the same tags as the command, and one button that copies", async (page) => {
@@ -911,7 +1129,72 @@ test("voice: a blocked microphone says so, and Talk in the chat keeps what was s
   await page.locator("#chat textarea").fill("a");
   same(await page.locator("#chat").getByRole("button", { name: "Send", exact: true }).count(), 1, "Send is back");
 }, { page: "ai" });
-for (const file of ["foundations", "actions", "inputs", "selection", "navigation", "data", "planning", "people", "ai", "feedback", "overlays", "states", "website", "screen-desk", "screen-record", "screen-home"]) for (const width of [375, 1280]) test(`layout: ${file} at ${width}`, async (page) => {
+test("the journey: a card, a loan and a receipt", async (page) => {
+  await page.getByRole("link", { name: "Get a card" }).click();
+  await page.getByLabel("Your name").fill("Farah Idris");
+  await page.locator("#join-email").fill("farah@example.com");
+  await page.locator("#join-pass").fill("short");
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByText("Use 8 characters or more.").waitFor();
+  await page.locator("#join-pass").fill("made-up-words");
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByRole("heading", { name: "Check your email" }).waitFor();
+  await page.locator("#visit-code").pressSequentially("000000");
+  await page.getByText("That code is not right.").first().waitFor();
+  await page.locator("#visit-code").pressSequentially("482913");
+  await page.getByRole("heading", { name: "Welcome, Farah" }).waitFor();
+  await page.getByRole("link", { name: "Borrow your first tool" }).click();
+  await page.waitForURL(/screen-borrow/);
+  const on = () => page.getByRole("button", { name: "Continue" }).click();
+  await page.getByRole("heading", { name: "When and where?" }).waitFor();
+  await on();
+  await page.locator(".choice", { hasText: "Three spare belts" }).click();
+  same(await page.locator("#total").innerText(), "RM 68.00", "the bill adds up");
+  await on();
+  await page.locator("#card-number").pressSequentially("4000123412341234");
+  same(await page.locator("#card-number").inputValue(), "4000 1234 1234 1234", "the digits in groups");
+  await page.locator("#card-end").pressSequentially("0828");
+  await page.locator("#card-safe").pressSequentially("123");
+  await on();
+  await page.getByRole("button", { name: "Borrow it" }).click();
+  await page.getByText("Your bank refused this card").waitFor();
+  await page.getByRole("button", { name: "Change: Pay with" }).click();
+  await page.locator(".choice", { hasText: "At the desk" }).click();
+  await on(); // the card is no longer asked for
+  await page.getByRole("button", { name: "Borrow it" }).click();
+  await page.getByRole("heading", { name: "It is yours to collect" }).waitFor();
+  same((await page.locator(".receipt").innerText()).includes("To pay at the desk"), true, "the receipt says how");
+}, { page: "screen-home" });
+test("sign-in: forms share the paper, and the back button goes back", async (page) => {
+  await page.locator("#in-email").fill("mei@example.com");
+  await page.getByRole("link", { name: "Forgot your password?" }).click();
+  await until(page, "the other form, with the email in it", () => !document.querySelector("[data-view=forgot]").hidden && document.querySelector("#forgot-email").value === "mei@example.com");
+  await page.goBack();
+  await until(page, "back at the first form", () => !document.querySelector("[data-view=in]").hidden && document.querySelector("[data-view=forgot]").hidden);
+  await page.locator("#in-pass").fill("wrong");
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await page.getByText("That password does not match.").waitFor();
+}, { page: "sign-in" });
+test("long table: only the rows in sight are there, and every row is counted", async (page) => {
+  await see(page, "#long-table .table-wrap");
+  const table = page.locator("#every-loan"), wrap = page.locator("#long-table .table-wrap"), wide = () => table.evaluate((one) => [...one.tHead.rows[0].cells].map((cell) => Math.round(cell.getBoundingClientRect().width)).join());
+  const before = await wide();
+  same(await table.evaluate((one) => [one.rows.length < 60, one.getAttribute("aria-rowcount")]), [true, "10001"], "few are drawn, all are told");
+  await wrap.evaluate((one) => { one.scrollTop = one.scrollHeight; });
+  await until(page, "the last row", () => document.querySelector('#every-loan [aria-rowindex="10001"]'));
+  same(await wide(), before, "the columns stay where they are");
+  await table.getByRole("button", { name: "Late fee" }).click();
+  await until(page, "the highest fee first, from the top", () => document.querySelector('#every-loan [aria-rowindex="2"] td:last-child')?.innerText === "RM 52.00");
+  await page.locator("#long-table [data-search]").fill("mei drill");
+  await until(page, "the search reads every row", () => document.querySelector("#long-table [data-results]").innerText === "77 of 10,000 loans");
+  await table.getByRole("checkbox", { name: "Select all rows" }).check();
+  await table.locator("[data-row-select]").nth(1).uncheck();
+  same(await page.locator("#long-table [data-selected]").innerText(), "76 selected");
+  await page.locator("#long-table [data-search]").fill("nothing like this");
+  await page.locator("#long-table [data-clear-filters]").click();
+  await until(page, "all of them again", () => document.querySelector("#long-table [data-results]").innerText === "10,000 loans" && !document.querySelector("#long-table .table-wrap").hidden);
+}, { page: "data" });
+for (const file of ["foundations", "actions", "inputs", "selection", "navigation", "data", "planning", "people", "ai", "feedback", "overlays", "states", "website", "screen-desk", "screen-record", "screen-home", "screen-borrow", "screen-account", "sign-in"]) for (const width of [375, 1280]) test(`layout: ${file} at ${width}`, async (page) => {
   for (const button of await page.locator(".sample-head button").all()) { await button.click(); await page.waitForTimeout(150); }
   await page.waitForTimeout(400);
   same(await page.evaluate(readFileSync(join(root, "scripts/layout.js"), "utf8")), []);
@@ -1197,7 +1480,7 @@ test("asking for access", async (page) => {
   await page.locator("[data-ask] .button").first().click();
   await page.locator("[data-asked]").waitFor({ timeout: 5000 });
 }, { page: "no-access" });
-const screens = ["screen-desk", "screen-record", "screen-home"];
+const screens = ["screen-desk", "screen-record", "screen-home", "screen-borrow", "screen-account"];
 const groups = ["foundations", "actions", "inputs", "selection", "navigation", "data", "planning", "people", "ai", "feedback", "overlays", "states", "website"];
 for (const file of ["index", ...groups, ...screens, "sign-in", "not-found", "no-access"]) for (const scheme of ["light", "dark"]) {
   test(`${file} fits a phone, ${scheme}`, async (page) => {

@@ -54,20 +54,20 @@
       idle: { fill: 1, out: 0, stir: 0, write: 0, curl: 1, size: 0.9 }, connecting: { fill: 1, out: 0, stir: 0.7, write: 0, curl: 0, size: 0.55 }, listening: { fill: 1, out: 1, stir: 0.25, write: 0, curl: 0, size: 1 },
       thinking: { fill: 1, out: 0, stir: 1, write: 0, curl: 1, size: 0.86 }, speaking: { fill: 1, out: 0.12, stir: 0.12, write: 1, curl: 0, size: 1.12 }, muted: { fill: 0, out: 0, stir: 0, write: 0, curl: 0, size: 0.9 }, failed: { fill: 0, out: 0, stir: 0, write: 0, curl: 0, size: 0.8 },
     };
-    // The same two letters as the chat's face, as points with a width: the pen starts firmly and leaves lightly
-    const tap = new Path2D("M27.35 10.7C27.2 11.4 26.75 11.85 26.6 12.5"), numbers = "M5 24.2C11 24.8 18.6 20.4 18.6 13.8C18.6 11 17 9.4 14.9 9.4C11.6 9.4 9.6 13.6 9.6 18.4C9.6 24.2 12.2 27.8 16.2 27.8C20.4 27.8 23.6 23.4 25.2 18.2C24.5 21.2 23.5 23.8 23.9 25.8C24.2 27.2 25.4 27.9 27 27.8C30.2 27.6 32.8 25.4 34.8 22.2".match(/[\d.]+/g).map(Number), li = [];
+    // The same wave as the chat's face, as points with a width: the pen starts firmly and leaves lightly
+    const numbers = "M7.6 21.4C9.4 13.6 13.6 10.4 15.6 15.6C17.2 20 17.4 27.2 21 24.6C23.8 22.6 23.6 14.4 26.6 15.4C28.8 16.2 28.6 20.6 32.2 18.6".match(/[\d.]+/g).map(Number), wave = [];
     for (let i = 0; i + 7 < numbers.length; i += 6) for (let j = i ? 1 : 0; j <= 14; j++) {
-      const t = j / 14, m = 1 - t, by = (k) => m ** 3 * numbers[i + k] + 3 * m * m * t * numbers[i + 2 + k] + 3 * m * t * t * numbers[i + 4 + k] + t ** 3 * numbers[i + 6 + k], spot = { x: by(0), y: by(1) }, last = li.at(-1);
+      const t = j / 14, m = 1 - t, by = (k) => m ** 3 * numbers[i + k] + 3 * m * m * t * numbers[i + 2 + k] + 3 * m * t * t * numbers[i + 4 + k] + t ** 3 * numbers[i + 6 + k], spot = { x: by(0), y: by(1) }, last = wave.at(-1);
       spot.s = last ? last.s + Math.hypot(spot.x - last.x, spot.y - last.y) : 0;
-      li.push(spot);
+      wave.push(spot);
     }
-    const whole = li.at(-1).s, soften = (x) => x * x * (3 - 2 * x);
-    for (const spot of li) { const u = (spot.s /= whole); spot.w = 3 * (u < 0.28 ? 1 + 0.26 * (1 - soften(u / 0.28)) : u > 0.74 ? 1 - 0.66 * soften((u - 0.74) / 0.26) : 1); }
-    let now = { ...looks.idle }, state = "idle", frame = 0, ink = "", paper = "", soft = "", spot = "", last = 0, look = -Infinity, turn = 0, since = 0, wide = 0;
+    const whole = wave.at(-1).s, soften = (x) => x * x * (3 - 2 * x);
+    for (const spot of wave) { const u = (spot.s /= whole); spot.w = 3 * (u < 0.28 ? 1 + 0.26 * (1 - soften(u / 0.28)) : u > 0.74 ? 1 - 0.66 * soften((u - 0.74) / 0.26) : 1); }
+    let now = { ...looks.idle }, state = "idle", frame = 0, ink = "", paper = "", soft = "", last = 0, look = -Infinity, turn = 0, since = 0, wide = 0;
     const levels = [0, 0, 0, 0], past = new Array(48).fill(0);
     let read = () => [0, 0, 0, 0];
 
-    function colours() { const style = getComputedStyle(canvas); ink = style.color; paper = style.borderTopColor; soft = style.outlineColor; spot = getComputedStyle(canvas.nextElementSibling).color; }
+    function colours() { const style = getComputedStyle(canvas); ink = style.color; paper = style.borderTopColor; soft = style.outlineColor; }
     function edge(at, t) {
       const [all, low, mid, high] = levels, { out, stir } = now;
       const still = Math.sin(at * 3 + t * 0.9) * 0.012 + Math.sin(at * 2 - t * 0.6) * 0.014;
@@ -134,8 +134,7 @@
         pen.scale(scale, scale);
         pen.strokeStyle = paper;
         pen.globalAlpha = clamp(now.curl) * (along > 1.2 ? clamp((1.5 - along) / 0.3) : 1);
-        for (let i = 1; i < li.length && li[i].s <= along * 1.15; i++) { pen.lineWidth = li[i].w; pen.beginPath(); pen.moveTo(li[i - 1].x, li[i - 1].y); pen.lineTo(li[i].x, li[i].y); pen.stroke(); }
-        if (along > 0.95) { pen.strokeStyle = spot; pen.lineWidth = 3.2; pen.stroke(tap); } // the pen dots the i last
+        for (let i = 1; i < wave.length && wave[i].s <= along * 1.15; i++) { pen.lineWidth = wave[i].w; pen.beginPath(); pen.moveTo(wave[i - 1].x, wave[i - 1].y); pen.lineTo(wave[i].x, wave[i].y); pen.stroke(); }
         pen.restore();
       }
       pen.globalAlpha = 1;
@@ -159,7 +158,7 @@
     box.dataset.ready = "true";
     const name = box.dataset.name || "The AI", stage = make("button", "voice-drop"), canvas = make("canvas"), says = make("p", "voice-state"), lines = make("div", "voice-words"), error = make("p", "error"), row = make("div", "voice-tools"), said = make("p", "visually-hidden");
     stage.type = "button";
-    stage.append(canvas, make("i", "voice-dot"));
+    stage.append(canvas);
     error.setAttribute("role", "alert");
     said.setAttribute("role", "status");
     lines.setAttribute("role", "group");

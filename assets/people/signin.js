@@ -6,6 +6,14 @@
 //   box.addEventListener("signin", (event) => { …ask the server with event.detail.form… });
 //   box.accept(html)          the signature is finished, ink floods the paper, and html takes the place of the form
 //   box.refuse("message")     shows the message under the password, and the ink of the signature dries
+//
+// Getting a card, a code by email and a forgotten password belong to the same visit, so they can share the paper. Put the forms
+// in <div class="sign-forms">, each with a data-view="join". The first one shows, and the others are hidden:
+//   <button type="button" data-go="forgot">     goes to another form, and so does box.go("forgot"). An email already typed goes along
+//   data-hash on .sign-in                       the address follows, so the browser's back button works, and page.html#join opens that form
+//   event.detail.view                           which form was sent. data-busy="Sending" on its button says what it is doing
+//   box.ready()                                 the answer has come, and the form can be used again. box.go() does it too
+//   box.refuse("message", "code")               shows the message under the field with that name
 // Only the part before the @ is drawn, and never anything from the password. Each letter always makes the same stroke.
 (() => {
   const NS = "http://www.w3.org/2000/svg";
@@ -14,7 +22,8 @@
   const { signature, trace, ribbon, canWrite, brushWide } = window.pressurePen;
 
   function set(box) {
-    const form = box.querySelector("form"), input = box.querySelector("[data-signs]"), paper = box.querySelector(".sign-paper"), password = box.querySelector('input[type="password"]');
+    const forms = [...box.querySelectorAll("form")], paper = box.querySelector(".sign-paper"), signs = [...box.querySelectorAll("[data-signs]")];
+    let form = forms.find((one) => !one.hidden) ?? forms[0], input = form.querySelector("[data-signs]") ?? signs[0];
     const svg = document.createElementNS(NS, "svg");
     svg.innerHTML = '<g><path/><text/></g>';
     paper.append(svg);
@@ -69,35 +78,74 @@
     }
     // However fast someone types, the signature is worked out at most once a frame
     let asked = 0;
-    input.addEventListener("input", () => { box.removeAttribute("data-dry"); if (!asked) asked = requestAnimationFrame(() => { asked = 0; if (!done) write(); }); });
+    for (const one of signs) one.addEventListener("input", () => { input = one; box.removeAttribute("data-dry"); if (!asked) asked = requestAnimationFrame(() => { asked = 0; if (!done) write(); }); });
     new ResizeObserver(() => { write(done); if (!shown && !goal) place(); }).observe(paper);
 
     // Caps Lock is behind many wrong passwords
-    if (password) {
+    for (const password of box.querySelectorAll('input[type="password"]')) {
       const caps = document.createElement("span");
       caps.className = "hint";
       caps.setAttribute("role", "status");
       password.closest(".field").append(caps);
       for (const type of ["keydown", "keyup"]) password.addEventListener(type, (event) => { if (event.getModifierState) caps.textContent = event.getModifierState("CapsLock") ? "Caps Lock is on." : ""; });
       password.addEventListener("blur", () => { caps.textContent = ""; });
+      password.addEventListener("input", () => box.removeAttribute("data-dry"));
     }
 
-    const button = form.querySelector('[type="submit"]'), label = button.lastChild, words = label.textContent;
-    const busy = (on) => { box.toggleAttribute("data-busy", on); button.setAttribute("aria-busy", String(on)); label.textContent = on ? "Signing in" : words; };
-    form.addEventListener("submit", (event) => {
+    const said = new Map(); // a button that waits -> its own words
+    const busy = (on) => {
+      const button = form.querySelector('[type="submit"]'), label = button?.lastChild;
+      box.toggleAttribute("data-busy", on);
+      if (!button || on === said.has(button)) return;
+      button.setAttribute("aria-busy", String(on));
+      if (on) { said.set(button, label.textContent); label.textContent = button.dataset.busy ?? "Signing in"; } else { label.textContent = said.get(button); said.delete(button); }
+    };
+    for (const one of forms) one.addEventListener("submit", (event) => {
       event.preventDefault();
       if (box.hasAttribute("data-busy")) return;
       busy(true);
-      box.dispatchEvent(new CustomEvent("signin", { detail: { form: new FormData(form) } }));
+      box.dispatchEvent(new CustomEvent("signin", { detail: { form: new FormData(one), view: one.dataset.view } }));
     });
-    box.refuse = (message) => {
+    box.ready = () => busy(false);
+    box.refuse = (message, name) => {
+      const password = name ? form.elements[name] : form.querySelector('input[type="password"]');
       busy(false);
       box.setAttribute("data-dry", "");
       window.fieldError(password ?? input, message);
       password?.focus();
       password?.select();
     };
-    password?.addEventListener("input", () => box.removeAttribute("data-dry"));
+
+    // From one form to another. The way on comes in from the right, the way back from the left
+    let leaving = null;
+    box.go = (view, { quiet = false, from = false } = {}) => {
+      const next = forms.find((one) => one.dataset.view === view), was = form;
+      if (!next || next === form || done) return;
+      busy(false);
+      box.removeAttribute("data-dry");
+      const on = forms.indexOf(next) > forms.indexOf(was) ? 1 : -1, typed = was.querySelector("[data-signs]")?.value, email = next.querySelector("[data-signs]");
+      if (typed && email && email.value !== typed) { email.value = typed; email.dispatchEvent(new Event("input", { bubbles: true })); }
+      form = next;
+      if (box.hasAttribute("data-hash") && !from) history.pushState(null, "", next === forms[0] ? location.pathname + location.search : `#${view}`);
+      const swap = () => {
+        leaving = null;
+        for (const one of forms) one.hidden = one !== form;
+        const first = [...form.querySelectorAll("input:not([type=hidden], [type=checkbox])")].find((one) => !one.value) ?? form.querySelector("h1, h2, h3, h4");
+        if (!quiet) { if (first?.matches("h1, h2, h3, h4")) first.tabIndex = -1; first?.focus({ preventScroll: true }); if (form.getBoundingClientRect().top < 0) form.scrollIntoView({ block: "start" }); }
+        if (!calm.matches && !quiet) form.animate([{ opacity: 0, translate: `${on * 20}px 0` }, { opacity: 1, translate: "0 0" }], { duration: 260, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" });
+      };
+      if (leaving) return; // the one on its way out makes room for whichever was asked for last
+      if (calm.matches || quiet) return swap();
+      leaving = was.animate([{ opacity: 1, translate: "0 0" }, { opacity: 0, translate: `${on * -20}px 0` }], { duration: 130, easing: "ease-in", fill: "forwards" });
+      const gone = leaving;
+      gone.finished.then(() => { swap(); gone.cancel(); }, swap);
+    };
+    box.addEventListener("click", (event) => { const to = event.target.closest("[data-go]"); if (to) { event.preventDefault(); if (!box.hasAttribute("data-busy")) box.go(to.dataset.go); } });
+    if (box.hasAttribute("data-hash")) {
+      const read = (quiet) => box.go(location.hash.slice(1) || forms[0].dataset.view, { quiet, from: true });
+      read(true);
+      addEventListener("popstate", () => read(false));
+    }
     box.accept = (html) => {
       done = true;
       box.removeAttribute("data-dry");
@@ -114,7 +162,7 @@
         after.tabIndex = -1;
         after.innerHTML = html;
         busy(false);
-        form.replaceWith(after);
+        (form.closest(".sign-forms") ?? form).replaceWith(after);
         after.focus();
       };
       if (calm.matches) return pour();

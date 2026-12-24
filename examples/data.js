@@ -26,3 +26,33 @@ for (const button of document.querySelectorAll("[data-print]")) {
 // The heatmap's strokes and ring show the same year as its drops
 const loansEachDay = JSON.parse(document.querySelector("#activity .heat:not([data-form]) script").textContent);
 document.querySelectorAll("#activity :is([data-form=strokes], [data-form=ring])").forEach((heat) => heat.show(loansEachDay));
+
+// The long table: ten thousand loans, made here. The same every time
+{
+  const tools = ["Belt sander", "Cordless drill", "Heat gun", "Jigsaw", "Tile cutter", "Circular saw", "Angle grinder", "Pressure washer", "Extension ladder, 6 m", "Orbital sander", "Spirit level", "Lawn mower"];
+  const first = ["Farid", "Mei Ling", "Arjun", "Siti", "Daniel", "Grace", "Priya", "Hafiz", "Wei Jie", "Nurul", "Kavitha"], second = ["Hassan", "Tan", "Nair", "Aminah", "Wong", "Lim", "Raman", "Omar", "Ismail", "Chong", "Lee", "Yusof", "Pillai"];
+  const table = document.querySelector("#every-loan"), wrap = table.closest(".table-wrap"), start = Date.UTC(2027, 0, 5), tones = { Returned: "ok", "On loan": "info", Overdue: "danger" };
+  let loans;
+  // Made in a quiet moment after loading, so nothing above it waits
+  wrap.style.height = "22rem";
+  (window.requestIdleCallback ?? ((job) => setTimeout(job, 300)))(() => { fill(); wrap.style.height = ""; });
+  function fill() {
+    const rows = Array.from({ length: 10000 }, (_, n) => {
+      const days = Math.floor(n / 9), status = days < 14 ? "On loan" : days < 40 && n % 11 === 3 ? "Overdue" : "Returned";
+      return { id: 20000 - n, tool: tools[(n * 7 + (n >> 4)) % 12], who: `${first[(n * 5 + (n >> 3)) % 11]} ${second[(n * 3 + (n >> 5)) % 13]}`, due: new Date(start - days * 864e5).toISOString().slice(0, 10), status, fee: status === "Overdue" ? (days - 13) * 2 : 0 };
+    });
+    const day = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+    loans = inkRows(table, {
+      rows,
+      cells: {
+        status: ({ status }) => Object.assign(document.createElement("span"), { className: `status ${tones[status]}`, textContent: status }),
+        due: ({ due }) => day.format(new Date(due)),
+        fee: ({ fee }) => (fee ? `RM ${fee.toFixed(2)}` : "None"),
+      },
+    });
+  }
+  document.querySelector("#long-remind").addEventListener("click", () => {
+    const many = loans.picked().length;
+    notify(`${many.toLocaleString("en-US")} ${many === 1 ? "reminder" : "reminders"} sent.`, { tone: "ok" });
+  });
+}

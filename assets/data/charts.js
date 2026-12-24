@@ -345,6 +345,11 @@
     }
   }
 
+  const queue = [];
+  function inTurn(job) {
+    if (queue.push(job) > 1) return;
+    requestAnimationFrame(function next() { queue[0](); queue.shift(); if (queue.length) requestAnimationFrame(next); });
+  }
   function draw(figure, entering) {
     const table = figure.querySelector("table");
     const plot = figure.querySelector(".chart-plot");
@@ -447,15 +452,17 @@
       figure.point(index, true);
     });
 
-    // Draw once it is in sight, so the drawing is seen; after that, again whenever its size or its table changes
+    // Draw once it is in sight, one chart in a frame, so the drawing is seen and the scroll is not held up; after that, again whenever its size or its table changes
     new IntersectionObserver((news, watcher) => { const entry = news.at(-1);
       if (!entry.isIntersecting) return;
       watcher.disconnect();
-      draw(figure, true);
-      let width = plot.clientWidth;
-      new ResizeObserver(() => { if (plot.clientWidth && plot.clientWidth !== width) { width = plot.clientWidth; draw(figure); } }).observe(plot);
-      new MutationObserver(() => draw(figure, true)).observe(table, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["data-value", "data-mark"] });
-      document.fonts?.ready.then(() => draw(figure));
+      inTurn(() => {
+        draw(figure, true);
+        let width = plot.clientWidth;
+        new ResizeObserver(() => { if (plot.clientWidth && plot.clientWidth !== width) { width = plot.clientWidth; draw(figure); } }).observe(plot);
+        new MutationObserver(() => draw(figure, true)).observe(table, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["data-value", "data-mark"] });
+        if (document.fonts && document.fonts.status !== "loaded") document.fonts.ready.then(() => draw(figure));
+      });
     }, { threshold: 0.3 }).observe(plot);
     addEventListener("beforeprint", () => draw(figure)); // also those nobody has scrolled to yet
   }

@@ -73,9 +73,10 @@
       item.addEventListener("pointerdown", () => show(item));
       item.addEventListener("focusin", () => show(item));
     }
-    let waiting = false;
+    let waiting = false, near = false;
+    new IntersectionObserver((news) => { near = news.at(-1).isIntersecting; }).observe(box);
     addEventListener("scroll", () => {
-      if (wide.matches || waiting) return;
+      if (!near || wide.matches || waiting) return;
       waiting = true;
       requestAnimationFrame(() => {
         waiting = false;
@@ -85,6 +86,9 @@
     }, { passive: true });
 
     show(items[0]);
+    // The other pictures are worked out while nothing else happens, not in the middle of a scroll
+    const spare = window.requestIdleCallback ?? ((job) => setTimeout(job, 200));
+    items.slice(1).forEach((item) => spare(() => pointsOf(item.dataset.picture)));
     new IntersectionObserver((news, watcher) => { const { isIntersecting } = news.at(-1);
       if (!isIntersecting) return;
       watcher.disconnect();

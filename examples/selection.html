@@ -28,16 +28,16 @@
   <link rel="stylesheet" href="../assets/ink-terrace.css?v=8a85201a">
   <link rel="stylesheet" href="../assets/ink-bouquet.css?v=b1e1921c">
   <link rel="stylesheet" href="../assets/ink-meadow.css?v=32b0673e">
-  <link rel="stylesheet" href="../assets/components.css?v=8e1a4119">
+  <link rel="stylesheet" href="../assets/components.css?v=1006fdc1">
   <link rel="stylesheet" href="../assets/icons.css?v=fc0c2f63">
-  <link rel="stylesheet" href="examples.css?v=9847ff68">
+  <link rel="stylesheet" href="examples.css?v=e8541c4d">
   <script src="../assets/foundations/theme.js?v=289c3f3a"></script>
   <script src="../assets/navigation/sidebar.js?v=38e7696f"></script>
   <script src="../assets/states/loaders.js?v=82d049a1"></script>
 </head>
 <body>
 <div class="shell">
-<script src="shell.js?v=a6fb3a88"></script>
+<script src="shell.js?v=eeba13e8"></script>
 <main class="page">
   <h1 class="visually-hidden">Living Ink: Selection</h1>
   <h2 class="category">Selection</h2>
@@ -110,10 +110,32 @@
       <div class="panel"><h4>Disabled</h4><div class="field"><label for="slide-off">Late fee for each day</label><input type="range" class="slider" id="slide-off" min="0" max="10" value="2" data-before="RM " data-ends disabled></div></div>
     </div>
   </section>
+  <section class="sample" id="colour-picker" data-code aria-labelledby="colour-picker-title">
+    <h3 id="colour-picker-title">Colour picker</h3>
+    <p class="quiet">For the colour of a label or a brand. Drag the drop, press a ready colour or paste a code. A line under the pad says how well words in that colour read.</p>
+    <div class="bento" style="--columns: 3">
+      <div class="panel"><h4>A category's label</h4><div class="field"><label for="tag-colour">Label colour</label><input type="color" class="input" id="tag-colour" data-picker data-on="ground" data-swatches="Blue:hsl(212 62% 42%), Teal:hsl(178 72% 27%), Green:hsl(135 48% 31%), Ochre:hsl(36 88% 33%), Brick:hsl(8 62% 46%), Plum:hsl(292 36% 45%), Sand:hsl(42 62% 72%)"></div><p><span class="status tag" id="tag-preview" style="--fill: 100%">Power tools</span></p></div>
+      <div class="panel"><h4>Without ready colours</h4><div class="field"><label for="brand-colour">Brand colour</label><input type="color" class="input" id="brand-colour" data-picker></div></div>
+      <div class="panel"><h4>Disabled</h4><div class="field"><label for="fixed-colour">Branch colour</label><input type="color" class="input" id="fixed-colour" data-picker disabled></div></div>
+    </div>
+    <script>
+      // A colour input holds six digits, so they are worked out here from hue, strength and light
+      (() => {
+        const code = (h, s, l) => "#" + [0, 8, 4].map((n) => { const k = (n + h / 30) % 12; return Math.round(255 * (l - s * Math.min(l, 1 - l) * Math.max(-1, Math.min(k - 3, 9 - k, 1)))).toString(16).padStart(2, "0"); }).join("");
+        const tag = document.querySelector("#tag-preview"), colour = document.querySelector("#tag-colour");
+        const wear = () => { tag.style.color = tag.style.borderColor = colour.value; tag.style.setProperty("--tone", colour.value); };
+        colour.defaultValue = code(212, 0.62, 0.42);
+        document.querySelector("#brand-colour").defaultValue = code(8, 0.62, 0.46);
+        document.querySelector("#fixed-colour").defaultValue = code(178, 0.72, 0.27);
+        colour.addEventListener("input", wear);
+        wear();
+      })();
+    </script>
+  </section>
 </main>
 </div>
-<script src="../assets/foundations/ready.js?v=57c3cda0" defer></script>
-<script src="../assets/foundations/icons.js?v=9403612e" defer></script>
+<script src="../assets/foundations/ready.js?v=4db6d07f" defer></script>
+<script src="../assets/foundations/icons.js?v=a0560dde" defer></script>
 <script src="../assets/foundations/flow.js?v=3df547b9" defer></script>
 <script src="../assets/selection/controls.js?v=30e1f41b" defer></script>
 <script src="../assets/inputs/fields.js?v=51fadb65" defer></script>
@@ -122,10 +144,11 @@
 <script src="../assets/feedback/tips.js?v=3401e24a" defer></script>
 <script src="../assets/foundations/links.js?v=fbdf1aed" defer></script>
 <script src="../assets/selection/slider.js?v=d74945d7" defer></script>
+<script src="../assets/selection/picker.js?v=885f559a" defer></script>
 <script src="../assets/navigation/quick.js?v=b5fd4072" defer></script>
-<script src="../assets/navigation/tabs.js?v=bfed1422" defer></script>
+<script src="../assets/navigation/tabs.js?v=e38fd770" defer></script>
 <script src="../assets/data/code.js?v=ea66fb94" defer></script>
-<script src="display.js?v=dd0daf5b" defer></script>
+<script src="display.js?v=ae8b79e8" defer></script>
 <script src="code.js?v=c7487e05" defer></script>
 </body>
 </html>

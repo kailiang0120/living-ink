@@ -50,6 +50,7 @@ Before designing a new part, ask what ink would do there. If the honest answer i
 Most of these are defaults that appear when nobody made a decision.
 
 - UI kits, icon sets and other design libraries. We design and build every part ourselves.
+- The Living Ink logo, tab icon or name in a product. They are ours; the product shows its own, or its name in plain text.
 - Any colour besides the palette's own and the four status colours, and those only for status.
 - The palette's colour on more than the mark, ink in use and one big ink. It is rare, so it is noticed.
 - Gradients, glows and glass blur used as decoration.

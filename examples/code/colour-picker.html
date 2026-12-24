@@ -1,0 +1,25 @@
+<!-- parts: picker -->
+<div class="field">
+  <label for="label-colour">Label colour</label>
+  <input
+    type="color"
+    class="input"
+    id="label-colour"
+    name="colour"
+    data-picker
+    data-on="ground"
+    data-swatches="Blue:hsl(212 62% 42%), Teal:hsl(178 72% 27%), Brick:hsl(8 62% 46%)"
+  >
+</div>
+<span class="status tag" id="label-preview" style="--fill: 100%">Power tools</span>
+<script>
+const colour = document.querySelector("#label-colour");
+const preview = document.querySelector("#label-preview");
+const wear = () => {
+  preview.style.color = preview.style.borderColor = colour.value;
+  preview.style.setProperty("--tone", colour.value);
+};
+// To start from a saved colour, write its six-digit code as value="…" on the input
+colour.addEventListener("input", wear);
+wear();
+</script>

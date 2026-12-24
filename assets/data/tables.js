@@ -26,9 +26,11 @@
 // The table sends "rowselect" when the ticks change; event.detail.rows holds the ticked rows.
 // Rows added later take their place in the current order. Then the table sends "rowsadd": detail.rows holds the new rows, and
 // detail.hidden those the filters hide, so the page can say so.
+// A table with data-long keeps its rows as data: rows.js does its sorting, ticking and filtering, and this file its scrollbar.
 (() => {
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
   const words = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
+  const long = (table) => "long" in (table?.dataset ?? {});
   const rowsOf = (table) => [...table.tBodies[0].rows];
   const boxes = (table) => [...table.querySelectorAll("tbody tr:not([hidden]) [data-row-select]")]; // rows that pass the filters, on every page
   const here = (all) => all.filter((box) => !("away" in box.closest("tr").dataset)); // those on this page
@@ -165,10 +167,11 @@
   let last = null;
   document.addEventListener("click", (event) => {
     const head = event.target.closest?.(".sort")?.parentElement;
-    if (head) return sort(head);
+    if (head) return long(head.closest("table")) || sort(head);
     const none = event.target.closest?.("[data-deselect]");
     if (none) {
       const table = none.closest(".table-wrap").querySelector("table");
+      if (long(table)) return;
       for (const box of boxes(table)) box.checked = false;
       update(table);
       table.querySelector("[data-select-all]").focus(); // the button has gone
@@ -177,6 +180,7 @@
     const box = event.target;
     if (!box.matches?.("[data-row-select], [data-select-all]")) return;
     const table = box.closest("table");
+    if (long(table)) return;
     const all = here(boxes(table));
     if (box.matches("[data-select-all]")) for (const other of all) other.checked = box.checked;
     else {
@@ -198,6 +202,7 @@
   const chosen = (control) => (control.matches("select") ? control.value : control.querySelector('[aria-pressed="true"]')?.dataset.value ?? "");
 
   function filter(table, slide = true) {
+    if (long(table)) return;
     const { tools, empty, none } = partsOf(table);
     const rows = rowsOf(table);
     const typed = (tools.querySelector("[data-search]")?.value ?? "").toLowerCase().split(/\s+/).filter(Boolean);
@@ -264,7 +269,7 @@
     }
     for (const head of headsOf(table)) kept.get(head).clear();
     filter(table);
-    table.closest(".table-wrap").focus({ preventScroll: true }); // the button has gone
+    if (!long(table)) table.closest(".table-wrap").focus({ preventScroll: true }); // the button has gone
   });
 
   /* ---------- Filters in the column headings ---------- */
@@ -432,7 +437,7 @@
     wrap.classList.add("railed");
     const [down, across] = bar.children;
     const edge = 4; // space at both ends of the track
-    let size = {};
+    let size = { down: { room: 0, far: 0 }, across: { room: 0, far: 0 } };
     function measure() {
       const head = wrap.matches(".scrolls") ? wrap.querySelector("thead")?.offsetHeight ?? 0 : 0;
       const { clientHeight, clientWidth, scrollHeight, scrollWidth } = wrap;
@@ -467,22 +472,21 @@
     wrap.addEventListener("scroll", move, { passive: true });
     const watch = new ResizeObserver(measure);
     watch.observe(wrap);
-    watch.observe(wrap.querySelector("table"));
-    measure();
+    watch.observe(wrap.querySelector("table")); // it also speaks once at the start, when all is laid out
   }
 
   function prepare(root) {
     for (const wrap of root.querySelectorAll(".table-wrap:not(.railed)")) if (wrap.querySelector("table")) rail(wrap);
     root.querySelectorAll("table[data-per]").forEach(paged);
     root.querySelectorAll("th[data-sort]").forEach(sortable);
-    root.querySelectorAll("th[data-filter]").forEach(headFilter);
-    for (const table of root.querySelectorAll("table:has(th[data-sort])")) {
+    root.querySelectorAll("table:not([data-long]) th[data-filter]").forEach(headFilter);
+    for (const table of root.querySelectorAll("table:not([data-long]):has(th[data-sort])")) {
       if ("kept" in table.dataset || partsOf(table).tools) continue; // with tools, the filter below does it
       table.dataset.kept = "";
       let many = rowsOf(table).length;
       new MutationObserver(() => { const now = rowsOf(table).length; if (now > many) keepOrder(table); many = now; }).observe(table.tBodies[0], { childList: true });
     }
-    for (const table of root.querySelectorAll("table[data-selectable]")) {
+    for (const table of root.querySelectorAll("table[data-selectable]:not([data-long])")) {
       if (table.dataset.ready) continue;
       table.dataset.ready = "true";
       selectable(table);
@@ -492,6 +496,7 @@
   prepare(document);
   for (const tools of document.querySelectorAll(".table-tools")) {
     const table = tableOf(tools);
+    if (long(table)) continue;
     filter(table, false);
     const known = new WeakSet(rowsOf(table));
     new MutationObserver(() => {
@@ -510,6 +515,8 @@
     }).observe(table.tBodies[0], { childList: true, characterData: true, subtree: true });
   }
   new MutationObserver((changes) => {
-    for (const { addedNodes } of changes) for (const node of addedNodes) if (node.nodeType === 1 && !node.matches("tr")) prepare(node.parentElement ?? node);
+    const places = new Set(); // many nodes in one place are looked at once
+    for (const { addedNodes } of changes) for (const node of addedNodes) if (node.nodeType === 1 && !node.matches("tr") && (node.matches("table, th, .table-wrap") || node.querySelector("table, th"))) places.add(node.parentElement ?? node);
+    places.forEach(prepare);
   }).observe(document.body, { childList: true, subtree: true });
 })();
