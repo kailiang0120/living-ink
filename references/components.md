@@ -227,7 +227,7 @@ A unit inside the field is hidden from screen readers, so name it in the label o
 </div>
 ```
 
-**Sidebar.** Load `sidebar.js` in the head. Each item is an icon followed by a `span`, so it can close to a square.
+**Sidebar.** Load `sidebar.js` in the head. Each item is an icon followed by a `span`, so it can close to a square. Keep names to one or two words, under about 18 letters: a name must end at least 12px before the edge of its row. The page can say it in full.
 
 ```html
 <nav class="sidebar" id="menu" popover aria-label="Main">

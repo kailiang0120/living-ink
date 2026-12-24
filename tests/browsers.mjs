@@ -999,6 +999,17 @@ test("sidebar: collapsed, each group is one icon that opens", async (page) => {
   same(await group.getAttribute("aria-expanded"), "true");
   await page.locator("#menu [data-sidebar-toggle]").click();
 }, { page: "navigation" });
+test("sidebar: every name ends well before the edge of its row", async (page) => {
+  const tight = await page.evaluate(() => {
+    for (const fold of document.querySelectorAll('.sidebar h2 > button[aria-expanded="false"]')) fold.click();
+    return new Promise((done) => setTimeout(() => done([...document.querySelectorAll(".sidebar-scroll li > a")].map((link) => {
+      const words = document.createRange();
+      words.selectNodeContents(link.querySelector("span"));
+      return [link.querySelector("span").textContent, Math.round(link.getBoundingClientRect().right - words.getBoundingClientRect().right), link.offsetWidth];
+    }).filter(([, room, wide]) => !wide || room < 12)), 900));
+  });
+  same(tight, [], "names without room");
+}, { page: "inputs" });
 test("sidebar: a group folds, is remembered, and is still found", async (page) => {
   const group = page.locator(".sidebar h2 button", { hasText: "Inputs" }), item = page.locator('.sidebar a[href$="#upload"]');
   same(await item.isVisible(), false, "folded at first");

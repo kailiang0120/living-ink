@@ -8,7 +8,7 @@
       ["type", "type", "Type", "font typography text"],
       ["space", "space", "Space", "spacing"],
       ["icons", "shapes", "Icons", ""],
-      ["row-height", "rows", "Same row, same height", ""],
+      ["row-height", "rows", "Row height", "same row align"],
       ["bento", "tiles", "Bento tiles", "cards panel layout grid"],
     ] },
     { page: "actions", icon: "play", title: "Actions", parts: [
@@ -20,7 +20,7 @@
     { page: "inputs", icon: "keyboard", title: "Inputs", parts: [
       ["text-field", "text-field", "Text field", "input textarea password form"],
       ["writing", "note", "Writing editor", "rich text wysiwyg markdown bold format notes"],
-      ["small-fields", "tag", "Number, tags and code", "stepper chips otp quantity"],
+      ["small-fields", "tag", "Small fields", "number tags code stepper chips otp quantity"],
       ["edit-in-place", "edit", "Edit in place", "inline"],
       ["save-bar", "save", "Save bar", "unsaved changes dirty form draft autosave"],
       ["upload", "upload", "File upload", "attach dropzone file"],
@@ -47,8 +47,8 @@
     ] },
     { page: "data", icon: "database", title: "Data", parts: [
       ["table", "table", "Table", "grid list sort"],
-      ["table-filter", "filter", "Table with filter", ""],
-      ["table-columns", "table", "Table with many filters", ""],
+      ["table-filter", "filter", "Table filter", "table with filter search"],
+      ["table-columns", "table", "Many filters", "table with many filters columns"],
       ["long-table", "rows", "Long table", "virtual scroll thousands big data rows"],
       ["pages", "book", "Page numbers", "pagination"],
       ["statistics", "trend-up", "Statistics", "kpi metric stat progress"],
@@ -92,14 +92,14 @@
     { page: "states", icon: "hourglass", title: "States", parts: [
       ["loader", "refresh", "Loader", "spinner busy"],
       ["progress", "gauge", "Progress bar", "percentage import job loading meter"],
-      ["loading", "edit", "Loading placeholder", "skeleton placeholder"],
+      ["loading", "edit", "Placeholder", "loading skeleton"],
       ["empty", "folder", "Empty state", "blank nothing"],
       ["errors", "warning", "Error pages", "404 403 offline access"],
     ] },
     { page: "website", icon: "globe", title: "Website", parts: [
       ["hero", "megaphone", "Hero", "landing headline"],
       ["features", "star", "Features", "benefits"],
-      ["questions", "help", "Questions and answers", "faq accordion"],
+      ["questions", "help", "Questions", "answers faq accordion"],
       ["action", "bolt", "Call to action", "cta banner"],
       ["footer", "layers", "Footer", ""],
     ] },
