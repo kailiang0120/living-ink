@@ -2,3 +2,6 @@
 import "./index.js";
 import "../assets/inputs/fields.js";
 export const fieldError = window.fieldError;
+export const fillForm = window.fillForm;
+export const readForm = window.readForm;
+export const formChanges = window.formChanges;

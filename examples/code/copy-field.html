@@ -1,0 +1,30 @@
+<!-- parts: copy -->
+<div class="field">
+  <label for="share">Link to this list</label>
+  <input
+    class="input"
+    id="share"
+    value="tools.example/lists/ipoh"
+    readonly
+    data-copy
+  >
+</div>
+
+<!-- A secret: hidden until people ask to see it, and copied without being shown -->
+<div class="field">
+  <label for="key">Secret key</label>
+  <input
+    class="input"
+    id="key"
+    type="password"
+    value="sample-key-0000"
+    readonly
+    data-copy
+  >
+</div>
+
+<!-- A button that copies these words -->
+<button class="button light" type="button" data-copy="LOAN-1042">
+  <svg class="glyph" aria-hidden="true"><use href="#icon-copy"/></svg>
+  Copy loan number
+</button>

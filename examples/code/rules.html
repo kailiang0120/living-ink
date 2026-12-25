@@ -1,0 +1,31 @@
+<!-- parts: rules -->
+<div class="rules" id="which" data-things="Loans">
+  <script type="application/json">
+    {
+      "fields": [
+        { "name": "status", "label": "Status", "kind": "choice", "options": ["Late", "Home"] },
+        { "name": "fee", "label": "Fee", "kind": "number", "unit": "RM" },
+        { "name": "due", "label": "Due date", "kind": "date" },
+        { "name": "borrower", "label": "Borrower" }
+      ],
+      "value": {
+        "match": "all",
+        "rules": [{ "field": "status", "is": "is", "value": "Late" }]
+      }
+    }
+  </script>
+</div>
+<p id="fits"></p>
+
+<script>
+const loans = [
+  { status: "Late", fee: 12, due: "2026-12-10", borrower: "Mei Tan" },
+  { status: "Home", fee: 0, due: "2027-01-04", borrower: "Farid Hassan" },
+];
+const which = document.querySelector("#which");
+const count = (value) => {
+  const fits = loans.filter((loan) => matchRules(value, loan));
+  document.querySelector("#fits").textContent = `${fits.length} of ${loans.length} loans`;
+};
+which.addEventListener("rules", ({ detail }) => count(detail.value));
+</script>

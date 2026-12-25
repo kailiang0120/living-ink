@@ -23,7 +23,12 @@
 //   <table class="table" data-per="10" data-name="Loans">  page numbers under the table, ten rows at a time. Load pages.js
 //                                                 before this file. Sorting and filtering cover every page and go back to the
 //                                                 first. Ticks stay when people change page, and the bar says how many are elsewhere
-// The table sends "rowselect" when the ticks change; event.detail.rows holds the ticked rows.
+//     .table-filters around the filters           on a phone they fold into one button that counts those in use. Folded, each
+//                                                 filter in use is a chip that removes it
+//   <tr data-words="…">                           more words that a search finds, such as a note that is shown somewhere else
+// The table sends "rowsfilter" each time search and filters have been gone through; detail.rows holds the rows that are left, and
+// detail.asked is true when people changed the search or a filter, not when a row changed.
+// A board or a map beside the table can follow it. It sends "rowselect" when the ticks change; event.detail.rows holds the ticked rows.
 // Rows added later take their place in the current order. Then the table sends "rowsadd": detail.rows holds the new rows, and
 // detail.hidden those the filters hide, so the page can say so.
 // A table with data-long keeps its rows as data: rows.js does its sorting, ticking and filtering, and this file its scrollbar.
@@ -201,7 +206,7 @@
   });
   const chosen = (control) => (control.matches("select") ? control.value : control.querySelector('[aria-pressed="true"]')?.dataset.value ?? "");
 
-  function filter(table, slide = true) {
+  function filter(table, slide = true, asked = slide) {
     if (long(table)) return;
     const { tools, empty, none } = partsOf(table);
     const rows = rowsOf(table);
@@ -213,15 +218,16 @@
     const says = (row, column) => row.cells[column].dataset.group ?? row.cells[column].textContent.trim();
     // except: leave one control out, to count what each of its choices would show
     const fits = (row, except) => {
-      const text = row.textContent.toLowerCase();
+      const text = `${row.textContent} ${row.dataset.words ?? ""}`.toLowerCase();
       return typed.every((word) => text.includes(word)) && controls.every((one) => one.control === except || !one.value || says(row, one.column) === one.value)
         && heads.every((head) => head === except || passes(row, head));
     };
-    const before = new Map(rows.filter(inSight).map((row) => [row, row.offsetTop]));
-    let left = 0;
+    const fit = new Set(rows.filter((row) => fits(row))), left = fit.size;
+    // Reading where rows are makes the browser lay out the whole page, so only when people will see them slide
+    const wrap = table.closest(".table-wrap"), slides = slide && !calm.matches && left <= 60 && !(wrap?.hidden && rows.some(inSight));
+    const before = new Map(slides ? rows.filter(inSight).map((row) => [row, row.offsetTop]) : []);
     for (const row of rows) {
-      row.hidden = !fits(row);
-      if (!row.hidden) left++;
+      row.hidden = !fit.has(row);
       const box = row.querySelector("[data-row-select]");
       if (row.hidden && box) box.checked = false; // never act on a row people cannot see
       if (row.hidden) row.removeAttribute("data-picked");
@@ -245,7 +251,8 @@
     if (empty || none) table.closest(".table-wrap").hidden = left === 0;
     paginate(table, slide);
     if (table.dataset.selectable !== undefined) update(table, slide);
-    if (slide) settle(rows, before, 280);
+    if (slides) settle(rows, before, 280);
+    table.dispatchEvent(new CustomEvent("rowsfilter", { bubbles: true, detail: { rows: rows.filter((row) => !row.hidden), asked } }));
   }
   const tableOf = (part) => document.getElementById(part?.dataset.for ?? "");
   document.addEventListener("input", (event) => {
@@ -269,8 +276,68 @@
     }
     for (const head of headsOf(table)) kept.get(head).clear();
     filter(table);
-    if (!long(table)) table.closest(".table-wrap").focus({ preventScroll: true }); // the button has gone
+    // The button has gone. When something else shows the rows, such as a board, the focus goes to the filters
+    const wrap = table.closest(".table-wrap");
+    if (!long(table)) (wrap.offsetParent ? wrap : tools.querySelector('[aria-pressed="true"]') ?? search)?.focus({ preventScroll: true });
   });
+
+  /* ---------- Filters that fold into one button on a phone ---------- */
+
+  let folds = 0;
+  // It presses and changes the real controls, so it works above a long table too
+  function fold(tools) {
+    const box = tools.querySelector(":scope > .table-filters");
+    if (!box || box.dataset.folded !== undefined) return;
+    const button = document.createElement("button"), clear = document.createElement("button"), row = document.createElement("div");
+    const controls = () => [...box.querySelectorAll("[data-column]")], used = () => controls().filter(chosen);
+    const empty = (control) => { if (!control.matches("select")) return control.querySelector('[data-value=""]').click(); control.value = ""; control.dispatchEvent(new Event("change", { bubbles: true })); };
+    const says = (control) => { if (control.matches("select")) return control.selectedOptions[0].textContent.trim(); const words = control.querySelector('[aria-pressed="true"]').cloneNode(true); words.querySelector(".count")?.remove(); return words.textContent.trim(); };
+    box.id ||= `table-filters-${++folds}`;
+    button.type = clear.type = "button";
+    button.className = "button secondary filters-button";
+    button.innerHTML = '<svg class="glyph" aria-hidden="true"><use href="#icon-filter"/></svg>Filters<span class="count" aria-hidden="true"></span><span class="visually-hidden"></span>';
+    button.setAttribute("aria-controls", box.id);
+    clear.className = "button light filters-clear";
+    clear.textContent = "Clear filters";
+    row.className = "chips filters-used";
+    row.setAttribute("role", "group");
+    row.setAttribute("aria-label", "Filters in use");
+    box.before(button);
+    box.append(clear);
+    box.after(row);
+    const open = (on) => { box.dataset.folded = String(!on); button.setAttribute("aria-expanded", String(on)); };
+    function draw() {
+      const now = used();
+      button.toggleAttribute("data-used", now.length > 0);
+      button.children[1].textContent = now.length || "";
+      button.children[2].textContent = now.length ? `, ${now.length} in use` : "";
+      clear.hidden = row.hidden = !now.length;
+      for (const chip of [...row.children]) if (!now.includes(chip.control)) chip.remove();
+      for (const control of now) {
+        let chip = [...row.children].find((one) => one.control === control);
+        if (!chip) {
+          chip = document.createElement("button");
+          Object.assign(chip, { type: "button", className: "chip", control, innerHTML: '<span></span><svg class="glyph" aria-hidden="true"><use href="#icon-close"/></svg>' });
+          chip.addEventListener("click", () => { (chip.nextElementSibling ?? chip.previousElementSibling ?? button).focus(); empty(control); });
+          row.append(chip);
+        }
+        const words = `${control.getAttribute("aria-label")}: ${says(control)}`;
+        chip.firstChild.textContent = words;
+        chip.setAttribute("aria-label", `Remove filter, ${words}`);
+      }
+    }
+    button.addEventListener("click", () => {
+      const on = box.dataset.folded === "true";
+      open(on);
+      if (on && !matchMedia("(prefers-reduced-motion: reduce)").matches) box.animate([{ opacity: 0, clipPath: "inset(0 0 100% 60%)" }, { opacity: 1, clipPath: "inset(0 0 0 0)" }], { duration: 220, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" });
+    });
+    clear.addEventListener("click", () => { used().forEach(empty); box.querySelector('[aria-pressed="true"], button, select')?.focus({ preventScroll: true }); });
+    box.addEventListener("keydown", (event) => { if (event.key !== "Escape" || event.defaultPrevented || !button.offsetWidth) return; event.preventDefault(); open(false); button.focus(); });
+    box.addEventListener("change", draw);
+    new MutationObserver(draw).observe(box, { subtree: true, attributes: true, attributeFilter: ["aria-pressed"] });
+    open(false);
+    draw();
+  }
 
   /* ---------- Filters in the column headings ---------- */
 
@@ -493,10 +560,12 @@
       new MutationObserver(() => selectable(table)).observe(table.tBodies[0], { childList: true });
     }
   }
-  prepare(document);
-  for (const tools of document.querySelectorAll(".table-tools")) {
+  const wired = new WeakSet();
+  function wire(tools) {
     const table = tableOf(tools);
-    if (long(table)) continue;
+    if (table) fold(tools);
+    if (!table || wired.has(tools) || long(table)) return;
+    wired.add(tools);
     filter(table, false);
     const known = new WeakSet(rowsOf(table));
     new MutationObserver(() => {
@@ -511,12 +580,15 @@
     new MutationObserver((changes) => {
       if (!changes.some(({ target }) => (target.closest ? target : target.parentElement)?.closest("td, th"))) return;
       clearTimeout(soon);
-      soon = setTimeout(function again() { if (table.tBodies[0].querySelector("input:not([data-row-select]):focus, textarea:focus")) soon = setTimeout(again, 400); else filter(table); }, 60);
+      soon = setTimeout(function again() { if (table.tBodies[0].querySelector("input:not([data-row-select]):focus, textarea:focus")) soon = setTimeout(again, 400); else filter(table, true, false); }, 60);
     }).observe(table.tBodies[0], { childList: true, characterData: true, subtree: true });
   }
+  prepare(document);
+  document.querySelectorAll(".table-tools").forEach(wire);
   new MutationObserver((changes) => {
     const places = new Set(); // many nodes in one place are looked at once
-    for (const { addedNodes } of changes) for (const node of addedNodes) if (node.nodeType === 1 && !node.matches("tr") && (node.matches("table, th, .table-wrap") || node.querySelector("table, th"))) places.add(node.parentElement ?? node);
+    for (const { addedNodes } of changes) for (const node of addedNodes) if (node.nodeType === 1 && !node.matches("tr") && (node.matches("table, th, .table-wrap, .table-tools") || node.querySelector("table, th, .table-tools"))) places.add(node.parentElement ?? node);
     places.forEach(prepare);
+    if (places.size) document.querySelectorAll(".table-tools").forEach(wire); // they may come before or after their table
   }).observe(document.body, { childList: true, subtree: true });
 })();

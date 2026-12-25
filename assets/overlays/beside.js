@@ -30,7 +30,9 @@
     let key = null, frame = 0, before = 0;
     let y = 0, speed = 0, deep = 0, reach = 0, closing = false; // where the bulge is, how deep, and how much of the edge is drawn
 
-    const current = () => list.querySelector(`.open-row[data-key="${CSS.escape(key ?? "")}"]`);
+    // The same record may be there twice, such as in a board and in a table that takes turns with it. The one in sight counts
+    const current = () => { const all = [...list.querySelectorAll(`.open-row[data-key="${CSS.escape(key ?? "")}"]`)]; return all.find((one) => one.offsetParent) ?? all[0]; };
+    const unmark = () => { for (const one of list.querySelectorAll(".open-row[aria-expanded]")) { one.removeAttribute("aria-expanded"); rowOf(one).removeAttribute("data-open"); } };
     function goal() {
       const button = current();
       if (!button?.offsetParent) return null;
@@ -69,11 +71,12 @@
     };
 
     const next = panel.querySelector("[data-next]"), last = panel.querySelector("[data-previous]");
+    let seeking = 0;
     box.show = (to, { focus = true } = {}) => {
       const from = current();
       const fresh = !panel.open;
       const back = !fresh && from && buttons().indexOf(from) > buttons().findIndex((one) => one.dataset.key === String(to));
-      if (from) { from.removeAttribute("aria-expanded"); rowOf(from).removeAttribute("data-open"); }
+      unmark();
       key = String(to);
       const button = current();
       if (button) { button.setAttribute("aria-expanded", "true"); rowOf(button).setAttribute("data-open", ""); }
@@ -90,12 +93,15 @@
         panel.querySelector(".beside-body")?.animate([{ opacity: 0, translate: `0 ${back ? -14 : 14}px` }, { opacity: 1, translate: "0 0" }], { duration: 220, easing: "ease-out" });
       }
       if (focus) title.focus({ preventScroll: true });
+      // It may have been opened from a search or a notice, and the list has just become narrower. That takes a moment
+      clearTimeout(seeking);
+      seeking = setTimeout(() => { if (panel.open && button?.offsetParent) rowOf(button).scrollIntoView({ block: "nearest", inline: "nearest", behavior: calm.matches ? "auto" : "smooth" }); }, fresh && !calm.matches ? 340 : 0);
       wake();
     };
     let ending = 0;
     box.close = () => {
       if (!panel.open || closing) return;
-      const button = current(), inside = panel.contains(document.activeElement) || !wide.matches;
+      const button = current(), at = buttons().indexOf(button), inside = panel.contains(document.activeElement) || !wide.matches;
       closing = true;
       box.removeAttribute("data-beside");
       const end = () => {
@@ -104,8 +110,9 @@
         closing = false;
         panel.close();
         svg.style.opacity = 0;
-        if (button) { button.removeAttribute("aria-expanded"); rowOf(button).removeAttribute("data-open"); }
-        if (inside) button?.focus({ preventScroll: true });
+        unmark();
+        // A record that was deleted hands the focus to the one that took its place
+        if (inside) { const all = buttons(); (all.includes(button) ? button : all[Math.min(Math.max(at, 0), all.length - 1)])?.focus({ preventScroll: true }); }
         key = null;
         box.dispatchEvent(new CustomEvent("closed"));
       };
@@ -123,8 +130,10 @@
       else box.show(button.dataset.key, { focus: !wide.matches });
     });
     list.addEventListener("keydown", (event) => {
-      const button = event.target.closest(".open-row"), step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
-      if (!button || !step) return;
+      const button = event.target.closest(".open-row"), step = { ArrowDown: 1, ArrowUp: -1 }[event.key], now = document.activeElement;
+      // A board has its own arrow keys. The panel goes along with them
+      if (button && event.defaultPrevented && now !== button && now.matches(".open-row") && panel.open && !event.shiftKey) return box.show(now.dataset.key, { focus: false });
+      if (!button || !step || event.defaultPrevented || event.shiftKey || event.ctrlKey || event.metaKey || event.altKey) return;
       const to = buttons()[buttons().indexOf(button) + step];
       if (!to) return;
       event.preventDefault();

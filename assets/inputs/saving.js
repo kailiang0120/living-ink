@@ -27,48 +27,8 @@
     if (!save || bar.querySelector(".save-line")) return;
     const key = form.dataset.draft ? `draft:${form.dataset.draft}` : "";
 
-    /* ---------- The fields ---------- */
-
-    // One entry for each name: a group of radios or ticks is one answer
-    function fields() {
-      const all = new Map();
-      for (const one of form.elements) {
-        if (!one.name || one.disabled || /^(submit|button|reset|image)$/.test(one.type) || (one.type === "hidden" && !one.closest(".tags"))) continue;
-        all.set(one.name, [...(all.get(one.name) ?? []), one]);
-      }
-      return all;
-    }
-    const ticks = (one) => one.type === "checkbox" || one.type === "radio";
-    function read(list) {
-      const [one] = list;
-      if (one.type === "radio") return list.find((radio) => radio.checked)?.value ?? "";
-      if (one.type === "checkbox") return list.length > 1 ? list.filter((box) => box.checked).map((box) => box.value) : one.checked;
-      if (one.type === "file") return [...one.files].map((file) => file.name);
-      if (one.multiple && one.options) return [...one.selectedOptions].map((option) => option.value);
-      return list.length > 1 ? list.map((each) => each.value) : one.value;
-    }
-    function put(list, value) {
-      const [one] = list;
-      if (same(read(list), value)) return;
-      if (one.type === "file") one.value = "";
-      else if (one.type === "radio") for (const radio of list) radio.checked = radio.value === value;
-      else if (one.type === "checkbox") for (const box of list) box.checked = Array.isArray(value) ? value.includes(box.value) : Boolean(value);
-      else if (one.multiple && one.options) for (const option of one.options) option.selected = value.includes(option.value);
-      else if (one.closest(".tags")) { one.closest(".tags").querySelector("input:not([type=hidden])").setTags(value.split(", ").filter(Boolean)); return; }
-      else list.forEach((each, i) => { each.value = Array.isArray(value) ? value[i] ?? "" : value; });
-      for (const each of ticks(one) ? list : [one]) for (const type of ["input", "change"]) each.dispatchEvent(new Event(type, { bubbles: true }));
-    }
-    const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-    const values = () => Object.fromEntries([...fields()].map(([name, list]) => [name, read(list)]));
-    const holder = (one) => one.closest(".field") ?? one.closest(".check, .choice") ?? one.parentElement;
-    function called([one]) {
-      if (one.dataset.label) return one.dataset.label;
-      const field = one.closest(".field"), label = (ticks(one) && field?.querySelector("legend, .label")) || (ticks(one) ? one.closest("label") : field?.querySelector("label, legend, .label")) || one.labels?.[0];
-      if (!label) return one.getAttribute("aria-label") ?? one.name;
-      const words = label.cloneNode(true);
-      words.querySelectorAll(".optional, .hint, input").forEach((part) => part.remove());
-      return words.textContent.trim();
-    }
+    const values = () => window.readForm(form), put = (some) => window.fillForm(form, some, { keep: true }); // fields.js
+    const inputs = (name) => [...form.elements].filter((one) => one.name === name);
 
     /* ---------- The bar ---------- */
 
@@ -87,7 +47,7 @@
     const main = make("span");
     words.append(main, names);
     const saveWords = save.textContent;
-    let state = "", base = values(), sent = null, clash = null, timer = 0, again = false, noted = false;
+    let state = "", base = values(), sent = null, clash = null, timer = 0, again = false, noted = false, brought = null;
 
     function show(next, text, more = "") {
       const was = state;
@@ -112,21 +72,21 @@
     const run = (frames, duration) => { if (!calm.matches) ink.animate(frames, { duration, easing: "cubic-bezier(0.4, 0, 0.2, 1)" }); };
 
     function look() {
-      const all = fields(), now = values(), changed = [...all].filter(([name]) => !same(now[name], base[name])).map(([name]) => name);
-      const marked = new Set(changed.map((name) => holder(all.get(name)[0])));
+      if (form.filling) return [];
+      const now = values(), found = window.formChanges(form, base), changed = found.map((one) => one.name);
+      const marked = new Set(found.map((one) => one.field));
       form.querySelectorAll("[data-changed]").forEach((one) => { if (!marked.has(one)) one.removeAttribute("data-changed"); });
       marked.forEach((one) => one.toggleAttribute("data-changed", true));
       form.unsaved = changed.length > 0;
       form.toggleAttribute("data-unsaved", form.unsaved);
       bar.style.setProperty("--wet", Math.min(1, 0.45 + changed.length * 0.14).toFixed(2));
       watch(form, form.unsaved || state === "saving");
-      keep(all, now, changed);
+      keep(now, found);
       if (state === "saving" || (state === "conflict" && changed.length)) return changed;
       clearTimeout(timer);
       if (changed.length) {
-        const list = changed.map((name) => called(all.get(name)));
         if (state === "still" || state === "saved") arrive();
-        show("wet", `${changed.length} ${changed.length === 1 ? "change" : "changes"} not saved`, list.join(", "));
+        show("wet", `${changed.length} ${changed.length === 1 ? "change" : "changes"} not saved`, found.map((one) => one.label).join(", "));
         if (!noted) { noted = true; said.textContent = "Changes not saved yet."; }
       } else if (state !== "still") { clash = null; noted = false; said.textContent = ""; show("still", "Nothing to save"); }
       return changed;
@@ -139,17 +99,20 @@
 
     /* ---------- The draft ---------- */
 
-    function keep(all, now, changed) {
+    function keep(now, found) {
       if (!key) return;
-      const list = changed.filter((name) => !all.get(name).some(secret));
+      const list = found.filter((one) => !one.inputs.some(secret)).map((one) => one.name);
       try { if (list.length) sessionStorage.setItem(key, JSON.stringify(Object.fromEntries(list.map((name) => [name, now[name]])))); else sessionStorage.removeItem(key); } catch { /* storage is off or full */ }
     }
     function bring() {
       let kept = null;
       try { kept = key && JSON.parse(sessionStorage.getItem(key)); } catch { /* storage is off */ }
       if (!kept) return;
-      const all = fields();
-      for (const [name, value] of Object.entries(kept)) if (all.has(name) && !all.get(name).some(secret)) put(all.get(name), value);
+      rest(kept);
+    }
+    function rest(kept) {
+      brought = Object.fromEntries(Object.entries(kept).filter(([name]) => !inputs(name).some(secret)));
+      put(brought);
       if (look().length) { main.textContent = "We kept your changes from before"; said.textContent = "We kept your changes from before."; }
     }
 
@@ -169,7 +132,7 @@
         saved: () => {
           if (!end()) return;
           base = now;
-          clash = null;
+          clash = brought = null;
           noted = false;
           if (look().length) return;
           show("saved", "Saved");
@@ -188,19 +151,29 @@
     form.addEventListener("input", () => look());
     form.addEventListener("change", () => look());
     form.addEventListener("reset", () => setTimeout(look, 20));
+    // Your code has shown a record: that is what is saved now. A draft that was brought back goes on top of it, once
+    form.addEventListener("filled", () => {
+      base = values();
+      sent = clash = null;
+      if (state === "saving" || state === "conflict") state = "wet";
+      const draft = brought;
+      if (draft) rest(draft); else look();
+      brought = null;
+    });
 
     undo.addEventListener("click", () => {
-      const all = fields(), now = values(), files = [...all.values()].some(([one]) => one.type === "file" && one.files.length);
-      for (const [name, list] of all) put(list, base[name]);
+      const now = values(), files = [...form.elements].some((one) => one.type === "file" && one.files.length);
+      brought = null;
+      put(base);
       form.querySelectorAll('[data-error][aria-invalid="true"]').forEach((one) => window.fieldError?.(one, ""));
       state = "wet";
       look();
       said.textContent = "Changes discarded.";
-      window.notify?.(files ? "Changes discarded. Files have to be chosen again." : "Changes discarded.", { action: "Undo", onAction: () => { const list = fields(); for (const [name, value] of Object.entries(now)) if (list.has(name)) put(list.get(name), value); look(); } });
+      window.notify?.(files ? "Changes discarded. Files have to be chosen again." : "Changes discarded.", { action: "Undo", onAction: () => { put(now); look(); } });
     });
     theirs.addEventListener("click", () => {
-      const all = fields();
-      for (const [name, value] of Object.entries(clash ?? {})) if (all.has(name)) { base[name] = value; put(all.get(name), value); }
+      Object.assign(base, clash);
+      put(clash ?? {});
       state = "wet";
       clash = null;
       if (!look().length) said.textContent = "Their version is shown.";

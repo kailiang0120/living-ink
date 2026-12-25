@@ -227,6 +227,7 @@
     });
     input.addEventListener("blur", take);
     box.addEventListener("pointerdown", (event) => { if (event.target === box) { event.preventDefault(); input.focus(); } });
+    input.firstTags = start;
     input.setTags = (words, tell = true) => { chips().forEach((one) => one.remove()); list = []; for (const word of words) if (!list.some((one) => same(one, word))) { list.push(word); chip(word); } keep(tell); };
     Object.defineProperty(input, "tags", { get: () => [...list] });
     (value.form ?? input.form)?.addEventListener("reset", () => setTimeout(() => { input.value = ""; input.setTags(start, false); }));

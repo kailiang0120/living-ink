@@ -123,6 +123,8 @@ a.brand, .menu-home { color: var(--ink); font-weight: var(--weight-strong); text
 .page-turn { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-3); padding-top: var(--space-6); border-top: 1px solid var(--line); }
 .page-turn > :last-child:not(:first-child), .page-turn > [href="actions.html"]:only-child { margin-left: auto; }
 .all-parts, .all-screens { margin-top: var(--space-5); }
+.all-screens > :first-child { grid-column: 1 / -1; } /* seven tiles, and none left alone in a row */
+.all-screens > :last-child:nth-child(odd) { grid-column: auto; }
 .category + .quiet { margin-top: var(--space-4); }
 .all-parts .panel { align-content: start; }
 :is(.all-parts, .all-screens) h3 { font-size: var(--text-l); }

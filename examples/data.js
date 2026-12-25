@@ -59,3 +59,21 @@ document.querySelectorAll("#activity :is([data-form=strokes], [data-form=ring])"
 
 // How neat a ticked row, a mark and a link are drawn
 document.querySelector("#tidy").addEventListener("input", ({ target }) => document.documentElement.style.setProperty("--tidy", target.value));
+
+// Sortable list: saved after a moment, and the heat gun fails the first time
+for (const list of document.querySelectorAll(".order[data-sample]")) {
+  let failed = false;
+  list.addEventListener("move", ({ detail }) => setTimeout(() => {
+    if (detail.id === "3" && !failed) { failed = true; return detail.failed(); }
+    detail.saved();
+  }, 900));
+}
+
+// Rules: how many of these loans fit
+{
+  const tools = ["Belt sander", "Cordless drill", "Heat gun", "Jigsaw", "Tile cutter"], box = document.querySelector("#loan-rules"), said = document.querySelector("#loan-fits");
+  const loans = Array.from({ length: 48 }, (_, n) => { const status = n % 5 === 0 ? "Late" : n % 3 ? "On loan" : "Returned"; return { status, fee: status === "Late" ? 4 + (n % 9) * 2 : 0, due: new Date(Date.UTC(2026, 11, 28 - (n % 30))).toISOString().slice(0, 10), branch: ["Cheras", "Ampang", "Ipoh"][n % 3], tool: tools[(n * 3) % 5], note: n % 4 ? "" : "Asked for a week more" }; });
+  const show = (value) => { said.textContent = `${loans.filter((loan) => matchRules(value, loan)).length} of ${loans.length} loans fit.`; };
+  box.addEventListener("rules", ({ detail }) => show(detail.value));
+  addEventListener("DOMContentLoaded", () => show(box.value));
+}
