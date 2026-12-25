@@ -1751,7 +1751,7 @@ test("project: one search for the board and the list", async (page) => {
   await page.locator("[data-search]").fill("inspector"); // only in the note
   await until(page, "the board follows", () => document.querySelectorAll(".board-card:not([hidden])").length === 1);
   same(await counts(page), ["0 of 6", "1 of 4", "0 of 2", "0 of 4"]);
-  same(new URL(page.url()).search, "?find=inspector");
+  await until(page, "the address has it", () => location.search === "?find=inspector");
   await page.locator("#view [value=list]").click();
   same(await page.locator("#tasks tbody tr:visible").count(), 1, "rows");
   await page.reload();
@@ -1761,6 +1761,11 @@ test("project: one search for the board and the list", async (page) => {
   await page.locator("[data-clear-filters]:visible").click();
   await until(page, "all of them again", () => document.querySelectorAll(".board-card:not([hidden])").length === 16);
   same((await focused(page)).startsWith("All"), true, "the keyboard is still at the filters");
+}, project);
+test("project: a search typed while the page is still loading is in the address too", async (page) => {
+  await page.addInitScript(() => addEventListener("DOMContentLoaded", () => setTimeout(() => { const field = document.querySelector("[data-search]"); field.value = "inspector"; field.dispatchEvent(new Event("input", { bubbles: true })); }, 20)));
+  await page.reload();
+  await until(page, "the address has it", () => location.search === "?find=inspector" && document.querySelectorAll(".board-card:not([hidden])").length === 1);
 }, project);
 test("project: the keyboard moves a card past the ones a filter hides", async (page) => {
   await started(page);

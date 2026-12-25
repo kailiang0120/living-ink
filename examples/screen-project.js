@@ -258,7 +258,7 @@ for (const task of tasks) { rows.append(drawRow(task)); cards[task.stage].append
 for (const [stage, some] of Object.entries(cards)) $(`[data-id="${stage}"] .board-cards`, board).append(some);
 table.tBodies[0].append(rows);
 sum();
-const start = () => { restore(); look(); board.reveal({ smooth: false }); ready = true; };
+const start = () => { restore(); look(); board.reveal({ smooth: false }); ready = true; keep(); }; // someone may have searched already
 // After the table has taken in its rows
 setTimeout(start, 100);
 
