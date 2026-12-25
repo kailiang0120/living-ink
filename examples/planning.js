@@ -45,3 +45,10 @@ for (const box of document.querySelectorAll(".week[data-sample]")) {
     detail.saved();
   }, 900));
 }
+
+// Weekly hours: the form says what your server would get
+document.querySelector("#hours-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const open = Object.values(event.target.opening.hours).filter((day) => day.length).length;
+  notify(`Saved in this sample. Open on ${open} ${open === 1 ? "day" : "days"}.`, { tone: "ok" });
+});

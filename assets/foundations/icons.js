@@ -325,6 +325,8 @@
       perfume: { d: { bottle: "M11.500 9.500a2 2 0 0 1 1 1.700V15a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2H9", nozzle: "M8.500 9V4M6 4h5", spray: "M13.500 3.500v.01M16.500 2.750v.01M16 6v.01" }, offset: [0, -0.1], move: { bottle: { use: "squeeze", origin: "8px 17px" }, nozzle: { use: "nudge", y: 1.25 }, spray: { use: "puff-perfume", origin: "11px 3.5px" } } },
       trousers: { d: { legs: "M15 7l1 10h-4.500L10 9l-1.500 8H4L5.500 3h8", belt: "M5.200 6h9" }, move: { legs: { use: "stride", origin: "10px 3px" }, belt: { use: "stride", origin: "10px 3px" } } },
       bow: { d: { loops: "M14.750 6.400C13 6.300 11.400 7.400 10 9.500 7 5 3 4.500 3 8.750S7 12.500 10 9.500c3 3 7 3 7-.750 0-.600-.100-1.100-.300-1.500", tails: "M7.500 16.500l2.500-7 2.500 7" }, offset: [0, 0.75], move: { loops: { use: "tug", origin: "10px 9.5px" }, tails: { use: "swing", turn: 9, origin: "10px 9.5px" } } },
+      "image-add": { d: { frame: "M10 3H6a3 3 0 0 0-3 3v8a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3v-4", hill: "M3.2 14.5l3.6-3.6a1.5 1.5 0 0 1 2.1 0l5.9 5.9", plus: "M15 2.5v5M12.5 5h5" }, move: { hill: { use: "draw" }, plus: { use: "turn", turn: 90, origin: "15px 5px" } } },
+      "image-broken": { d: { left: "M8.5 3.5h-3A2.5 2.5 0 0 0 3 6v8a2.5 2.5 0 0 0 2.5 2.5h2.25L6.5 13l2.25-2.75L7 7z", right: "M12.25 3.5h2.25A2.5 2.5 0 0 1 17 6v8a2.5 2.5 0 0 1-2.5 2.5h-3L10.25 13l2.25-2.75L10.75 7z" }, move: { left: { use: "swing", turn: -5, origin: "6px 16.5px" }, right: { use: "swing", turn: 6, origin: "14px 16.5px" } } },
     },
     "Interface": {
       sidebar: { d: { frame: "M14 3a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3h4.5", line: "M7.5 3v14" }, move: { line: { use: "nudge", x: -1.5 } } },
@@ -622,6 +624,9 @@
       "beach-umbrella": { d: { canopy: "M13.750 5.100c.650.500.900 1.100 1.100 1.750L3.100 11.150C1.950 7.900 3.600 4.300 6.850 3.150c1.500-.550 3.100-.450 4.400.150", ribs: "M6.850 3.150Q5.500 6.500 7 9.700M6.850 3.150q3.500 1.500 3.900 5.200", pole: "M9 9l2.250 6", sand: "M6.500 17.250h10" }, move: { canopy: { use: "swing", turn: -9, origin: "11.25px 15px" }, ribs: { use: "swing", turn: -9, origin: "11.25px 15px" }, pole: { use: "swing", turn: -9, origin: "11.25px 15px" } } },
       fountain: { d: { bowl: "M13.500 11.750h3.500c-.500 3-3.500 4.750-7 4.750s-6.500-1.750-7-4.750h10.500", water: "M10 11.650V3.500M10 6C8.500 3.500 5 4 4.500 8.500M10 6c1.500-2.500 5-2 5.500 2.500" }, move: { water: { use: "grow", origin: "10px 11.75px" } } },
       "wind-sock": { d: { pole: "M4 3v14", sock: "M4 4.500l12.500 2v3l-12.500 2M8.500 5.250v5.500M12.500 5.900v4.200" }, move: { sock: { use: "gust", origin: "4px 8px" } } },
+      "time-zone": { d: { globe: "M14.7 4.8A7 7 0 1 0 17 10a7 7 0 0 0-.3-2", line: "M10 3C5.6 7 5.6 13 10 17", hands: "M13.5 11.75L10.75 10V6.5" }, move: { globe: { use: "draw" }, hands: { use: "swing", turn: 50, origin: "10.75px 10px" } } },
+      "calendar-repeat": { d: { page: "M17 7.25A2.75 2.75 0 0 0 14.25 4.5H6a3 3 0 0 0-3 3V14a3 3 0 0 0 3 3h1.75", pegs: "M7 2.5v4M13 2.5v4", loop: "M16.7 12.4a3.1 3.1 0 1 0 .4 2.3M17.3 10.25v2.5h-2.5" }, move: { page: { use: "draw" }, loop: { use: "turn", turn: 360, origin: "14.05px 14px" } } },
+      overnight: { d: { moon: "M13.5 8.4A4.75 4.75 0 1 1 8.85 2.5a3.8 3.8 0 0 0 4.65 5.9z", on: "M2.5 15h14M14 12.5l2.5 2.5-2.5 2.5" }, move: { moon: { use: "even", x: 2 }, on: { use: "draw", delay: 100 } } },
     },
     "Devices and media": {
       laptop: { d: { screen: "M15.8 5.55q.2.45.2.95V13H4V6.5A2.5 2.5 0 0 1 6.5 4h6.25", base: "M2.5 16h15" }, move: { screen: { use: "blink", origin: "10px 14px" } } },
@@ -746,6 +751,14 @@
       footnote: { d: { text: "M3 8h7.5", star: "M14.5 3v5M12.35 4.25l4.3 2.5M16.65 4.25l-4.3 2.5", rule: "M3 12.5h4", note: "M3 16.5h14" }, offset: [0, -0.25], move: { star: { use: "turn", turn: 60, origin: "14.5px 5.5px" }, note: { use: "draw-late", delay: 200 } } },
       "shift-key": { d: "M11.5 5L10 3.5 3.5 10h3.25v5.5a1 1 0 0 0 1 1h4.5a1 1 0 0 0 1-1V10h3.25l-2.25-2.25", move: { all: { use: "press" } } },
       "command-key": { d: "M7.75 7.75H5.5a2.25 2.25 0 1 1 2.25-2.25v9a2.25 2.25 0 1 1-2.25-2.25h9a2.25 2.25 0 1 1-2.25 2.25v-9a2.25 2.25 0 1 1 2.25 2.25H7.75", move: { all: { use: "draw" } } },
+      citation: { d: { left: "M12.75 3h-1.5v7h1.5", right: "M16 3h1.5v7H16", dot: "M14.4 6.5v.01", text: "M2.5 4h5.5M2.5 9h5.5M2.5 14.5h15" }, move: { left: { use: "nudge", x: -1 }, right: { use: "nudge", x: 1 }, dot: { use: "light" }, text: { use: "draw", delay: 120 } } },
+      rewrite: { d: { rough: "M3 6.5c.8-4 2.6-4 2.8-1s1.6 3.5 2.6 0 2.4-3.5 2.6-.5 1.4 3.5 2.6.5 1.9-2.5 3.4-1.5", clean: "M3 12h14M3 16.5h8" }, move: { rough: { use: "tug", origin: "3px 5px" }, clean: { use: "draw-late", delay: 200 } } },
+      summarize: { d: { text: "M3 3h14M3 6.75h14", brace: "M3 10.25c0 1.9 1 2.5 2.7 2.5h1.8c1.5 0 2.5.4 2.5 1.5 0-1.1 1-1.5 2.5-1.5h1.8c1.7 0 2.7-.6 2.7-2.5", short: "M7 17.5h6" }, move: { text: { use: "nudge", y: 1 }, short: { use: "draw-late", delay: 200 } } },
+      backspace: { d: { key: "M10 4.5h5a2.5 2.5 0 0 1 2.5 2.5v6a2.5 2.5 0 0 1-2.5 2.5H7.9a2.5 2.5 0 0 1-1.95-.94L2.5 10l3.8-4.7", cross: "M9.5 8l4 4M13.5 8l-4 4" }, move: { key: { use: "draw" }, cross: { use: "scale", scale: 0.5, origin: "11.5px 10px" } } },
+      "option-key": { d: { long: "M2.5 5.5h4l6.5 9.5h4.5", short: "M12.5 5.5h5" }, move: { long: { use: "draw" }, short: { use: "draw-late", delay: 200 } } },
+      "tab-key": { d: { on: "M2.5 6h10M9.5 3l3 3-3 3", end: "M17 3v6", back: "M17.5 14h-10M10.5 11l-3 3 3 3", start: "M3 11v6" }, move: { on: { use: "nudge", x: 1.25 }, back: { use: "nudge", x: -1.25 } } },
+      "space-bar": { d: { key: "M12.5 5.5H15A2.5 2.5 0 0 1 17.5 8v4a2.5 2.5 0 0 1-2.5 2.5H5A2.5 2.5 0 0 1 2.5 12V8A2.5 2.5 0 0 1 5 5.5h4", sign: "M6.5 9v2.25h7V9" }, move: { key: { use: "draw" }, sign: { use: "settle", y: 1 } } },
+      "caps-lock": { d: { arrow: "M12 5L10 3 3.5 9.5h3.25v2.5a1 1 0 0 0 1 1h4.5a1 1 0 0 0 1-1V9.5h3.25l-2.25-2.25", light: "M6.5 16.75h7" }, move: { arrow: { use: "nudge", y: -0.75 }, light: { use: "light" } } },
     },
     "Design and drawing": {
       gradient: { d: { half: "M6 6L3.5 3.5v13h13l-8-8", near: "M10 3.5v.01M13.25 6.75v.01M16.5 10v.01", far: "M16.5 3.5v.01" }, move: { half: { use: "draw" }, near: { use: "dot-in", delay: 200, origin: "13.25px 6.75px" }, far: { use: "dot-in", delay: 250, origin: "16.5px 3.5px" } } },
@@ -762,6 +775,9 @@
       compare: { d: { frame: "M14 4.5H4.5A1.5 1.5 0 0 0 3 6v8a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 17 14V7.5", line: "M10 3v4.75M10 12.25V17", handle: "M10 7.75a2.25 2.25 0 1 1 0 4.5 2.25 2.25 0 1 1 0-4.5z" }, move: { line: { use: "even", x: 2 }, handle: { use: "even", x: 2 } } },
       perspective: { d: { plane: "M11 4.5H7L3 15.5h14l-2.9-8", upright: "M10 4.5v11", level: "M5 10h10" }, move: { plane: { use: "lay", origin: "10px 15.5px" }, upright: { use: "lay", origin: "10px 15.5px" }, level: { use: "lay", origin: "10px 15.5px" } } },
       angle: { d: { rays: "M13 3.5L3.5 16.5h13", arc: "M11 16.5a7.5 7.5 0 0 0-3.08-6.05" }, move: { arc: { use: "draw" }, rays: { use: "open", origin: "3.5px 16.5px" } } },
+      "aspect-ratio": { d: { large: "M3 7.5V5a1.5 1.5 0 0 1 1.5-1.5h11A1.5 1.5 0 0 1 17 5v10a1.5 1.5 0 0 1-1.5 1.5H13", small: "M3 11.5h5a1.5 1.5 0 0 1 1.5 1.5v3.5h-5A1.5 1.5 0 0 1 3 15z", way: "M11.75 9.25L14 7" }, move: { small: { use: "scale", scale: 0.8, origin: "3px 16.5px" }, way: { use: "nudge", x: -1.25, y: 1.25 } } },
+      blur: { d: { half: "M10 3a7 7 0 0 0 0 14", near: "M11 6.5v.01M11 10v.01M11 13.5v.01", far: "M13.75 4.7v.01M14.5 8.25v.01M14.5 11.75v.01M13.75 15.3v.01" }, move: { half: { use: "bend", origin: "10px 10px" }, near: { use: "even", x: 0.8 }, far: { use: "light" } } },
+      straighten: { d: { frame: "M8 4.3l6.4-1.7 2 7.7-12 3.2-2-7.7 2.5-.7", level: "M3 17.25h14" }, move: { frame: { use: "swing", turn: 14.8, origin: "9.5px 8px" }, level: { use: "light" } } },
     },
     "Development": {
       terminal: { d: { frame: "M14 3a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3h4.5", prompt: "M6.5 7.5L9 10l-2.5 2.5", cursor: "M11 12.5h2.75" }, move: { frame: { use: "draw" }, prompt: { use: "draw-late", delay: 100 }, cursor: { use: "light", delay: 250 } } },

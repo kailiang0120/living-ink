@@ -11,7 +11,7 @@ Version 0.1.2 · [npm](https://www.npmjs.com/package/living-ink) · [MIT licence
 Living Ink pairs a coding agent skill with a framework-free UI library. You can use either on its own.
 
 - **A skill**: the taste, visual rules, UX rules and wording an agent follows when it designs or reviews a screen.
-- **A library**: plain CSS and JavaScript with components, 800 animated icons and a font, ready to copy into any project.
+- **A library**: plain CSS and JavaScript with components, 816 animated icons and a font, ready to copy into any project.
 
 It has **no dependencies**: no framework, no icon set, no build step. Every part is our own, except the Google Sans font, which has an open licence.
 
@@ -127,7 +127,7 @@ Without a bundler, `icons/lazy.js` fetches each icon a page shows, or `npx livin
 npx living-ink@latest css src --out src/ink.css
 ```
 
-It reads the files in `src`, finds the parts and classes in them, and keeps those styles in the same order, so nothing looks different. A page with one part goes from 52 KB to about 6 KB, compressed. Load it after `tokens.css`, in the place of `components.css` and `icons.css`:
+It reads the files in `src`, finds the parts and classes in them, and keeps those styles in the same order, so nothing looks different. A page with one part goes from 56 KB to about 6 KB, compressed. Load it after `tokens.css`, in the place of `components.css` and `icons.css`:
 
 ```js
 import "living-ink/tokens.css";
@@ -225,6 +225,8 @@ living-ink/
 │   │   ├── steps.js        A long form in steps, joined by one knotted line
 │   │   ├── entry.js        Number with − and +, several tags, and a one-time code
 │   │   ├── copy.js         Copying a link, a code or a secret key
+│   │   ├── duration.js     How long something takes: one loop of ink for every hour
+│   │   ├── shortcut.js     Choosing keys by pressing them
 │   │   ├── inplace.js      Changing words where they stand
 │   │   ├── writer.js       Writing editor, stored as plain text with a few signs
 │   │   ├── saving.js       Save bar: a line that stays wet until everything is saved
@@ -252,10 +254,11 @@ living-ink/
 │   │   ├── stats.js        Rolling numbers, trend edges, ink levels and tally marks
 │   │   ├── code.js         Code, logs and differences, in one ink
 │   │   ├── heat.js         Activity heatmap: drops, strokes, a year ring and hours
-│   ├── planning/           Board, calendar and timeline
+│   ├── planning/           Board, calendar, week, weekly hours and timeline
 │   │   ├── board.js        Cards that move between stages, with ink running ahead
 │   │   ├── month.js        Month calendar whose events are brush strokes
 │   │   ├── week.js         The week by the hour, with strokes pulled down
+│   │   ├── hours.js        Weekly hours: a line of ink for every day, also past midnight
 │   │   ├── timeline.js     Tasks across weeks: strokes that fill as work gets done
 │   ├── people/             Avatars, sign-in, comments and approval
 │   │   ├── avatar.js       Initials written by a pen
@@ -263,15 +266,19 @@ living-ink/
 │   │   ├── approval.js     Signing on paper, and the approval trail
 │   │   ├── mentions.js     Naming people with @
 │   │   ├── thread.js       Comments and activity on one ink line
-│   ├── ai/                 Chat, voice, and what an AI is doing
+│   ├── ai/                 Chat, sources, writing box, two answers, voice, and what an AI is doing
 │   │   ├── voice.js        Talking with an AI: a drop of ink that listens and speaks
-│   │   ├── chat.js         Chat with an AI, whose answers are written in wet ink
+│   │   ├── sources.js      Numbers in a text that open the source behind them
+│   │   ├── answer.js       An answer written in wet ink that dries as it goes
+│   │   ├── composer.js     The writing box, with files, records and your own choices
+│   │   ├── chat.js         Chat with an AI, made of the three above
+│   │   ├── versus.js       Two answers beside each other, to take one
 │   │   ├── agent.js        What an AI is doing, on one line of ink, and asking first
 │   ├── feedback/           Notices, tooltips and the first-time guide
 │   │   ├── notices.js      Pop-up notices, and closing a notice in the page
 │   │   ├── tips.js         Tooltips that grow like a drop of ink
 │   │   ├── guide.js        First-time guide that runs from one thing to the next
-│   ├── overlays/           Dialogs, side panel, viewer and player
+│   ├── overlays/           Dialogs, side panel, viewer, before and after, and player
 │   │   ├── dialogs.js      Opening dialogs, side panels and menus
 │   │   ├── context.js      The same menus with the right button, a long press or the keyboard
 │   │   ├── peek.js         A short look at the person or record behind a link
@@ -279,6 +286,7 @@ living-ink/
 │   │   ├── panes.js        Panels whose sizes people change by dragging the line between them
 │   │   ├── player.js       Sound as a thin line ink runs along, and video with a quiet bar
 │   │   ├── viewer.js       Photos that open like a drop, and a pen to circle what is wrong
+│   │   ├── compare.js      Before and after: two pictures and a line of wet ink between them
 │   ├── states/             Loading, empty and errors
 │   │   ├── loaders.js      Loader: a drop of ink that falls and soaks in
 │   │   ├── progress.js     Progress bar: ink that soaks forward along a strip of paper
@@ -347,7 +355,7 @@ living-ink/
 │   ├── examples.css        Layout for the sample pages only
 │   └── pictures/           The logo, a picture of the loans desk, photos of a belt sander, a short ink film, and a stand-in for a person
 │                           logo.svg, logo-dark.svg, logo-tab.svg, logo-tab.png, logo-touch.png
-│                           screen-desk.png, photo-side.jpg, photo-cord.jpg, photo-bench.jpg, portrait.svg, ink.mp4, ink.jpg, ink.vtt
+│                           screen-desk.png, photo-side.jpg, photo-cord.jpg, photo-bench.jpg, photo-bench-dim.jpg, portrait.svg, ink.mp4, ink.jpg, ink.vtt
 │
 ├── tests/
 │   └── browsers.mjs        Uses every part in a real browser. GitHub runs it in three

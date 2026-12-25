@@ -215,4 +215,73 @@ export default {
     d: "M7.75 7.75H5.5a2.25 2.25 0 1 1 2.25-2.25v9a2.25 2.25 0 1 1-2.25-2.25h9a2.25 2.25 0 1 1-2.25 2.25v-9a2.25 2.25 0 1 1 2.25 2.25H7.75",
     move: { all: { use: "draw" } },
   },
+  citation: {
+    also: "ai source reference cite footnote evidence rag",
+    d: {
+      left: "M12.75 3h-1.5v7h1.5",
+      right: "M16 3h1.5v7H16",
+      dot: "M14.4 6.5v.01",
+      text: "M2.5 4h5.5M2.5 9h5.5M2.5 14.5h15",
+    },
+    move: { left: { use: "nudge", x: -1 }, right: { use: "nudge", x: 1 }, dot: { use: "light" }, text: { use: "draw", delay: 120 } },
+  },
+  rewrite: {
+    also: "ai rephrase improve reword edit tone",
+    d: {
+      rough: "M3 6.5c.8-4 2.6-4 2.8-1s1.6 3.5 2.6 0 2.4-3.5 2.6-.5 1.4 3.5 2.6.5 1.9-2.5 3.4-1.5",
+      clean: "M3 12h14M3 16.5h8",
+    },
+    move: { rough: { use: "tug", origin: "3px 5px" }, clean: { use: "draw-late", delay: 200 } },
+  },
+  summarize: {
+    also: "ai summary shorten tldr digest key points",
+    d: {
+      text: "M3 3h14M3 6.75h14",
+      brace: "M3 10.25c0 1.9 1 2.5 2.7 2.5h1.8c1.5 0 2.5.4 2.5 1.5 0-1.1 1-1.5 2.5-1.5h1.8c1.7 0 2.7-.6 2.7-2.5",
+      short: "M7 17.5h6",
+    },
+    move: { text: { use: "nudge", y: 1 }, short: { use: "draw-late", delay: 200 } },
+  },
+  backspace: {
+    also: "keyboard delete erase key back",
+    d: {
+      key: "M10 4.5h5a2.5 2.5 0 0 1 2.5 2.5v6a2.5 2.5 0 0 1-2.5 2.5H7.9a2.5 2.5 0 0 1-1.95-.94L2.5 10l3.8-4.7",
+      cross: "M9.5 8l4 4M13.5 8l-4 4",
+    },
+    move: { key: { use: "draw" }, cross: { use: "scale", scale: 0.5, origin: "11.5px 10px" } },
+  },
+  "option-key": {
+    also: "keyboard alt modifier mac shortcut",
+    d: {
+      long: "M2.5 5.5h4l6.5 9.5h4.5",
+      short: "M12.5 5.5h5",
+    },
+    move: { long: { use: "draw" }, short: { use: "draw-late", delay: 200 } },
+  },
+  "tab-key": {
+    also: "keyboard indent next field",
+    d: {
+      on: "M2.5 6h10M9.5 3l3 3-3 3",
+      end: "M17 3v6",
+      back: "M17.5 14h-10M10.5 11l-3 3 3 3",
+      start: "M3 11v6",
+    },
+    move: { on: { use: "nudge", x: 1.25 }, back: { use: "nudge", x: -1.25 } },
+  },
+  "space-bar": {
+    also: "keyboard key blank gap",
+    d: {
+      key: "M12.5 5.5H15A2.5 2.5 0 0 1 17.5 8v4a2.5 2.5 0 0 1-2.5 2.5H5A2.5 2.5 0 0 1 2.5 12V8A2.5 2.5 0 0 1 5 5.5h4",
+      sign: "M6.5 9v2.25h7V9",
+    },
+    move: { key: { use: "draw" }, sign: { use: "settle", y: 1 } },
+  },
+  "caps-lock": {
+    also: "keyboard capitals uppercase shift",
+    d: {
+      arrow: "M12 5L10 3 3.5 9.5h3.25v2.5a1 1 0 0 0 1 1h4.5a1 1 0 0 0 1-1V9.5h3.25l-2.25-2.25",
+      light: "M6.5 16.75h7",
+    },
+    move: { arrow: { use: "nudge", y: -0.75 }, light: { use: "light" } },
+  },
 };

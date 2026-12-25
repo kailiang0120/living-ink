@@ -126,4 +126,30 @@ export default {
     d: { rays: "M13 3.5L3.5 16.5h13", arc: "M11 16.5a7.5 7.5 0 0 0-3.08-6.05" },
     move: { arc: { use: "draw" }, rays: { use: "open", origin: "3.5px 16.5px" } },
   },
+  "aspect-ratio": {
+    also: "size proportion scale image dimensions",
+    d: {
+      large: "M3 7.5V5a1.5 1.5 0 0 1 1.5-1.5h11A1.5 1.5 0 0 1 17 5v10a1.5 1.5 0 0 1-1.5 1.5H13",
+      small: "M3 11.5h5a1.5 1.5 0 0 1 1.5 1.5v3.5h-5A1.5 1.5 0 0 1 3 15z",
+      way: "M11.75 9.25L14 7",
+    },
+    move: { small: { use: "scale", scale: 0.8, origin: "3px 16.5px" }, way: { use: "nudge", x: -1.25, y: 1.25 } },
+  },
+  blur: {
+    also: "soften focus image filter out of focus",
+    d: {
+      half: "M10 3a7 7 0 0 0 0 14",
+      near: "M11 6.5v.01M11 10v.01M11 13.5v.01",
+      far: "M13.75 4.7v.01M14.5 8.25v.01M14.5 11.75v.01M13.75 15.3v.01",
+    },
+    move: { half: { use: "bend", origin: "10px 10px" }, near: { use: "even", x: 0.8 }, far: { use: "light" } },
+  },
+  straighten: {
+    also: "level rotate horizon crop image tilt",
+    d: {
+      frame: "M8 4.3l6.4-1.7 2 7.7-12 3.2-2-7.7 2.5-.7",
+      level: "M3 17.25h14",
+    },
+    move: { frame: { use: "swing", turn: 14.8, origin: "9.5px 8px" }, level: { use: "light" } },
+  },
 };

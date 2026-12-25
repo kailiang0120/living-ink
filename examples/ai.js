@@ -134,3 +134,42 @@ document.querySelector("#agent-play").addEventListener("click", async ({ current
   document.querySelector("#voice-demo").addEventListener("click", () => { box.end(); demo = true; box.start({ sound: () => (talking ? babble() : 0.02) }); });
   document.querySelector("#chat .chat").addEventListener("talk", ({ detail }) => connect(detail));
 }
+
+// Composer: nothing is sent. What it holds is told under it, and "offline" makes it fail
+{
+  const form = document.querySelector("#composer-sample"), said = document.querySelector("#composer-said");
+  const loans = [{ id: 418, title: "Belt sander, Farah Idris", note: "6 days late", icon: "clock" }, { id: 421, title: "Tile cutter, Daniel Wong", note: "2 days late", icon: "clock" }, { id: 402, title: "Extension ladder with a very long name, Mei Tan", note: "due today", icon: "clock" }];
+  form.addEventListener("context", ({ detail }) => { const next = loans.find((loan) => !form.context.some((one) => one.id === loan.id)); if (next) detail.add(next); else notify("All three loans of this sample are there."); });
+  form.addEventListener("send", ({ detail }) => {
+    said.textContent = "";
+    const timer = setTimeout(() => {
+      if (/offline/i.test(detail.text)) return detail.failed("It was not sent. You are offline.");
+      detail.done();
+      const many = detail.context.length + detail.files.length;
+      said.textContent = `This sample received ${detail.text.length} letters${many ? ` and ${many} ${many === 1 ? "thing" : "things"} with them` : ""}, for “${detail.options.model}”${detail.options.rules ? ", with the house rules" : ""}.`;
+    }, 2200);
+    detail.signal.addEventListener("abort", () => { clearTimeout(timer); said.textContent = "Stopped. Nothing was sent."; });
+  });
+}
+
+// Two answers, from a script
+{
+  const box = document.querySelector("#versus-sample"), said = document.querySelector("#versus-said");
+  const texts = {
+    short: "Hi Farah,\n\nThe belt sander was due back on 17 December. Someone has booked it for Saturday.\n\n==Could you bring it in by Friday evening?==\n\nThank you,\nThe tool library",
+    full: "Hi Farah,\n\nThe belt sander was due back on 17 December. Someone has booked it for Saturday.\n\n==Could you bring it in by Friday evening?==\n\nIf that is hard, there are two other ways:\n\n- We collect it from you on Thursday\n- Your neighbour Mei brings it with the ladder\n\nIs something wrong with it? Tell us, and you will not pay for the late days.\n\nThank you,\nThe tool library",
+  };
+  const sides = inkVersus(box, [{ id: "short", name: "Version 1", note: "Short" }, { id: "full", name: "Version 2", note: "With other ways" }]);
+  let round = 0;
+  async function write(side, how, mine = round) {
+    const text = texts[side.id], wait = (ms) => new Promise((done) => setTimeout(done, ms));
+    side.doing("Reading the loan");
+    await wait(side.id === "short" ? 500 : 900);
+    for (let i = 0; i < text.length && how !== "empty" && mine === round; i += 16) { if (how === "fails" && i > 90) return side.failed(); side.write(text.slice(i, i + 16)); await wait(45); }
+    if (mine === round) side.done();
+  }
+  for (const button of document.querySelectorAll("[data-versus]")) button.addEventListener("click", () => { round++; said.textContent = ""; for (const side of sides) side.reset(); write(sides[0]); write(sides[1], button.dataset.versus); });
+  box.addEventListener("again", ({ detail }) => write(detail.side));
+  box.addEventListener("choose", ({ detail }) => { said.textContent = detail.id ? `Your code receives “${detail.id}” and ${detail.text.length} letters.` : ""; });
+  for (const side of sides) side.show(texts[side.id]);
+}

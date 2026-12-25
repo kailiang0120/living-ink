@@ -404,4 +404,21 @@ export default {
     offset: [0, 0.75],
     move: { loops: { use: "tug", origin: "10px 9.5px" }, tails: { use: "swing", turn: 9, origin: "10px 9.5px" } },
   },
+  "image-add": {
+    also: "photo picture new upload insert",
+    d: {
+      frame: "M10 3H6a3 3 0 0 0-3 3v8a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3v-4",
+      hill: "M3.2 14.5l3.6-3.6a1.5 1.5 0 0 1 2.1 0l5.9 5.9",
+      plus: "M15 2.5v5M12.5 5h5",
+    },
+    move: { hill: { use: "draw" }, plus: { use: "turn", turn: 90, origin: "15px 5px" } },
+  },
+  "image-broken": {
+    also: "photo picture failed missing did not load error",
+    d: {
+      left: "M8.5 3.5h-3A2.5 2.5 0 0 0 3 6v8a2.5 2.5 0 0 0 2.5 2.5h2.25L6.5 13l2.25-2.75L7 7z",
+      right: "M12.25 3.5h2.25A2.5 2.5 0 0 1 17 6v8a2.5 2.5 0 0 1-2.5 2.5h-3L10.25 13l2.25-2.75L10.75 7z",
+    },
+    move: { left: { use: "swing", turn: -5, origin: "6px 16.5px" }, right: { use: "swing", turn: 6, origin: "14px 16.5px" } },
+  },
 };

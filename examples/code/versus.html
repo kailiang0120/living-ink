@@ -1,0 +1,25 @@
+<!-- parts: versus -->
+<section
+  class="versus"
+  id="two"
+  data-differences
+  aria-label="Two versions of a message"
+></section>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const box = document.querySelector("#two");
+  const [first, second] = inkVersus(box, [
+    { id: "short", name: "Version 1", note: "Short" },
+    { id: "kind", name: "Version 2", note: "Kinder" },
+  ]);
+  first.write("The sander is late.\n\nPlease bring it back."); // as often as words arrive
+  first.done();
+  second.write("Is the sander still in use?\n\nPlease bring it back.");
+  second.done(); // or second.failed("The answer did not arrive.")
+
+  box.addEventListener("choose", ({ detail }) => {
+    console.log(detail.id, detail.text); // id is null when it is taken back
+  });
+});
+</script>

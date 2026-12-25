@@ -469,4 +469,30 @@ export default {
     d: { pole: "M4 3v14", sock: "M4 4.500l12.500 2v3l-12.500 2M8.500 5.250v5.500M12.500 5.900v4.200" },
     move: { sock: { use: "gust", origin: "4px 8px" } },
   },
+  "time-zone": {
+    also: "world clock region utc offset",
+    d: {
+      globe: "M14.7 4.8A7 7 0 1 0 17 10a7 7 0 0 0-.3-2",
+      line: "M10 3C5.6 7 5.6 13 10 17",
+      hands: "M13.5 11.75L10.75 10V6.5",
+    },
+    move: { globe: { use: "draw" }, hands: { use: "swing", turn: 50, origin: "10.75px 10px" } },
+  },
+  "calendar-repeat": {
+    also: "recurring every week schedule again",
+    d: {
+      page: "M17 7.25A2.75 2.75 0 0 0 14.25 4.5H6a3 3 0 0 0-3 3V14a3 3 0 0 0 3 3h1.75",
+      pegs: "M7 2.5v4M13 2.5v4",
+      loop: "M16.7 12.4a3.1 3.1 0 1 0 .4 2.3M17.3 10.25v2.5h-2.5",
+    },
+    move: { page: { use: "draw" }, loop: { use: "turn", turn: 360, origin: "14.05px 14px" } },
+  },
+  overnight: {
+    also: "night shift past midnight late hours next day",
+    d: {
+      moon: "M13.5 8.4A4.75 4.75 0 1 1 8.85 2.5a3.8 3.8 0 0 0 4.65 5.9z",
+      on: "M2.5 15h14M14 12.5l2.5 2.5-2.5 2.5",
+    },
+    move: { moon: { use: "even", x: 2 }, on: { use: "draw", delay: 100 } },
+  },
 };

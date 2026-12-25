@@ -4,8 +4,26 @@ What changed in each version of Living Ink, newest first. **Change your code** l
 
 ## Next
 
+**Change your code**
+
+- **If you load the chat's scripts one by one,** add `sources.js`, `answer.js` and `composer.js` from `assets/ai/` before `chat.js`. With `import "living-ink/chat"` there is nothing to do.
+- **If you have your own styles for the inside of the chat,** some classes have new names: `.chat-write` is `.composer`, `.chat-files` and `.chat-file` are `.composer-items` and `.composer-item`, `.chat-mic` is `.composer-mic`, `.chat-problem` is `.composer-problem`, `.chat-cite` is `.cite`, and `.chat-sources` is `.sources`.
+
+**New for AI**
+
+- **Sources:** numbers in a text that open a card with the title, where it comes from, its date and the exact words. The arrow keys go from one to the next, and it is a sheet on a phone. You give the sources; one that is missing says so.
+- **Composer:** the writing box of the chat, to use anywhere. Records from your product, files, your own choices such as a model, Send that becomes Stop, and nothing lost when sending fails.
+- **Two answers:** two models or two versions, beside each other, or one after the other on a phone. Take one and a pen goes round its name. It can mark what differs, fold long ones, and try again when one fails.
+- **An answer by itself:** `inkAnswer()` writes one in wet ink in your own layout.
+- The chat has all of this too: `data-context` for records, `.composer-options` for choices, and sources by id.
+
 **New**
 
+- **Duration:** hours and minutes for how long something takes. Type 1:30 or 1.5h, or use the keys. The ink has one loop for every hour, and your form gets whole minutes.
+- **Shortcut:** people press the keys they want. It says when they are taken, and shows them the Mac or the Windows way.
+- **Weekly hours:** opening hours, times to book or somebody's working week. Several times a day, past midnight, copying to other days with Undo, and a clear message when two overlap.
+- **Before and after:** two pictures with a line of wet ink to drag between them, also flat for wide pictures.
+- **16 more icons,** 816 in all: citation, rewrite, summarize, image-add, image-broken, aspect-ratio, blur, straighten, time-zone, calendar-repeat, overnight, and the keys option, tab, space, caps lock and backspace.
 - **Rating:** stars drawn by hand. Ink runs to the one people point at, and pressing the same star again takes the answer back. Halves, words for each star, and a small one that only shows what others said.
 - **Copy field:** a link, a code or a secret key with a copy button. The words turn over as ink on blotting paper, and a secret is copied without being shown. Any button can copy too, with `data-copy`.
 - **On this page:** a list made from the headings of a long page, with a pen line that is full of ink where people are reading. It folds into one button on a phone.
@@ -22,6 +40,7 @@ What changed in each version of Living Ink, newest first. **Change your code** l
 
 **Better**
 
+- Lists in an answer of the chat have their marks and spacing back.
 - Fields side by side start at the same height, also when only one has a hint.
 - Statistics with tally marks no longer make a page too wide on a tablet.
 - A table or a project board with many rows shows up sooner.

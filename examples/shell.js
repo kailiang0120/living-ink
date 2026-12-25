@@ -27,6 +27,8 @@
       ["text-field", "text-field", "Text field", "input textarea password form"],
       ["writing", "note", "Writing editor", "rich text wysiwyg markdown bold format notes"],
       ["small-fields", "tag", "Small fields", "number tags code stepper chips otp quantity"],
+      ["duration", "timer", "Duration", "length of time hours minutes timesheet effort spent"],
+      ["shortcut", "command-key", "Shortcut", "hotkey keybinding key combination keyboard recorder"],
       ["copy-field", "copy", "Copy field", "clipboard secret api key token share link reveal"],
       ["edit-in-place", "edit", "Edit in place", "inline"],
       ["save-bar", "save", "Save bar", "unsaved changes dirty form draft autosave"],
@@ -71,6 +73,7 @@
       ["board", "board", "Board", "kanban cards drag"],
       ["month", "calendar", "Month calendar", "calendar events booking"],
       ["week", "clock", "Week", "calendar schedule agenda hours day booking events"],
+      ["hours", "shop-sign", "Weekly hours", "opening business availability schedule shift working recurring"],
       ["timeline", "timeline", "Timeline", "gantt schedule plan project"],
     ] },
     { page: "people", icon: "users", title: "People", parts: [
@@ -83,6 +86,9 @@
       ["chat", "chat", "Chat", "ai assistant bot gpt llm ask stream copilot"],
       ["voice", "voice", "Voice", "talk speak call realtime microphone assistant speech"],
       ["agent", "bolt", "Agent steps", "ai trace tool call reasoning plan permission approve confirm question"],
+      ["sources", "citation", "Sources", "ai citation cite reference footnote evidence link rag"],
+      ["composer", "edit", "Composer", "ai prompt input box model picker context attachment files send stop"],
+      ["versus", "ab-test", "Two answers", "ai compare choose versions side by side prefer model ab test evaluation"],
     ] },
     { page: "feedback", icon: "thumbs-up", title: "Feedback", parts: [
       ["status", "status", "Status", "badge tag pill"],
@@ -98,6 +104,7 @@
       ["resize", "columns", "Resizable panels", "split pane splitter resizer divider drag columns"],
       ["peek", "id-card", "Hover card", "hovercard popover preview profile"],
       ["viewer", "image", "Photo viewer", "lightbox gallery image file"],
+      ["compare", "compare", "Before and after", "image picture slider comparison retouch design diff"],
       ["player", "play", "Sound and video", "audio player media recording podcast captions waveform"],
     ] },
     { page: "states", icon: "hourglass", title: "States", parts: [

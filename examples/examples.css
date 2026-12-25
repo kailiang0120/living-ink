@@ -66,7 +66,7 @@
 .sample .footer { border-radius: 0 0 var(--radius) var(--radius); overflow: hidden; }
 
 /* The display has its own bar at the top on a phone; the drawn line stops below it */
-@media (max-width: 48rem) { .features-line { --bar: 2.875rem; } }
+@media (max-width: 48rem) { .features-line, .versus { --bar: 2.875rem; } }
 
 .cut-sample { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tip-line { line-height: var(--control); }
