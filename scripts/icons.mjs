@@ -80,11 +80,13 @@ ${sets.map(({ group, icons }) => `    ${lit(group)}: {\n${Object.entries(icons).
 }
 
 export function made() {
+  const list = `${note("icons/set/")}// Every group, its names, and what else people may call them. For a picker or a search\nexport const groups = {\n${sets.map(({ group, icons }) => `  ${lit(group)}: {\n${Object.entries(icons).map(([name, { also = "" }]) => `    ${key(name)}: ${lit(also)},`).join("\n")}\n  },`).join("\n")}\n};\n`;
   const out = {
     "assets/foundations/icons.js": script(),
     "assets/icons.css": `/* Icon motion. Each icon moves in the way its meaning suggests, once, in --icon-time.\n   Reduced motion is handled in components.css, which turns all animation off.\n   ${note("icons/").trim().slice(3)} */\n\n${motion()}${themeCss}`,
     "icons/all.js": `${note("icons/set/")}// Every icon at once. To load only what you use, import them one by one: import "living-ink/icons/bell"\nimport { add } from "./core.js";\n${sets.map(({ file }, i) => `import set${i} from "./set/${file}";`).join("\n")}\n\nfor (const set of [${sets.map((_, i) => `set${i}`).join(", ")}]) for (const [name, icon] of Object.entries(set)) add(name, icon);\nexport * from "./core.js";\n`,
-    "icons/names.js": `${note("icons/set/")}// Every group, its names, and what else people may call them. For a picker or a search\nexport const groups = {\n${sets.map(({ group, icons }) => `  ${lit(group)}: {\n${Object.entries(icons).map(([name, { also = "" }]) => `    ${key(name)}: ${lit(also)},`).join("\n")}\n  },`).join("\n")}\n};\n`,
+    "icons/names.js": list,
+    "examples/icon-names.js": list, // the sample page loads only from examples/ and assets/, so it works wherever those two are
     "icons/names.d.ts": `${note("icons/set/")}export type IconName =\n${names.map((name) => `  | "${name}"`).join("\n")};\nexport declare const groups: Record<string, Partial<Record<IconName, string>>>;\n`,
   };
   for (const name of names) out[`icons/one/${name}.js`] = `${note(`icons/set/${sets.find(({ icons }) => name in icons).file}`)}import { add } from "../core.js";\n\nexport default add(${lit(name)}, ${lit(slim(icons[name]))});\n`;

@@ -102,7 +102,7 @@
     /* ---------- The table ---------- */
 
     const grid = [], cells = new Map(), heads = { rows: new Map(), columns: new Map() };
-    const tick = (label) => { const one = make("input", "permissions-box"); one.type = "checkbox"; one.tabIndex = -1; one.setAttribute("aria-label", label); return one; };
+    const tick = (label) => { const one = make("input", "check-box"); one.type = "checkbox"; one.tabIndex = -1; one.setAttribute("aria-label", label); return one; };
     const all = (label, name, note, press) => { const wrap = make("label", "check"), input = make("input"), words = make("span", "", name); input.type = "checkbox"; input.tabIndex = -1; input.setAttribute("aria-label", label); wrap.append(input, words); for (const type of ["input", "change"]) input.addEventListener(type, (event) => event.stopPropagation()); input.addEventListener("change", press); const head = [wrap]; if (note) head.push(make("small", "", note)); return { input, head }; };
     {
       const top = make("tr"), body = make("tbody"), thead = make("thead"), first = [null];
@@ -168,6 +168,7 @@
         if (still(one)) input.setAttribute("aria-disabled", "true"); else input.removeAttribute("aria-disabled");
         if (moves && before.has(input) && before.get(input) !== words) fresh.push([cell, depth(column), one]);
         before.set(input, words);
+        input.style.removeProperty("--tick-wait");
       }
       const sum = (input, places) => { const states = places.map(([row, column]) => at(row, column)), on = states.filter((one) => one.on).length; input.checked = on === states.length && on > 0; input.indeterminate = on > 0 && on < states.length; input.disabled = states.every(still); };
       for (const column of columns) sum(heads.columns.get(column.id), rows.map((row) => [row, column]));
@@ -179,7 +180,7 @@
       const start = Math.min(...fresh.map(([, deep]) => deep));
       for (const [{ td, input }, deep, one] of fresh) {
         const delay = Math.min(deep - start, 5) * 110;
-        if (one.on) input.animate([{ scale: 0.45 }, { scale: 1.12, offset: 0.6 }, { scale: 1 }], { duration: 280, delay, fill: "backwards", easing: "ease-out" });
+        if (delay) input.style.setProperty("--tick-wait", `${delay}ms`);
         if (one.on && td.dataset.thread) td.animate([{ clipPath: td.dataset.thread === "left" ? "inset(0 100% 0 0)" : "inset(0 0 0 100%)" }, { clipPath: "inset(0 0 0 0)" }], { duration: 160, delay: Math.max(0, delay - 90), pseudoElement: "::before", fill: "backwards", easing: "linear" });
       }
     }

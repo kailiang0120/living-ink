@@ -8,6 +8,10 @@ Corrections that apply everywhere, newest first. This is how the system learns t
 
 | Date | Decision | Reason |
 |---|---|---|
+| 2026-12-25 | `scripts/site.mjs` puts the website together and stops when a file is missing. The sample pages load only from `examples/` and `assets/`, and there is a real 404 page | The icon page was empty on the live site for a day. Its list came from a new folder that the host was never told to publish, the host answered with the first page and "all is well", and the tests only knew this folder |
+| 2026-12-25 | The icon page says when its icons do not load, and offers to try again at another address | An empty page looks as if there are no icons. Browsers and the host may keep a bad answer for hours |
+| 2026-12-25 | Checkbox, radio and the boxes of the permission table are one drawing: a drop of ink runs to the edge, then a pen writes the mark. The table only sets its colours and what the pen writes | Asked for by the owner, who saw that the new table had better ink than the parts it is made of. Two drawings of one thing drift apart |
+| 2026-12-25 | A checkbox stays square and a radio stays round. The drop shape of the first permission table is gone | A round box that takes several looks like a radio. The shape is the only sign people have before they press |
 | 2026-12-25 | Something deleted from the conversations goes from the list at once, and the server hears of it when the time to undo is over | "Undo" that has to make a new copy is not undo. When the page closes, the wait ends and the server is told, so nothing stays half deleted |
 | 2026-12-25 | The conversations and the times to book take their day and zone from the product. A time without an offset is an error | The computer of the person who looks may be in another place. A wrong guess looks right until somebody stands at a closed door |
 | 2026-12-25 | A time that is taken stays, struck through by a pen. A time you choose is a stroke as long as the booking, and it is wet until the server says yes | People see that a day is busy, not broken. Seeing a time free is not having it, and wet ink has meant "not saved yet" everywhere else |

@@ -28,10 +28,11 @@
   <link rel="stylesheet" href="../assets/ink-terrace.css?v=8a85201a">
   <link rel="stylesheet" href="../assets/ink-bouquet.css?v=b1e1921c">
   <link rel="stylesheet" href="../assets/ink-meadow.css?v=32b0673e">
-  <link rel="stylesheet" href="../assets/components.css?v=a5468d74">
+  <link rel="stylesheet" href="../assets/components.css?v=c8c8a2a7">
   <link rel="stylesheet" href="../assets/cursor.css?v=941ba9bc">
   <link rel="stylesheet" href="../assets/icons.css?v=fba1fb5b">
   <link rel="stylesheet" href="examples.css?v=b824fa57">
+  <link rel="modulepreload" id="icon-names" href="icon-names.js?v=c9a76c20">
   <script src="../assets/foundations/theme.js?v=289c3f3a"></script>
   <script src="../assets/navigation/sidebar.js?v=c07a75c0"></script>
   <script src="../assets/states/loaders.js?v=82d049a1"></script>
@@ -45,7 +46,8 @@
   <section class="sample" id="icons" data-code aria-labelledby="icons-title">
     <h3 id="icons-title">Icon library</h3>
     <p class="quiet">The signature of the system: every icon moves in a way that shows what it means. Point at one, tap it or Tab to it. Below the large one it stands at 24, 20 and 16 pixels.</p>
-    <div class="row find-icon"><div class="input-wrap"><svg class="glyph lead" aria-hidden="true"><use href="#icon-search"/></svg><input class="input" id="find-icon" type="search" placeholder="Find an icon" aria-label="Find an icon" autocomplete="off" aria-describedby="icon-count"><button type="button" data-clear aria-label="Clear search"><svg class="glyph" aria-hidden="true"><use href="#icon-close"/></svg></button></div><select class="input" id="icon-group" aria-label="Group" data-control><option value="">All groups</option></select><button class="button secondary" type="button" id="play-seen">Play these</button><p class="quiet" id="icon-count" role="status"></p></div>
+    <div class="row find-icon"><div class="input-wrap"><svg class="glyph lead" aria-hidden="true"><use href="#icon-search"/></svg><input class="input" id="find-icon" type="search" placeholder="Find an icon" aria-label="Find an icon" autocomplete="off" aria-describedby="icon-count"><button type="button" data-clear aria-label="Clear search"><svg class="glyph" aria-hidden="true"><use href="#icon-close"/></svg></button></div><select class="input" id="icon-group" aria-label="Group" data-control><option value="">All groups</option></select><button class="button secondary" type="button" id="play-seen" disabled>Play these</button><p class="quiet" id="icon-count" role="status">Getting the icons…</p></div>
+    <div class="empty" id="icons-failed" role="alert" hidden><svg class="glyph" aria-hidden="true"><use href="#icon-refresh"/></svg><div><h4>The icons did not load</h4><p class="quiet">Check your connection, then try again. What you searched for is kept.</p></div><div class="actions"><button class="button" type="button">Try again</button></div></div>
     <div id="icon-groups"></div>
   </section>
   <section class="sample" id="icon-morph" data-code aria-labelledby="icon-morph-title">
@@ -58,7 +60,7 @@
       <button class="button secondary icon size-xl" type="button" aria-label="Lock" data-morphs="unlock lock" data-says="Lock, Unlock"><svg aria-hidden="true"><use href="#icon-unlock"/></svg></button>
       <button class="button secondary icon size-xl" type="button" aria-label="Turn notifications off" data-morphs="bell bell-off" data-says="Turn notifications off, Turn notifications on"><svg aria-hidden="true"><use href="#icon-bell"/></svg></button>
     </div>
-    <div class="row" style="gap: var(--space-4); margin-top: var(--space-5)"><svg class="glyph" id="any-icon" aria-hidden="true" style="width: 4rem; height: 4rem; stroke-width: 1.25"><use href="#icon-bell"/></svg><button class="button light" type="button" id="next-icon">Any other icon</button><code id="any-name" role="status">bell</code></div>
+    <div class="row" style="gap: var(--space-4); margin-top: var(--space-5)"><svg class="glyph" id="any-icon" aria-hidden="true" style="width: 4rem; height: 4rem; stroke-width: 1.25"><use href="#icon-bell"/></svg><button class="button light" type="button" id="next-icon" disabled>Any other icon</button><code id="any-name" role="status">bell</code></div>
   </section>
   <section class="sample" id="icons-alone" aria-labelledby="icons-alone-title">
     <h3 id="icons-alone-title">Icons by themselves</h3>
@@ -89,7 +91,7 @@ import "living-ink/icons/check";</code></pre></figure></div>
 <script src="../assets/navigation/quick.js?v=b5fd4072" defer></script>
 <script src="../assets/data/code.js?v=ecc81089" defer></script>
 <script src="code.js?v=c7487e05" defer></script>
-<script src="display.js?v=ae8b79e8" defer></script>
-<script type="module" src="icons.js?v=ca759fb4"></script>
+<script src="display.js?v=e6d10ab8" defer></script>
+<script type="module" src="icons.js?v=5145ad38"></script>
 </body>
 </html>

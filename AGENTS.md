@@ -18,4 +18,5 @@ This folder is a design system written for agents. It works with any agent that 
 - Write what people will notice under "Next" in `CHANGELOG.md`, in their words. If they have to change their code, say how. At a release, "Next" becomes the version.
 - A part that people press, type in or drag needs a test in `tests/browsers.mjs`. GitHub runs them in Chromium, Firefox and WebKit on every push. The test tool stays outside this folder.
 - After changing a stylesheet or script, run `node scripts/check.mjs --stamp`. It marks the sample pages, so browsers fetch the new file.
+- `node scripts/site.mjs` puts the whole website in `dist`. It is meant as the build command of the host. A page of the display loads only from `examples/` and `assets/`. A new folder that the website needs goes in the list at the top of that script.
 - Finish with `node scripts/check.mjs`. It must say "All good". Then look at the sample display in light, dark and at 375px.
