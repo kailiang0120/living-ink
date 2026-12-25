@@ -2322,6 +2322,174 @@ test("composer: Enter that chooses a word does not send, and Enter as a new line
   }), [0, 0, 0, 1]);
 }, { page: "ai" });
 
+test("suggested changes: one by one, the rest, undo, and only what was accepted is used", async (page) => {
+  await see(page, "#revise-text");
+  await page.evaluate(() => { window.used = []; window.answers = []; const box = document.querySelector("#revise-text"); box.addEventListener("use", ({ detail }) => window.used.push([detail.taken, detail.left, detail.open, detail.text])); box.addEventListener("decide", ({ detail }) => window.answers.push([detail.ids.length, detail.state, Boolean(detail.undone)])); });
+  const box = page.locator("#revise-text"), press = (name) => box.getByRole("button", { name, exact: true }).click(), states = () => box.locator(".revise-mark").evaluateAll((all) => all.map((one) => one.dataset.state));
+  same(await box.getByRole("button", { name: "Keep it as it is" }).isDisabled(), true, "nothing is decided for people");
+  await press("Accept");
+  same(await states(), ["taken", "open", "open", "open", "open"]);
+  await press("Reject");
+  await press("Accept the rest");
+  same(await states(), ["taken", "left", "taken", "taken", "taken"], "the rest, but not what was rejected");
+  await press("Undo");
+  same(await states(), ["taken", "left", "open", "open", "open"], "all of it in one step");
+  same(await page.evaluate(() => window.answers), [[1, "taken", false], [1, "left", false], [3, "taken", false], [3, "open", true]]);
+  same(await page.evaluate(() => window.used), [], "nothing is used before somebody says so");
+  await page.locator('[data-revise="fails"]').click();
+  await press("Use 1 change");
+  await until(page, "it says that it was not saved", () => document.querySelector("#revise-text .error").textContent.includes("not saved"));
+  same(await states(), ["taken", "left", "open", "open", "open"], "the answers are still there");
+  await press("Use 1 change");
+  await until(page, "used", () => document.querySelector("#revise-text").dataset.state === "done");
+  const [taken, left, open, text] = (await page.evaluate(() => window.used))[1];
+  same([taken, left, open], [["late"], ["tone"], ["when", "short", "thanks"]]);
+  same([text.includes("due back on 17 December. You must return it immediately"), text.includes("soon."), text.includes("Thank you")], [true, true, false]);
+  same(await box.getByRole("button").count(), 0, "it is finished");
+}, { page: "ai" });
+test("suggested changes: with the keyboard", async (page) => {
+  await see(page, "#revise-text");
+  const now = () => page.evaluate(() => document.activeElement.dataset.id), states = (part) => page.locator(part).evaluateAll((all) => all.map((one) => one.dataset.state).join());
+  same(await page.locator('#revise-text .revise-mark[tabindex="0"]').count(), 1, "one stop for Tab");
+  await page.locator('#revise-text .revise-mark[tabindex="0"]').focus();
+  await page.keyboard.press("ArrowRight");
+  same(await now(), "tone");
+  await page.keyboard.press("Enter");
+  same(await now(), "when", "on to the next one");
+  await page.keyboard.press("Delete");
+  await page.keyboard.press("End");
+  same(await now(), "thanks");
+  await page.keyboard.press("Home");
+  same([await now(), await states("#revise-text .revise-mark")], ["late", "open,taken,left,open,open"]);
+  const mod = await page.evaluate(() => /Mac/.test(navigator.platform)) ? "Meta" : "Control";
+  await page.keyboard.press(`${mod}+z`);
+  same(await states("#revise-text .revise-mark"), "open,taken,open,open,open", "the last answer is taken back");
+  // In a record the arrow keys go from row to row, and the buttons say what they are about
+  const first = page.locator("#revise-record").getByRole("group", { name: "Due back" }).getByRole("button", { name: "Accept" });
+  same(await page.locator('#revise-record .revise-acts [tabindex="0"]').count(), 1);
+  await first.focus();
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Space");
+  await page.keyboard.press("ArrowLeft");
+  same(await focused(page), "Reject");
+  same(await states("#revise-record .revise-row"), "open,open,taken,open");
+}, { page: "ai" });
+test("suggested changes: what somebody else edited is asked again, never replaced in silence", async (page) => {
+  await see(page, "#revise-text");
+  const got = await page.evaluate(async () => {
+    const box = document.querySelector("#revise-text"), out = {}, wait = () => new Promise((done) => setTimeout(done, 60)), named = (words) => [...box.querySelectorAll("button")].find((one) => !one.hidden && one.textContent.startsWith(words));
+    const changes = [{ id: "a", from: "red", to: "blue" }, { id: "b", from: "old hat", to: "new cap" }, { id: "c", from: "twice", to: "x" }, { id: "d", from: "nowhere", to: "x" }];
+    let now = "A red box. An old hat. twice twice.", used = null;
+    const review = inkRevise(box, { text: now, changes, current: async () => now });
+    box.addEventListener("use", (event) => { used = event.detail; }, { once: true });
+    out.lost = review.states;
+    named("Accept all").click();
+    now = "Look: A red box. An old grey hat. twice twice."; // the words around it moved, and one of the two was edited
+    named("Use").click(); await wait();
+    out.first = [used, review.states.a, review.states.b, box.querySelector(".error").textContent.includes("Nothing was saved"), document.activeElement.dataset.id];
+    out.none = !named("Accept the other") && !named("Accept the rest") && !named("Accept all"); // what clashes is only answered by itself
+    named("Replace anyway").click();
+    named("Use").click(); await wait();
+    out.text = used.text;
+    used.clash("A red box. No clothes."); // the server knows it better
+    out.after = [review.states.a, review.states.b];
+    // Done already by somebody else, and a record
+    const same_ = inkRevise(box, { text: "one two", changes: [{ id: "a", from: "one", to: "1" }] });
+    out.already = [same_.now("1 two"), same_.states];
+    const record = inkRevise(box, { record: { fee: 4, name: "A" }, changes: [{ field: "fee", from: 4, to: 0 }, { field: "name", from: "A", to: "B" }] });
+    out.record = [record.now({ fee: 9, name: "A" }), record.states, record.result];
+    return out;
+  });
+  same(got, {
+    lost: { a: "open", b: "open", c: "lost", d: "lost" },
+    first: [null, "taken", "open", true, "b"], none: true,
+    text: "Look: A blue box. An new cap. twice twice.", after: ["taken", "open"],
+    already: [[], {}], record: [["1"], { 1: "open", 2: "open" }, { fee: 9, name: "A" }],
+  });
+}, { page: "ai" });
+test("suggested changes: words stay words, a whole new text, and long ones", async (page) => {
+  await see(page, "#revise-text");
+  same(await page.evaluate(() => {
+    const box = document.querySelector("#revise-text"), html = '<img src=x onerror="window.ran = 1">';
+    inkRevise(box, { text: "Say hello.", changes: [{ from: "hello", to: html }] });
+    const plain = [box.querySelectorAll("img").length, box.querySelector("ins").textContent === html];
+    const before = "The cat sat on the mat.\n\nIt rained all day.", after = "The dog sat on the mat.\n\nIt rained all night.\nThe end.";
+    const review = inkRevise(box, { text: before, becomes: after });
+    [...box.querySelectorAll("button")].find((one) => one.textContent === "Accept all").click();
+    const long = Array.from({ length: 4000 }, (_, i) => `Line ${i} says something.`).join("\n");
+    return [plain, review.result === after, inkRevise.changes("猫が好き", "犬が好き"), inkRevise.changes(long, long.replace("Line 7 says", "Line 7 said").replace("Line 3900 ", "Row 3900 ")).length, inkRevise.changes("a", "a")];
+  }), [[0, true], true, [{ id: "1", at: 0, from: "猫", to: "犬" }], 2, []]);
+}, { page: "ai" });
+test("suggested changes: on a phone the first press counts, and the bar stays in sight", async (page) => {
+  const row = page.locator("#revise-record").getByRole("group", { name: "Due back" });
+  await row.getByRole("button", { name: "Accept" }).click();
+  same(await row.getAttribute("data-state"), "taken", "the first press");
+  await page.locator("#revise-text .revise-mark").first().evaluate((one) => one.scrollIntoView({ block: "center", behavior: "instant" }));
+  same(await page.evaluate(() => { const bar = document.querySelector("#revise-text .revise-bar").getBoundingClientRect(); return [bar.bottom <= innerHeight, bar.left >= 0 && bar.right <= innerWidth, document.documentElement.scrollWidth <= innerWidth]; }), [true, true, true]);
+}, { page: "ai", ...phone });
+
+test("prompt template: filling in, what is missing, and into the box without sending", async (page) => {
+  await see(page, "#prompt-sample");
+  await page.evaluate(() => { window.used = []; window.sent = 0; document.querySelector("#prompt-sample").addEventListener("use", ({ detail }) => window.used.push([detail.id, detail.values.name])); document.querySelector("#prompt-box").addEventListener("send", () => window.sent++); });
+  const box = page.locator("#prompt-sample"), name = box.getByLabel("Who is it for?"), page_ = box.locator(".prompt-text"), use = box.getByRole("button", { name: "Put it in the box" });
+  same(await page_.locator(".prompt-gap").innerText().then((words) => words.includes("Who is it for?")), true, "the gap says what is missing");
+  await use.click();
+  same([await name.evaluate((one) => one === document.activeElement), await name.getAttribute("aria-invalid"), await page.evaluate(() => window.used.length)], [true, "true", 0], "to the first gap");
+  await name.fill('Farah <b>x</b> {{tool}} $&');
+  same([await page_.locator("b").count(), await page_.locator('[data-name="name"]').textContent()], [0, 'Farah <b>x</b> {{tool}} $&'], "words stay words");
+  same((await page_.textContent()).includes("because"), false, "a passage without its words is left out");
+  await box.getByLabel("Why is it needed?").fill("somebody booked it");
+  same((await page_.textContent()).includes("Say that we need it because somebody booked it."), true);
+  await page.evaluate(() => { document.querySelector("#prompt-box").text = "My own draft"; });
+  const seen = await page_.textContent();
+  await use.click();
+  same(await page.evaluate(() => [document.querySelector("#prompt-box").text, window.used, window.sent]), [seen, [["late", 'Farah <b>x</b> {{tool}} $&']], 0], "exactly what was shown, and not sent");
+  await page.getByRole("button", { name: "Bring it back" }).click();
+  same(await page.evaluate(() => document.querySelector("#prompt-box").text), "My own draft");
+}, { page: "ai" });
+test("prompt template: other templates, private words, starting again and the original words", async (page) => {
+  await see(page, "#prompt-sample");
+  const box = page.locator("#prompt-sample"), choose = async (words) => { await box.locator(".prompt-pick .dropdown > button").click(); await page.getByRole("option", { name: words }).click(); };
+  await box.getByLabel("Tool", { exact: true }).fill("tile cutter");
+  await choose("Explain a tool");
+  same(await box.getByLabel("Tool", { exact: true }).inputValue(), "tile cutter", "the same gap keeps its words");
+  await choose("Ask about an account");
+  const number = box.getByLabel("Customer number", { exact: true });
+  await number.fill("C-4471-99");
+  same([await number.getAttribute("type"), (await box.locator(".prompt-text").textContent()).includes("4471")], ["password", false], "hidden");
+  await box.getByRole("button", { name: "Put it in the box" }).click();
+  same([await page.evaluate(() => document.querySelector("#prompt-box").text), await number.inputValue()], ["What is still open for customer C-4471-99?", ""], "emptied after use");
+  same(await page.evaluate(() => JSON.stringify([{ ...localStorage }, { ...sessionStorage }, location.href]).includes("4471")), false, "kept nowhere");
+  await choose("Remind someone");
+  await box.getByRole("button", { name: "Start again" }).click();
+  same(await box.getByLabel("Tool", { exact: true }).inputValue(), "belt sander");
+  // People may change the words of the template, and the fields follow
+  await box.getByRole("button", { name: "Change the words" }).click();
+  await box.getByLabel("The words of this template").fill("Call {{name}} on {{phone_number?}}.");
+  same(await box.locator(".prompt-asks label").allTextContents(), ["Who is it for?", "Phone number (optional)"]);
+  await box.getByRole("button", { name: "Done" }).click();
+  await box.getByLabel("Who is it for?").fill("Mei");
+  same(await box.locator(".prompt-text").textContent(), "Call Mei on.");
+  await box.getByRole("button", { name: "Back to the original" }).click();
+  same([await box.locator(".prompt-asks > .field").count(), await box.getByLabel("Who is it for?").inputValue()], [5, "Mei"]);
+}, { page: "ai" });
+test("prompt template: the words without a page", async (page) => {
+  same(await page.evaluate(() => [
+    promptText("Hi {{a}}, {{b?}} ok {{b?}}.", { a: "$& {{b}} <i>" }),
+    promptText("A\n{{x?}}\nB {{#y}}y={{y}}{{#z}} z={{z}}{{/z}}{{/y}}!", { y: "1" }).text,
+    promptText("{{名字}} {{a}}", { 名字: "小美" }),
+    promptGaps("{{a}} {{b?}} {{#y}}{{y}}{{/y}} {{b}} {{1x}} { {c} }").map((one) => one.name + (one.required ? "" : "?")),
+    promptText("{{a}}", {}, { a: { required: false } }),
+  ]), [{ text: "Hi $& {{b}} <i>, ok.", missing: [] }, "A\nB y=1!", { text: "小美 ", missing: ["a"] }, ["a", "b", "y?"], { text: "", missing: [] }]);
+}, { page: "ai" });
+test("prompt template: on a phone", async (page) => {
+  await see(page, "#prompt-sample");
+  await page.evaluate(() => { document.querySelector("#prompt-sample input").focus(); });
+  await page.getByLabel("Who is it for?").fill("A very long name without any space ".repeat(3) + "x".repeat(120));
+  same(await page.evaluate(() => { const asks = document.querySelector("#prompt-sample .prompt-asks").getBoundingClientRect(), sheet = document.querySelector("#prompt-sample .prompt-sheet").getBoundingClientRect(); return [document.documentElement.scrollWidth <= innerWidth, sheet.top >= asks.bottom, sheet.right <= innerWidth]; }), [true, true, true], "one after the other, and nothing is cut off");
+}, { page: "ai", ...phone });
+
 test("two answers: taking one, taking it back, what differs, one that fails or is empty", async (page) => {
   await see(page, "#versus-sample");
   await page.evaluate(() => { window.took = []; document.querySelector("#versus-sample").addEventListener("choose", ({ detail }) => window.took.push(detail.id)); });
@@ -2400,7 +2568,7 @@ test("shortcut: pressing, taken, kept by the browser, Escape and Tab", async (pa
   await page.keyboard.press(`${mod}+K`);
   await says("Quick search");
   same(await value(), "mod+shift+l", "taken keys are not used");
-  await page.evaluate(() => document.activeElement.dispatchEvent(new KeyboardEvent("keydown", { key: "t", code: "KeyT", ctrlKey: true, metaKey: false, bubbles: true, cancelable: true })));
+  await page.evaluate((mac) => document.activeElement.dispatchEvent(new KeyboardEvent("keydown", { key: "t", code: "KeyT", ctrlKey: !mac, metaKey: mac, bubbles: true, cancelable: true })), mod === "Meta");
   await page.keyboard.press("b");
   same(await value(), "mod+shift+l", "neither a kept one nor a letter alone");
   await page.keyboard.press("Escape");

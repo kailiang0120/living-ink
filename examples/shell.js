@@ -89,6 +89,8 @@
       ["sources", "citation", "Sources", "ai citation cite reference footnote evidence link rag"],
       ["composer", "edit", "Composer", "ai prompt input box model picker context attachment files send stop"],
       ["versus", "ab-test", "Two answers", "ai compare choose versions side by side prefer model ab test evaluation"],
+      ["revise", "spellcheck", "Suggested changes", "ai track changes accept reject review diff suggestion edit rewrite redline"],
+      ["prompt", "braces", "Prompt template", "ai variables placeholder reusable saved prompts fill in form library"],
     ] },
     { page: "feedback", icon: "thumbs-up", title: "Feedback", parts: [
       ["status", "status", "Status", "badge tag pill"],

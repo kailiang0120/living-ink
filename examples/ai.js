@@ -173,3 +173,53 @@ document.querySelector("#agent-play").addEventListener("click", async ({ current
   box.addEventListener("choose", ({ detail }) => { said.textContent = detail.id ? `Your code receives “${detail.id}” and ${detail.text.length} letters.` : ""; });
   for (const side of sides) side.show(texts[side.id]);
 }
+
+// Suggested changes: one text and one record. What you accept is only shown here, nothing is saved
+{
+  const said = document.querySelector("#revise-said"), box = document.querySelector("#revise-text"), form = document.querySelector("#revise-record");
+  const text = "Hi Farah,\n\nYour loan of the belt sander is overdue. You must return it immediately, because another member needs it soon.\n\nPlease make sure that the sander is clean and that all of the belts are in the box when you bring it back to us.\n\nThe tool library";
+  const changes = [
+    { id: "late", from: "Your loan of the belt sander is overdue.", to: "The belt sander was due back on 17 December.", why: "Says the day in place of a rule" },
+    { id: "tone", from: "You must return it immediately", to: "Could you bring it in by Friday", why: "Asks, and gives a day" },
+    { id: "when", from: "soon", to: "on Saturday" },
+    { id: "short", from: "make sure that the sander is clean and that all of the belts are", to: "clean it and put all the belts", why: "Half as long" },
+    { id: "thanks", at: text.indexOf("The tool library"), from: "", to: "Thank you,\n" },
+  ];
+  let review, fails = false, now;
+  function start() { now = text; fails = false; said.textContent = ""; review = inkRevise(box, { text, changes, current: async () => now }); }
+  box.addEventListener("use", ({ detail }) => setTimeout(() => {
+    if (fails) { fails = false; return detail.failed(); }
+    now = detail.text;
+    detail.done();
+    said.textContent = `Your code receives the new text, ${detail.text.length} letters, and which changes were taken: ${detail.taken.join(", ") || "none"}.`;
+  }, 700));
+  const act = {
+    again: () => { start(); record(); },
+    fails: () => { fails = true; notify("The next time you press “Use”, saving fails."); },
+    other: () => { now = now.replace("return it immediately", "return it this week"); review.now(now); said.textContent = "Somebody else wrote “this week” in place of “immediately”. The change about those words is asked again."; },
+  };
+  for (const button of document.querySelectorAll("[data-revise]")) button.addEventListener("click", () => act[button.dataset.revise]());
+  const day = (value) => new Date(`${value}T00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "long" });
+  const record = () => inkRevise(form, {
+    record: { due: "2026-12-17", fee: 6, note: "", remind: false },
+    fields: { due: { label: "Due back", show: day }, fee: { label: "Late fee", show: (value) => `RM ${value}` }, note: "Note", remind: "Remind by message" },
+    changes: [{ field: "due", from: "2026-12-17", to: "2026-12-26", why: "Farah asked for Friday" }, { field: "fee", from: 4, to: 0, why: "First time late" }, { field: "note", to: "Belt has to be changed before Saturday" }, { field: "remind", from: false, to: true }],
+  });
+  form.addEventListener("use", ({ detail }) => { detail.done(); said.textContent = `Your code receives ${JSON.stringify(detail.values)}.`; });
+  start();
+  record();
+}
+
+// Prompt templates, and the box they go into. Sending is only shown
+{
+  const box = document.querySelector("#prompt-box"), said = document.querySelector("#prompt-said");
+  inkPrompt(document.querySelector("#prompt-sample"), {
+    composer: box, edit: true,
+    templates: [
+      { id: "late", name: "Remind someone", about: "A message about a tool that is late", text: "Write a {{tone}} message to {{name}} about the {{tool}}. It was due back on {{due}}.{{#reason}}\n\nSay that we need it because {{reason}}.{{/reason}}\n\nSign it with “The tool library”.", fields: { name: { label: "Who is it for?", hint: "The first name is enough" }, tool: { label: "Tool", value: "belt sander" }, tone: { label: "How should it sound?", kind: "choice", options: ["friendly", "short", "firm but polite"], value: "friendly" }, due: { label: "Due back", kind: "date", value: "2026-12-17" }, reason: { label: "Why is it needed?", kind: "long", example: "somebody has booked it for Saturday" } } },
+      { id: "guide", name: "Explain a tool", about: "Short steps for somebody who has never used it", text: "Explain how to {{task}} with the {{tool}}, in {{steps}} short steps. Write for somebody who has never done it.\n\nSay first what could hurt them.", fields: { task: { label: "What do they want to do?", example: "change the belt" }, tool: { label: "Tool", value: "belt sander" }, steps: { label: "Steps", kind: "choice", options: ["3", "5", "8"], value: "5" } } },
+      { id: "account", name: "Ask about an account", about: "With a number that is not shown", text: "What is still open for customer {{number}}?{{#since}} Only since {{since}}.{{/since}}", fields: { number: { label: "Customer number", private: true }, since: { label: "Since", kind: "date" } } },
+    ],
+  });
+  box.addEventListener("send", ({ detail }) => setTimeout(() => { detail.done(); said.textContent = `This sample received ${detail.text.length} letters. Nothing was sent.`; }, 900));
+}

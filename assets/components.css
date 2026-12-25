@@ -187,8 +187,8 @@ a .glyph { width: 1em; height: 1em; margin-left: 0.2em; vertical-align: -0.12em;
 .field label, .field .label { font-weight: var(--weight-strong); }
 .field label .optional { color: var(--ink-2); font-weight: var(--weight-regular); }
 .field .hint { color: var(--ink-2); font-size: var(--text-s); }
-:is(.field, .sign-pad, .comment-failed, .edit, .chat, .composer, .versus, .save-bar, .writer-foot) .error { color: var(--danger); font-size: var(--text-s); font-weight: var(--weight-medium); }
-:is(.field, .sign-pad, .comment-failed, .edit, .chat, .composer, .versus, .save-bar, .writer-foot) .error::before { content: "!"; display: inline-grid; place-items: center; width: 1rem; height: 1rem; margin-right: var(--space-1); border-radius: 50%; background: var(--danger); color: var(--ground); font-size: 0.6875rem; font-weight: var(--weight-strong); line-height: 1; }
+:is(.field, .sign-pad, .comment-failed, .edit, .chat, .composer, .versus, .revise, .save-bar, .writer-foot) .error { color: var(--danger); font-size: var(--text-s); font-weight: var(--weight-medium); }
+:is(.field, .sign-pad, .comment-failed, .edit, .chat, .composer, .versus, .revise, .save-bar, .writer-foot) .error::before { content: "!"; display: inline-grid; place-items: center; width: 1rem; height: 1rem; margin-right: var(--space-1); border-radius: 50%; background: var(--danger); color: var(--ground); font-size: 0.6875rem; font-weight: var(--weight-strong); line-height: 1; }
 .input {
   width: 100%; height: var(--control); padding: 0 var(--control-pad, var(--space-3));
   border: 1px solid var(--line-strong); border-radius: var(--radius);
@@ -2506,6 +2506,7 @@ button.cite:focus-visible { box-shadow: 0 0 0 1.5px var(--ground), 0 0 0 3px var
 .composer[data-over] { border-color: var(--accent); background: var(--accent-soft); }
 .composer .field { flex: 1; min-width: 0; max-width: none; }
 .composer textarea.input { min-height: var(--control); max-height: 9rem; padding-block: 0.25rem; }
+@media (pointer: coarse) { .composer textarea.input { padding-block: 0.125rem; } } /* its letters are larger there, and one line is still as high as the button */
 .composer textarea::placeholder { white-space: nowrap; } /* one line, however narrow */
 .composer .composer-problem { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); flex-basis: 100%; margin: 0; }
 .composer .composer-problem:empty { display: none; }
@@ -2559,6 +2560,98 @@ button.cite:focus-visible { box-shadow: 0 0 0 1.5px var(--ground), 0 0 0 3px var
 }
 @container (max-width: 38.99rem) { .versus-side > header { position: sticky; z-index: 1; top: var(--bar, 0px); } }
 @media (prefers-reduced-motion: reduce) { [data-chosen] .versus-ring path { animation: none; } }
+
+/* Suggested changes (revise.js): a pen strikes the old words, and the new ones are wet until somebody accepts them */
+.revise { min-width: 0; }
+.revise-room { container-type: inline-size; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); min-width: 0; }
+.revise p { margin: 0; }
+.revise [hidden] { display: none; }
+.revise-beads { position: relative; display: flex; align-items: center; gap: var(--space-2); width: max-content; max-width: 100%; height: 1rem; }
+.revise-beads::before { content: ""; position: absolute; inset: calc(50% - 0.75px) 0 auto; height: 1.5px; background: var(--line-strong); }
+.revise-beads > i { position: relative; box-sizing: border-box; width: 0.625rem; height: 0.625rem; border: 1.5px solid var(--line-strong); border-radius: 48% 52% 55% 45% / 56% 54% 46% 44%; background: var(--ground); transition: background-color var(--draw), border-color var(--draw), scale var(--draw); }
+.revise-beads > [data-state="taken"] { border-color: var(--accent); background: var(--accent); }
+.revise-beads > [data-state="left"] { width: 2px; margin-inline: 4px; border: 0; border-radius: 1px; background: var(--ink-2); rotate: 32deg; }
+.revise-beads > [data-now] { scale: 1.45; }
+.revise-text { max-width: var(--measure); white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.8; outline: none; }
+.revise-mark { border-radius: 3px; outline: none; scroll-margin-block: 5rem 8rem; cursor: var(--cursor-pointer, pointer); }
+.revise del, .revise ins { padding-block: 0.1em; text-decoration: none; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.revise del { background: linear-gradient(var(--ink-2) 0 0) 0 54% / 100% 1.5px no-repeat; color: var(--ink-2); }
+.revise ins { padding-inline: 0.2em; margin-inline: 0.12em -0.08em; border-radius: 0.35em 0.5em 0.3em 0.45em / 0.5em 0.35em 0.55em 0.4em; background: var(--accent-soft); color: var(--ink); }
+.revise-mark[data-now] ins, .revise-mark:focus-visible ins { background: var(--accent); color: var(--on-accent); }
+.revise-mark[data-now] del { background-image: linear-gradient(var(--ink) 0 0); background-size: 100% 2px; color: var(--ink); }
+.revise-mark:focus-visible { box-shadow: 0 0 0 2px var(--ground), 0 0 0 3.5px var(--accent); }
+.revise [data-state="taken"] del, .revise [data-state="left"] ins { display: none; }
+.revise [data-state="taken"] ins { padding-inline: 0; margin-inline: 0; border-radius: 0; background: linear-gradient(var(--accent) 0 0) 0 100% / 100% 1.5px no-repeat; }
+.revise-mark[data-state="left"] del { background: linear-gradient(90deg, var(--line-strong) 55%, transparent 0) 0 100% / 6px 1.5px repeat-x; color: inherit; }
+.revise-mark[data-state="taken"][data-now] ins { background: linear-gradient(var(--accent) 0 0) 0 100% / 100% 3px no-repeat, var(--accent-soft); color: var(--ink); }
+.revise-mark[data-state="left"][data-now] del { background: linear-gradient(90deg, var(--ink) 55%, transparent 0) 0 100% / 6px 2px repeat-x, var(--accent-soft); }
+.revise-mark[data-state="left"]:not(:has(del))::before { content: "+"; padding-inline: 0.2em; color: var(--ink-2); }
+.revise-mark[data-state="taken"]:not(:has(ins))::before { content: "–"; padding-inline: 0.2em; color: var(--ink-2); }
+.revise-mark[data-clash] ins, .revise-row[data-clash] ins { box-shadow: inset 0 0 0 1.5px var(--warn); }
+.revise [data-just][data-state="taken"] ins { animation: chat-dry 700ms ease-out; }
+.revise [data-just][data-state="left"] del { animation: revise-lift 320ms ease-out; }
+@keyframes revise-lift { from { opacity: 0.3; } }
+.revise[data-state="done"] .revise-mark { cursor: auto; }
+.revise-bar { position: sticky; z-index: 1; bottom: max(var(--space-2), env(safe-area-inset-bottom)); display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto auto; align-items: center; gap: var(--space-2); padding: var(--space-2); border: 1px solid var(--line); border-radius: var(--radius); background: var(--raised); }
+.revise-told { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-3); min-width: 0; padding-inline: var(--space-2); font-size: var(--text-control); }
+.revise-step { color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.revise-why { min-width: 0; overflow-wrap: anywhere; }
+.revise-told[data-clash] .revise-why, .revise-row[data-clash] .revise-why { color: var(--warn); }
+.revise-bar .revise-why { max-height: 4.65em; overflow: auto; }
+.revise-rows { min-width: 0; outline: none; }
+.revise-row { display: grid; grid-template-columns: 9rem minmax(0, 1fr) auto; align-items: baseline; gap: var(--space-1) var(--space-4); padding-block: var(--space-3); border-bottom: 1px solid var(--line); }
+.revise-row > strong { font-weight: var(--weight-strong); overflow-wrap: anywhere; }
+.revise-values { min-width: 0; white-space: pre-line; overflow-wrap: anywhere; line-height: 1.7; }
+.revise-row[data-state="left"] del { background: none; color: inherit; }
+.revise-row > .revise-why { grid-column: 2; color: var(--ink-2); font-size: var(--text-s); }
+.revise-row > .revise-why:empty { display: none; }
+.revise-acts { grid-area: 1 / 3; display: flex; gap: var(--space-2); }
+.revise-lost { padding-left: var(--space-3); border-left: 2px solid var(--warn); font-size: var(--text-s); }
+.revise-lost ul { display: grid; gap: var(--space-1); margin: var(--space-1) 0 0; padding: 0; list-style: none; }
+.revise-lost small { color: var(--ink-2); font-size: inherit; }
+.revise-lost-words { overflow-wrap: anywhere; }
+.revise-foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.revise-sum { flex: 1 1 12rem; font-variant-numeric: tabular-nums; }
+.revise .error:empty { display: none; }
+@container (max-width: 34rem) {
+  .revise-bar { grid-template-columns: auto auto minmax(0, 1fr) minmax(0, 1fr); }
+  .revise-told { grid-column: 1 / -1; grid-row: 1; }
+  .revise-row { grid-template-columns: minmax(0, 1fr); }
+  .revise-row > .revise-why, .revise-acts { grid-area: auto; }
+  .revise-foot > .revise-use { flex: 1 1 100%; order: 1; }
+  .revise-sum { flex-basis: 100%; }
+}
+@media (prefers-reduced-motion: reduce) { .revise [data-just] :is(ins, del) { animation: none !important; } .revise-beads > i { transition: none; } }
+
+/* Prompt templates (prompt.js): a gap is a line the pen has left open, and it fills with ink when somebody fills it in */
+.prompt { container-type: inline-size; min-width: 0; }
+.prompt [hidden] { display: none; }
+.prompt-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4) var(--space-6); min-width: 0; }
+.prompt p, .prompt h4 { margin: 0; }
+.prompt-asks { display: grid; align-content: start; gap: var(--space-4); min-width: 0; }
+.prompt-asks > .field { max-width: none; }
+.prompt-sheet { display: grid; align-content: start; gap: var(--space-3); min-width: 0; padding: var(--space-4); border: 1px solid var(--line); border-radius: var(--radius); }
+.prompt-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); min-height: var(--control); }
+.prompt-head > h4 { margin-right: auto; }
+.prompt-text { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.8; }
+.prompt-pen { max-width: none; }
+.prompt-value, .prompt-gap { margin-inline: -0.08em; padding: 0.1em 0.2em; border-radius: 0.35em 0.5em 0.3em 0.45em / 0.5em 0.35em 0.55em 0.4em; cursor: var(--cursor-pointer, pointer); box-decoration-break: clone; -webkit-box-decoration-break: clone; transition: background-color var(--fast), color var(--fast); }
+.prompt-value { background: linear-gradient(var(--accent-soft) 0 0) 0 0 / 100% 100% no-repeat; }
+.prompt-gap { padding-inline: 0.5em; border-radius: 0; background: linear-gradient(var(--line-strong) 0 0) 0 100% / 100% 1.5px no-repeat; color: var(--ink-2); }
+.prompt-value[data-lit] { background: var(--accent); color: var(--on-accent); }
+.prompt-gap[data-lit] { background-image: linear-gradient(var(--accent) 0 0); background-size: 100% 3px; color: var(--ink); }
+.prompt-value[data-just] { animation: prompt-fill 420ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+@keyframes prompt-fill { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 -1% 0 0); } }
+.prompt-foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
+.prompt-sum { color: var(--ink-2); font-size: var(--text-s); overflow-wrap: anywhere; }
+.prompt-sum:empty { display: none; }
+@container (min-width: 44rem) {
+  .prompt-form { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+  .prompt-pick, .prompt-about, .prompt-foot { grid-column: 1 / -1; }
+  .prompt-asks[hidden] + .prompt-sheet { grid-column: 1 / -1; }
+  .prompt-sheet { align-self: start; }
+}
+@media (prefers-reduced-motion: reduce) { .prompt-value[data-just] { animation: none; } }
 
 /* Weekly hours: a line of 24 hours under every day, with ink where it is open. A night runs off the edge and goes on at the next day (hours.js) */
 .field:has(> .hours) { max-width: none; }
@@ -3280,7 +3373,7 @@ a:not(.button):focus-visible { outline: 2px solid transparent; background: var(-
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; } /* or the white words on the mark would vanish */
   *, *::before, *::after { animation: none !important; transition: none !important; } /* paper would catch them half way */
   .only-print { display: revert !important; }
-  .no-print, .voice, .composer, .source-card, .versus-row, .versus-foot, .listing > .button, .save-bar, .writer-tools, .writer-foot, .topbar, .sidebar, .menu-bar, .page-bar, .toasts, .tip, .rail, .table-tools, .board-found, .table-bar, .table .select, .head-filter, .sort .glyph, nav.pages, .page-header .trail, .page-header .actions, .button, .info-tip, .drop, .quick, .approval-sign, .thread-write, .thread-line, .thread-more, .comment-failed, .month-head .actions, .week-head .actions, .week-strip, .week-card, .contents, .copy-tools, .rules-foot, .order-grip, .timeline-head .actions, .timeline-stroke > i, .month-card, .month-day, .viewer, .edit-show > .glyph, .edit-failed, .stat .ink-pool, [popover] { display: none !important; }
+  .no-print, .voice, .composer, .source-card, .versus-row, .versus-foot, .revise-bar, .revise-acts, .revise-foot, .prompt-foot, .listing > .button, .save-bar, .writer-tools, .writer-foot, .topbar, .sidebar, .menu-bar, .page-bar, .toasts, .tip, .rail, .table-tools, .board-found, .table-bar, .table .select, .head-filter, .sort .glyph, nav.pages, .page-header .trail, .page-header .actions, .button, .info-tip, .drop, .quick, .approval-sign, .thread-write, .thread-line, .thread-more, .comment-failed, .month-head .actions, .week-head .actions, .week-strip, .week-card, .contents, .copy-tools, .rules-foot, .order-grip, .timeline-head .actions, .timeline-stroke > i, .month-card, .month-day, .viewer, .edit-show > .glyph, .edit-failed, .stat .ink-pool, [popover] { display: none !important; }
   .table .sort { display: contents; } /* a button would lose its words when the headings repeat */
   .approval { display: block; }
   .board { overflow: visible; grid-auto-columns: minmax(0, 1fr); }

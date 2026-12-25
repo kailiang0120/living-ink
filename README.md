@@ -266,13 +266,15 @@ living-ink/
 │   │   ├── approval.js     Signing on paper, and the approval trail
 │   │   ├── mentions.js     Naming people with @
 │   │   ├── thread.js       Comments and activity on one ink line
-│   ├── ai/                 Chat, sources, writing box, two answers, voice, and what an AI is doing
+│   ├── ai/                 Chat, sources, writing box, templates, suggested changes, two answers, voice, and what an AI is doing
 │   │   ├── voice.js        Talking with an AI: a drop of ink that listens and speaks
 │   │   ├── sources.js      Numbers in a text that open the source behind them
 │   │   ├── answer.js       An answer written in wet ink that dries as it goes
 │   │   ├── composer.js     The writing box, with files, records and your own choices
 │   │   ├── chat.js         Chat with an AI, made of the three above
 │   │   ├── versus.js       Two answers beside each other, to take one
+│   │   ├── revise.js       Changes an AI suggests, to accept or reject one by one
+│   │   ├── prompt.js       Prompt templates: words with gaps to fill in
 │   │   ├── agent.js        What an AI is doing, on one line of ink, and asking first
 │   ├── feedback/           Notices, tooltips and the first-time guide
 │   │   ├── notices.js      Pop-up notices, and closing a notice in the page

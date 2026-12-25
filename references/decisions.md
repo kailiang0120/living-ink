@@ -8,6 +8,11 @@ Corrections that apply everywhere, newest first. This is how the system learns t
 
 | Date | Decision | Reason |
 |---|---|---|
+| 2026-12-25 | Suggested changes are answered in the text itself, with one bar that stays in sight, not with two buttons at every change | Buttons between the words tear the text apart, and people have to read it to decide. The bar also gives a thumb one place on a phone |
+| 2026-12-25 | A change that is accepted is not saved yet. "Use" gives your code the result, and a change whose words were edited in the meantime is asked again, never by "Accept all" | An AI suggests and people decide. A change made for yesterday's words can undo what somebody wrote today |
+| 2026-12-25 | Struck words have a pen line, new words are wet, and accepted words dry into the text with a thin line under them. No red and green | The same ink that writes an answer. Red and green say wrong and right, which nobody knows yet, and many people cannot tell them apart |
+| 2026-12-25 | A finished template goes into the writing box and is not sent. What people type is put in last and never read as a template or as HTML | People see what leaves before it leaves. A name with `{{` in it must not open another gap |
+| 2026-12-25 | Prompt templates keep nothing, and private gaps are emptied after use | A page cannot know what a customer number is worth, so the default has to be the careful one |
 | 2026-12-25 | The writing box, the answer and the sources were taken out of the chat and are parts of their own. The chat is made of them | Asked for by the owner: AI parts that work alone and together. A second writing box beside the chat's would have drifted away from it within a month |
 | 2026-12-25 | A source is found by an id, and one that is missing shows "?" | A number points somewhere else as soon as the list changes, and a number that leads nowhere looks like proof |
 | 2026-12-25 | The card of a source hangs on its number by a neck of ink. The chosen one of two answers gets a ring from the pen. No sparkles for AI anywhere | The ink says what belongs together and what a person decided. Sparkles say only "this is AI", which the words already do |
