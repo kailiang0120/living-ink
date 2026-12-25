@@ -161,6 +161,8 @@ export const groups = {
     perfume: "scent fragrance cologne beauty spray bottle",
     trousers: "pants jeans clothes legs",
     bow: "ribbon gift present tie wrap decoration",
+    "image-add": "photo picture new upload insert",
+    "image-broken": "photo picture failed missing did not load error",
   },
   "Interface": {
     sidebar: "",
@@ -458,6 +460,9 @@ export const groups = {
     "beach-umbrella": "parasol holiday vacation summer seaside shade",
     fountain: "park square water plaza garden",
     "wind-sock": "windsock airfield breeze direction weather",
+    "time-zone": "world clock region utc offset",
+    "calendar-repeat": "recurring every week schedule again",
+    overnight: "night shift past midnight late hours next day",
   },
   "Devices and media": {
     laptop: "computer",
@@ -582,6 +587,14 @@ export const groups = {
     footnote: "reference asterisk citation note source",
     "shift-key": "keyboard capital uppercase modifier arrow",
     "command-key": "keyboard shortcut modifier hotkey mac",
+    citation: "ai source reference cite footnote evidence rag",
+    rewrite: "ai rephrase improve reword edit tone",
+    summarize: "ai summary shorten tldr digest key points",
+    backspace: "keyboard delete erase key back",
+    "option-key": "keyboard alt modifier mac shortcut",
+    "tab-key": "keyboard indent next field",
+    "space-bar": "keyboard key blank gap",
+    "caps-lock": "keyboard capitals uppercase shift",
   },
   "Design and drawing": {
     gradient: "blend fade ramp fill colour transition",
@@ -598,6 +611,9 @@ export const groups = {
     compare: "before after slider difference versus split",
     perspective: "vanishing point grid plane depth distort",
     angle: "degrees rotation measure geometry protractor",
+    "aspect-ratio": "size proportion scale image dimensions",
+    blur: "soften focus image filter out of focus",
+    straighten: "level rotate horizon crop image tilt",
   },
   "Development": {
     terminal: "console command",

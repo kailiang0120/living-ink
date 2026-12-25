@@ -194,7 +194,7 @@
     const own = (each) => { if (tagsOf(each)) return tagsOf(each).firstTags.join(", "); const twin = each.cloneNode(); twin.value = each.defaultValue; return twin.value; }; // a slider corrects its own value
     return list.length > 1 ? list.map(own) : own(one);
   }
-  const text = (value) => (value === null || value === undefined ? "" : String(value));
+  const text = (value) => (value === null || value === undefined ? "" : typeof value === "object" ? JSON.stringify(value) : String(value)); // weekly hours are an object
   function put(list, value) {
     const [one] = list, some = (Array.isArray(value) ? value : [value]).map(text);
     if (one.type === "file") { if (!some.join("")) { if (one.empty) one.empty(); else one.value = ""; } }

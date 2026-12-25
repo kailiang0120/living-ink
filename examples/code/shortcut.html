@@ -1,0 +1,21 @@
+<!-- parts: shortcut -->
+<div class="field">
+  <label for="keys">Keys for a new loan</label>
+  <input
+    class="input"
+    id="keys"
+    name="keys"
+    value="mod+shift+l"
+    data-shortcut
+    data-taken='{"mod+k": "Quick search"}'
+  >
+</div>
+
+<script type="module">
+const keys = document.querySelector("#keys");
+document.addEventListener("keydown", (event) => {
+  if (!matchShortcut(event, keys.value)) return;
+  event.preventDefault();
+  console.log("New loan", shortcutText(keys.value));
+});
+</script>

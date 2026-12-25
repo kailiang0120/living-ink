@@ -1,0 +1,33 @@
+<!-- parts: composer controls -->
+<form
+  class="composer"
+  id="ask"
+  data-label="Your question"
+  data-placeholder="Ask about any tool"
+  data-files="image/*,.pdf"
+  data-context="Add a loan"
+>
+  <div class="composer-options">
+    <select class="input" name="model" aria-label="Model" data-control>
+      <option value="quick">Quick</option>
+      <option value="careful">Careful, slower</option>
+    </select>
+  </div>
+</form>
+
+<script>
+const ask = document.querySelector("#ask");
+ask.addEventListener("context", ({ detail }) => {
+  // In place of this, open a list from your own product
+  detail.add({ id: 418, title: "Belt sander", note: "6 days late" });
+});
+ask.addEventListener("send", async ({ detail }) => {
+  // detail.text, .files, .context and .options go to your server
+  try {
+    await new Promise((done) => setTimeout(done, 900)); // in place of fetch
+    detail.done();
+  } catch {
+    detail.failed("It was not sent. Check your connection.");
+  }
+});
+</script>

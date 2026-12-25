@@ -28,17 +28,17 @@
   <link rel="stylesheet" href="../assets/ink-terrace.css?v=8a85201a">
   <link rel="stylesheet" href="../assets/ink-bouquet.css?v=b1e1921c">
   <link rel="stylesheet" href="../assets/ink-meadow.css?v=32b0673e">
-  <link rel="stylesheet" href="../assets/components.css?v=cbef23e7">
+  <link rel="stylesheet" href="../assets/components.css?v=c908e98e">
   <link rel="stylesheet" href="../assets/cursor.css?v=941ba9bc">
   <link rel="stylesheet" href="../assets/icons.css?v=fba1fb5b">
-  <link rel="stylesheet" href="examples.css?v=3fd4c6de">
+  <link rel="stylesheet" href="examples.css?v=6fa93886">
   <script src="../assets/foundations/theme.js?v=289c3f3a"></script>
   <script src="../assets/navigation/sidebar.js?v=c07a75c0"></script>
   <script src="../assets/states/loaders.js?v=82d049a1"></script>
 </head>
 <body>
 <div class="shell">
-<script src="shell.js?v=946c8524"></script>
+<script src="shell.js?v=5817425d"></script>
 <main class="page">
   <h1 class="visually-hidden">Living Ink: Inputs</h1>
   <h2 class="category">Inputs</h2>
@@ -95,6 +95,27 @@ Check the belt **before** each loan. ==It must track to the middle==, or it will
     <div class="bento" style="--columns: 2">
       <div class="panel"><h4>Tags</h4><div class="field"><label for="skills">Skills</label><input class="input" id="skills" name="skills" value="Woodwork, Metal" data-tags data-most="6" aria-describedby="skills-hint"><span class="hint" id="skills-hint">Up to 6. Press Enter or a comma after each.</span></div></div>
       <div class="panel"><h4>One-time code</h4><div class="field"><label for="otp">Code from your email</label><input class="input" id="otp" data-code="3-3" data-sample aria-describedby="otp-hint"><span class="hint" id="otp-hint">Six digits. It works for 10 minutes.</span></div></div>
+    </div>
+  </section>
+  <section class="sample" id="duration" data-code aria-labelledby="duration-title">
+    <h3 id="duration-title">Duration</h3>
+    <p class="quiet">How long something takes, not a time of the day. Type 1:30, 1.5h or 90m, use the arrow keys, or hold a button. The ink is wound once for every hour. Your form always gets whole minutes.</p>
+    <div class="bento" style="--columns: 3">
+      <div class="panel"><h4>Time worked</h4><div class="field"><label for="worked">Repairing the sander</label><input class="input" id="worked" name="worked" value="90" data-duration data-min="0" data-max="600" data-step="15"></div></div>
+      <div class="panel"><h4>With limits</h4><div class="field"><label for="meeting">Length of the meeting</label><input class="input" id="meeting" name="meeting" value="30" data-duration data-min="15" data-max="180" data-step="15" aria-describedby="meeting-hint" required><span class="hint" id="meeting-hint">From 15 minutes to 3 hours.</span></div></div>
+      <div class="panel"><h4>Empty</h4><div class="field"><label for="rental">Rented for</label><input class="input" id="rental" name="rental" data-duration data-exact></div></div>
+      <div class="panel"><h4>Read only</h4><div class="field"><label for="planned">Planned</label><input class="input" id="planned" value="135" data-duration readonly></div></div>
+      <div class="panel"><h4>Disabled</h4><div class="field"><label for="travel">Travel</label><input class="input" id="travel" value="45" data-duration disabled></div></div>
+    </div>
+  </section>
+  <section class="sample" id="shortcut" data-code aria-labelledby="shortcut-title">
+    <h3 id="shortcut-title">Shortcut</h3>
+    <p class="quiet">Go to a field and press the keys. They are wet while you hold them. Tab goes on, Escape takes your change back, and Backspace empties the field. Try Ctrl K in the second one: it is already used.</p>
+    <div class="bento" style="--columns: 3">
+      <div class="panel"><h4>Set</h4><div class="field"><label for="keys-search">Quick search</label><input class="input" id="keys-search" name="search" value="mod+k" data-shortcut></div></div>
+      <div class="panel"><h4>With a check</h4><div class="field"><label for="keys-loan">New loan</label><input class="input" id="keys-loan" name="loan" data-shortcut data-taken='{"mod+k": "Quick search", "mod+s": "Save"}'></div></div>
+      <div class="panel"><h4>Read only</h4><div class="field"><label for="keys-save">Save</label><input class="input" id="keys-save" value="mod+s" data-shortcut readonly></div></div>
+      <div class="panel"><h4>Disabled</h4><div class="field"><label for="keys-print">Print a label</label><input class="input" id="keys-print" value="mod+shift+p" data-shortcut disabled></div></div>
     </div>
   </section>
   <section class="sample" id="copy-field" data-code aria-labelledby="copy-field-title">
@@ -192,9 +213,9 @@ Check the belt **before** each loan. ==It must track to the middle==, or it will
 </main>
 </div>
 <script src="../assets/foundations/ready.js?v=4db6d07f" defer></script>
-<script src="../assets/foundations/icons.js?v=8be7c575" defer></script>
+<script src="../assets/foundations/icons.js?v=2a5bfc63" defer></script>
 <script src="../assets/foundations/flow.js?v=3df547b9" defer></script>
-<script src="../assets/inputs/fields.js?v=b94dbbad" defer></script>
+<script src="../assets/inputs/fields.js?v=161936e7" defer></script>
 <script src="../assets/feedback/notices.js?v=962d0126" defer></script>
 <script src="../assets/data/tables.js?v=baf017de" defer></script>
 <script src="../assets/overlays/dialogs.js?v=9112858f" defer></script>
@@ -204,6 +225,8 @@ Check the belt **before** each loan. ==It must track to the middle==, or it will
 <script src="../assets/feedback/tips.js?v=3401e24a" defer></script>
 <script src="../assets/foundations/links.js?v=fbdf1aed" defer></script>
 <script src="../assets/inputs/entry.js?v=9de39914" defer></script>
+<script src="../assets/inputs/duration.js?v=7a0946e1" defer></script>
+<script src="../assets/inputs/shortcut.js?v=9dc303a2" defer></script>
 <script src="../assets/inputs/copy.js?v=864587f9" defer></script>
 <script src="../assets/navigation/quick.js?v=b5fd4072" defer></script>
 <script src="../assets/inputs/inplace.js?v=5512f912" defer></script>

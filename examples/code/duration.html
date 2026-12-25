@@ -1,0 +1,26 @@
+<!-- parts: duration -->
+<form id="log">
+  <div class="field">
+    <label for="worked">Time worked</label>
+    <input
+      class="input"
+      id="worked"
+      name="worked"
+      value="90"
+      data-duration
+      data-min="15"
+      data-max="600"
+      data-step="15"
+      required
+    >
+  </div>
+  <button class="button">Save</button>
+</form>
+
+<script type="module">
+document.querySelector("#log").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const minutes = Number(event.target.worked.value); // always whole minutes
+  console.log(minutes, durationText(minutes)); // 90 "1 h 30 min"
+});
+</script>

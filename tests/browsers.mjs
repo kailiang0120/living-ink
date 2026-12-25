@@ -1355,15 +1355,15 @@ test("chat: files and speaking", async (page) => {
   await see(page, ".chat");
   const file = (name, type, bytes = 20) => ({ name, mimeType: type, buffer: Buffer.alloc(bytes, 1) });
   await page.locator(".chat input[type=file]").setInputFiles([file("prices.pdf", "application/pdf"), file("run.exe", "application/octet-stream"), file("notes.txt", "text/plain")]);
-  same(await page.locator(".chat-write .chat-file").count(), 2, "files kept");
-  await page.locator(".chat-problem", { hasText: "run.exe" }).waitFor();
+  same(await page.locator(".chat > .composer .composer-item").count(), 2, "files kept");
+  await page.locator(".composer-problem", { hasText: "run.exe" }).waitFor();
   await page.getByRole("button", { name: "Remove notes.txt" }).click();
   await page.evaluate(() => { document.querySelector(".chat").listen = ({ signal, words }) => new Promise((done) => { words("what does"); words("what does it cost"); signal.addEventListener("abort", done); }); });
   await page.getByRole("button", { name: "Speak" }).click();
   await until(page, "the words are in the box", () => document.querySelector(".chat textarea").value === "what does it cost");
   await page.getByRole("button", { name: "Speak" }).click();
   await page.evaluate(() => document.querySelector(".chat").addEventListener("ask", ({ detail }) => { window.asked = [detail.text, detail.files.map((one) => one.name)]; }));
-  await page.getByRole("button", { name: "Send", exact: true }).click();
+  await page.locator(".chat").getByRole("button", { name: "Send", exact: true }).click();
   same(await page.evaluate(() => window.asked), ["what does it cost", ["prices.pdf"]]);
 }, { page: "ai" });
 test("loans desk: a return, undone, then a longer loan", async (page) => {
@@ -2240,6 +2240,235 @@ test("photo viewer: next, larger, a mark that fails then saves, and closing", as
   await ready();
   same(await page.locator(".viewer-file a").innerText(), "Open in a new tab", "a file");
 }, { page: "overlays" });
+
+/* ---------- Sources, composer, two answers ---------- */
+
+test("sources: opening, the next one, a missing one, and back to the number", async (page) => {
+  await see(page, "#sources .cited");
+  await page.locator("#sources").getByRole("button", { name: /^Source 1:/ }).first().focus();
+  await page.keyboard.press("Enter");
+  const card = page.getByRole("dialog", { name: "Loans due and overdue" });
+  await card.waitFor();
+  same(await card.getByRole("link", { name: "Open the source" }).getAttribute("href").then((to) => to.split("/").pop()), "data.html", "it leads to the source");
+  if (!(await card.innerText()).includes("Due 17 December. Not returned.")) throw new Error("the words it rests on are missing");
+  await page.keyboard.press("ArrowRight");
+  await page.getByRole("dialog", { name: "Bookings for this week" }).waitFor();
+  await page.keyboard.press("Escape");
+  await until(page, "closed, and the keyboard is on a number", () => !document.querySelector(".source-card:popover-open") && document.activeElement.classList.contains("cite"));
+  same(await page.locator("#sources .cite[data-missing]").textContent(), "?", "no source is made up");
+  // From code: names, other lists, an address that could run something, and a page that opens its own panel
+  const got = await page.evaluate(async () => {
+    const box = document.createElement("div");
+    box.innerHTML = '<p>One <span data-cite="a"></span> two <span data-cite="b"></span></p>';
+    document.querySelector("#sources").append(box);
+    window.cites = inkSources(box, [{ id: "a", title: "First", href: "javascript:alert(1)" }]);
+    const before = [...box.querySelectorAll("p .cite")].map((one) => one.textContent);
+    cites.set([{ id: "b", title: "Second" }, { id: "a", title: "First" }]);
+    const after = [...box.querySelectorAll("p .cite")].map((one) => one.textContent), runs = box.querySelectorAll('a[href^="javascript"]').length;
+    let asked = "";
+    box.addEventListener("source", (event) => { event.preventDefault(); asked = event.detail.id; });
+    box.querySelector("p button.cite").click();
+    return { before, after, runs, asked, open: !!document.querySelector(".source-card:popover-open") };
+  });
+  same(got, { before: ["1", "?"], after: ["2", "1"], runs: 0, asked: "a", open: false });
+}, { page: "ai" });
+test("sources: a sheet on a phone, with a long title inside it", async (page) => {
+  await see(page, "#sources .cited");
+  await page.locator("#sources").getByRole("button", { name: /^Source 3:/ }).first().tap();
+  await until(page, "it is at the bottom and fits", () => { const card = document.querySelector(".source-card:popover-open"); if (!card) return false; const { left, right, bottom } = card.getBoundingClientRect(); return left >= 0 && right <= innerWidth && Math.abs(bottom - innerHeight) < 2 && card.scrollWidth <= card.clientWidth; });
+  await page.keyboard.press("Escape");
+  await until(page, "closed", () => !document.querySelector(".source-card:popover-open"));
+}, { ...phone, page: "ai", touch: true });
+
+test("composer: records, choices, stop, and nothing lost when it fails", async (page) => {
+  await see(page, "#composer-sample");
+  await page.evaluate(() => { window.sent = []; document.querySelector("#composer-sample").addEventListener("send", ({ detail }) => window.sent.push({ text: detail.text, ids: detail.context.map((one) => one.id), files: detail.files.length, options: detail.options })); });
+  const form = page.locator("#composer-sample"), box = form.locator("textarea");
+  await form.getByRole("button", { name: "Send", exact: true }).click();
+  same(await page.evaluate(() => window.sent.length), 0, "nothing to send yet");
+  await form.getByRole("button", { name: "Add a loan" }).click();
+  await box.fill("We are offline");
+  await box.press("Shift+Enter");
+  await box.pressSequentially("today");
+  await box.press("Enter");
+  await form.getByRole("button", { name: "Stop", exact: true }).waitFor();
+  same(await box.inputValue(), "", "the box is free for the next one");
+  await until(page, "all of it is back", () => { const one = document.querySelector("#composer-sample"); return one.text === "We are offline\ntoday" && one.context.length === 1 && one.querySelector(".composer-problem").textContent.includes("not sent"); });
+  same(await page.evaluate(() => window.sent), [{ text: "We are offline\ntoday", ids: [418], files: 0, options: { model: "quick", rules: true } }]);
+  // Something new was written in the meantime: it stays, and a button brings the other one back
+  await box.press("Enter");
+  await box.fill("Another one");
+  await form.getByRole("button", { name: "Bring back what you sent" }).click();
+  if (!(await box.inputValue()).includes("We are offline")) throw new Error("it did not come back");
+  await box.fill("Fine");
+  await box.press("Enter");
+  await form.getByRole("button", { name: "Stop", exact: true }).click();
+  await until(page, "stopped", () => document.querySelector("#composer-said").textContent.startsWith("Stopped") && !document.querySelector("#composer-sample").busy);
+}, { page: "ai" });
+test("composer: Enter that chooses a word does not send, and Enter as a new line", async (page) => {
+  await see(page, "#composer-sample");
+  same(await page.evaluate(() => {
+    const form = document.querySelector("#composer-sample"), input = form.querySelector("textarea");
+    let sent = 0;
+    form.addEventListener("send", (event) => { event.preventDefault(); sent++; });
+    input.value = "你好"; input.dispatchEvent(new Event("input", { bubbles: true }));
+    const press = (more) => input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true, ...more }));
+    const seen = [];
+    press({ isComposing: true }); seen.push(sent);
+    press({ keyCode: 229 }); seen.push(sent);
+    form.dataset.enter = "line"; press(); seen.push(sent);
+    press({ ctrlKey: true }); seen.push(sent);
+    return seen;
+  }), [0, 0, 0, 1]);
+}, { page: "ai" });
+
+test("two answers: taking one, taking it back, what differs, one that fails or is empty", async (page) => {
+  await see(page, "#versus-sample");
+  await page.evaluate(() => { window.took = []; document.querySelector("#versus-sample").addEventListener("choose", ({ detail }) => window.took.push(detail.id)); });
+  const side = (name) => page.locator("#versus-sample").getByRole("article", { name }), take = (name) => side(name).locator(".versus-choose");
+  await take("Version 2").click();
+  same(await take("Version 2").getAttribute("aria-pressed"), "true");
+  await take("Version 1").click();
+  await take("Version 1").click();
+  same(await page.evaluate(() => [window.took, document.querySelector("#versus-sample").chosen]), [["full", "short", null], null]);
+  await page.getByRole("button", { name: "Show what differs" }).click();
+  same(await page.locator("#versus-sample [data-only]").evaluateAll((all) => all.length > 2 && all.every((one) => one.closest("article").textContent.includes("Version 2"))), true, "only the longer one has more");
+  await page.getByRole("button", { name: "One that fails" }).click();
+  const again = side("Version 2").getByRole("button", { name: "Try again" });
+  await again.waitFor({ timeout: 9000 });
+  same(await take("Version 2").isVisible() && await take("Version 2").isEnabled(), false, "a failed one cannot be taken");
+  await until(page, "the other one is finished", () => document.querySelector("#versus-sample article .versus-choose:not([disabled])")?.checkVisibility());
+  await again.click();
+  await until(page, "written again", () => document.querySelectorAll("#versus-sample article")[1].textContent.includes("you will not pay"));
+  await page.getByRole("button", { name: "One that is empty" }).click();
+  await until(page, "it says that it is empty", () => document.querySelectorAll("#versus-sample article")[1].textContent.includes("came back empty"));
+}, { page: "ai" });
+test("two answers: long ones fold, and follow each other on a phone", async (page) => {
+  await see(page, "#versus-sample");
+  await page.evaluate(() => { const [one, two] = inkVersus(document.querySelector("#versus-sample"), [{ id: "a", name: "First" }, { id: "b", name: "Second" }]); one.show(Array.from({ length: 30 }, (_, i) => `Point ${i + 1} of a long answer.`).join("\n\n")); two.show("Short."); });
+  const [one, two] = await page.locator("#versus-sample article").evaluateAll((all) => all.map((side) => side.getBoundingClientRect().toJSON()));
+  if (two.top < one.bottom - 1 || one.width < 250) throw new Error("they are not under each other");
+  await page.getByRole("button", { name: "Show the whole answer" }).tap();
+  await until(page, "all of it is there", () => { const fold = document.querySelector("#versus-sample .versus-fold"); return fold.scrollHeight <= fold.clientHeight + 2 && fold.clientHeight > 600; });
+}, { ...phone, page: "ai", touch: true });
+test("an answer by itself: a mark that never closed, signs from a stranger", async (page) => {
+  const got = await page.evaluate(async () => {
+    const box = document.createElement("div");
+    document.querySelector("main").append(box);
+    const answer = inkAnswer(box);
+    answer.write("A **bold** word [1] and <img src=x onerror=alert(1)> then ==half");
+    await answer.done({ cut: true, sources: [{ title: "Loan list, sample" }] });
+    return { strong: box.querySelector("strong")?.textContent, images: box.querySelectorAll("img").length, signs: box.textContent.includes("=="), cites: box.querySelectorAll("p button.cite").length };
+  });
+  same(got, { strong: "bold", images: 0, signs: false, cites: 1 });
+}, { page: "ai" });
+
+/* ---------- Duration, shortcut, weekly hours, before and after ---------- */
+
+test("duration: typing, keys, limits, and a whole form", async (page) => {
+  await see(page, "#worked + .duration");
+  const value = (id = "worked") => page.locator(`#${id}`).inputValue(), box = page.locator("#worked + .duration"), hours = box.locator("input").nth(0), minutes = box.locator("input").nth(1);
+  await hours.focus();
+  await page.keyboard.type("2:45");
+  same(await value(), "165", "2:45");
+  await page.keyboard.press("ArrowUp");
+  same(await value(), "180", "the next step");
+  await minutes.fill("20"); await minutes.blur();
+  await hours.fill("1.5"); await hours.blur();
+  same([await hours.inputValue(), await minutes.inputValue(), await value()], ["1", "30", "90"], "1.5 hours");
+  await minutes.fill("7"); await minutes.blur();
+  await until(page, "a length between two steps is refused", () => !document.querySelector("#worked").checkValidity() && document.querySelector("#duration .error")?.textContent);
+  await box.getByRole("button", { name: "15 min more" }).click();
+  await until(page, "and right again", () => document.querySelector("#worked").checkValidity());
+  await box.getByRole("button", { name: "Clear" }).click();
+  same(await value(), "", "empty is not nought");
+  same(await page.evaluate(() => {
+    const form = document.createElement("form");
+    form.innerHTML = '<div class="field"><label for="d1">How long</label><input class="input" id="d1" name="long" data-duration></div>';
+    document.querySelector("#duration").append(form);
+    return new Promise((done) => setTimeout(() => { fillForm(form, { long: 75 }); done([readForm(form).long, [...form.querySelectorAll(".duration input")].map((one) => one.value).join(" "), durationText(75), durationMinutes("1h 15m"), durationMinutes("soon")]); }, 200));
+  }), ["75", "1 15", "1 h 15 min", 75, null]);
+}, { page: "inputs" });
+
+test("shortcut: pressing, taken, kept by the browser, Escape and Tab", async (page) => {
+  await see(page, "#keys-loan + .shortcut");
+  const value = () => page.locator("#keys-loan").inputValue(), keys = page.locator("#keys-loan + .shortcut input"), says = (words) => until(page, words, (one) => document.querySelector("#keys-loan").closest(".field").textContent.includes(one), words);
+  const mod = await page.evaluate(() => /Mac|iP(hone|ad)/.test(navigator.platform)) ? "Meta" : "Control";
+  await keys.focus();
+  await page.keyboard.press(`${mod}+Shift+L`);
+  await until(page, "it is set", () => document.querySelector("#keys-loan").value === "mod+shift+l");
+  await page.keyboard.press(`${mod}+K`);
+  await says("Quick search");
+  same(await value(), "mod+shift+l", "taken keys are not used");
+  await page.evaluate(() => document.activeElement.dispatchEvent(new KeyboardEvent("keydown", { key: "t", code: "KeyT", ctrlKey: true, metaKey: false, bubbles: true, cancelable: true })));
+  await page.keyboard.press("b");
+  same(await value(), "mod+shift+l", "neither a kept one nor a letter alone");
+  await page.keyboard.press("Escape");
+  await until(page, "Escape takes it back", () => document.querySelector("#keys-loan").value === "");
+  await page.keyboard.press(`${mod}+Alt+ArrowUp`);
+  await until(page, "arrows", () => document.querySelector("#keys-loan").value === "mod+alt+up");
+  await page.keyboard.press("Backspace");
+  await until(page, "Backspace empties it", () => document.querySelector("#keys-loan").value === "");
+  await page.keyboard.press("Tab");
+  same(await page.evaluate(() => !!document.activeElement.closest("#keys-loan + .shortcut")), false, "Tab goes on");
+  same(await page.evaluate(() => { const press = (more) => new KeyboardEvent("keydown", { key: "K", code: "KeyK", shiftKey: true, ...more }), mac = /Mac|iP(hone|ad)/.test(navigator.platform); return [matchShortcut(press({ ctrlKey: !mac, metaKey: mac }), "mod+shift+k"), matchShortcut(press({}), "mod+shift+k")]; }), [true, false]);
+}, { page: "inputs" });
+
+test("weekly hours: two times that overlap, past midnight, copying and undoing", async (page) => {
+  await see(page, "#hours-form");
+  const open = () => page.evaluate(() => document.querySelector("#opening").hours), day = (name) => page.locator("#hours-form").getByRole("group", { name, exact: true }), first = await open();
+  await day("Saturday").getByLabel("Saturday, from").fill("1am");
+  await page.keyboard.press("Tab");
+  await until(page, "Friday runs into it", () => /Friday/.test(document.querySelector("#opening").validationMessage));
+  await page.getByRole("button", { name: "Save the hours" }).click();
+  await until(page, "the wrong time has the keyboard", () => document.activeElement.ariaLabel?.startsWith("Saturday"));
+  await day("Saturday").getByLabel("Saturday, from").fill("9");
+  await page.keyboard.press("Tab");
+  await until(page, "right again", () => document.querySelector("#opening").checkValidity());
+  same((await open()).sat, [{ from: "09:00", to: "16:00" }]);
+  await day("Tuesday").getByRole("button", { name: "Add another time on Tuesday" }).click();
+  same((await open()).tue.length, 2, "a second time");
+  await page.getByRole("button", { name: "Copy Monday to other days" }).click();
+  await page.getByText("Every other day").click();
+  await page.getByRole("button", { name: "Copy to 6 days" }).click();
+  await until(page, "all are the same", () => new Set(Object.values(document.querySelector("#opening").hours).map((one) => JSON.stringify(one))).size === 1);
+  await page.getByRole("button", { name: "Undo" }).click();
+  await until(page, "Friday is back", () => document.querySelector("#opening").hours.fri[0].to === "02:00");
+  await day("Monday").getByRole("switch").click();
+  same((await open()).mon, [], "closed is an empty list");
+  await day("Monday").getByRole("switch").click();
+  same((await open()).mon, first.mon, "its times were kept");
+  // From Sunday night into Monday, from one end of the week to the other
+  same(await page.evaluate(() => [hoursProblems({ sun: [{ from: "22:00", to: "03:00" }], mon: [{ from: "02:00", to: "10:00" }] }).length, hoursProblems({ sun: [{ from: "22:00", to: "02:00" }], mon: [{ from: "02:00", to: "10:00" }] }).length]), [1, 0]);
+  await page.evaluate(() => fillForm(document.querySelector("#hours-form"), { opening: { wed: [{ from: "08:00", to: "12:00" }] } }));
+  same([(await open()).wed, (await open()).mon], [[{ from: "08:00", to: "12:00" }], []], "fillForm");
+}, { page: "planning" });
+
+test("before and after: keys, dragging, back to the start, and a picture that is missing", async (page) => {
+  await see(page, "#compare .compare");
+  const at = () => page.evaluate(() => Math.round(document.querySelector("#compare .compare").at)), frame = await rest(page, "#compare .compare-frame");
+  same(await at(), 50);
+  await drag(page, frame.x + frame.width / 2, frame.y + frame.height / 2, frame.x + frame.width * 0.2);
+  const now = await at();
+  if (Math.abs(now - 20) > 3) throw new Error(`dragged to 20, it is at ${now}`);
+  await page.locator("#compare .compare-range").first().focus();
+  await page.keyboard.press("Home");
+  same(await at(), 0, "Home");
+  await page.keyboard.press("End");
+  same(await at(), 100, "End");
+  await page.locator("#compare .compare").first().getByRole("button", { name: "Back to the start" }).click();
+  await until(page, "back", () => Math.round(document.querySelector("#compare .compare").at) === 50);
+  await page.locator("#compare .compare").nth(1).getByRole("button", { name: "Try again" }).waitFor();
+  same(await page.locator("#compare .compare").first().locator("img").evaluateAll((all) => all.every((one) => one.alt)), true, "both keep their alt");
+}, { page: "overlays" });
+test("before and after: a finger moves the line, and the page still scrolls", async (page) => {
+  await see(page, "#compare .compare");
+  const frame = await rest(page, "#compare .compare-frame");
+  await page.touchscreen.tap(frame.x + frame.width * 0.8, frame.y + frame.height * 0.7);
+  await until(page, "it went there", () => Math.abs(document.querySelector("#compare .compare").at - 80) < 4);
+  same(await page.evaluate(() => getComputedStyle(document.querySelector("#compare .compare-frame")).touchAction), "pan-y");
+  same(await page.getByRole("button", { name: "Try again: Old photo" }).isVisible(), true, "a small screen says it too");
+}, { ...phone, page: "overlays", touch: true });
 
 /* ---------- Colour and pages ---------- */
 

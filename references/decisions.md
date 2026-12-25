@@ -8,6 +8,16 @@ Corrections that apply everywhere, newest first. This is how the system learns t
 
 | Date | Decision | Reason |
 |---|---|---|
+| 2026-12-25 | The writing box, the answer and the sources were taken out of the chat and are parts of their own. The chat is made of them | Asked for by the owner: AI parts that work alone and together. A second writing box beside the chat's would have drifted away from it within a month |
+| 2026-12-25 | A source is found by an id, and one that is missing shows "?" | A number points somewhere else as soon as the list changes, and a number that leads nowhere looks like proof |
+| 2026-12-25 | The card of a source hangs on its number by a neck of ink. The chosen one of two answers gets a ring from the pen. No sparkles for AI anywhere | The ink says what belongs together and what a person decided. Sparkles say only "this is AI", which the words already do |
+| 2026-12-25 | Two answers stand beside each other on a wide screen and follow each other on a phone, with the name staying in sight. Not two tabs | People compare by going back and forth, and a tab hides half of what they compare |
+| 2026-12-25 | A duration is whole minutes, wound as one loop of ink for each hour | One unit everywhere, so no code has to ask. Loops can be counted at a glance, and a bar would need an end |
+| 2026-12-25 | Weekly hours name each day and hold no zone. A time past midnight belongs to the day it starts on, and its ink goes on at the start of the next day's line | "Friday until 2" is how people say it. A zone we guessed would be wrong without anyone noticing |
+| 2026-12-25 | Weekly hours use typed times, not our time picker | A week can have twenty of them. Typing 9 and pressing Tab is faster than turning a wheel twenty times |
+| 2026-12-25 | A shortcut is saved as "mod", not as Ctrl or ⌘, and the keys we know the browser keeps are refused. The field listens only while people are in it, and never takes Tab or Enter | One setting works on every computer. A field that swallows Tab is a trap |
+| 2026-12-25 | Before and after is a real range input under a line of wet ink, and never moves by itself | Arrow keys and screen readers work without a line of ours, and a picture that slides on its own takes the comparison away from people |
+| 2026-12-25 | 16 more icons, 816 in all, only for these parts and what is next to them. An icon for duration was drawn and left out | Everything else we thought of was there already. The loop between two lines looked like a letter at 16px |
 | 2026-12-25 | Six new parts for things most products need and we did not have: rating, copy field, on this page, sortable list, rules and week. A carousel, a price comparison and a list with two sides were left out | Chosen by going through every part we have. People miss what is in a carousel, and a dropdown for several already does the work of two lists |
 | 2026-12-25 | A sortable list is beads on one thread. The thread gives when a bead is pulled, and swings back | The thread says "this is one order" without a number, and shows where the row came from |
 | 2026-12-25 | In rules, one line through every row means "all", and a line that splits means "any" | People mix up "and" and "or". A path that has to go through everything, or may choose, can be seen |

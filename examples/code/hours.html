@@ -1,0 +1,24 @@
+<!-- parts: hours -->
+<form id="branch">
+  <div class="field">
+    <label for="open">Opening hours</label>
+    <input
+      class="input"
+      id="open"
+      name="open"
+      data-hours
+      data-zone="Kuala Lumpur time"
+      value='{"mon":[{"from":"09:00","to":"17:00"}],"fri":[{"from":"18:00","to":"02:00"}]}'
+      required
+    >
+  </div>
+  <button class="button">Save</button>
+</form>
+
+<script>
+document.querySelector("#branch").addEventListener("submit", (event) => {
+  event.preventDefault();
+  // Every day from mon to sun: [{ from, to }]. Keep the time zone beside it
+  console.log(event.target.open.hours);
+});
+</script>

@@ -28,17 +28,17 @@
   <link rel="stylesheet" href="../assets/ink-terrace.css?v=8a85201a">
   <link rel="stylesheet" href="../assets/ink-bouquet.css?v=b1e1921c">
   <link rel="stylesheet" href="../assets/ink-meadow.css?v=32b0673e">
-  <link rel="stylesheet" href="../assets/components.css?v=cbef23e7">
+  <link rel="stylesheet" href="../assets/components.css?v=c908e98e">
   <link rel="stylesheet" href="../assets/cursor.css?v=941ba9bc">
   <link rel="stylesheet" href="../assets/icons.css?v=fba1fb5b">
-  <link rel="stylesheet" href="examples.css?v=3fd4c6de">
+  <link rel="stylesheet" href="examples.css?v=6fa93886">
   <script src="../assets/foundations/theme.js?v=289c3f3a"></script>
   <script src="../assets/navigation/sidebar.js?v=c07a75c0"></script>
   <script src="../assets/states/loaders.js?v=82d049a1"></script>
 </head>
 <body>
 <div class="shell">
-<script src="shell.js?v=946c8524"></script>
+<script src="shell.js?v=5817425d"></script>
 <main class="page">
   <h1 class="visually-hidden">Living Ink: Overlays</h1>
   <h2 class="category">Overlays</h2>
@@ -123,6 +123,14 @@
       <li><a href="pictures/photo-side.jpg" data-id="4" data-name="Receipt for the new cord.pdf" data-note="Mei Tan, 21 Dec 2026">Receipt for the new cord.pdf</a></li>
     </ul>
   </section>
+  <section class="sample" id="compare" data-code aria-labelledby="compare-title">
+    <h3 id="compare-title">Before and after</h3>
+    <p class="quiet">Drag the line of wet ink, press anywhere, or use the arrow keys. It never moves by itself. The second one lies flat, and its first picture is missing on purpose.</p>
+    <div class="bento" style="--columns: 2">
+      <div class="panel"><h4>Side by side</h4><figure class="compare"><img src="pictures/photo-bench.jpg" alt="A green belt sander on a workbench, under a wall of tools" data-label="As taken"><img src="pictures/photo-bench-dim.jpg" alt="The same photo in shades of grey" data-label="Without colour"><figcaption>The same photo, with and without colour</figcaption></figure></div>
+      <div class="panel"><h4>One above the other</h4><figure class="compare" data-way="down" data-at="40"><img src="data:image/png;base64,AA" alt="" width="1200" height="800" data-label="Old photo"><img src="pictures/photo-side.jpg" alt="The belt sander from the side" data-label="New photo"><figcaption>When one of them does not load</figcaption></figure></div>
+    </div>
+  </section>
   <section class="sample" id="player" data-code aria-labelledby="player-title">
     <h3 id="player-title">Sound and video</h3>
     <p class="quiet">A recording is a thin line that ink runs along: taller where it is louder, pale where it is still to come. A video keeps its bar out of the way while it plays.</p>
@@ -173,10 +181,10 @@
   </form>
 </dialog>
 <script src="../assets/foundations/ready.js?v=4db6d07f" defer></script>
-<script src="../assets/foundations/icons.js?v=8be7c575" defer></script>
+<script src="../assets/foundations/icons.js?v=2a5bfc63" defer></script>
 <script src="../assets/foundations/flow.js?v=3df547b9" defer></script>
 <script src="../assets/selection/controls.js?v=30e1f41b" defer></script>
-<script src="../assets/inputs/fields.js?v=b94dbbad" defer></script>
+<script src="../assets/inputs/fields.js?v=161936e7" defer></script>
 <script src="../assets/feedback/notices.js?v=962d0126" defer></script>
 <script src="../assets/data/tables.js?v=baf017de" defer></script>
 <script src="../assets/overlays/dialogs.js?v=9112858f" defer></script>
@@ -190,6 +198,7 @@
 <script src="../assets/navigation/quick.js?v=b5fd4072" defer></script>
 <script src="../assets/overlays/player.js?v=7698304b" defer></script>
 <script src="../assets/overlays/viewer.js?v=c1cea465" defer></script>
+<script src="../assets/overlays/compare.js?v=427d1edb" defer></script>
 <script src="../assets/navigation/tabs.js?v=e38fd770" defer></script>
 <script src="../assets/data/code.js?v=ecc81089" defer></script>
 <script src="display.js?v=ae8b79e8" defer></script>
