@@ -1,3 +1,20 @@
+// The page of icons draws itself. If its script does not arrive, it says so instead of leaving a gap
+// Each try asks at another address, because a browser may keep the bad answer
+{
+  const own = document.querySelector('script[type="module"][src^="icons.js"]'), lost = (tries) => {
+    const failed = document.querySelector("#icons-failed"), again = failed.querySelector("button");
+    document.querySelector("#icon-count").textContent = "";
+    failed.hidden = false;
+    again.onclick = () => {
+      failed.hidden = true;
+      document.querySelector("#icon-count").textContent = "Getting the icons…";
+      document.head.append(Object.assign(document.createElement("script"), { type: "module", src: `${own.src}&try=${tries}`, onerror: () => lost(tries + 1) }));
+      document.querySelector("#find-icon").focus();
+    };
+  };
+  own?.addEventListener("error", () => lost(1));
+}
+
 // What every page of the display does: the sidebar follows you, finds a part, and Ctrl+K searches it all.
 
 // Sidebar: mark the part being read, keep its link in view, and close the phone menu after a choice
@@ -47,7 +64,7 @@ if (links.length) {
 for (const type of ["wheel", "touchmove", "keydown"]) addEventListener(type, () => { if (chosen >= 0) { chosen = -1; follow(); } }, { passive: true });
 links.forEach((link, i) => link.addEventListener("click", () => { chosen = i; follow(); }));
 menu.addEventListener("click", (event) => { if (event.target.closest("a") && menu.matches(":popover-open")) menu.hidePopover(); });
-menu.querySelector('a[href$="#icons"]').insertAdjacentHTML("beforeend", `<span class="count">${Object.values(window.designIcons).flat().length}</span>`);
+if (window.designIcons) menu.querySelector('a[href$="#icons"]').insertAdjacentHTML("beforeend", `<span class="count">${Object.values(window.designIcons).flat().length}</span>`);
 
 // Find a part by its name here, or by what other libraries call it: "modal", "toast", "gantt"
 const findPart = document.querySelector(".find-part input"), noPart = document.querySelector(".find-none");

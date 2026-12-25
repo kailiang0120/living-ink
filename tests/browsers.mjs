@@ -4,10 +4,12 @@
 // To run them in parts side by side, give each PART=1/3, 2/3 and 3/3, and a PORT_FROM of its own.
 //   PLAYWRIGHT=/somewhere/node_modules/playwright     BROWSER=/path/to/a/browser (optional)     PICTURES=/folder for failures (optional)
 import { execFileSync, spawn } from "node:child_process";
-import { mkdirSync, readdirSync, readFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { createRequire } from "node:module";
+import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { build as buildSite } from "../scripts/site.mjs";
 import { stylesFor } from "../scripts/slim.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -1441,6 +1443,67 @@ test("icons: one bends into another, turns round halfway, and all of them can", 
     return wrong;
   }), [], "icons that cannot");
 }, { page: "icons" });
+// The website as visitors get it, from a server that answers like its host. "whole" is what site.mjs makes. "pages" has only the sample
+// pages and assets/, which is all the host published when the icon library was empty there
+const sites = {};
+function website(kind) {
+  return (sites[kind] ??= (async () => {
+    const folder = buildSite(mkdtempSync(join(tmpdir(), "living-ink-")), kind === "whole" ? undefined : ["", "assets"]);
+    const its = port + (kind === "whole" ? 3 : 6), host = spawn(process.execPath, [join(root, "scripts/serve.mjs")], { env: { ...process.env, PORT: String(its), FOLDER: folder }, stdio: ["ignore", "pipe", "inherit"] });
+    closing.push(() => { host.kill(); rmSync(folder, { recursive: true, force: true }); });
+    await new Promise((ready, stop) => { host.stdout.once("data", ready); host.once("exit", () => stop(new Error("The website did not start."))); });
+    return `http://localhost:${its}`;
+  })());
+}
+const closing = [];
+const library = (page) => page.evaluate(() => [document.querySelectorAll("#icon-groups li").length, document.querySelector("#icon-count").textContent, document.querySelector("#icons-failed").hidden]);
+const names = Object.values((await import("../icons/names.js")).groups).flatMap(Object.keys).length;
+for (const kind of ["whole", "pages"]) for (const width of [375, 1280]) test(`website, ${kind}: the icon library at /icons, ${width} wide`, async (page) => {
+  await page.goto(`${await website(kind)}/icons`);
+  await until(page, "the icons", () => document.querySelector("#icon-groups li svg"));
+  same(await library(page), [names, `${names} icons`, true]);
+  await see(page, "#icon-groups li");
+  await until(page, "they are drawn", () => [...document.querySelectorAll("#icon-groups li")].slice(0, 6).every((one) => one.querySelector("svg path, svg g") && one.getBoundingClientRect().height > 20));
+  same(await page.evaluate(() => document.querySelectorAll("#icon-groups svg").length < 1000), true, "only those near the window are drawn");
+  await page.locator("#find-icon").fill("money");
+  await until(page, "found", (all) => { const some = [...document.querySelectorAll("#icon-groups li")].filter((one) => !one.hidden).length; return some > 3 && some < 80 && document.querySelector("#icon-count").textContent === `${some} of ${all} icons`; }, names);
+  await page.evaluate(() => { const one = document.querySelector("#icon-group"); one.value = one.options[2].value; one.dispatchEvent(new Event("change", { bubbles: true })); });
+  same(await page.evaluate(() => [[...document.querySelectorAll("#icon-groups section")].filter((one) => !one.hidden).length, document.querySelector("#find-icon").value]), [1, ""], "one group");
+  await page.locator("#icon-morph [data-morphs]").first().click();
+  await until(page, "it bends", () => document.querySelector("#icon-morph [data-morphs] svg").dataset.icon === "check");
+}, { size: { width, height: 812 } });
+test("website: public files are what they say, and what is not there says so", async (page) => {
+  const host = await website("whole"), get = async (path) => { const answer = await page.request.get(host + path); return [answer.status(), answer.headers()["content-type"].split(";")[0], (await answer.text()).startsWith("<!DOCTYPE")]; };
+  for (const path of ["icons/names.js", "icons/lazy.js", "icons/core.js", "icons/engine.js", "icons/moves.js", "icons/css.js", "icons/all.js", "icons/one/bell.js", "icon-names.js", "icons.js", "assets/foundations/icons.js"]) same(await get(`/${path}`), [200, "text/javascript", false], path);
+  same([await get("/icons"), await get("/"), await get("/icons/gone.js"), await get("/a/b/c")], [[200, "text/html", true], [200, "text/html", true], [404, "text/html", true], [404, "text/html", true]]);
+  await page.goto(`${host}/a/b/c`);
+  same(await page.evaluate(() => [document.querySelector("h1").textContent, getComputedStyle(document.querySelector(".button")).borderRadius]), ["This page is not here", "8px"], "also deep down it has its styles");
+  await page.evaluate(() => { document.body.innerHTML = '<button><svg class="glyph" aria-hidden="true"><use href="#icon-kettle"/></svg>Tea</button>'; document.head.append(Object.assign(document.createElement("script"), { type: "module", src: "/icons/lazy.js" })); });
+  await until(page, "lazy.js draws it", () => document.querySelector("button svg path"));
+});
+test("website: the icon library says when it cannot load, and tries again", async (page) => {
+  const host = await website("pages"), bad = (route) => route.fulfill({ status: 200, contentType: "text/html", body: "<!DOCTYPE html><title>The first page</title>" }), gone = (route) => route.fulfill({ status: 404, contentType: "text/html", body: "" });
+  const broken = async (what, how = gone) => { await page.route(what, how); await page.goto(`${host}/icons`); await page.getByRole("alert").getByText("The icons did not load").waitFor(); };
+  await broken("**/icon-names.js*", bad); // as the host answered
+  same(await library(page), [0, "", false], "not an empty page");
+  await page.locator("#find-icon").fill("money");
+  const button = page.getByRole("button", { name: "Try again" });
+  await button.click(); await until(page, "it failed again", () => !document.querySelector("#icons-failed").hidden && !document.querySelector("#icons-failed button").hasAttribute("aria-disabled"));
+  await page.unroute("**/icon-names.js*");
+  await button.focus(); await page.keyboard.press("Enter");
+  await until(page, "now they are here, and found", (all) => document.querySelector("#icons-failed").hidden && new RegExp(`^\\d+ of ${all} icons$`).test(document.querySelector("#icon-count").textContent), names);
+  same(await focused(page), "find-icon", "the keyboard is not lost");
+  // Only the usual address is bad, as when a browser kept it: nobody has to press anything
+  await page.route("**/icon-names.js*", (route) => (route.request().url().includes("try=") ? route.continue() : bad(route)));
+  await page.goto(`${host}/icons`);
+  await until(page, "it mends itself", () => document.querySelectorAll("#icon-groups li").length > 700 && document.querySelector("#icons-failed").hidden);
+  await page.unroute("**/icon-names.js*");
+  await broken("**/foundations/icons.js*"); await page.unroute("**/foundations/icons.js*");
+  await button.click(); await until(page, "the drawings", () => document.querySelector("#icon-groups li svg path, #icon-groups li svg g"));
+  await broken("**/icons.js?v=*"); // the page's own script, and the drawings with it
+  await page.unroute("**/icons.js?v=*");
+  await button.click(); await until(page, "the page's script comes, and the icons", () => document.querySelectorAll("#icon-groups li").length > 700);
+}, phone);
 test("icons: every one moves, and no moving part runs into another", async (page) => {
   const found = await page.evaluate(async () => {
     // Allowed: paper that goes into its box, out of sight, and sand that runs through the neck
@@ -2682,6 +2745,39 @@ test("booking a time: on a phone", async (page) => {
 
 const access = (page, name) => page.locator("#access-form").getByRole("checkbox", { name });
 const accessValue = (page) => page.evaluate(() => document.querySelector("#access-form .permissions").value);
+test("checkbox and radio: one is square, one is round, and the permission table has the same box", async (page) => {
+  const look = (part) => page.locator(part).first().evaluate((one) => { const css = getComputedStyle(one), mark = getComputedStyle(one, "::before"); return { corner: parseFloat(css.borderTopLeftRadius) / parseFloat(css.width), round: css.borderTopLeftRadius, wide: css.width === css.height, pen: mark.maskImage, fill: css.backgroundImage.startsWith("radial-gradient") }; });
+  const box = await look("#checkbox .check input"), radio = await look("#radio .check input"), cell = await look("#access-form td > .check-box:checked");
+  same([box.wide, box.corner < 0.35, box.fill], [true, true, true], "a square checkbox"); same([radio.wide, radio.round, radio.fill], [true, "50%", true], "a round radio");
+  same([cell.wide, cell.corner < 0.35, cell.fill, cell.pen === box.pen], [true, true, true, true], "the table's box is the same one");
+  const pens = await page.evaluate(() => { const pen = (one) => getComputedStyle(one, "::before").maskImage, find = (part) => document.querySelector(`#access-form ${part} > .check-box`); return [pen(find("[data-cut]")) !== pen(find("td:not([data-cut])")), getComputedStyle(find("[data-from]:not([data-locked])")).getPropertyValue("--fill") !== getComputedStyle(find("td:not([data-from], [data-locked])")).getPropertyValue("--fill")]; });
+  same(pens, [true, true], "turned off here and followed look different");
+}, { page: "selection" });
+test("checkbox: words, keys, some of them, reset and a disabled one", async (page) => {
+  await see(page, "#checkbox");
+  const box = (name) => page.locator("#checkbox").getByRole("checkbox", { name, exact: true }), state = (name) => box(name).evaluate((one) => [one.checked, one.indeterminate]);
+  same(await state("All tools"), [false, true], "some of them");
+  await page.locator("#checkbox").getByText("Hand saw").click();
+  same(await state("All tools"), [true, false], "the words tick it, and all are on");
+  await box("All tools").focus(); await page.keyboard.press("Space");
+  same([await state("Belt sander"), await state("Hand saw")], [[false, false], [false, false]], "Space clears all");
+  await page.locator("#checkbox").getByText("Lend to visitors").click({ force: true });
+  same(await state("Lend to visitors"), [false, false], "a disabled one stays off");
+  same(await page.evaluate(() => { const form = document.createElement("form"); form.innerHTML = '<label class="check"><input type="checkbox" name="a" checked><span>A</span></label><input class="check-box" type="checkbox" name="b" aria-label="B">'; document.body.append(form); form.a.click(); form.b.click(); const now = readForm(form); form.reset(); const then = readForm(form); fillForm(form, { a: false, b: true }); const last = readForm(form); form.remove(); return [now, then, last]; }), [{ a: false, b: true }, { a: true, b: false }, { a: false, b: true }], "read, reset and fill");
+}, { page: "selection" });
+test("radio: the arrow keys and the words choose one", async (page) => {
+  await see(page, "#radio");
+  const on = () => page.locator('#radio input[name="length"]').evaluateAll((all) => all.map((one) => one.checked));
+  await page.locator('#radio input[name="length"]').nth(1).focus();
+  await page.keyboard.press("ArrowDown"); same(await on(), [false, false, true], "down");
+  await page.keyboard.press("ArrowUp"); await page.keyboard.press("ArrowUp"); same(await on(), [true, false, false], "up"); // past the last, Safari stays and the others go round
+  await page.locator("#radio").getByText("7 days").click(); same(await on(), [false, true, false], "its words");
+}, { page: "selection" });
+test("checkbox and radio: nothing moves for people who want less motion", async (page) => {
+  await page.emulateMedia({ reducedMotion: "reduce" }); await see(page, "#checkbox");
+  const moving = (part) => page.locator(part).evaluate((one) => { one.click(); getComputedStyle(one).scale; return [one.checked, document.getAnimations().filter((move) => move.effect.target === one).length]; });
+  same([await moving("#checkbox .check-list label:nth-child(2) input >> nth=0"), await moving('#radio input[name="length"] >> nth=0'), await moving("#checkbox .check-box >> nth=1")], [[true, 0], [true, 0], [true, 0]]);
+}, { page: "selection" });
 test("permission table: follows another role, and is cut", async (page) => {
   await see(page, "#access-form");
   await page.evaluate(() => { window.told = []; document.querySelector("#access-form").addEventListener("permissions", ({ detail }) => told.push(detail.changes)); });
@@ -3122,4 +3218,5 @@ if (wrong.length) console.error(`Failed:\n  ${wrong.join("\n  ")}`);
 await Promise.all(browsers.map((one) => one.close()));
 server.removeAllListeners("exit");
 server.kill();
+for (const close of closing) close();
 process.exitCode = wrong.length || !chosen.length ? 1 : 0;

@@ -330,6 +330,7 @@ living-ink/
 │   ├── index.html          The start page, with every part by group
 │   ├── foundations.html    Ink, colour, type, space and cursors, with foundations.js
 │   ├── icons.html          The icon library, icon morph, and icons by themselves, with icons.js
+│   ├── icon-names.js         Every icon's name, for that page. Made from icons/
 │   ├── actions.html        Buttons, joined buttons, links and menus, with actions.js
 │   ├── inputs.html         Text fields, tags, codes, copying, uploads and long forms, with inputs.js
 │   ├── selection.html      Dropdown, dates, checkbox, radio, switch, slider, rating and colour picker
@@ -351,6 +352,7 @@ living-ink/
 │   ├── journey.js          Plays the server for sign-in, checkout and the account
 │   ├── sign-in.html        Sample sign-in, sign-up, code and forgotten password
 │   ├── not-found.html      Sample error page
+│   ├── 404.html            What the website shows for an address that is not there
 │   ├── no-access.html      Sample page for asking for access
 │   ├── screens.js          Makes the loans desk, the tool and the public site work
 │   ├── shell.js            The sidebar on every page, and the list of what is where
@@ -371,7 +373,8 @@ living-ink/
     ├── slim.mjs            Keeps only the styles a project uses, for the css command
     ├── layout.js           Run in a page: finds what is not centred, not joined or cut off
     ├── check.mjs           Checks contrast, tokens, icons, links, and that nothing outside is used
-    └── serve.mjs           Serves the sample display at http://localhost:4870
+    ├── serve.mjs           Serves the sample display at http://localhost:4870
+    └── site.mjs            Puts the website together, and stops if a file it needs is not there
 ```
 
 ### How the pieces fit

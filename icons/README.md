@@ -22,7 +22,7 @@ There are four ways to load them. Choose one.
 | A page that wants one file | `npx living-ink@latest icons bell check --out icons.js` | A plain script with those icons |
 | The whole system | Nothing: `icons.js` and `icons.css` in `assets/` have them all | Every icon |
 
-For `lazy.js`, put this whole folder on your site. To look for a name, use the library, or `npx living-ink@latest icons --find money`.
+For `lazy.js`, put this whole folder on your site. Then open `icons/lazy.js` in the browser once: you must see a script. Some hosts answer for a file that is not there with your first page, and the icons stay empty without an error. To look for a name, use the library, or `npx living-ink@latest icons --find money`.
 
 `import "living-ink/icons/all";` loads every icon with the engine. Do that only for something like an icon picker.
 

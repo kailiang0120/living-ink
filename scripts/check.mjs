@@ -7,10 +7,12 @@
 // 9. Each page asks for its files by a mark made from their contents, so no browser mixes an old file with a new page.
 //    After changing a stylesheet or script, run: node scripts/check.mjs --stamp
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, extname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { icons as records, made as iconFiles, problems as iconProblems } from "./icons.mjs";
+import { build as buildSite, missing as missingFrom } from "./site.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (file) => readFileSync(join(root, file), "utf8");
@@ -168,6 +170,12 @@ for (const [, page, inside] of read("examples/shell.js").matchAll(/page: "(\w+)"
   if (named.join() !== there.join()) problems.push(`examples/shell.js: the parts of ${page} differ from examples/${page}.html`);
   for (const [, id, icon] of inside.matchAll(/^ +\["([\w-]+)", "([\w-]+)"/gm)) if (!icons.has(icon)) problems.push(`examples/shell.js: ${id} has an unknown icon, ${icon}`);
 }
+
+// The website as visitors get it: the sample pages need only examples/ and assets/, and with icons/ beside them that folder is whole too
+const site = mkdtempSync(join(tmpdir(), "living-ink-"));
+for (const some of [["", "assets"], ["icons"]]) problems.push(...missingFrom(buildSite(site, some)).map((one) => `On the website, ${one}`));
+if (!existsSync(join(site, "404.html"))) problems.push("examples/404.html is missing, so the host would answer for a lost file with the first page");
+rmSync(site, { recursive: true });
 
 const parts = JSON.parse(read("assets/parts.json"));
 // The code beside a part: every one that says it has code has a file, every file belongs to a part, and it names real scripts and classes
