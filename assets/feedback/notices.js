@@ -2,6 +2,7 @@
 //   In the page: a button[data-close] inside .notice folds the notice away.
 //   Pop-up:      notify("Return recorded.", { tone: "ok", action: "Undo", onAction: () => {} })
 //     tone      "info" (default), "ok", "warn" or "danger"
+//     onClose   called once when it has gone without its action: the moment to really do what could be undone until now
 //     time      ms before it leaves: 5000, or 10000 with an action. "danger" stays until it is closed
 //     returns   a function that closes it
 // The light line around a pop-up shows the time left. Pointing at it or moving focus into it stops the clock.
@@ -45,7 +46,7 @@
     }
   }
 
-  window.notify = (text, { tone = "info", action, onAction, time = tone === "danger" ? 0 : action ? 10000 : 5000 } = {}) => {
+  window.notify = (text, { tone = "info", action, onAction, onClose, time = tone === "danger" ? 0 : action ? 10000 : 5000 } = {}) => {
     const toast = document.createElement("div");
     toast.className = `toast ${tone}`;
     if (tone === "danger") toast.setAttribute("role", "alert");
@@ -54,7 +55,7 @@
     if (action) toast.querySelector(".toast-action").textContent = action;
     if (action && text.length > 24) toast.classList.add("long"); // too long for one line beside a button on a phone
 
-    let closed = false;
+    let closed = false, acted = false;
     let timer;
     let left = time;
     let since;
@@ -78,6 +79,7 @@
     function close() {
       if (closed) return;
       closed = true;
+      if (!acted) onClose?.();
       toast.dataset.leaving = "";
       clearTimeout(timer);
       const remove = () => {
@@ -93,7 +95,7 @@
     toast.addEventListener("focusout", () => setTimeout(run));
     toast.addEventListener("keydown", (event) => { if (event.key === "Escape") { event.stopPropagation(); close(); } });
     toast.querySelector(".toast-close").addEventListener("click", close);
-    toast.querySelector(".toast-action")?.addEventListener("click", () => { close(); onAction?.(); });
+    toast.querySelector(".toast-action")?.addEventListener("click", () => { acted = true; close(); onAction?.(); });
     toast.close = close;
 
     // Back to the top layer, above a dialog that opened since

@@ -1,0 +1,30 @@
+<!-- parts: permissions saving -->
+<form data-save id="access">
+  <div class="permissions" data-name="access" aria-label="What each role may do">
+    <script type="application/json">
+      {
+        "of": "role",
+        "columns": [
+          { "id": "helper", "name": "Helper" },
+          { "id": "lender", "name": "Lender", "from": "helper" },
+          { "id": "owner", "name": "Owner", "on": true, "locked": "Can do everything" }
+        ],
+        "rows": [
+          { "id": "loans.see", "name": "See loans" },
+          { "id": "fees.waive", "name": "Waive a late fee" }
+        ],
+        "value": { "loans.see": { "helper": true } }
+      }
+    </script>
+  </div>
+  <div class="save-bar"><button class="button">Save changes</button></div>
+</form>
+
+<script>
+document.querySelector("#access").addEventListener("savechanges", async ({ detail }) => {
+  // Only what was set here: { "loans.see": { "helper": true } }
+  console.log(JSON.parse(detail.values.access));
+  await new Promise((done) => setTimeout(done, 600)); // in place of fetch
+  detail.saved(); // your server still checks every action
+});
+</script>

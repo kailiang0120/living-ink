@@ -230,11 +230,12 @@ living-ink/
 │   │   ├── inplace.js      Changing words where they stand
 │   │   ├── writer.js       Writing editor, stored as plain text with a few signs
 │   │   ├── saving.js       Save bar: a line that stays wet until everything is saved
-│   ├── selection/          Dropdown, dates, slider, rating and colour picker
+│   ├── selection/          Dropdown, dates, slider, rating, colour picker and permissions
 │   │   ├── controls.js     Our dropdown, date picker and time picker
 │   │   ├── slider.js       Sliders whose ink swells with the value
 │   │   ├── rating.js       Stars drawn by hand that ink runs across
 │   │   ├── picker.js       Colour picker: a drop on a pad, with a note on how words read
+│   │   ├── permissions.js  What each role may do, with a thread to the role it follows
 │   ├── navigation/         Bars, tabs, search, folders and the contents of a page
 │   │   ├── sidebar.js      Collapsing sidebar, with groups that fold
 │   │   ├── tabs.js         Sliding block for filters and tabs
@@ -254,11 +255,12 @@ living-ink/
 │   │   ├── stats.js        Rolling numbers, trend edges, ink levels and tally marks
 │   │   ├── code.js         Code, logs and differences, in one ink
 │   │   ├── heat.js         Activity heatmap: drops, strokes, a year ring and hours
-│   ├── planning/           Board, calendar, week, weekly hours and timeline
+│   ├── planning/           Board, calendar, week, weekly hours, booking a time and timeline
 │   │   ├── board.js        Cards that move between stages, with ink running ahead
 │   │   ├── month.js        Month calendar whose events are brush strokes
 │   │   ├── week.js         The week by the hour, with strokes pulled down
 │   │   ├── hours.js        Weekly hours: a line of ink for every day, also past midnight
+│   │   ├── slots.js        Booking a time: ink where a day is free, and a stroke as long as the booking
 │   │   ├── timeline.js     Tasks across weeks: strokes that fill as work gets done
 │   ├── people/             Avatars, sign-in, comments and approval
 │   │   ├── avatar.js       Initials written by a pen
@@ -266,12 +268,13 @@ living-ink/
 │   │   ├── approval.js     Signing on paper, and the approval trail
 │   │   ├── mentions.js     Naming people with @
 │   │   ├── thread.js       Comments and activity on one ink line
-│   ├── ai/                 Chat, sources, writing box, templates, suggested changes, two answers, voice, and what an AI is doing
+│   ├── ai/                 Chat, conversations, sources, writing box, templates, suggested changes, two answers, voice, and what an AI is doing
 │   │   ├── voice.js        Talking with an AI: a drop of ink that listens and speaks
 │   │   ├── sources.js      Numbers in a text that open the source behind them
 │   │   ├── answer.js       An answer written in wet ink that dries as it goes
 │   │   ├── composer.js     The writing box, with files, records and your own choices
 │   │   ├── chat.js         Chat with an AI, made of the three above
+│   │   ├── conversations.js  The list beside a chat, by day, with Undo for what is deleted
 │   │   ├── versus.js       Two answers beside each other, to take one
 │   │   ├── revise.js       Changes an AI suggests, to accept or reject one by one
 │   │   ├── prompt.js       Prompt templates: words with gaps to fill in

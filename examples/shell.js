@@ -44,6 +44,7 @@
       ["slider", "settings", "Slider", "range"],
       ["rating", "star", "Rating", "stars review score feedback"],
       ["colour-picker", "colour", "Colour picker", "color swatch hex eyedropper label brand"],
+      ["permissions", "key", "Permission table", "roles access matrix rights grid channels notifications settings inherit rbac"],
     ] },
     { page: "navigation", icon: "map", title: "Navigation", parts: [
       ["top-bar", "window", "Top bar", "navbar header notifications"],
@@ -74,6 +75,7 @@
       ["month", "calendar", "Month calendar", "calendar events booking"],
       ["week", "clock", "Week", "calendar schedule agenda hours day booking events"],
       ["hours", "shop-sign", "Weekly hours", "opening business availability schedule shift working recurring"],
+      ["slots", "calendar-add", "Booking a time", "appointment booking slots availability schedule reserve reschedule visit"],
       ["timeline", "timeline", "Timeline", "gantt schedule plan project"],
     ] },
     { page: "people", icon: "users", title: "People", parts: [
@@ -87,6 +89,7 @@
       ["voice", "voice", "Voice", "talk speak call realtime microphone assistant speech"],
       ["agent", "bolt", "Agent steps", "ai trace tool call reasoning plan permission approve confirm question"],
       ["sources", "citation", "Sources", "ai citation cite reference footnote evidence link rag"],
+      ["conversations", "chats", "Conversations", "ai chat history list threads sidebar pin rename delete search"],
       ["composer", "edit", "Composer", "ai prompt input box model picker context attachment files send stop"],
       ["versus", "ab-test", "Two answers", "ai compare choose versions side by side prefer model ab test evaluation"],
       ["revise", "spellcheck", "Suggested changes", "ai track changes accept reject review diff suggestion edit rewrite redline"],

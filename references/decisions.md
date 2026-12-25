@@ -8,6 +8,11 @@ Corrections that apply everywhere, newest first. This is how the system learns t
 
 | Date | Decision | Reason |
 |---|---|---|
+| 2026-12-25 | Something deleted from the conversations goes from the list at once, and the server hears of it when the time to undo is over | "Undo" that has to make a new copy is not undo. When the page closes, the wait ends and the server is told, so nothing stays half deleted |
+| 2026-12-25 | The conversations and the times to book take their day and zone from the product. A time without an offset is an error | The computer of the person who looks may be in another place. A wrong guess looks right until somebody stands at a closed door |
+| 2026-12-25 | A time that is taken stays, struck through by a pen. A time you choose is a stroke as long as the booking, and it is wet until the server says yes | People see that a day is busy, not broken. Seeing a time free is not having it, and wet ink has meant "not saved yet" everywhere else |
+| 2026-12-25 | In the permission table, ink that was set here is full, and what follows another role is pale and hangs on it by a thread. Turned off here, the thread is cut | People ask "why can this role do that?", and the thread is the answer. Colours for yes and no would say that yes is good |
+| 2026-12-25 | A permission table on a phone shows one role at a time, not a table that slides sideways | With the names out of sight, a tick in the wrong column is a real mistake |
 | 2026-12-25 | Suggested changes are answered in the text itself, with one bar that stays in sight, not with two buttons at every change | Buttons between the words tear the text apart, and people have to read it to decide. The bar also gives a thumb one place on a phone |
 | 2026-12-25 | A change that is accepted is not saved yet. "Use" gives your code the result, and a change whose words were edited in the meantime is asked again, never by "Accept all" | An AI suggests and people decide. A change made for yesterday's words can undo what somebody wrote today |
 | 2026-12-25 | Struck words have a pen line, new words are wet, and accepted words dry into the text with a thin line under them. No red and green | The same ink that writes an answer. Red and green say wrong and right, which nobody knows yet, and many people cannot tell them apart |

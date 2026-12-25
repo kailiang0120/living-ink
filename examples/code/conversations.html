@@ -1,0 +1,28 @@
+<!-- parts: conversations -->
+<div id="talks"></div>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const box = document.querySelector("#talks");
+  const wait = () => new Promise((done) => setTimeout(done, 600)); // in place of fetch
+  const list = inkConversations(box, {
+    today: "2026-12-25",
+    current: "late",
+    items: [
+      { id: "late", title: "Who is late this week", at: "2026-12-25T09:40+08:00" },
+      { id: "fees", title: "Late fees in December", at: "2026-12-24T11:00+08:00" },
+    ],
+  });
+  box.addEventListener("open", ({ detail }) => {
+    // First keep what is half written in detail.from, then show detail.id
+    detail.until(wait());
+  });
+  box.addEventListener("new", () => {
+    list.add({ id: "new", title: "New", at: "2026-12-25T10:00+08:00" }, { current: true });
+  });
+  box.addEventListener("rename", ({ detail }) => detail.until(wait()));
+  box.addEventListener("pin", ({ detail }) => detail.until(wait()));
+  // Comes when nobody pressed Undo. Delete it on your server now
+  box.addEventListener("remove", ({ detail }) => detail.until(wait()));
+});
+</script>
