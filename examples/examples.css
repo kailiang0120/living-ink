@@ -4,7 +4,7 @@
 .sample { display: grid; gap: var(--space-4); padding-block: var(--space-6); scroll-margin-top: 5rem; } /* its title stops level with the top of the list beside it, and the one above is not cut */
 @media (max-width: 64rem) { .sample { scroll-margin-top: 7rem; } } /* the bar at the top takes some of it */
 .sample + .sample { border-top: 1px solid var(--line); }
-#icon-groups { min-height: 12rem; align-content: start; display: grid; gap: var(--space-4); }
+#icon-groups { min-height: 12rem; align-content: start; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); } /* a group out of sight remembers how wide it was, and must not keep the page that wide */
 .sample > :not(.menu) { min-width: 0; }
 .sample-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
 .sample-head > h3 { margin: 0; }

@@ -47,6 +47,7 @@ What changed in each version of Living Ink, newest first. **Change your code** l
 
 - `data-reveal="Customer number"` names what a show and hide button is for, when it is not a password.
 - **The icon library on the website was empty.** Its list of names was never published. It now loads, says so when something goes wrong, and offers to try again.
+- **The icon library fits again after you turn your phone or make the window narrower.** It stayed as wide as before, and icons were cut off on the right.
 - **Checkboxes and radios are drawn with the same ink as the new permission table.** A drop of ink runs to the edges, a pen writes the tick with a thick and a thin end, and the line around the box is a little heavier below. Checkboxes stay square and radios round. There is nothing to change in your code, unless you styled the inside: the ink is now `--fill` and the mark `--mark`.
 - **A checkbox without words beside it,** for a table of your own: `<input class="check-box" type="checkbox" aria-label="…">`.
 - A pop-up notice takes `onClose`, which is called when it goes without its action being pressed: the moment to really delete what could be undone.

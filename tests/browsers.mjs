@@ -1472,6 +1472,35 @@ for (const kind of ["whole", "pages"]) for (const width of [375, 1280]) test(`we
   await page.locator("#icon-morph [data-morphs]").first().click();
   await until(page, "it bends", () => document.querySelector("#icon-morph [data-morphs] svg").dataset.icon === "check");
 }, { size: { width, height: 812 } });
+// Groups out of sight are not drawn, and a browser remembers how large they were. That must not keep the page wide
+for (const [what, from, to, more] of [
+  ["opened at 375", [375, 812]],
+  ["from 1280 to 375", [1280, 812], [375, 812]],
+  ["from 1280 to 768", [1280, 812], [768, 812]],
+  ["from 768 to 375", [768, 812], [375, 812]],
+  ["a phone turned upright after scrolling", [812, 375], [375, 812], { touch: true }],
+]) test(`website: the icon library fits, ${what}`, async (page) => {
+  await page.goto(`${await website("whole")}/icons`);
+  await until(page, "the icons", () => document.querySelector("#icon-groups li svg"));
+  // Several groups have to be seen first: only what was drawn is remembered
+  await page.evaluate(async () => { for (let y = 0; y < 9000; y += 300) { scrollTo({ top: y, behavior: "instant" }); await new Promise((done) => setTimeout(done, 30)); } });
+  if (to) await page.setViewportSize({ width: to[0], height: to[1] });
+  const fits = async (when) => {
+    await page.waitForTimeout(300); // a moment too wide is no fault, staying so is
+    same(await page.evaluate(() => { const wide = document.documentElement.clientWidth; return [document.documentElement.scrollWidth <= wide, [...document.querySelectorAll("#icon-groups li")].filter((one) => one.getBoundingClientRect().right > wide).length]; }), [true, 0], `${when}: it fits, and no icon is cut off`);
+  };
+  await fits("after scrolling");
+  await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+  await fits("at the top");
+  await until(page, "the first icons are drawn", () => [...document.querySelectorAll("#icon-groups li")].slice(0, 4).every((one) => one.querySelector("svg path, svg g")));
+  await page.locator("#find-icon").fill("money");
+  await until(page, "found", (all) => new RegExp(`^\\d+ of ${all} icons$`).test(document.querySelector("#icon-count").textContent), names);
+  await fits("while searching");
+  await page.locator("#find-icon").fill("");
+  await until(page, "all of them again", (all) => document.querySelector("#icon-count").textContent === `${all} icons`, names);
+  await fits("after the search");
+  same(await page.evaluate(() => [getComputedStyle(document.querySelector(".icon-group")).contentVisibility, document.querySelectorAll("#icon-groups svg").length < 1000]), ["auto", true], "what is out of sight is still not drawn");
+}, { size: { width: from[0], height: from[1] }, ...more });
 test("website: public files are what they say, and what is not there says so", async (page) => {
   const host = await website("whole"), get = async (path) => { const answer = await page.request.get(host + path); return [answer.status(), answer.headers()["content-type"].split(";")[0], (await answer.text()).startsWith("<!DOCTYPE")]; };
   for (const path of ["icons/names.js", "icons/lazy.js", "icons/core.js", "icons/engine.js", "icons/moves.js", "icons/css.js", "icons/all.js", "icons/one/bell.js", "icon-names.js", "icons.js", "assets/foundations/icons.js"]) same(await get(`/${path}`), [200, "text/javascript", false], path);
