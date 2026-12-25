@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Kanban Boards, Calendars and Timelines | Living Ink</title>
-  <meta name="description" content="Explore three ways to plan work with Living Ink. Try the task board, monthly calendar and timeline and inspect their markup.">
+  <meta name="description" content="Explore ways to plan work with Living Ink. Try the task board, calendars, weekly hours, booking a time and timeline and inspect their markup.">
   <link rel="canonical" href="https://living-ink.kailiang.dev/planning">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Living Ink">
   <meta property="og:title" content="Kanban Boards, Calendars and Timelines | Living Ink">
-  <meta property="og:description" content="Explore three ways to plan work with Living Ink. Try the task board, monthly calendar and timeline and inspect their markup.">
+  <meta property="og:description" content="Explore ways to plan work with Living Ink. Try the task board, calendars, weekly hours, booking a time and timeline and inspect their markup.">
   <meta property="og:url" content="https://living-ink.kailiang.dev/planning">
   <meta property="og:image" content="https://living-ink.kailiang.dev/pictures/screen-desk.png">
   <meta property="og:image:alt" content="A tool lending dashboard built with Living Ink">
@@ -28,17 +28,17 @@
   <link rel="stylesheet" href="../assets/ink-terrace.css?v=8a85201a">
   <link rel="stylesheet" href="../assets/ink-bouquet.css?v=b1e1921c">
   <link rel="stylesheet" href="../assets/ink-meadow.css?v=32b0673e">
-  <link rel="stylesheet" href="../assets/components.css?v=c22327e6">
+  <link rel="stylesheet" href="../assets/components.css?v=a5468d74">
   <link rel="stylesheet" href="../assets/cursor.css?v=941ba9bc">
   <link rel="stylesheet" href="../assets/icons.css?v=fba1fb5b">
-  <link rel="stylesheet" href="examples.css?v=6fa93886">
+  <link rel="stylesheet" href="examples.css?v=b824fa57">
   <script src="../assets/foundations/theme.js?v=289c3f3a"></script>
   <script src="../assets/navigation/sidebar.js?v=c07a75c0"></script>
   <script src="../assets/states/loaders.js?v=82d049a1"></script>
 </head>
 <body>
 <div class="shell">
-<script src="shell.js?v=23320274"></script>
+<script src="shell.js?v=68a2cba0"></script>
 <main class="page">
   <h1 class="visually-hidden">Living Ink: Planning</h1>
   <h2 class="category">Planning</h2>
@@ -109,6 +109,13 @@
     <h4>Read only</h4>
     <div class="field"><span class="label" id="shift-label">Mei’s week</span><input class="input" aria-label="Mei’s week" data-hours data-off="Not working" readonly value='{"mon":[{"from":"08:00","to":"14:00"}],"wed":[{"from":"08:00","to":"14:00"}],"thu":[{"from":"20:00","to":"04:00"}]}'></div>
   </section>
+  <section class="sample" id="slots" data-code aria-labelledby="slots-title">
+    <h3 id="slots-title">Booking a time</h3>
+    <p class="quiet">For the person who books. Ink on a day shows how much of it is free, and the time you choose is a stroke as long as the booking. Nothing is booked until the server says so: at 11:00 somebody is faster than you, and at 14:00 the connection fails once. Saturday runs past midnight. The bookings are made up for this sample.</p>
+    <div class="row"><button class="button secondary" type="button" data-slots="again"><svg aria-hidden="true"><use href="#icon-refresh"/></svg>Start again</button><button class="button secondary" type="button" data-slots="fails">Let loading fail</button><button class="button secondary" type="button" data-slots="full">A week that is full</button></div>
+    <section id="slots-visit" aria-label="Book the workshop"></section>
+    <p class="quiet" id="slots-said" role="status"></p>
+  </section>
   <section class="sample" id="timeline" data-code aria-labelledby="timeline-title">
     <h3 id="timeline-title">Timeline</h3>
     <p class="quiet">Every task is a stroke that fills as the work gets done. Late work bleeds on to today. Drag a stroke to move it, or an end to change how long it takes. Move “Train the volunteers” to see a save fail.</p>
@@ -151,7 +158,7 @@
 <script src="../assets/foundations/icons.js?v=2a5bfc63" defer></script>
 <script src="../assets/foundations/flow.js?v=3df547b9" defer></script>
 <script src="../assets/inputs/fields.js?v=21f492ce" defer></script>
-<script src="../assets/feedback/notices.js?v=962d0126" defer></script>
+<script src="../assets/feedback/notices.js?v=f12e02bf" defer></script>
 <script src="../assets/overlays/dialogs.js?v=9112858f" defer></script>
 <script src="../assets/feedback/tips.js?v=3401e24a" defer></script>
 <script src="../assets/foundations/pressure.js?v=e7708eb8" defer></script>
@@ -164,11 +171,12 @@
 <script src="../assets/planning/month.js?v=ead2317d" defer></script>
 <script src="../assets/planning/week.js?v=579b2e4d" defer></script>
 <script src="../assets/planning/hours.js?v=84db54e1" defer></script>
+<script src="../assets/planning/slots.js?v=fa3e19f8" defer></script>
 <script src="../assets/planning/timeline.js?v=bc850668" defer></script>
 <script src="../assets/navigation/tabs.js?v=e38fd770" defer></script>
 <script src="../assets/data/code.js?v=ecc81089" defer></script>
 <script src="code.js?v=c7487e05" defer></script>
 <script src="display.js?v=ae8b79e8" defer></script>
-<script src="planning.js?v=e8f57650" defer></script>
+<script src="planning.js?v=5fa6d7ad" defer></script>
 </body>
 </html>

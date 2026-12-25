@@ -1,0 +1,28 @@
+<!-- parts: slots -->
+<section id="visit" aria-label="Book a visit"></section>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const box = document.querySelector("#visit");
+  inkSlots(box, {
+    zone: "Kuala Lumpur time",
+    from: "2027-01-04",
+    lengths: [30, 60],
+    // From your server, seven days at a time. Each time has its offset
+    load: async ({ from, to, length }) => openSlots({
+      hours: { mon: [{ from: "09:00", to: "12:00" }], tue: [{ from: "09:00", to: "17:00" }] },
+      busy: [{ from: "2027-01-04T10:00+08:00", to: "2027-01-04T11:00+08:00" }],
+      from,
+      to,
+      length,
+      step: 30,
+      offset: "+08:00",
+    }),
+  });
+  box.addEventListener("book", async ({ detail }) => {
+    // Send detail.key too, so the same booking is never made twice
+    await new Promise((done) => setTimeout(done, 600)); // in place of fetch
+    detail.saved({ id: 1 }); // or detail.taken(), or detail.failed()
+  });
+});
+</script>

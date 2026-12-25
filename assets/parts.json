@@ -45,6 +45,7 @@
   {"name": "guide", "in": "feedback", "use": "First-time guide", "gives": ["inkGuide"]},
   {"name": "slider", "in": "selection", "use": "Slider", "needs": ["fields"]},
   {"name": "rating", "in": "selection", "use": "Rating with stars, to give one or to show one", "needs": ["fields"]},
+  {"name": "permissions", "in": "selection", "use": "Permission table: what each role may do, and what it takes from another", "needs": ["controls", "fields", "notices"], "gives": ["inkPermissions", "permissionsOf"]},
   {"name": "picker", "in": "selection", "use": "Colour picker"},
   {"name": "quick", "in": "navigation", "use": "Quick search over everything, opened with Ctrl+K", "needs": ["flow"], "gives": ["quickSearch"]},
   {"name": "tree", "in": "navigation", "use": "Folder tree: files inside folders"},
@@ -63,6 +64,7 @@
   {"name": "month", "in": "planning", "use": "Month calendar", "needs": ["brush", "fields", "notices"]},
   {"name": "week", "in": "planning", "use": "Week by the hour", "needs": ["brush", "controls", "fields", "notices"]},
   {"name": "hours", "in": "planning", "use": "Weekly hours: when something is open, the same every week", "needs": ["brush", "fields", "notices"], "gives": ["hoursProblems"]},
+  {"name": "slots", "in": "planning", "use": "Booking a time: a day, a length, and one of the times that are really free", "needs": ["brush", "fields", "tabs", "duration"], "gives": ["inkSlots", "openSlots"]},
   {"name": "timeline", "in": "planning", "use": "Timeline of tasks across weeks", "needs": ["brush", "notices"]},
   {"name": "mentions", "in": "people", "use": "Naming people with @ in a long text field", "gives": ["inkMentions", "mentionsIn", "writeMentions"]},
   {"name": "thread", "in": "people", "use": "Comments and activity", "needs": ["fields", "dialogs", "notices", "mentions"]},
@@ -75,6 +77,7 @@
   {"name": "versus", "in": "ai", "use": "Two answers beside each other, to choose one", "needs": ["answer"], "gives": ["inkVersus"]},
   {"name": "revise", "in": "ai", "use": "Suggested changes to a text or a record, to accept or reject one by one", "gives": ["inkRevise"]},
   {"name": "prompt", "in": "ai", "use": "Prompt templates: words with gaps to fill in, and what will be sent. Add composer to send it", "needs": ["fields", "controls", "copy", "notices"], "gives": ["inkPrompt", "promptText", "promptGaps"]},
+  {"name": "conversations", "in": "ai", "use": "The list of conversations beside a chat, by day, with search, names, pins and Undo", "needs": ["flow", "dialogs", "notices", "tips"], "gives": ["inkConversations"]},
   {"name": "chat", "in": "ai", "use": "Chat with an AI, whose answers are written in wet ink", "needs": ["fields", "tips", "links", "agent", "answer", "composer"]},
   {"name": "heat", "in": "data", "use": "Activity heatmap: drops by week, strokes by month, a year ring, or hours of the week", "needs": ["tips"]},
   {"name": "lost", "in": "states", "use": "Error pages, and asking for access", "needs": ["ink", "fields", "loaders"]}

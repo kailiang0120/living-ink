@@ -223,3 +223,64 @@ document.querySelector("#agent-play").addEventListener("click", async ({ current
   });
   box.addEventListener("send", ({ detail }) => setTimeout(() => { detail.done(); said.textContent = `This sample received ${detail.text.length} letters. Nothing was sent.`; }, 900));
 }
+
+// Conversations beside a chat, from a made-up server that takes a moment
+{
+  const place = document.querySelector("#talks-list"), chat = document.querySelector("#talks-chat"), said = document.querySelector("#talks-said"), wait = (ms) => new Promise((done) => setTimeout(done, ms));
+  const first = [
+    ["late", "Who is late this week", "2026-12-25T09:40+08:00", "Six tools are late. The belt sander is the only one that somebody else is waiting for."],
+    ["sander", "A message to Farah about the belt sander, friendly but clear, with Friday evening as the last day and two other ways if that is hard", "2026-12-25T08:05+08:00", "Hi Farah, the belt sander was due back on 17 December. Could you bring it in by Friday evening?"],
+    ["rules", "House rules for new members", "2026-12-20T17:30+08:00", "People can keep a tool for seven days, and longer when nobody is waiting."],
+    ["ladder", "Which ladder for a stairwell", "2026-12-24T19:12+08:00", "The folding one. It stands on two heights."],
+    ["fees", "Late fees in December", "2026-12-24T11:00+08:00", "18 fees, and 4 of them were waived."],
+    ["opening", "Opening hours over New Year", "2026-12-21T10:15+08:00", "Closed on 1 January. On 31 December we close at noon."],
+    ["drill", "Bits for a tiled wall", "2026-12-14T15:45+08:00", "Use a diamond bit, slowly and with water, and do not let the drill hammer."],
+  ].map(([id, title, at, answer]) => ({ id, title, at, answer, pinned: id === "rules" }));
+  const older = Array.from({ length: 130 }, (_, i) => { const day = new Date(Date.UTC(2026, 10, 24 - i * 2)).toISOString().slice(0, 10); return { id: `week-${i}`, title: `${["Stock check", "Reminders to send", "Broken tools", "New members", "What to buy next"][i % 5]}, list ${130 - i}`, at: `${day}T09:00+08:00`, answer: "Everything was in its place." }; });
+  let server, drafts, list, fails = false, offline = false, id = 0;
+  const reach = async (ms = 500) => { await wait(ms); if (offline) throw new Error("offline"); };
+  const form = () => chat.querySelector(".composer"), one = (key) => server.find((item) => item.id === key);
+  const show = (key) => { const item = one(key); if (item?.answer) chat.show([{ from: "you", text: item.title }, { from: "ai", text: item.answer }]); else chat.clear(); form().text = drafts.get(key) ?? ""; };
+  const keep = (key) => { if (!key) return; const text = form().text; if (text.trim()) drafts.set(key, text); else drafts.delete(key); list.update({ id: key, draft: drafts.has(key) }); };
+  function start(items, more = {}) {
+    server = items;
+    drafts = new Map();
+    list = inkConversations(place, { today: "2026-12-25", current: items[0]?.id, load: async ({ next = 0 }) => {
+      const breaks = fails;
+      fails = false;
+      await reach(700);
+      if (breaks) throw new Error("sample");
+      return { items: server.slice(next, next + 60).map(({ answer, ...item }) => item), next: next + 60 < server.length ? next + 60 : undefined };
+    }, ...more });
+    show(items[0]?.id);
+    said.textContent = "";
+  }
+  place.addEventListener("open", ({ detail }) => {
+    keep(detail.from); // before anything else, so nothing they wrote is lost
+    if (!detail.id) return show(null);
+    detail.until(reach(450).then(() => { if (list.current === detail.id) show(detail.id); }));
+  });
+  place.addEventListener("new", ({ detail }) => {
+    keep(detail.from);
+    detail.until(reach().then(() => { const item = { id: `new-${++id}`, title: "New conversation", at: "2026-12-25T10:00+08:00" }; server.unshift(item); list.add({ ...item }, { current: true }); show(item.id); form().querySelector("textarea").focus(); }));
+  });
+  place.addEventListener("rename", ({ detail }) => detail.until(reach().then(() => { one(detail.id).title = detail.title; })));
+  place.addEventListener("pin", ({ detail }) => detail.until(reach().then(() => { one(detail.id).pinned = detail.pinned; })));
+  place.addEventListener("remove", ({ detail }) => detail.until(reach().then(() => { server = server.filter((item) => item.id !== detail.id); drafts.delete(detail.id); said.textContent = `Now your server deletes “${detail.item.title}”.`; })));
+  // The first question gives a new one its name
+  chat.addEventListener("ask", async ({ detail }) => {
+    const item = one(list.current);
+    if (item) { if (item.title === "New conversation") item.title = detail.text.slice(0, 80); item.at = "2026-12-25T10:05+08:00"; item.answer ??= "This is a sample, so there is no real answer."; list.update({ id: item.id, title: item.title, at: item.at, draft: false }); drafts.delete(item.id); }
+    await wait(500);
+    detail.write("This is a sample, so there is no real answer. The conversation moved to the top of the list.");
+    detail.done();
+  });
+  const act = { again: () => start([...first, ...older].map((item) => ({ ...item }))), fails: () => { fails = true; act.again(); }, none: () => start([]) };
+  for (const button of document.querySelectorAll("[data-talks]")) button.addEventListener("click", () => {
+    if (button.dataset.talks !== "offline") return act[button.dataset.talks]();
+    offline = !offline;
+    button.setAttribute("aria-pressed", String(offline));
+    button.lastChild.data = offline ? "Go online" : "Go offline";
+  });
+  act.again();
+}

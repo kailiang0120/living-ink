@@ -203,3 +203,8 @@ a.brand, .menu-home { color: var(--ink); font-weight: var(--weight-strong); text
 .size-row > .input-wrap { width: 9rem; }
 .size-row > .dropdown { width: 7.5rem; }
 @media (max-width: 40rem) { .space-row { grid-template-columns: 6rem 10rem auto; gap: var(--space-3); } }
+
+/* A list of conversations beside its chat */
+.talks { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); --conversations-height: 20rem; }
+.talks > .chat { height: 26rem; }
+@media (min-width: 60rem) { .talks { grid-template-columns: 17rem minmax(0, 1fr); --conversations-height: 34rem; } .talks > .chat { height: 34rem; } }

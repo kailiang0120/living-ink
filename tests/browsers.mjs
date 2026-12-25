@@ -881,8 +881,8 @@ test("phone: a link in the menu glides there", async (page) => {
 }, { ...phone, page: "data", touch: true });
 test("chat: a pressed thumb is filled with ink", async (page) => {
   const thumb = page.locator('#chat .chat-tools [aria-pressed]').first();
-  await see(page, ".chat");
-  await page.locator(".chat [data-ask]").first().tap();
+  await see(page, "#chat .chat");
+  await page.locator("#chat .chat [data-ask]").first().tap();
   await thumb.waitFor({ timeout: 20000 }); // once the answer is written
   // The sources and the next questions still push it down for a moment
   await until(page, "it holds still for 20 frames", () => { const { top } = document.querySelector("#chat .chat-tools [aria-pressed]").getBoundingClientRect(); window.still = window.topWas === top ? (window.still ?? 0) + 1 : 0; window.topWas = top; return window.still > 20; });
@@ -1101,16 +1101,16 @@ test("sidebar: a group folds, is remembered, and is still found", async (page) =
   await item.waitFor();
 });
 test("chat: asking, stopping, and a failure tried again", async (page) => {
-  await see(page, ".chat");
-  const busy = () => document.querySelector(".chat [aria-busy]"), idle = () => !document.querySelector(".chat [aria-busy]");
-  await page.locator(".chat [data-ask]").first().click();
+  await see(page, "#chat .chat");
+  const busy = () => document.querySelector("#chat .chat [aria-busy]"), idle = () => !document.querySelector("#chat .chat [aria-busy]");
+  await page.locator("#chat .chat [data-ask]").first().click();
   await until(page, "it is answering", busy);
-  await page.locator(".chat textarea").fill("Are we offline?");
+  await page.locator("#chat .chat textarea").fill("Are we offline?");
   await page.getByRole("button", { name: "Stop" }).click();
   await until(page, "it stopped", idle);
-  await page.locator(".chat textarea").press("Enter");
+  await page.locator("#chat .chat textarea").press("Enter");
   await page.locator(".chat-answer .error").waitFor({ timeout: 8000 });
-  await page.locator(".chat").getByRole("button", { name: "Try again" }).last().click();
+  await page.locator("#chat .chat").getByRole("button", { name: "Try again" }).last().click();
   await until(page, "it is answering again", busy);
 }, { page: "ai" });
 // Every piece of code people can copy is run by itself, with exactly the tags it says it needs
@@ -1297,21 +1297,21 @@ for (const file of ["foundations", "icons", "actions", "inputs", "selection", "n
   same(await page.evaluate(readFileSync(join(root, "scripts/layout.js"), "utf8")), []);
 }, { page: file, size: { width, height: 900 } });
 test("agent steps: it asks, waits, and does what it was told", async (page) => {
-  await see(page, ".chat");
-  const step = (name) => page.locator(".chat .agent-step", { has: page.locator(".agent-name", { hasText: name }) }), state = (name) => step(name).getAttribute("data-state");
+  await see(page, "#chat .chat");
+  const step = (name) => page.locator("#chat .chat .agent-step", { has: page.locator(".agent-name", { hasText: name }) }), state = (name) => step(name).getAttribute("data-state");
   await page.getByRole("button", { name: "Remind everyone who is late" }).click();
   await step("How should I write").waitFor({ timeout: 9000 });
   same([await state("Reading the loan list"), await state("How should I write")], ["done", "asking"]);
   await page.waitForTimeout(500);
-  await page.locator(".chat .agent-ask input").fill("Short and kind");
+  await page.locator("#chat .chat .agent-ask input").fill("Short and kind");
   // Pressed from inside the page the moment the next question is there, so a slow machine cannot make it late
   await page.evaluate(() => new MutationObserver((_, seen) => {
-    const item = [...document.querySelectorAll(".chat .agent-step")].find((one) => one.querySelector(".agent-name").textContent === "Send 3 reminders?"), button = item?.querySelector(".agent-ask .button");
+    const item = [...document.querySelectorAll("#chat .chat .agent-step")].find((one) => one.querySelector(".agent-name").textContent === "Send 3 reminders?"), button = item?.querySelector(".agent-ask .button");
     if (!button) return;
     seen.disconnect();
     button.click();
     window.early = item.dataset.state;
-  }).observe(document.querySelector(".chat"), { childList: true, subtree: true }));
+  }).observe(document.querySelector("#chat .chat"), { childList: true, subtree: true }));
   await page.keyboard.press("Enter");
   await step("Send 3 reminders?").waitFor({ timeout: 9000 });
   same(await step("How should I write").locator(".agent-note").innerText(), "Short and kind");
@@ -1319,22 +1319,22 @@ test("agent steps: it asks, waits, and does what it was told", async (page) => {
   await page.waitForTimeout(500);
   await page.getByRole("button", { name: "Do not send" }).click();
   await until(page, "the answer", () => document.querySelector(".chat-words")?.innerText.includes("Nothing was sent"));
-  await until(page, "folded into one line", () => document.querySelector(".chat .agent").hasAttribute("data-folded"));
-  const sum = page.locator(".chat .agent-sum");
+  await until(page, "folded into one line", () => document.querySelector("#chat .chat .agent").hasAttribute("data-folded"));
+  const sum = page.locator("#chat .chat .agent-sum");
   same((await sum.innerText()).includes("You did not allow 1."), true, "what the line says");
   await sum.click();
-  await page.locator(".chat .agent-more").first().click();
-  same(await page.locator(".chat .agent-detail pre").first().isVisible(), true, "the detail opens");
+  await page.locator("#chat .chat .agent-more").first().click();
+  same(await page.locator("#chat .chat .agent-detail pre").first().isVisible(), true, "the detail opens");
 }, { page: "ai" });
 test("agent steps: stopping while it asks", async (page) => {
-  await see(page, ".chat");
-  await page.evaluate(() => document.querySelector(".chat").addEventListener("ask", (event) => { event.stopImmediatePropagation(); const { detail } = event; detail.step("Looking"); detail.allow({ title: "Delete it?", danger: true }).catch((error) => { window.ended = error.name; detail.step("Too late"); }); }, true));
-  await page.evaluate(() => document.querySelector(".chat").ask("Go"));
-  await page.locator(".chat .agent-ask").waitFor();
+  await see(page, "#chat .chat");
+  await page.evaluate(() => document.querySelector("#chat .chat").addEventListener("ask", (event) => { event.stopImmediatePropagation(); const { detail } = event; detail.step("Looking"); detail.allow({ title: "Delete it?", danger: true }).catch((error) => { window.ended = error.name; detail.step("Too late"); }); }, true));
+  await page.evaluate(() => document.querySelector("#chat .chat").ask("Go"));
+  await page.locator("#chat .chat .agent-ask").waitFor();
   await page.getByRole("button", { name: "Stop" }).click();
   await until(page, "it was rejected", () => window.ended === "AbortError");
-  same(await page.locator(".chat .agent-step").evaluateAll((all) => all.map((one) => one.dataset.state)), ["done", "stopped"]);
-  same(await page.locator(".chat .agent-ask").count(), 0, "questions left");
+  same(await page.locator("#chat .chat .agent-step").evaluateAll((all) => all.map((one) => one.dataset.state)), ["done", "stopped"]);
+  same(await page.locator("#chat .chat .agent-ask").count(), 0, "questions left");
 }, { page: "ai" });
 test("agent steps: several choices, and one from before", async (page) => {
   const got = await page.evaluate(async () => {
@@ -1346,24 +1346,24 @@ test("agent steps: several choices, and one from before", async (page) => {
     go.click();
     const answer = await asked, html = box.querySelector(".agent-step b:not(.agent-dot b)");
     run.done();
-    document.querySelector(".chat").show([{ from: "you", text: "Hi" }, { from: "ai", text: "Hello", steps: [{ title: "Looked", note: "2 found" }] }]);
-    return [was, answer, html === null, document.querySelector(".chat .agent-sum").innerText.trim(), run.steps[0].note];
+    document.querySelector("#chat .chat").show([{ from: "you", text: "Hi" }, { from: "ai", text: "Hello", steps: [{ title: "Looked", note: "2 found" }] }]);
+    return [was, answer, html === null, document.querySelector("#chat .chat .agent-sum").innerText.trim(), run.steps[0].note];
   });
   same(got, [true, ["<b>A</b>", 2], true, "1 step.", "<b>A</b>, B"]);
 }, { page: "ai" });
 test("chat: files and speaking", async (page) => {
-  await see(page, ".chat");
+  await see(page, "#chat .chat");
   const file = (name, type, bytes = 20) => ({ name, mimeType: type, buffer: Buffer.alloc(bytes, 1) });
-  await page.locator(".chat input[type=file]").setInputFiles([file("prices.pdf", "application/pdf"), file("run.exe", "application/octet-stream"), file("notes.txt", "text/plain")]);
-  same(await page.locator(".chat > .composer .composer-item").count(), 2, "files kept");
+  await page.locator("#chat .chat input[type=file]").setInputFiles([file("prices.pdf", "application/pdf"), file("run.exe", "application/octet-stream"), file("notes.txt", "text/plain")]);
+  same(await page.locator("#chat .chat > .composer .composer-item").count(), 2, "files kept");
   await page.locator(".composer-problem", { hasText: "run.exe" }).waitFor();
   await page.getByRole("button", { name: "Remove notes.txt" }).click();
-  await page.evaluate(() => { document.querySelector(".chat").listen = ({ signal, words }) => new Promise((done) => { words("what does"); words("what does it cost"); signal.addEventListener("abort", done); }); });
+  await page.evaluate(() => { document.querySelector("#chat .chat").listen = ({ signal, words }) => new Promise((done) => { words("what does"); words("what does it cost"); signal.addEventListener("abort", done); }); });
   await page.getByRole("button", { name: "Speak" }).click();
-  await until(page, "the words are in the box", () => document.querySelector(".chat textarea").value === "what does it cost");
+  await until(page, "the words are in the box", () => document.querySelector("#chat .chat textarea").value === "what does it cost");
   await page.getByRole("button", { name: "Speak" }).click();
-  await page.evaluate(() => document.querySelector(".chat").addEventListener("ask", ({ detail }) => { window.asked = [detail.text, detail.files.map((one) => one.name)]; }));
-  await page.locator(".chat").getByRole("button", { name: "Send", exact: true }).click();
+  await page.evaluate(() => document.querySelector("#chat .chat").addEventListener("ask", ({ detail }) => { window.asked = [detail.text, detail.files.map((one) => one.name)]; }));
+  await page.locator("#chat .chat").getByRole("button", { name: "Send", exact: true }).click();
   same(await page.evaluate(() => window.asked), ["what does it cost", ["prices.pdf"]]);
 }, { page: "ai" });
 test("loans desk: a return, undone, then a longer loan", async (page) => {
@@ -2581,6 +2581,358 @@ test("shortcut: pressing, taken, kept by the browser, Escape and Tab", async (pa
   same(await page.evaluate(() => !!document.activeElement.closest("#keys-loan + .shortcut")), false, "Tab goes on");
   same(await page.evaluate(() => { const press = (more) => new KeyboardEvent("keydown", { key: "K", code: "KeyK", shiftKey: true, ...more }), mac = /Mac|iP(hone|ad)/.test(navigator.platform); return [matchShortcut(press({ ctrlKey: !mac, metaKey: mac }), "mod+shift+k"), matchShortcut(press({}), "mod+shift+k")]; }), [true, false]);
 }, { page: "inputs" });
+
+/* ---------- Booking a time ---------- */
+
+test("booking a time: what is free, worked out without a page", async (page) => {
+  same(await page.evaluate(() => {
+    const clock = (list) => list.filter((one) => !one.taken).map((one) => `${one.start.slice(5, 16)}-${one.end.slice(11, 16)}`), base = { from: "2026-12-28", to: "2026-12-28", length: 60, step: 60, offset: "+08:00" };
+    const mon = { mon: [{ from: "09:00", to: "12:00" }] }, fails = (how) => { try { openSlots(how); return "no error"; } catch (error) { return error.constructor.name; } };
+    return {
+      touching: clock(openSlots({ ...base, hours: mon, busy: [{ from: "2026-12-28T10:00+08:00", to: "2026-12-28T11:00+08:00" }] })),
+      zulu: clock(openSlots({ ...base, hours: mon, busy: [{ from: "2026-12-28T02:00Z", to: "2026-12-28T03:00Z" }] })),
+      pause: clock(openSlots({ ...base, hours: mon, pause: 10, busy: [{ from: "2026-12-28T10:00+08:00", to: "2026-12-28T11:00+08:00" }] })),
+      night: clock(openSlots({ ...base, to: "2026-12-29", hours: { mon: [{ from: "22:00", to: "01:00" }] } })),
+      closed: clock(openSlots({ ...base, hours: mon, except: { "2026-12-28": [] } })),
+      other: clock(openSlots({ ...base, hours: mon, except: { "2026-12-28": [{ from: "15:00", to: "16:00" }] } })),
+      skipped: clock(openSlots({ ...base, hours: mon, offset: (day, time) => (time === "10:00" ? null : "+01:00") })),
+      zone: fails({ ...base, hours: mon, offset: undefined }),
+    };
+  }), {
+    touching: ["12-28T09:00-10:00", "12-28T11:00-12:00"], zulu: ["12-28T09:00-10:00", "12-28T11:00-12:00"], pause: [], night: ["12-28T22:00-23:00", "12-28T23:00-00:00", "12-29T00:00-01:00"],
+    closed: [], other: ["12-28T15:00-16:00"], skipped: ["12-28T09:00-10:00", "12-28T11:00-12:00"], zone: "TypeError",
+  });
+}, { page: "planning" });
+test("booking a time: taken by somebody, a failure, booked, moved and cancelled", async (page) => {
+  await see(page, "#slots-visit");
+  const box = page.locator("#slots-visit"), time = (text) => box.getByRole("radio", { name: new RegExp(`^${text} to`) }), press = (name) => box.getByRole("button", { name, exact: true }).click();
+  await page.evaluate(() => { window.sent = []; document.querySelector("#slots-visit").addEventListener("book", ({ detail }) => sent.push([detail.slot.start.slice(11, 16), detail.key, detail.again, detail.instead?.id ?? null])); });
+  await time("11:00").click();
+  await press("Book this time");
+  same(await box.getAttribute("data-state"), "sending", "nothing is booked yet");
+  await box.locator(".slots-near button").first().waitFor();
+  same(await box.locator(".slots-wrong .error").textContent(), "Somebody else has just booked 11:00. Nothing was booked for you.");
+  same(await box.locator(".slots-near button").allTextContents(), ["10:00", "13:30", "14:00"], "the nearest that are free");
+  same(await time("11:00").getAttribute("aria-disabled"), "true");
+  await box.locator(".slots-near button", { hasText: "14:00" }).click();
+  await press("Book this time");
+  await box.getByText("It was not booked.").waitFor();
+  same(await time("14:00").getAttribute("aria-checked"), "true", "still chosen");
+  await box.getByRole("button", { name: "Try again" }).click();
+  await box.getByText("Booked.").waitFor();
+  same(await page.evaluate(() => [sent.map((one) => one[0]), sent[1][1] === sent[2][1], sent[0][1] === sent[1][1], sent.map((one) => one[2])]), [["11:00", "14:00", "14:00"], true, false, [false, false, true]], "one key for one booking");
+  await press("Choose another time");
+  await box.getByText("stays until the new one is confirmed").waitFor();
+  await until(page, "their own time is free for them", () => document.querySelectorAll("#slots-visit .slots-time:not([aria-disabled])").length > 3);
+  await time("15:00").click();
+  await box.locator(".slots-acts .button:not(.secondary, .light)").last().click();
+  await box.getByText(/^Booked. Tuesday 29 December, 15:00/).waitFor();
+  same(await page.evaluate(() => typeof sent.at(-1)[3]), "number", "says which one it takes the place of");
+  await press("Cancel booking");
+  await press("Keep it");
+  same(await box.getAttribute("data-state"), "booked");
+  await press("Cancel booking");
+  await box.locator(".slots-acts button", { hasText: /cancel/i }).first().click();
+  await until(page, "free again", () => document.querySelector("#slots-visit").dataset.state !== "booked");
+}, { page: "planning" });
+test("booking a time: with the keyboard, past midnight, and another length", async (page) => {
+  await see(page, "#slots-visit");
+  await page.locator("#slots-visit .slots-time").first().waitFor();
+  await page.locator('#slots-visit .slots-day[aria-checked="true"]').focus();
+  for (let i = 0; i < 4; i++) await page.keyboard.press("ArrowRight");
+  const day = () => page.evaluate(() => document.activeElement.getAttribute("aria-label") ?? document.activeElement.textContent);
+  if (!/2 January/.test(await day())) throw new Error(`arrows: ${await day()}`);
+  await page.locator("#slots-visit").getByRole("radio", { name: /^23:30 to 00:30/ }).focus();
+  await page.keyboard.press("Space");
+  same(await page.locator("#slots-visit .slots-told strong").textContent(), "Saturday 2 January, 23:30 to 00:30 on Sunday");
+  same(await page.locator('#slots-visit .slots-time[tabindex="0"]').count(), 1, "one stop for Tab");
+  await page.locator("#slots-visit .filter button", { hasText: "2 h" }).click();
+  await until(page, "the longer one is chosen, or is not free", () => /23:30 to 01:30/.test(document.querySelector("#slots-visit .slots-told").textContent) || /Choose a time/.test(document.querySelector("#slots-visit .slots-told").textContent));
+}, { page: "planning" });
+test("booking a time: loading fails, a full week, and what is over", async (page) => {
+  await see(page, "#slots-visit");
+  await page.locator('[data-slots="fails"]').click();
+  await page.locator("#slots-visit").getByRole("button", { name: "Try again" }).click();
+  await page.locator("#slots-visit .slots-time").first().waitFor();
+  await page.locator('[data-slots="full"]').click();
+  await until(page, "every day is full or closed", () => [...document.querySelectorAll("#slots-visit .slots-day")].filter((one) => /Full|Closed/.test(one.textContent)).length === 7);
+  await page.locator("#slots-visit").getByRole("button", { name: "Find the next free time" }).click();
+  await until(page, "goes to the next free day", () => document.querySelectorAll("#slots-visit .slots-time:not([aria-disabled])").length > 0);
+  // Ten o'clock at the place. Nothing before noon can be booked any more
+  same(await page.evaluate(async () => {
+    const box = document.createElement("section");
+    document.querySelector("main").prepend(box);
+    inkSlots(box, { zone: "Lima time", from: "2026-12-28", length: 60, notice: 120, now: () => Date.parse("2026-12-28T09:59-05:00"), load: async ({ from }) => (from === "2026-12-28" ? ["11:00", "12:00", "13:00"].map((at) => ({ start: `2026-12-28T${at}-05:00`, end: `2026-12-28T${Number(at.slice(0, 2)) + 1}:00-05:00` })) : []) });
+    await new Promise((done) => setTimeout(done, 200));
+    return [...box.querySelectorAll(".slots-time:not([aria-disabled])")].map((one) => one.querySelector("span").textContent);
+  }), ["12:00", "13:00"]);
+}, { page: "planning" });
+test("booking a time: on a phone", async (page) => {
+  await page.locator("#slots-visit .slots-time:not([aria-disabled])").first().waitFor();
+  await see(page, "#slots-visit .slots-time:not([aria-disabled])");
+  const { height } = await page.locator("#slots-visit .slots-time:not([aria-disabled])").first().boundingBox();
+  if (height < 44) throw new Error(`a time is only ${height}px high`);
+  await page.locator("#slots-visit .slots-time:not([aria-disabled])").first().tap();
+  const foot = await page.locator("#slots-visit .slots-foot").boundingBox();
+  if (foot.y + foot.height > 812 || foot.y < 0) throw new Error("what is chosen is out of sight");
+  same(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, "nothing is wider than the phone");
+}, { page: "planning", ...phone, touch: true });
+
+/* ---------- Permission table ---------- */
+
+const access = (page, name) => page.locator("#access-form").getByRole("checkbox", { name });
+const accessValue = (page) => page.evaluate(() => document.querySelector("#access-form .permissions").value);
+test("permission table: follows another role, and is cut", async (page) => {
+  await see(page, "#access-form");
+  await page.evaluate(() => { window.told = []; document.querySelector("#access-form").addEventListener("permissions", ({ detail }) => told.push(detail.changes)); });
+  await access(page, "Waive a late fee, Helper").click();
+  same(await access(page, /^Waive a late fee, Lender/).isChecked(), true, "Lender follows");
+  same(await page.evaluate(() => told), [[{ row: "money.waive", column: "helper", to: true }]], "only what was set is told");
+  await access(page, /^Waive a late fee, Lender/).click();
+  same((await accessValue(page))["money.waive"], { helper: true, lender: false, manager: true });
+  same(await page.locator("#access-form .permissions-told").textContent(), "Waive a late fee, LenderOff, set here, not as Helper.");
+  await page.locator("#access-form").getByRole("button", { name: /^Follow Helper again/ }).click();
+  same((await accessValue(page))["money.waive"], { helper: true, manager: true }, "nothing is left behind");
+  // Pressed twice: as it was
+  await access(page, /^See loans, Lender/).click();
+  await access(page, /^See loans, Lender/).click();
+  same((await accessValue(page))["loans.see"], { helper: true });
+  await access(page, /^Close the shop account, Manager/).click({ force: true });
+  same([await access(page, /^Close the shop account, Manager/).isChecked(), (await accessValue(page))["money.close"] ?? null], [false, null], "locked");
+  same(await page.evaluate(() => { const out = permissionsOf({ columns: [{ id: "a", from: "b" }, { id: "b", from: "a" }], rows: [{ id: "x" }] }, { x: { b: true } }).x; return [out.a.on, out.a.from, out.b.set]; }), [true, "b", true], "two that follow each other");
+}, { page: "selection" });
+test("permission table: a whole column leaves what is locked, and Undo what was changed since", async (page) => {
+  await see(page, "#access-form");
+  const before = await accessValue(page), all = access(page, "Helper, everything");
+  same(await all.evaluate((one) => [one.checked, one.indeterminate]), [false, true], "some of them");
+  await all.click();
+  const after = await accessValue(page);
+  same([after["people.export"] ?? null, after["money.close"] ?? null, after["money.waive"].helper], [null, null, true]);
+  await page.getByText("Everything for Helper is on. 2 are locked and did not change.").waitFor();
+  same(await all.evaluate((one) => one.indeterminate), true, "the locked ones are still off");
+  await access(page, "See phone numbers, Helper").click();
+  await access(page, /^See phone numbers, Helper/).click();
+  await access(page, /^See loans, Helper/).click();
+  await page.locator(".toast-action").click();
+  same(await accessValue(page), Object.fromEntries(Object.entries(before).filter(([row]) => row !== "loans.see")), "only what the press changed");
+  await access(page, "Owner, everything").evaluate((one) => { if (!one.disabled) throw new Error("a locked column can be pressed"); });
+}, { page: "selection" });
+test("permission table: is a field of its form", async (page) => {
+  await see(page, "#access-form");
+  const before = await accessValue(page);
+  same(await page.evaluate(() => { const form = document.querySelector("#access-form"); return JSON.parse(readForm(form).access)["loans.lend"]; }), { helper: true });
+  await access(page, /^Lend and take back, Helper/).click();
+  await page.locator("#access-form .save-bar").getByText("1 change not saved").waitFor();
+  await page.locator("#access-form").getByRole("button", { name: "Discard" }).click();
+  await until(page, "nothing to save", () => !document.querySelector("#access-form").unsaved);
+  same(await accessValue(page), before);
+  await page.evaluate(() => fillForm(document.querySelector("#access-form"), { access: { "loans.see": { lender: true }, "from.tomorrow": { helper: true } } }));
+  same(await accessValue(page), { "loans.see": { lender: true }, "from.tomorrow": { helper: true } }, "what it does not know stays");
+  same(await page.evaluate(() => document.querySelector("#access-form").unsaved), false, "a filled form has nothing to save");
+  await access(page, "See loans, Helper").click();
+  await page.locator("#access-form").getByRole("button", { name: "Save changes" }).click();
+  await until(page, "saved", () => !document.querySelector("#access-form").unsaved && document.querySelector("#access-form .save-bar").dataset.state === "saved");
+  await page.evaluate(() => document.querySelector("#access-form .permissions").toggleAttribute("data-read", true));
+  await access(page, /^See loans, Helper/).click({ force: true });
+  same((await accessValue(page))["loans.see"].helper, true, "only to read");
+}, { page: "selection" });
+test("permission table: with the keyboard", async (page) => {
+  await see(page, "#access-form");
+  same(await page.locator('#access-form .permissions-table [tabindex="0"]').count(), 1, "one stop for Tab");
+  await access(page, /^See loans, Helper/).focus();
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("ArrowDown");
+  same(await focused(page), "Lend and take back, Lender, from Helper");
+  await page.keyboard.press("Space");
+  same((await accessValue(page))["loans.lend"], { helper: true, lender: false });
+  await page.keyboard.press("Enter");
+  same((await accessValue(page))["loans.lend"], { helper: true });
+  await page.keyboard.press("Home");
+  same(await focused(page), "Lend and take back, all roles");
+  await page.keyboard.press("Control+End");
+  same(await focused(page), "Close the shop account, Owner, locked: Only an owner");
+  await page.keyboard.press("Tab");
+  same(await page.evaluate(() => Boolean(document.activeElement.closest("#access-form .permissions-table"))), false, "Tab leaves the table");
+}, { page: "selection" });
+test("permission table: one role at a time on a phone", async (page) => {
+  await see(page, "#access-form");
+  const shown = () => page.evaluate(() => [...document.querySelectorAll("#access-form tbody td")].filter((one) => one.checkVisibility()).length);
+  same(await shown(), 7, "seven rows of one role");
+  await page.locator("#access-form").getByRole("combobox").tap();
+  await page.getByRole("option", { name: "Manager" }).tap();
+  await access(page, /^Lend and take back, Manager/).tap();
+  same((await accessValue(page))["loans.lend"], { helper: true, manager: false });
+  same(await page.locator("#access-form tr", { hasText: "Lend and take back" }).locator(".permissions-now").textContent(), "Off, set here, not as Lender");
+  await page.keyboard.press("ArrowLeft");
+  same(await focused(page), "Lend and take back, Lender, from Helper", "the arrow goes to the next role");
+  same(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, "nothing is wider than the phone");
+}, { page: "selection", ...phone, touch: true });
+
+/* ---------- Conversations ---------- */
+
+// A list of its own, with everything it says written down
+const talks = (page, options = {}) => page.evaluate((options) => {
+  document.querySelector("#own-talks")?.remove();
+  const box = document.createElement("div");
+  box.id = "own-talks";
+  box.style.maxWidth = "20rem";
+  document.querySelector("main").prepend(box);
+  window.heard = [];
+  window.answers = {}; // name of an event: a function that gives the promise
+  for (const type of ["open", "new", "rename", "pin", "remove"]) box.addEventListener(type, ({ detail }) => { const { until, item, ...rest } = detail; heard.push([type, rest]); if (answers[type]) until(answers[type](detail)); });
+  window.own = inkConversations(box, { today: "2026-12-25", items: [
+    { id: "a", title: "Sander", at: "2026-12-25T09:00+08:00" }, { id: "b", title: "Ladder", at: "2026-12-24T23:50+08:00" }, { id: "c", title: "Café opening", at: "2026-12-19T10:00+08:00" },
+    { id: "d", title: "First of two", at: "2026-12-01T10:00+08:00" }, { id: "e", title: "Second of two", at: "2026-12-01T10:00+08:00" }, { id: "f", title: "Drill", at: "2026-03-02T10:00+08:00", pinned: true }, { id: "g", title: "Old fees", at: "2025-11-02T10:00+08:00" }, { id: "h" },
+  ], current: "a", ...options });
+}, options);
+const talkList = (page) => page.evaluate(() => [...document.querySelectorAll("#own-talks .conversations-list > :is(h3, ul)")].flatMap((one) => (one.matches("h3") ? [`# ${one.textContent}`] : [...one.querySelectorAll("strong")].map((name) => name.textContent))));
+test("conversations: days come from the product, and the order holds", async (page) => {
+  await talks(page);
+  same(await talkList(page), ["# Pinned", "Drill", "# Today", "Sander", "# Yesterday", "Ladder", "# Last 7 days", "Café opening", "# Last 30 days", "First of two", "Second of two", "# November 2025", "Old fees", "# No date", "Untitled"]);
+  await page.evaluate(() => own.update({ id: "d", title: "First, renamed" }));
+  same((await talkList(page)).slice(9, 11), ["First, renamed", "Second of two"], "the same moment keeps its order");
+  await talks(page, { today: undefined });
+  same((await talkList(page)).filter((one) => one.startsWith("#")), ["# Pinned", "# December 2026", "# November 2025", "# No date"], "no guess");
+  await page.locator("#own-talks").getByRole("searchbox").fill("cafe");
+  same(await talkList(page), ["# December 2026", "Café opening"]);
+  await page.locator("#own-talks").getByRole("searchbox").fill("zebra");
+  await page.locator("#own-talks").getByRole("button", { name: "Clear search" }).click();
+  same([(await talkList(page)).length, await page.evaluate(() => document.activeElement.type)], [12, "search"]);
+}, { page: "ai" });
+test("conversations: what is half written stays with its own chat", async (page) => {
+  await see(page, "#talks-list");
+  await page.locator("#talks-list .conversations-row").first().waitFor();
+  const box = page.locator("#talks-chat textarea"), open = (name) => page.locator("#talks-list").getByRole("button", { name }).first().click();
+  await box.fill("Bring the lead");
+  await open(/^Which ladder/);
+  await page.locator("#talks-chat").getByText("The folding one.").waitFor();
+  same(await box.inputValue(), "");
+  same(await page.locator("#talks-list .conversations-row", { hasText: "Who is late" }).locator("b").textContent(), "Draft");
+  await open(/^Who is late/);
+  await page.locator("#talks-chat").getByText("Six tools are late.").waitFor();
+  same(await box.inputValue(), "Bring the lead");
+  // Opened quickly one after the other, and one that fails
+  await talks(page);
+  await page.evaluate(() => { answers.open = ({ id }) => new Promise((done, stop) => setTimeout(id === "b" ? () => stop(new Error("x")) : done, id === "b" ? 300 : 100)); });
+  await page.locator("#own-talks").getByRole("button", { name: /^Ladder/ }).click();
+  await page.locator("#own-talks").getByRole("button", { name: /^Drill/ }).click();
+  await page.waitForTimeout(500);
+  same(await page.evaluate(() => [own.current, heard.map(([, one]) => `${one.from}>${one.id}`), document.querySelectorAll(".toast").length]), ["f", ["a>b", "b>f"], 0], "a late failure does not take them back");
+  await page.locator("#own-talks").getByRole("button", { name: /^Ladder/ }).click();
+  await page.getByText("“Ladder” could not be opened.").waitFor();
+  same(await page.evaluate(() => own.current), "f", "back where they were");
+  await page.evaluate(() => document.querySelector("#own-talks").addEventListener("open", (event) => event.preventDefault(), { once: true }));
+  await page.locator("#own-talks").getByRole("button", { name: /^Sander/ }).click();
+  same(await page.evaluate(() => own.current), "f", "the product can say no");
+}, { page: "ai" });
+test("conversations: deleted only when nobody wants it back", async (page) => {
+  await talks(page, { undo: 1500 });
+  const has = (name) => talkList(page).then((all) => all.includes(name)), told = () => page.evaluate(() => heard.map(([type, one]) => `${type} ${one.id}`));
+  await page.locator("#own-talks").getByRole("button", { name: /^Sander/ }).focus();
+  await page.keyboard.press("Delete");
+  same([await has("Sander"), await told(), await page.evaluate(() => [own.current, own.waiting, document.activeElement.querySelector("strong")?.textContent])], [false, ["open null"], [null, ["a"], "Ladder"]], "gone here, and the server knows nothing yet");
+  await page.locator(".toast-action").click();
+  await page.mouse.move(2, 2); // a pointer on a notice stops its clock
+  await page.waitForTimeout(1900);
+  same([await has("Sander"), await told(), await page.evaluate(() => own.current)], [true, ["open null", "open a"], "a"], "back, and open again");
+  await page.evaluate(() => { heard.length = 0; answers.remove = () => Promise.reject(new Error("offline")); own.show("b"); });
+  await page.locator("#own-talks").getByRole("button", { name: /^Sander/ }).focus();
+  await page.keyboard.press("Delete");
+  await page.getByText("“Sander” was not deleted, so it is back.").waitFor();
+  same([await has("Sander"), await told()], [true, ["remove a"]]);
+  // Leaving the page ends the wait
+  await page.evaluate(() => { heard.length = 0; delete answers.remove; });
+  await page.locator("#own-talks").getByRole("button", { name: /^Drill/ }).focus();
+  await page.keyboard.press("Delete");
+  await page.evaluate(() => dispatchEvent(new PageTransitionEvent("pagehide")));
+  same(await page.evaluate(() => [heard, own.waiting]), [[["remove", { id: "f", leaving: true }]], []]);
+  await page.evaluate(() => own.update({ id: "f", title: "Drill" }));
+  same(await has("Drill"), false, "it does not come back by itself");
+}, { page: "ai" });
+test("conversations: names, pins and the keyboard", async (page) => {
+  await talks(page);
+  same(await page.locator('#own-talks .conversations-list [tabindex="0"]').count(), 1, "one stop for Tab");
+  await page.locator("#own-talks").getByRole("searchbox").focus();
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("ArrowDown");
+  const on = () => page.evaluate(() => document.activeElement.querySelector("strong")?.textContent ?? document.activeElement.getAttribute("aria-label"));
+  same(await on(), "Sander");
+  await page.keyboard.press("ArrowRight");
+  same(await on(), "More about Sander");
+  await page.keyboard.press("ArrowLeft");
+  await page.keyboard.press("F2");
+  await page.keyboard.type("Belt sander");
+  await page.keyboard.press("Escape");
+  same([await on(), await page.evaluate(() => heard.length)], ["Sander", 0], "Escape keeps the old name");
+  await page.keyboard.press("F2");
+  await page.keyboard.type("<b>Belt</b>");
+  await page.keyboard.press("Enter");
+  same([await on(), await page.evaluate(() => heard.at(-1))], ["<b>Belt</b>", ["rename", { id: "a", title: "<b>Belt</b>", was: "Sander" }]], "words stay words");
+  await page.evaluate(() => { answers.rename = () => Promise.reject(new Error("offline")); });
+  await page.keyboard.press("F2");
+  await page.keyboard.type("Lost?");
+  await page.keyboard.press("Enter");
+  await page.locator(".toast-action", { hasText: "Try again" }).click();
+  same(await page.evaluate(() => document.activeElement.value), "Lost?", "what they typed is still there");
+  await page.keyboard.press("Escape");
+  await page.locator("#own-talks .conversations-row", { hasText: "Ladder" }).hover();
+  await page.getByRole("button", { name: "More about Ladder" }).click();
+  await page.getByRole("menuitem", { name: "Pin", exact: true }).click();
+  await until(page, "pinned", () => own.items.slice(0, 2).some((one) => one.id === "b"));
+  same((await talkList(page)).slice(0, 3), ["# Pinned", "Ladder", "Drill"]);
+  same(await page.evaluate(() => heard.at(-1)), ["pin", { id: "b", pinned: true }]);
+}, { page: "ai" });
+test("conversations: a page at a time, errors, and a server that searches", async (page) => {
+  await talks(page, { items: undefined });
+  await page.evaluate(() => {
+    let broken = true;
+    window.asked = [];
+    const all = Array.from({ length: 200 }, (_, i) => ({ id: `n${i}`, title: `Number ${i}`, at: new Date(Date.UTC(2026, 11, 24) - i * 36e5).toISOString().replace(/:00\.000Z/, "Z") }));
+    window.own = inkConversations(document.querySelector("#own-talks"), { today: "2026-12-25", searches: true, load: async ({ next = 0, words }) => { asked.push([next, words]); if (broken) { broken = false; throw new Error("x"); } const some = all.filter((one) => one.title.includes(words)); return { items: some.slice(next, next + 80), next: next + 80 < some.length ? next + 80 : undefined }; } });
+  });
+  const box = page.locator("#own-talks");
+  await box.getByRole("button", { name: "Try again" }).click();
+  await box.getByRole("button", { name: /^Number 0/ }).waitFor();
+  const many = () => page.locator("#own-talks .conversations-row").count();
+  if (await many() > 60) throw new Error(`${await many()} rows are drawn at once`);
+  await page.locator("#own-talks .conversations-scroll").evaluate((one) => { one.scrollTop = one.scrollHeight; });
+  await until(page, "the rest of what is here", () => document.querySelectorAll("#own-talks .conversations-row").length === 80);
+  await box.getByRole("button", { name: "Show older ones" }).click();
+  await until(page, "160", () => own.items.length === 160);
+  await box.getByRole("searchbox").fill("Number 19");
+  await until(page, "found on the server", () => document.querySelectorAll("#own-talks .conversations-row").length === 11);
+  same(await page.evaluate(() => asked), [[0, ""], [0, ""], [80, ""], [0, "Number 19"]], "asked once for the words");
+  await box.getByRole("searchbox").press("Escape");
+  await until(page, "all of them again", () => document.querySelectorAll("#own-talks .conversations-row").length === 50);
+  await see(page, "#talks-list");
+  await page.locator('[data-talks="none"]').click();
+  await page.locator("#talks-list").getByText("No conversations yet.").waitFor();
+  same(await page.locator("#talks-list").getByRole("searchbox").count(), 0, "nothing to search");
+}, { page: "ai" });
+test("conversations: on a phone", async (page) => {
+  await see(page, "#talks-list");
+  await page.locator("#talks-list .conversations-row").first().waitFor();
+  const { width, height } = await page.locator("#talks-list .conversations-more").first().boundingBox();
+  if (width < 44 || height < 44) throw new Error(`the button is only ${width} by ${height}`);
+  same(await page.locator("#talks-list .conversations-more").nth(1).evaluate((one) => getComputedStyle(one).opacity), "1", "no pointer to show it");
+  await page.getByRole("button", { name: "More about Which ladder for a stairwell" }).tap();
+  await page.getByRole("menuitem", { name: "Rename" }).tap();
+  await until(page, "the name can be written", () => document.activeElement.matches("#talks-list .conversations-row .input"));
+  same(await page.evaluate(() => [document.activeElement.value, parseFloat(getComputedStyle(document.activeElement).fontSize) >= 16]), ["Which ladder for a stairwell", true]);
+  same(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, "nothing is wider than the phone");
+}, { page: "ai", ...phone, touch: true });
+test("pop-up notices: onClose comes once, and not after the action", async (page) => {
+  same(await page.evaluate(async () => {
+    const heard = [], wait = (ms) => new Promise((done) => setTimeout(done, ms));
+    notify("One", { action: "Undo", onAction: () => heard.push("undo"), onClose: () => heard.push("closed") });
+    document.querySelector(".toast-action").click();
+    const close = notify("Two", { onClose: () => heard.push("two") });
+    close(); close();
+    notify("Three", { time: 100, onClose: () => heard.push("three") });
+    await wait(1800);
+    return heard;
+  }), ["undo", "two", "three"]);
+});
 
 test("weekly hours: two times that overlap, past midnight, copying and undoing", async (page) => {
   await see(page, "#hours-form");

@@ -16,6 +16,7 @@ What changed in each version of Living Ink, newest first. **Change your code** l
 - **Two answers:** two models or two versions, beside each other, or one after the other on a phone. Take one and a pen goes round its name. It can mark what differs, fold long ones, and try again when one fails.
 - **Suggested changes:** an AI's changes to a text or a record, to accept or reject one by one. The old words are struck, the new ones are wet, and they dry when they are accepted. Accept the rest in one go, take anything back, and use only what you chose. If somebody edited the same words in the meantime, that change is asked again.
 - **Prompt template:** words with gaps to fill in, and a preview of exactly what will be sent. Your own list of templates, gaps that may stay empty, dates and choices, private gaps that are hidden and emptied, and one button that puts it in the writing box, where people send it themselves.
+- **Conversations:** the list beside a chat, by day, with search, names, pins, and Undo for what is deleted. Your server is told only when the time to undo is over. It asks you to keep what is half written before another one opens, and loads older ones a page at a time.
 - **An answer by itself:** `inkAnswer()` writes one in wet ink in your own layout.
 - The chat has all of this too: `data-context` for records, `.composer-options` for choices, and sources by id.
 
@@ -24,6 +25,8 @@ What changed in each version of Living Ink, newest first. **Change your code** l
 - **Duration:** hours and minutes for how long something takes. Type 1:30 or 1.5h, or use the keys. The ink has one loop for every hour, and your form gets whole minutes.
 - **Shortcut:** people press the keys they want. It says when they are taken, and shows them the Mac or the Windows way.
 - **Weekly hours:** opening hours, times to book or somebody's working week. Several times a day, past midnight, copying to other days with Undo, and a clear message when two overlap.
+- **Booking a time:** for the person who books. Ink on a day shows how much of it is free, and the time people choose is a stroke as long as the booking. When somebody is faster, it offers the nearest free times; when the connection fails, nothing is lost. `openSlots()` works the free times out of weekly hours and what is booked.
+- **Permission table:** what each role may do, or which message goes by which channel. What a role takes from another hangs on it by a thread of ink, and turning it off cuts the thread. Whole rows and columns in one press, with Undo, and locked places that say why.
 - **Before and after:** two pictures with a line of wet ink to drag between them, also flat for wide pictures.
 - **16 more icons,** 816 in all: citation, rewrite, summarize, image-add, image-broken, aspect-ratio, blur, straighten, time-zone, calendar-repeat, overnight, and the keys option, tab, space, caps lock and backspace.
 - **Rating:** stars drawn by hand. Ink runs to the one people point at, and pressing the same star again takes the answer back. Halves, words for each star, and a small one that only shows what others said.
@@ -43,6 +46,7 @@ What changed in each version of Living Ink, newest first. **Change your code** l
 **Better**
 
 - `data-reveal="Customer number"` names what a show and hide button is for, when it is not a password.
+- A pop-up notice takes `onClose`, which is called when it goes without its action being pressed: the moment to really delete what could be undone.
 - Lists in an answer of the chat have their marks and spacing back.
 - Fields side by side start at the same height, also when only one has a hint.
 - Statistics with tally marks no longer make a page too wide on a tablet.
