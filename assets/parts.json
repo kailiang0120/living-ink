@@ -73,6 +73,8 @@
   {"name": "answer", "in": "ai", "use": "An AI's answer, written in wet ink. The chat and the comparison write with it", "needs": ["sources"], "gives": ["inkAnswer"]},
   {"name": "composer", "in": "ai", "use": "The box people write to an AI in, with files, records, and your own choices such as a model", "needs": ["fields", "tips"], "gives": ["inkComposer"]},
   {"name": "versus", "in": "ai", "use": "Two answers beside each other, to choose one", "needs": ["answer"], "gives": ["inkVersus"]},
+  {"name": "revise", "in": "ai", "use": "Suggested changes to a text or a record, to accept or reject one by one", "gives": ["inkRevise"]},
+  {"name": "prompt", "in": "ai", "use": "Prompt templates: words with gaps to fill in, and what will be sent. Add composer to send it", "needs": ["fields", "controls", "copy", "notices"], "gives": ["inkPrompt", "promptText", "promptGaps"]},
   {"name": "chat", "in": "ai", "use": "Chat with an AI, whose answers are written in wet ink", "needs": ["fields", "tips", "links", "agent", "answer", "composer"]},
   {"name": "heat", "in": "data", "use": "Activity heatmap: drops by week, strokes by month, a year ring, or hours of the week", "needs": ["tips"]},
   {"name": "lost", "in": "states", "use": "Error pages, and asking for access", "needs": ["ink", "fields", "loaders"]}

@@ -14,6 +14,8 @@ What changed in each version of Living Ink, newest first. **Change your code** l
 - **Sources:** numbers in a text that open a card with the title, where it comes from, its date and the exact words. The arrow keys go from one to the next, and it is a sheet on a phone. You give the sources; one that is missing says so.
 - **Composer:** the writing box of the chat, to use anywhere. Records from your product, files, your own choices such as a model, Send that becomes Stop, and nothing lost when sending fails.
 - **Two answers:** two models or two versions, beside each other, or one after the other on a phone. Take one and a pen goes round its name. It can mark what differs, fold long ones, and try again when one fails.
+- **Suggested changes:** an AI's changes to a text or a record, to accept or reject one by one. The old words are struck, the new ones are wet, and they dry when they are accepted. Accept the rest in one go, take anything back, and use only what you chose. If somebody edited the same words in the meantime, that change is asked again.
+- **Prompt template:** words with gaps to fill in, and a preview of exactly what will be sent. Your own list of templates, gaps that may stay empty, dates and choices, private gaps that are hidden and emptied, and one button that puts it in the writing box, where people send it themselves.
 - **An answer by itself:** `inkAnswer()` writes one in wet ink in your own layout.
 - The chat has all of this too: `data-context` for records, `.composer-options` for choices, and sources by id.
 
@@ -40,6 +42,7 @@ What changed in each version of Living Ink, newest first. **Change your code** l
 
 **Better**
 
+- `data-reveal="Customer number"` names what a show and hide button is for, when it is not a password.
 - Lists in an answer of the chat have their marks and spacing back.
 - Fields side by side start at the same height, also when only one has a hint.
 - Statistics with tally marks no longer make a page too wide on a tablet.

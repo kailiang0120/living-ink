@@ -1,0 +1,26 @@
+<!-- parts: revise -->
+<section id="edit" aria-label="Suggested changes"></section>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const box = document.querySelector("#edit");
+  inkRevise(box, {
+    text: "You must return the sander soon.",
+    changes: [
+      { id: "tone", from: "You must", to: "Please", why: "Asks, not orders" },
+      { id: "day", from: "soon", to: "by Friday" },
+    ],
+    // Asked before anything is used, so nobody's work is lost
+    current: async () => "You must return the sander soon.",
+  });
+  box.addEventListener("use", async ({ detail }) => {
+    // Only what people accepted is in detail.text
+    try {
+      await new Promise((done) => setTimeout(done, 600)); // in place of fetch
+      detail.done();
+    } catch {
+      detail.failed("It was not saved. Try again.");
+    }
+  });
+});
+</script>

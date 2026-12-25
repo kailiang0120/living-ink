@@ -1,6 +1,6 @@
 // Text field behaviour. Load after icons.js. It works for fields added later too.
 //   data-clear on a button      clears its field
-//   data-reveal on a button     shows and hides a password
+//   data-reveal on a button     shows and hides a password. data-reveal="Customer number" names something else that is hidden
 //   data-error="…" on an input  the message to show when the browser's own rules (required, pattern,
 //                               type, minlength) are not met; data-empty="…" for a required field left empty
 //   data-all on a checkbox      ticks every other checkbox in its .check-list, and shows a dash when only some are
@@ -107,7 +107,7 @@
       const input = inputOf(reveal);
       const show = input.type === "password";
       input.type = show ? "text" : "password";
-      reveal.setAttribute("aria-label", show ? "Hide password" : "Show password");
+      reveal.setAttribute("aria-label", `${show ? "Hide" : "Show"} ${reveal.dataset.reveal || "password"}`);
       window.morphIcon?.(reveal, show ? "eye-off" : "eye");
     }
   });

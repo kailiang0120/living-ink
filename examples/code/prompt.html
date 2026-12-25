@@ -1,0 +1,30 @@
+<!-- parts: prompt composer -->
+<section id="write" aria-label="Write with a template"></section>
+<form class="composer" id="ask" data-label="Your question"></form>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const box = document.querySelector("#write");
+  inkPrompt(box, {
+    composer: "#ask",
+    templates: [
+      {
+        id: "late",
+        name: "Remind someone",
+        text: "Write to {{name}} about the {{tool}}.{{#note}} Say that {{note}}.{{/note}}",
+        fields: {
+          name: { label: "Who is it for?" },
+          tool: { value: "belt sander" },
+          note: { kind: "long" },
+        },
+      },
+    ],
+  });
+  box.addEventListener("use", ({ detail }) => {
+    console.log(detail.text, detail.values); // then it goes into the box
+  });
+  document.querySelector("#ask").addEventListener("send", ({ detail }) => {
+    detail.done(); // people sent it themselves
+  });
+});
+</script>

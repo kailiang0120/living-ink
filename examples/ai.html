@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>AI Chat, Voice and Agent UI Components | Living Ink</title>
-  <meta name="description" content="Explore chat, sources, a prompt box, answers side by side, voice and agent interfaces built with plain HTML, CSS and JavaScript. Try the examples and copy the code.">
+  <meta name="description" content="Explore chat, sources, a prompt box and templates, suggested changes, voice and agent interfaces built with plain HTML, CSS and JavaScript. Try the examples and copy the code.">
   <link rel="canonical" href="https://living-ink.kailiang.dev/ai">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Living Ink">
   <meta property="og:title" content="AI Chat, Voice and Agent UI Components | Living Ink">
-  <meta property="og:description" content="Explore chat, sources, a prompt box, answers side by side, voice and agent interfaces built with plain HTML, CSS and JavaScript. Try the examples and copy the code.">
+  <meta property="og:description" content="Explore chat, sources, a prompt box and templates, suggested changes, voice and agent interfaces built with plain HTML, CSS and JavaScript. Try the examples and copy the code.">
   <meta property="og:url" content="https://living-ink.kailiang.dev/ai">
   <meta property="og:image" content="https://living-ink.kailiang.dev/pictures/screen-desk.png">
   <meta property="og:image:alt" content="A tool lending dashboard built with Living Ink">
@@ -28,7 +28,7 @@
   <link rel="stylesheet" href="../assets/ink-terrace.css?v=8a85201a">
   <link rel="stylesheet" href="../assets/ink-bouquet.css?v=b1e1921c">
   <link rel="stylesheet" href="../assets/ink-meadow.css?v=32b0673e">
-  <link rel="stylesheet" href="../assets/components.css?v=c908e98e">
+  <link rel="stylesheet" href="../assets/components.css?v=c22327e6">
   <link rel="stylesheet" href="../assets/cursor.css?v=941ba9bc">
   <link rel="stylesheet" href="../assets/icons.css?v=fba1fb5b">
   <link rel="stylesheet" href="examples.css?v=6fa93886">
@@ -38,7 +38,7 @@
 </head>
 <body>
 <div class="shell">
-<script src="shell.js?v=5817425d"></script>
+<script src="shell.js?v=23320274"></script>
 <main class="page">
   <h1 class="visually-hidden">Living Ink: AI</h1>
   <h2 class="category">AI</h2>
@@ -91,12 +91,28 @@
     <section class="versus" id="versus-sample" data-differences aria-label="Two versions of a message to Farah"></section>
     <p class="quiet" id="versus-said" role="status"></p>
   </section>
+  <section class="sample" id="revise" data-code aria-labelledby="revise-title">
+    <h3 id="revise-title">Suggested changes</h3>
+    <p class="quiet">One text, and what an AI would change in it. Take some and leave some: the old words are struck, the new ones are wet, and what you accept dries into the text. Press a change, then use the arrow keys, Enter to accept and Delete to reject. Let somebody else edit the text and see what is asked again. This text and its changes are written for this sample.</p>
+    <div class="row"><button class="button secondary" type="button" data-revise="again"><svg aria-hidden="true"><use href="#icon-refresh"/></svg>Start again</button><button class="button secondary" type="button" data-revise="other">Somebody else edits the text</button><button class="button secondary" type="button" data-revise="fails">Let saving fail</button></div>
+    <section id="revise-text" aria-label="Changes to a message"></section>
+    <h4>The same for a record</h4>
+    <section id="revise-record" aria-label="Changes to a loan"></section>
+    <p class="quiet" id="revise-said" role="status"></p>
+  </section>
+  <section class="sample" id="prompt" data-code aria-labelledby="prompt-title">
+    <h3 id="prompt-title">Prompt template</h3>
+    <p class="quiet">Words that are sent often, with gaps to fill in. The preview is exactly what will be sent. The button puts it in the box below, where you can still change it and send it yourself. The customer number is private: it is hidden here and emptied after use. Nothing is kept or sent by this page.</p>
+    <section id="prompt-sample" aria-label="Write with a template"></section>
+    <form class="composer" id="prompt-box" data-label="Your question" data-placeholder="Fill in a template, or write here"></form>
+    <p class="quiet" id="prompt-said" role="status"></p>
+  </section>
 </main>
 </div>
 <script src="../assets/foundations/ready.js?v=4db6d07f" defer></script>
 <script src="../assets/foundations/icons.js?v=2a5bfc63" defer></script>
 <script src="../assets/foundations/flow.js?v=3df547b9" defer></script>
-<script src="../assets/inputs/fields.js?v=161936e7" defer></script>
+<script src="../assets/inputs/fields.js?v=21f492ce" defer></script>
 <script src="../assets/feedback/notices.js?v=962d0126" defer></script>
 <script src="../assets/overlays/dialogs.js?v=9112858f" defer></script>
 <script src="../assets/feedback/tips.js?v=3401e24a" defer></script>
@@ -109,11 +125,14 @@
 <script src="../assets/ai/answer.js?v=ddcf158b" defer></script>
 <script src="../assets/ai/composer.js?v=33020653" defer></script>
 <script src="../assets/ai/versus.js?v=3be76f80" defer></script>
+<script src="../assets/ai/revise.js?v=e35565fb" defer></script>
+<script src="../assets/inputs/copy.js?v=864587f9" defer></script>
+<script src="../assets/ai/prompt.js?v=95df4bde" defer></script>
 <script src="../assets/ai/chat.js?v=83bdcb05" defer></script>
 <script src="../assets/navigation/tabs.js?v=e38fd770" defer></script>
 <script src="../assets/data/code.js?v=ecc81089" defer></script>
 <script src="display.js?v=ae8b79e8" defer></script>
 <script src="code.js?v=c7487e05" defer></script>
-<script src="ai.js?v=52ede867" defer></script>
+<script src="ai.js?v=2faf10e7" defer></script>
 </body>
 </html>
