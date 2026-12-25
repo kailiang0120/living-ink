@@ -31,3 +31,17 @@ for (const box of document.querySelectorAll(".timeline[data-sample]")) {
     detail.saved();
   }, 900));
 }
+
+// Week: saved after a moment. "offline" and the call with Ampang fail the first time
+for (const box of document.querySelectorAll(".week[data-sample]")) {
+  let failed = false, stuck = false, id = 300;
+  box.addEventListener("book", ({ detail }) => setTimeout(() => {
+    if (/offline/i.test(detail.title) && !failed) { failed = true; return detail.failed(); }
+    failed = false;
+    detail.saved(++id);
+  }, 1000));
+  box.addEventListener("move", ({ detail }) => setTimeout(() => {
+    if (detail.id === "5" && !stuck) { stuck = true; return detail.failed("Ampang is closed then."); }
+    detail.saved();
+  }, 900));
+}

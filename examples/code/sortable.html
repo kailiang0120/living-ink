@@ -1,0 +1,23 @@
+<!-- parts: order -->
+<ol class="order" id="repairs" aria-label="What to repair first">
+  <li data-id="7">
+    <strong>Belt sander</strong>
+    <span class="quiet">The cord is loose</span>
+  </li>
+  <li data-id="9">
+    <strong>Jigsaw</strong>
+    <span class="quiet">Needs a new blade</span>
+  </li>
+  <li data-id="12">
+    <strong>Heat gun</strong>
+    <span class="quiet">Does not get warm</span>
+  </li>
+</ol>
+
+<script>
+const repairs = document.querySelector("#repairs");
+repairs.addEventListener("move", async ({ detail }) => {
+  await Promise.resolve(); // save detail.ids, all of them in their new order
+  detail.saved(); // or detail.failed("Someone else changed the list.")
+});
+</script>

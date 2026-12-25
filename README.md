@@ -127,7 +127,7 @@ Without a bundler, `icons/lazy.js` fetches each icon a page shows, or `npx livin
 npx living-ink@latest css src --out src/ink.css
 ```
 
-It reads the files in `src`, finds the parts and classes in them, and keeps those styles in the same order, so nothing looks different. A page with one part goes from 49 KB to about 6 KB, compressed. Load it after `tokens.css`, in the place of `components.css` and `icons.css`:
+It reads the files in `src`, finds the parts and classes in them, and keeps those styles in the same order, so nothing looks different. A page with one part goes from 52 KB to about 6 KB, compressed. Load it after `tokens.css`, in the place of `components.css` and `icons.css`:
 
 ```js
 import "living-ink/tokens.css";
@@ -224,25 +224,30 @@ living-ink/
 │   │   ├── upload.js       File upload: checks, progress, trying again
 │   │   ├── steps.js        A long form in steps, joined by one knotted line
 │   │   ├── entry.js        Number with − and +, several tags, and a one-time code
+│   │   ├── copy.js         Copying a link, a code or a secret key
 │   │   ├── inplace.js      Changing words where they stand
 │   │   ├── writer.js       Writing editor, stored as plain text with a few signs
 │   │   ├── saving.js       Save bar: a line that stays wet until everything is saved
-│   ├── selection/          Dropdown, dates, slider and colour picker
+│   ├── selection/          Dropdown, dates, slider, rating and colour picker
 │   │   ├── controls.js     Our dropdown, date picker and time picker
 │   │   ├── slider.js       Sliders whose ink swells with the value
+│   │   ├── rating.js       Stars drawn by hand that ink runs across
 │   │   ├── picker.js       Colour picker: a drop on a pad, with a note on how words read
-│   ├── navigation/         Bars, tabs, search and folders
+│   ├── navigation/         Bars, tabs, search, folders and the contents of a page
 │   │   ├── sidebar.js      Collapsing sidebar, with groups that fold
 │   │   ├── tabs.js         Sliding block for filters and tabs
 │   │   ├── folds.js        Folding sections, whose arrow unrolls into a line
+│   │   ├── contents.js     On this page: a pen line that is full of ink where people read
 │   │   ├── topbar.js       Top bar links, search and notifications
 │   │   ├── pageheader.js   Slim title bar that follows you down the page
 │   │   ├── quick.js        Quick search, opened with Ctrl+K
 │   │   ├── tree.js         Folder tree: one line of ink runs to the chosen file
-│   ├── data/               Tables, charts, statistics and heatmap
+│   ├── data/               Tables, sortable lists, rules, charts, statistics and heatmap
 │   │   ├── pages.js        Page numbers as the edge of a book
 │   │   ├── tables.js       Table scrollbar, sorting, ticking and filtering
 │   │   ├── rows.js         Long table: thousands of rows, drawn only where people look
+│   │   ├── order.js        Sortable list: beads on one ink thread
+│   │   ├── rules.js        Rules people build, joined by a line that means all or any
 │   │   ├── charts.js       Columns, rows, line and donut, drawn from a table
 │   │   ├── stats.js        Rolling numbers, trend edges, ink levels and tally marks
 │   │   ├── code.js         Code, logs and differences, in one ink
@@ -250,6 +255,7 @@ living-ink/
 │   ├── planning/           Board, calendar and timeline
 │   │   ├── board.js        Cards that move between stages, with ink running ahead
 │   │   ├── month.js        Month calendar whose events are brush strokes
+│   │   ├── week.js         The week by the hour, with strokes pulled down
 │   │   ├── timeline.js     Tasks across weeks: strokes that fill as work gets done
 │   ├── people/             Avatars, sign-in, comments and approval
 │   │   ├── avatar.js       Initials written by a pen
@@ -312,11 +318,11 @@ living-ink/
 │   ├── foundations.html    Ink, colour, type, space and cursors, with foundations.js
 │   ├── icons.html          The icon library, icon morph, and icons by themselves, with icons.js
 │   ├── actions.html        Buttons, joined buttons, links and menus, with actions.js
-│   ├── inputs.html         Text fields, tags, codes, uploads and long forms, with inputs.js
-│   ├── selection.html      Dropdown, dates, checkbox, radio, switch, slider and colour picker
-│   ├── navigation.html     Bars, tabs, folding sections, filters, search and folders, with navigation.js
-│   ├── data.html           Tables, page numbers, statistics, charts and heatmap, with data.js
-│   ├── planning.html       Board, calendar and timeline, with planning.js
+│   ├── inputs.html         Text fields, tags, codes, copying, uploads and long forms, with inputs.js
+│   ├── selection.html      Dropdown, dates, checkbox, radio, switch, slider, rating and colour picker
+│   ├── navigation.html     Bars, tabs, folding sections, filters, search, folders and page contents, with navigation.js
+│   ├── data.html           Tables, sortable list, rules, statistics, charts and heatmap, with data.js
+│   ├── planning.html       Board, month, week and timeline, with planning.js
 │   ├── people.html         Sign-in, avatars, comments and approval, with people.js
 │   ├── ai.html             Chat, voice and agent steps, with ai.js
 │   ├── feedback.html       Status, notices, mark, tooltip and guide, with feedback.js
@@ -324,6 +330,7 @@ living-ink/
 │   ├── states.html         Loading, progress, empty states and errors, with states.js
 │   ├── website.html        Hero, features, questions, call to action and footer
 │   ├── screen-desk.html    Full screen: a loans desk, where people work, with screens.js
+│   ├── screen-project.html Full screen: a project as a board and a list, with screen-project.js
 │   ├── screen-record.html  Full screen: one tool, its facts, photos and comments
 │   ├── screen-home.html    Full screen: the public website
 │   ├── screen-borrow.html  Sample checkout: dates, extras, payment and a receipt
@@ -332,7 +339,7 @@ living-ink/
 │   ├── sign-in.html        Sample sign-in, sign-up, code and forgotten password
 │   ├── not-found.html      Sample error page
 │   ├── no-access.html      Sample page for asking for access
-│   ├── screens.js          Makes the three full screens work
+│   ├── screens.js          Makes the loans desk, the tool and the public site work
 │   ├── shell.js            The sidebar on every page, and the list of what is where
 │   ├── code/               The smallest working code of a part, one file each. Copy from here
 │   ├── code.js             Shows that code beside the part, on every page

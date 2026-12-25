@@ -28,17 +28,17 @@
   <link rel="stylesheet" href="../assets/ink-terrace.css?v=8a85201a">
   <link rel="stylesheet" href="../assets/ink-bouquet.css?v=b1e1921c">
   <link rel="stylesheet" href="../assets/ink-meadow.css?v=32b0673e">
-  <link rel="stylesheet" href="../assets/components.css?v=ae8460b0">
+  <link rel="stylesheet" href="../assets/components.css?v=cbef23e7">
   <link rel="stylesheet" href="../assets/cursor.css?v=941ba9bc">
   <link rel="stylesheet" href="../assets/icons.css?v=fba1fb5b">
-  <link rel="stylesheet" href="examples.css?v=19eddbc1">
+  <link rel="stylesheet" href="examples.css?v=3fd4c6de">
   <script src="../assets/foundations/theme.js?v=289c3f3a"></script>
   <script src="../assets/navigation/sidebar.js?v=c07a75c0"></script>
   <script src="../assets/states/loaders.js?v=82d049a1"></script>
 </head>
 <body>
 <div class="shell">
-<script src="shell.js?v=8a6f1df1"></script>
+<script src="shell.js?v=946c8524"></script>
 <main class="page">
   <h1 class="visually-hidden">Living Ink: Data</h1>
   <h2 class="category">Data</h2>
@@ -73,8 +73,8 @@
     <div class="table-block">
       <div class="table-tools" data-for="tools-table" role="search" aria-label="Tools">
         <div class="input-wrap"><svg class="glyph lead" aria-hidden="true"><use href="#icon-search"/></svg><input class="input" type="search" data-search placeholder="Find a tool" aria-label="Find a tool" autocomplete="off"><button type="button" data-clear aria-label="Clear search"><svg class="glyph" aria-hidden="true"><use href="#icon-close"/></svg></button></div>
-        <div class="filter" role="group" aria-label="Status" data-column="status"><button type="button" data-value="" aria-pressed="true">All <span class="count"></span></button><button type="button" data-value="Available" aria-pressed="false">Available <span class="count"></span></button><button type="button" data-value="On loan" aria-pressed="false">On loan <span class="count"></span></button><button type="button" data-value="Overdue" aria-pressed="false">Overdue <span class="count"></span></button></div>
-        <select class="input" data-control data-column="branch" aria-label="Branch"><option value="">All branches</option><option>Ampang</option><option>Bangsar</option><option>Cheras</option></select>
+        <div class="table-filters"><div class="filter" role="group" aria-label="Status" data-column="status"><button type="button" data-value="" aria-pressed="true">All <span class="count"></span></button><button type="button" data-value="Available" aria-pressed="false">Available <span class="count"></span></button><button type="button" data-value="On loan" aria-pressed="false">On loan <span class="count"></span></button><button type="button" data-value="Overdue" aria-pressed="false">Overdue <span class="count"></span></button></div>
+        <select class="input" data-control data-column="branch" aria-label="Branch"><option value="">All branches</option><option>Ampang</option><option>Bangsar</option><option>Cheras</option></select></div>
         <p data-results data-one="tool" data-many="tools" role="status"></p>
       </div>
       <div class="table-wrap" role="region" aria-label="Tools" tabindex="0">
@@ -147,6 +147,39 @@
     </div>
   </section>
 
+  <section class="sample" id="sortable" data-code aria-labelledby="sortable-title">
+    <h3 id="sortable-title">Sortable list</h3>
+    <p class="quiet">Beads on one thread. Drag a row and the thread comes along, or press its button for a menu. Moving “Heat gun” fails the first time.</p>
+    <div class="bento" style="--columns: 2">
+      <div class="panel"><h4>What to repair first</h4>
+        <ol class="order" data-sample aria-label="What to repair first">
+          <li data-id="1"><strong>Belt sander</strong><span class="quiet">The cord is loose</span></li>
+          <li data-id="2"><strong>Jigsaw</strong><span class="quiet">Needs a new blade</span></li>
+          <li data-id="3"><strong>Heat gun</strong><span class="quiet">Does not get warm. Farid thinks it is the switch, and a new one is on its way</span></li>
+          <li data-id="4"><strong>Pressure washer</strong><span class="quiet">Leaks at the handle</span></li>
+          <li data-id="5"><strong>Spirit level</strong><span class="quiet">The glass is cracked</span></li>
+        </ol>
+      </div>
+      <div class="panel"><h4>Most borrowed in December</h4>
+        <p class="quiet">Only to read, so there is nothing to press.</p>
+        <ol class="order" data-read aria-label="Most borrowed in December">
+          <li><strong>Cordless drill</strong><span class="quiet">64 loans</span></li>
+          <li><strong>Extension ladder, 6 m</strong><span class="quiet">41 loans</span></li>
+          <li><strong>Orbital sander</strong><span class="quiet">38 loans</span></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+  <section class="sample" id="rules" data-code aria-labelledby="rules-title">
+    <h3 id="rules-title">Rules</h3>
+    <p class="quiet">Say which loans you want. One line through every row means all of them must be true. Choose “Any” and the line splits, so each row has a way of its own.</p>
+    <div class="panel">
+      <div class="rules" id="loan-rules" data-things="Loans" aria-label="Which loans">
+        <script type="application/json">{"fields":[{"name":"status","label":"Status","kind":"choice","options":["Late","On loan","Returned"]},{"name":"fee","label":"Fee","kind":"number","unit":"RM"},{"name":"due","label":"Due date","kind":"date"},{"name":"branch","label":"Branch","kind":"choice","options":["Cheras","Ampang","Ipoh"]},{"name":"tool","label":"Tool"},{"name":"note","label":"Note"}],"value":{"match":"all","rules":[{"field":"status","is":"is","value":"Late"},{"match":"any","rules":[{"field":"fee","is":"more","value":10},{"field":"branch","is":"in","value":["Cheras","Ipoh"]}]}]}}</script>
+      </div>
+    </div>
+    <p id="loan-fits" role="status"></p>
+  </section>
   <section class="sample" id="pages" data-code aria-labelledby="pages-title">
     <h3 id="pages-title">Page numbers</h3>
     <p class="quiet">The edge of a book: one line for each page, parted where you are. Point along it to find a page, press to go, or type over the black number.</p>
@@ -230,14 +263,16 @@ npx living-ink@latest tags chat --base ink/
 <script src="../assets/foundations/flow.js?v=3df547b9" defer></script>
 <script src="../assets/states/empty.js?v=dce48452" defer></script>
 <script src="../assets/selection/controls.js?v=30e1f41b" defer></script>
-<script src="../assets/inputs/fields.js?v=a0a56d3b" defer></script>
+<script src="../assets/inputs/fields.js?v=b94dbbad" defer></script>
 <script src="../assets/navigation/tabs.js?v=e38fd770" defer></script>
 <script src="../assets/feedback/notices.js?v=962d0126" defer></script>
 <script src="../assets/data/pages.js?v=d1f2b20c" defer></script>
 <script src="../assets/selection/slider.js?v=d74945d7" defer></script>
-<script src="../assets/data/tables.js?v=2f46e494" defer></script>
+<script src="../assets/data/tables.js?v=baf017de" defer></script>
 <script src="../assets/data/rows.js?v=790c28fb" defer></script>
-<script src="../assets/overlays/dialogs.js?v=3bef843d" defer></script>
+<script src="../assets/overlays/dialogs.js?v=9112858f" defer></script>
+<script src="../assets/data/order.js?v=9eb44b73" defer></script>
+<script src="../assets/data/rules.js?v=5752128c" defer></script>
 <script src="../assets/foundations/ink.js?v=6fabf515" defer></script>
 <script src="../assets/data/stats.js?v=def38704" defer></script>
 <script src="../assets/feedback/tips.js?v=3401e24a" defer></script>
@@ -248,6 +283,6 @@ npx living-ink@latest tags chat --base ink/
 <script src="../assets/data/code.js?v=ecc81089" defer></script>
 <script src="display.js?v=ae8b79e8" defer></script>
 <script src="code.js?v=c7487e05" defer></script>
-<script src="data.js?v=30cbb5bc" defer></script>
+<script src="data.js?v=a15e4e6c" defer></script>
 </body>
 </html>

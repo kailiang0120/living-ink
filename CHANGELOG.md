@@ -2,6 +2,44 @@
 
 What changed in each version of Living Ink, newest first. **Change your code** lists what to do when you update. If a version has no such list, updating is safe.
 
+## Next
+
+**New**
+
+- **Rating:** stars drawn by hand. Ink runs to the one people point at, and pressing the same star again takes the answer back. Halves, words for each star, and a small one that only shows what others said.
+- **Copy field:** a link, a code or a secret key with a copy button. The words turn over as ink on blotting paper, and a secret is copied without being shown. Any button can copy too, with `data-copy`.
+- **On this page:** a list made from the headings of a long page, with a pen line that is full of ink where people are reading. It folds into one button on a phone.
+- **Sortable list:** beads on one ink thread. Drag them, use the menu or the keyboard. A new order that cannot be saved goes back, with "Try again".
+- **Rules:** people build a condition, such as "status is Late and fee is more than RM 10". The line beside the rows runs through all of them, or splits when any is enough. `matchRules()` finds the records that fit.
+- **Week:** a calendar by the hour. Paint down a day to add something, drag it to another time, or pull its end. A phone shows one day.
+- **Project board,** a whole screen to try and copy: tasks as a board and as a list, a form to add and change them that never loses what you typed, one search and filter for both, a panel for details, Undo, and an address that keeps what you see. It works on a phone too.
+- **A board can be filtered.** Give a card `hidden` and its stage says "2 of 5"; dragging and the arrow keys go around it. `board.place(id, stage)` moves a card from your own code.
+- **One search for two views:** a table sends `rowsfilter` after each search, so a board or a map can show the same things. `data-words` on a row adds words to search that the table does not show.
+
+- **Fill a whole form in one line:** `fillForm(form, record)` sets every field by its name, dropdowns, dates and tags too, and clears old messages. `readForm(form)` gives it back.
+- **A dialog that does not lose what people typed:** add `data-guard`. Close, Cancel, Escape and a click outside then ask "Discard" or "Keep editing", but only when something changed.
+- **Filters fold into one button on a phone:** put them inside `.table-filters`. The button counts those in use, and each is a chip that removes it. Wide screens stay the same.
+
+**Better**
+
+- Fields side by side start at the same height, also when only one has a hint.
+- Statistics with tally marks no longer make a page too wide on a tablet.
+- A table or a project board with many rows shows up sooner.
+- **On a phone, a filtered board goes to the first stage with a result,** and a line above it says which stages have more. It goes back when you clear the filter. Call `board.reveal()` after your own filter.
+- **A board is one stop for the Tab key.** The arrow keys, Home and End go from card to card, and Shift with an arrow key still moves the card. A card keeps the keyboard when it moves or goes back.
+- All cards of a board share one menu. A board with 300 cards has 5,000 fewer elements, loads about a fifth faster and moves a card a third faster.
+- On a phone, the board follows a card that you move from its menu.
+- A record that a search or a notice opens in the side panel is brought into sight in its list.
+- A save bar can show a record that your code loads later. Before, that counted as a change.
+- Discard takes chosen files out of an upload field too.
+- A date that cannot be read counts as not saved, so it no longer disappears in silence.
+- A board notices cards you add, remove or rename. `refresh()` still works, and you no longer need it.
+- The side panel works with a board, and with two views of the same records. Shift with an arrow key moves the card and no longer jumps to another one.
+- In a table with tick boxes, the row that is open in the side panel is marked.
+- When the open record is deleted, the keyboard goes to the next one, not to the top of the page. After "Clear search and filters" it stays with the filters.
+- Search and filters that you add to a page later work.
+- Dropdowns and dates side by side are equally wide, and no longer stick out on a phone.
+
 ## 0.1.2
 
 24 December 2026

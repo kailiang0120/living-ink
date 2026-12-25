@@ -1,6 +1,7 @@
 // Uses every part the way a person would, in one real browser. GitHub runs it in three: .github/workflows/check.yml
 //   node tests/browsers.mjs chromium|firefox|webkit [only these words in the name]
 // It needs Playwright, which is never installed in this folder. Say where it is:
+// To run them in parts side by side, give each PART=1/3, 2/3 and 3/3, and a PORT_FROM of its own.
 //   PLAYWRIGHT=/somewhere/node_modules/playwright     BROWSER=/path/to/a/browser (optional)     PICTURES=/folder for failures (optional)
 import { execFileSync, spawn } from "node:child_process";
 import { mkdirSync, readdirSync, readFileSync } from "node:fs";
@@ -1290,7 +1291,7 @@ test("long table: only the rows in sight are there, and every row is counted", a
   await page.locator("#long-table [data-clear-filters]").click();
   await until(page, "all of them again", () => document.querySelector("#long-table [data-results]").innerText === "10,000 loans" && !document.querySelector("#long-table .table-wrap").hidden);
 }, { page: "data" });
-for (const file of ["foundations", "icons", "actions", "inputs", "selection", "navigation", "data", "planning", "people", "ai", "feedback", "overlays", "states", "website", "screen-desk", "screen-record", "screen-home", "screen-borrow", "screen-account", "sign-in"]) for (const width of [375, 1280]) test(`layout: ${file} at ${width}`, async (page) => {
+for (const file of ["foundations", "icons", "actions", "inputs", "selection", "navigation", "data", "planning", "people", "ai", "feedback", "overlays", "states", "website", "screen-desk", "screen-project", "screen-record", "screen-home", "screen-borrow", "screen-account", "sign-in"]) for (const width of [375, 1280]) test(`layout: ${file} at ${width}`, async (page) => {
   for (const button of await page.locator(".sample-head button").all()) { await button.click(); await page.waitForTimeout(150); }
   await page.waitForTimeout(400);
   same(await page.evaluate(readFileSync(join(root, "scripts/layout.js"), "utf8")), []);
@@ -1626,6 +1627,540 @@ test("board: dragging a card to another stage", async (page) => {
   await drag(page, from.x + 10, from.y + 8, to.x + 20, to.y + 10);
   await until(page, "the card is in the other stage", (old) => { const card = document.querySelector('.board-card[data-id="1"]'); return card.closest(".board-column").dataset.id !== old && !document.querySelector(".board-gap, .board-damp, [data-lifted]"); }, was);
 }, { page: "planning" });
+test("board: it notices cards that are added, renamed, hidden and removed", async (page) => {
+  const state = () => page.evaluate(() => { const list = document.querySelector("#board .board-cards"), menus = document.querySelectorAll("[id^=board-menu]").length; return { buttons: list.querySelectorAll(".board-move").length, menus, count: list.parentElement.querySelector(".board-count > [aria-hidden]").textContent }; });
+  const before = await state(), many = before.buttons;
+  await page.evaluate(() => { const card = document.createElement("li"); card.className = "board-card"; card.dataset.id = "new"; card.innerHTML = "<strong>Hand saw</strong>"; document.querySelector("#board .board-cards").append(card); });
+  await until(page, "it has its button", () => document.querySelector('[data-id="new"] .board-move'));
+  same([before.menus, (await state()).menus], [1, 1], "one menu for all cards");
+  await page.evaluate(() => { document.querySelector('[data-id="new"] strong').textContent = "Bow saw"; });
+  await until(page, "the button has the new name", () => document.querySelector('[data-id="new"] .board-move').getAttribute("aria-label") === "Move Bow saw");
+  await page.evaluate(() => { for (const card of document.querySelector("#board .board-cards").children) if (card.dataset.id !== "new") card.hidden = true; });
+  await until(page, "it counts what is seen", (all) => document.querySelector("#board .board-count > [aria-hidden]").textContent === `1 of ${all}`, many + 1);
+  await page.evaluate(() => document.querySelector('[data-id="new"]').remove());
+  await until(page, "nothing matches", () => getComputedStyle(document.querySelector("#board .board-cards"), "::after").content.includes("Nothing here matches."));
+}, { page: "planning" });
+const project = { page: "screen-project" }, started = (page) => until(page, "the board is ready", () => document.querySelector("#board").hidden === false && document.querySelectorAll(".board-move").length === 16);
+const stops = (page) => page.evaluate(() => [...document.querySelectorAll(".board *")].filter((one) => one.tabIndex >= 0 && one.offsetWidth).map((one) => one.closest(".board-card").dataset.id));
+const at = (page) => page.evaluate(() => { const one = document.activeElement, card = one.closest(".board-card"); return card && `${card.dataset.id} ${one.matches(".board-move") ? "move" : "open"}`; });
+test("board: Tab stops at one card, and the arrow keys go to the others", async (page) => {
+  await started(page);
+  same(await stops(page), ["5", "5"], "the first card and its button");
+  await page.locator('.board-card[data-id="5"] .open-row').focus();
+  const go = async (...keys) => { const all = []; for (const key of keys) { await page.keyboard.press(key); all.push(await at(page)); } return all; };
+  same(await go("ArrowUp", "ArrowDown", "ArrowRight", "ArrowRight", "ArrowRight", "ArrowRight", "End", "Home"), ["5 open", "6 open", "2 open", "12 open", "14 open", "14 open", "16 open", "13 open"], "from name to name");
+  same(await stops(page), ["13", "13"], "Tab comes back to where people were");
+  await page.locator('.board-card[data-id="13"] .board-move').focus();
+  same(await go("ArrowLeft", "ArrowDown"), ["11 move", "12 move"], "from button to button, without opening the menu");
+  await page.locator("[data-search]").fill("tool");
+  await until(page, "filtered", () => document.querySelectorAll(".board-card:not([hidden])").length === 4);
+  same(await stops(page), ["6", "6"], "a hidden card gives its place to the first one in sight");
+  await page.locator('.board-card[data-id="6"] .open-row').focus();
+  same(await go("ArrowRight", "ArrowRight"), ["3 open", "16 open"], "past the stage without results");
+}, { page: "screen-project" });
+test("board: all cards share one menu, and it knows which card it is for", async (page) => {
+  await started(page);
+  const press = (id) => page.locator(`.board-card[data-id="${id}"] .board-move`).click(), open = () => page.evaluate(() => { const menu = document.querySelector(".menu[id^=board-menu]:popover-open"); return menu && [menu.getAttribute("aria-label"), menu.querySelector('[aria-checked="true"]').textContent, document.querySelectorAll('.board-move[aria-expanded="true"]').length]; });
+  await press(5);
+  same(await open(), ["Move Order shelves for the back room to", "To do", 1]);
+  await press(12);
+  same(await open(), ["Move Insure the new branch to", "To check", 1], "straight from one card to another");
+  await press(12);
+  same(await open(), null, "the same button closes it");
+  await page.locator('.board-card[data-id="12"] .board-move').focus();
+  await page.keyboard.press("Enter");
+  await until(page, "open", () => document.activeElement.matches(".menu:popover-open [role]"));
+  await page.keyboard.press("Escape");
+  same([await open(), await at(page)], [null, "12 move"], "Escape gives the keyboard back");
+  await page.keyboard.press("Enter");
+  await until(page, "open again", () => document.activeElement.matches(".menu:popover-open [role]"));
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Enter");
+  await until(page, "moved", () => document.querySelector('[data-id="done"] .board-card[data-id="12"]:not([data-wet])'));
+  same(await at(page), "12 move", "the keyboard goes with the card");
+}, { page: "screen-project" });
+const inSight = (page, what, id) => until(page, what, (id) => { const board = document.querySelector("#board").getBoundingClientRect(), card = document.querySelector(`.board-card[data-id="${id}"]`).getBoundingClientRect(); return card.left >= board.left - 1 && card.right <= board.right + 1; }, id);
+test("project: on a phone a filter brings its first result into sight, and nothing else moves the board", async (page) => {
+  await page.goto(page.url() + "?due=Late");
+  await started(page);
+  await inSight(page, "from the address", 1);
+  same(await page.locator(".board-found").innerText().then((text) => text.replace(/\s+/g, " ")), "Found in Doing 1", "it says where");
+  await page.locator(".filters-used .chip").click();
+  await until(page, "back where it was", () => document.querySelector("#board").scrollLeft === 0 && document.querySelector(".board-found").hidden);
+  const find = page.locator("[data-search]");
+  await find.click();
+  await page.keyboard.type("lease");
+  await inSight(page, "the only result", 13);
+  same(await page.evaluate(() => document.activeElement.matches("[data-search]")), true, "the keyboard stays in the search");
+  await find.fill("nothing like this");
+  await until(page, "nothing", () => !document.querySelector("#project .empty").hidden && !document.querySelector(".board-found").offsetHeight);
+  await find.fill("tool");
+  await until(page, "the stages with results", () => document.querySelector(".board-found").innerText.replace(/\s+/g, " ") === "Found in To do 1 Doing 2 Done 1");
+  await page.locator(".board-found button:visible").nth(1).click();
+  await inSight(page, "a press goes there", 3);
+  await until(page, "and it is marked", () => document.querySelector(".board-found [aria-current]").textContent.includes("Doing"));
+  // People go to a stage without results themselves. A task that changes must not take them away
+  await find.fill("lease");
+  await inSight(page, "the result again", 13);
+  await page.waitForTimeout(1000);
+  await page.evaluate(() => { const board = document.querySelector("#board"); board.dispatchEvent(new WheelEvent("wheel")); board.scrollTo({ left: 0, behavior: "instant" }); document.querySelector('#tasks tr[data-id="13"] td').dataset.group = "x"; document.querySelector('#tasks tr[data-id="13"] th button').textContent = "Sign the new lease"; });
+  await page.waitForTimeout(500);
+  same(await page.evaluate(() => document.querySelector("#board").scrollLeft), 0, "it stays");
+}, { ...project, ...phone });
+test("project: a task from quick search is brought into sight behind its panel", async (page) => {
+  await started(page);
+  await page.keyboard.press("ControlOrMeta+k");
+  await page.keyboard.type("poster");
+  await until(page, "found", () => document.querySelector(".quick [role=option]")?.textContent.includes("poster"));
+  await page.keyboard.press("Enter");
+  await until(page, "its card is in the window", () => { const { top, bottom } = document.querySelector('.board-card[data-id="10"]').getBoundingClientRect(); return document.querySelector(".beside-panel[open]") && top >= 0 && bottom <= innerHeight + 1; });
+}, project);
+test("project: a panel that opens does not push the results out of sight", async (page) => {
+  await page.goto(page.url() + "?task=1&find=lease");
+  await started(page);
+  await until(page, "the panel is open", () => document.querySelector(".beside-panel[open]"));
+  await inSight(page, "the result", 13);
+}, { ...project, size: { width: 900, height: 800 } });
+test("project: on a phone a card that moves or opens stays in sight", async (page) => {
+  await started(page);
+  await page.locator('.board-card[data-id="5"] .board-move').click();
+  await page.locator(".menu:popover-open [role]").last().click();
+  await until(page, "saved", () => document.querySelector('[data-id="done"] .board-card[data-id="5"]:not([data-wet])'));
+  await inSight(page, "the board went along", 5);
+  await page.locator("#add-task").click();
+  await page.locator("#task-name").fill("Buy a kettle");
+  await page.locator("#task [value=save]").click();
+  await page.getByRole("button", { name: "Open it" }).click();
+  await until(page, "the new task is open", () => document.querySelector(".beside-panel[open] h2").textContent === "Buy a kettle");
+  await inSight(page, "and behind it the board is there", 17);
+}, { ...project, ...phone });
+test("table: search that is added to the page later works", async (page) => {
+  await page.evaluate(() => document.querySelector("main").insertAdjacentHTML("afterbegin", '<div class="table-block"><div class="table-tools" data-for="late" role="search"><input class="input" data-search aria-label="Find"><p data-results data-one="row" data-many="rows"></p></div><div class="table-wrap"><table class="table" id="late"><thead><tr><th scope="col">Name</th></tr></thead><tbody><tr data-words="garden"><th scope="row">Rake</th></tr><tr><th scope="row">Drill</th></tr></tbody></table></div></div>'));
+  await until(page, "it counts", () => document.querySelector('[data-for="late"] [data-results]').textContent === "2 rows");
+  await page.evaluate(() => document.querySelector("#late").addEventListener("rowsfilter", ({ detail }) => { window.left = detail.rows.map((row) => row.innerText.trim()); }));
+  await page.locator('[data-for="late"] [data-search]').fill("garden");
+  same(await page.evaluate(() => window.left), ["Rake"]);
+}, { page: "data" });
+
+/* ---------- The project board: parts that have to work together ---------- */
+
+const counts = (page) => page.locator(".board-count > [aria-hidden]").allInnerTexts();
+test("project: one search for the board and the list", async (page) => {
+  await started(page);
+  same(await counts(page), ["6", "4/5", "2", "4"]);
+  await page.locator("[data-search]").fill("inspector"); // only in the note
+  await until(page, "the board follows", () => document.querySelectorAll(".board-card:not([hidden])").length === 1);
+  same(await counts(page), ["0 of 6", "1 of 4", "0 of 2", "0 of 4"]);
+  same(new URL(page.url()).search, "?find=inspector");
+  await page.locator("#view [value=list]").click();
+  same(await page.locator("#tasks tbody tr:visible").count(), 1, "rows");
+  await page.reload();
+  await until(page, "the address brings it back", () => !document.querySelector("#list").hidden && document.querySelectorAll("#tasks tbody tr:not([hidden])").length === 1);
+  await page.locator("#view [value=board]").click();
+  await page.locator("[data-search]").fill("nothing like this");
+  await page.locator("[data-clear-filters]:visible").click();
+  await until(page, "all of them again", () => document.querySelectorAll(".board-card:not([hidden])").length === 16);
+  same((await focused(page)).startsWith("All"), true, "the keyboard is still at the filters");
+}, project);
+test("project: the keyboard moves a card past the ones a filter hides", async (page) => {
+  await started(page);
+  await page.locator("[data-search]").fill("tool");
+  await until(page, "filtered", () => document.querySelectorAll(".board-card:not([hidden])").length === 4);
+  await page.locator('.board-card[data-id="6"] .open-row').focus();
+  await page.keyboard.press("Shift+ArrowRight");
+  await until(page, "it is saved", () => document.querySelector('[data-id="doing"] .board-card[data-id="6"]:not([data-wet])'));
+  await page.keyboard.press("Shift+ArrowUp");
+  const order = () => page.locator('[data-id="doing"] .board-card:not([hidden])').evaluateAll((all) => all.map((one) => one.dataset.id));
+  await until(page, "one place up", () => { const all = [...document.querySelectorAll('[data-id="doing"] .board-card:not([hidden])')]; return all.findIndex((one) => one.dataset.id === "6") < all.length - 1; });
+  same((await order()).includes("6"), true);
+  same(await focused(page), "Label every tool wit", "the keyboard stays on the card, and on the same part of it");
+}, project);
+test("project: changing a task shows everywhere, and a wrong press loses nothing", async (page) => {
+  await started(page);
+  await page.locator('.board-card[data-id="1"] .open-row').click();
+  await page.locator('[data-do="edit"]').click();
+  await page.locator("#task-name").fill("Renew both certificates");
+  await page.locator("#task .actions [data-dismiss]").click();
+  same(await page.locator('.board-card[data-id="1"] strong').innerText(), "Renew the fire certificate", "not saved");
+  await page.getByRole("button", { name: "Keep editing" }).click();
+  same(await page.locator("#task-name").inputValue(), "Renew both certificates", "what was typed");
+  await page.locator("#task [value=save]").click();
+  await until(page, "card, panel and summary", () => [".board-card[data-id='1'] strong", ".beside-panel h2", "#summary mark"].every((one) => document.querySelector(one).textContent.includes("Renew both certificates")));
+  await page.locator("#view [value=list]").click();
+  await until(page, "the open row is marked", () => { const row = document.querySelector('#tasks tr[data-id="1"][data-open]'); return row && getComputedStyle(row).backgroundColor !== getComputedStyle(row.nextElementSibling).backgroundColor; });
+  same([await page.locator("[data-open]").count(), await page.locator(".beside-panel [data-next]").isEnabled()], [1, true]);
+}, project);
+const asking = (page, yes, what) => until(page, what, (yes) => Boolean(document.querySelector(".dialog-ask")) === yes && document.querySelector("#task").open === yes, yes);
+test("whole form: every kind of field is filled, read and emptied", async (page) => {
+  await page.evaluate(() => {
+    const form = document.createElement("form");
+    form.id = "whole";
+    form.innerHTML = '<input type="hidden" name="id"><div class="field"><label for="w1">Name</label><input class="input" id="w1" name="name" required data-error="Give it a name."></div><div class="field"><label for="w2">Days</label><input class="input" id="w2" name="days" value="7" data-number data-min="1" data-max="14"></div><div class="field"><label for="w3">Kinds</label><input class="input" id="w3" name="kinds" value="Wood" data-tags></div><div class="field"><label for="w4">Branch</label><select class="input" id="w4" name="branch" data-control><option>Bangsar</option><option>Ampang</option></select></div><div class="field"><label for="w5">Back</label><input class="input" id="w5" type="date" name="back" data-control></div><div class="field"><label for="w6">Note</label><textarea class="input" id="w6" name="note" data-limit="20"></textarea><span class="hint" data-count></span></div><fieldset class="field"><legend>Pay</legend><label class="check"><input type="radio" name="pay" value="cash" checked><span>Cash</span></label><label class="check"><input type="radio" name="pay" value="card"><span>Card</span></label></fieldset><fieldset class="field"><legend>On</legend><label class="check"><input type="checkbox" name="on" value="sat"><span>Sat</span></label><label class="check"><input type="checkbox" name="on" value="sun" checked><span>Sun</span></label></fieldset><label class="check"><input type="checkbox" name="remind"><span>Remind</span></label>';
+    document.querySelector("main").prepend(form);
+    window.enhanceControls(form);
+  });
+  await until(page, "ready", () => document.querySelector("#whole .tag-chip") && document.querySelector("#whole .number") && document.querySelector("#whole [data-count]").textContent);
+  const start = { name: "", days: "7", kinds: "Wood", branch: "Bangsar", back: "", note: "", pay: "cash", on: ["sun"], remind: false }, record = { name: "Belt sander", days: "3", kinds: "Metal, Garden", branch: "Ampang", back: "2026-12-29", note: "Dusty", pay: "card", on: ["sat"], remind: true };
+  const read = () => page.evaluate(() => window.readForm(document.querySelector("#whole"))), changes = () => page.evaluate(() => window.formChanges(document.querySelector("#whole")).map((one) => one.label)), fill = (values, how) => page.evaluate(([values, how]) => window.fillForm(document.querySelector("#whole"), values, how), [values, how]);
+  const seen = () => page.evaluate(() => { const form = document.querySelector("#whole"); return [[...form.querySelectorAll(".tag-chip")].map((one) => one.textContent).join(), form.querySelector(".dropdown .value").textContent, form.querySelector(".picker-field .input").value, form.querySelector("[data-count]").textContent, form.querySelector("[role=spinbutton]").getAttribute("aria-valuenow")]; });
+  same([await read(), await changes()], [start, []], "as the page wrote it");
+  await page.locator("#w1").focus();
+  await page.locator("#w1").fill("x");
+  await page.locator("#w1").fill("");
+  await page.locator("#w5 + .picker .input").fill("32 Foo");
+  await page.locator("#w6").focus();
+  same(await page.locator("#whole .error:visible").count(), 2, "two messages");
+  await fill({ ...record, id: 118, days: 3, kinds: ["Metal", "Garden"], steps: [1] });
+  same([await read(), await changes(), await page.locator("#whole .error:visible").count(), await page.inputValue("#whole [name=id]")], [record, [], 0, "118"], "a record");
+  same(await seen(), ["Metal,Garden", "Ampang", "29 Dec 2026", "15 characters left.", "3"], "what people see");
+  await fill({ note: "Clean", on: ["sat", "sun"], days: 3 }, { keep: true });
+  same([await changes(), (await read()).name], [["Note", "On"], "Belt sander"], "some of it, as if typed");
+  await fill();
+  same([await read(), await changes(), await page.locator("#whole .error:visible").count()], [start, [], 0], "empty again");
+  same(await seen(), ["Wood", "Bangsar", "", "20 characters left.", "7"], "and it looks empty");
+}, { page: "inputs" });
+test("save bar: a record from your own code counts as saved", async (page) => {
+  await see(page, "#shop-name");
+  await page.evaluate(() => window.fillForm(document.querySelector("#shop-form"), { ...window.readForm(document.querySelector("#shop-form")), name: "Ipoh Tools", kinds: "Garden" }));
+  await saveWords(page, "Nothing to save");
+  same(await blocked(page), false, "leaving");
+  await page.fill("#shop-name", "Ipoh");
+  await saveWords(page, "1 change not saved");
+  await page.locator(`${saveBar} button`, { hasText: "Discard" }).click();
+  same(await page.evaluate(() => { const now = window.readForm(document.querySelector("#shop-form")); return [now.name, now.kinds]; }), ["Ipoh Tools", "Garden"], "back to the record");
+}, { page: "inputs" });
+test("long table: its filters fold on a phone too", async (page) => {
+  await see(page, "#every-loan");
+  await page.evaluate(() => { const filter = document.querySelector('[data-for="every-loan"] .filter'), box = document.createElement("div"); box.className = "table-filters"; filter.before(box); box.append(filter); document.querySelector("main").append(document.createElement("table")); });
+  await page.locator('[data-for="every-loan"] .filters-button').click();
+  await page.locator('[data-for="every-loan"] [data-value="Returned"]').click();
+  await until(page, "filtered", () => document.querySelector('[data-for="every-loan"] [data-results]').textContent.includes(" of "));
+  await page.locator('[data-for="every-loan"] .filters-button').click();
+  await page.locator('[data-for="every-loan"] .chip').click();
+  await until(page, "all again", () => !document.querySelector('[data-for="every-loan"] [data-results]').textContent.includes(" of "));
+}, { page: "data", ...phone });
+test("dialog guard: every way out asks, and nothing is lost by a wrong press", async (page) => {
+  await started(page);
+  await page.locator('.board-card[data-id="1"] .open-row').click();
+  const edit = async () => { await page.locator('[data-do="edit"]').click(); await until(page, "open", () => document.querySelector("#task").open); }, keep = () => page.getByRole("button", { name: "Keep editing" }).click();
+  await edit();
+  await page.keyboard.press("Escape");
+  await asking(page, false, "nothing changed, so it just closes");
+  same(await focused(page), "Edit", "the keyboard is back");
+  await edit();
+  await page.evaluate(() => document.querySelector("#task").setAttribute("data-light", ""));
+  await page.fill("#task-note", "Two exits");
+  for (const [way, go] of [["Escape", () => page.keyboard.press("Escape")], ["the cross", () => page.locator("#task .dialog-head button").click()], ["Cancel", () => page.locator("#task .actions [data-dismiss]").click()], ["a click outside", () => page.mouse.click(8, 400)]]) {
+    await go();
+    await asking(page, true, way);
+    same([await focused(page), await page.locator(".dialog-ask p").innerText()].join("|").replace(/\s+/g, " "), "Keep editing|1 change not saved Note", way);
+    await keep();
+    same(await page.evaluate(() => [document.activeElement.id, document.activeElement.value, document.querySelectorAll("#task [inert], #task [data-changed]").length]), ["task-note", "Two exits", 0], `back after ${way}`);
+  }
+  for (let i = 0; i < 5; i++) await page.keyboard.press("Escape"); // browsers let the second one through
+  await asking(page, true, "still asking");
+  await page.keyboard.press("Escape");
+  await page.locator("#task .picker-field .input").fill("32 Foo");
+  await page.keyboard.press("Escape");
+  await until(page, "a date that cannot be read counts", () => document.querySelector(".dialog-ask span").textContent === "Note, Due");
+  await page.getByRole("button", { name: "Discard" }).click();
+  await asking(page, false, "closed");
+  same(await focused(page), "Edit", "the keyboard after Discard");
+  await edit();
+  same([await page.inputValue("#task-note"), await page.locator("#task .picker-field .input").inputValue(), await page.locator("#task .error:visible").count()], ["The inspector found one blocked exit.", "21 Dec 2026", 0], "as it was");
+  await page.fill("#task-note", "Two exits");
+  await page.locator("#task [value=save]").click();
+  await asking(page, false, "saving does not ask");
+  same(await page.locator('.board-card[data-id="1"] p').innerText(), "Two exits");
+}, project);
+test("dialog guard: a layer inside takes Escape first, and leaving the page asks", async (page) => {
+  await started(page);
+  await page.locator("#add-task").click();
+  await page.fill("#task-name", "Kettle");
+  await page.locator("#task .dropdown > .input").first().click();
+  await page.keyboard.press("Escape");
+  await page.locator("#task .picker-field button").click();
+  await until(page, "calendar", () => document.querySelector("#task .picker [aria-expanded=true], #task .picker :popover-open"));
+  await page.keyboard.press("Escape");
+  same(await page.evaluate(() => [document.querySelector("#task").open, document.querySelectorAll(".dialog-ask").length]), [true, 0], "the dialog stays");
+  same(await blocked(page), true, "leaving the page");
+}, project);
+test("project: filters fold into one button on a phone", async (page) => {
+  await started(page);
+  same(await page.locator(".table-filters").isVisible(), false, "folded");
+  const top = await page.evaluate(() => document.querySelector(".board-card").getBoundingClientRect().top);
+  same(top < 500, true, `the first task starts at ${Math.round(top)}`);
+  await page.locator(".filters-button").click();
+  await page.locator('[data-value="This week"]').click();
+  await page.locator(".table-filters .dropdown > .input").first().click();
+  await page.locator("[role=option]:visible", { hasText: "Mei Tan" }).click();
+  same(await page.locator(".filters-used").isVisible(), false, "no chips beside the filters themselves");
+  await page.locator(".table-filters .dropdown > .input").first().press("Escape");
+  await until(page, "Escape folds them, and the button has the keyboard", () => document.querySelector(".table-filters").dataset.folded === "true" && document.activeElement.matches('.filters-button[aria-expanded="false"]'));
+  same(await page.locator(".filters-button").evaluate((one) => one.textContent), "Filters2, 2 in use", "the button counts them");
+  same(await page.locator(".filters-used .chip").allInnerTexts(), ["Due: This week", "Person: Mei Tan"], "and chips name them");
+  await page.locator("#view [value=list]").click();
+  await page.reload();
+  await until(page, "all of it comes back", () => !document.querySelector("#list").hidden && document.querySelectorAll(".filters-used .chip").length === 2 && document.querySelectorAll("#tasks tbody tr:not([hidden])").length === 1);
+  await page.locator(".filters-used .chip").first().click();
+  same([await focused(page), new URL(page.url()).search], ["Remove filter, Person: Mei Tan", "?view=list&who=Mei+Tan"], "one is left");
+  await page.locator(".filters-button").click();
+  await page.locator(".filters-clear").click();
+  same([await page.locator("#tasks tbody tr:visible").count(), await page.locator(".filters-clear").isVisible(), await page.evaluate(() => document.activeElement.closest(".table-filters") !== null)], [16, false, true], "cleared, and the keyboard is still there");
+  await page.setViewportSize({ width: 1280, height: 900 });
+  same([await page.locator(".filters-button").isVisible(), await page.locator('[data-column="due"]').isVisible()], [false, true], "nothing folds on a wide screen");
+  await page.locator('[data-value="Late"]').click();
+  same(await page.locator(".filters-used").isVisible(), false, "and no chips");
+}, { ...project, ...phone });
+test("project: deleting and undoing", async (page) => {
+  await started(page);
+  await page.locator('.board-card[data-id="2"] .open-row').click();
+  await page.locator('[data-do="delete"]').click();
+  await until(page, "the next one has the keyboard", () => document.activeElement.dataset.key === "3");
+  same(await counts(page), ["6", "3/5", "2", "4"]);
+  await page.getByRole("button", { name: "Undo" }).click();
+  await until(page, "back in its place", () => [...document.querySelectorAll('[data-id="doing"] .board-card')].map((one) => one.dataset.id).join() === "1,2,3,4");
+}, project);
+test("project: a new task that a filter hides, on a phone", async (page) => {
+  await started(page);
+  await page.locator(".filters-button").click();
+  await page.locator('[data-value="Late"]').click();
+  await page.locator("#add-task").click();
+  await page.locator("#task [value=save]").click();
+  same(await page.locator("#task .error:visible").innerText(), "Say what has to be done.");
+  await page.locator("#task-name").fill("Buy a kettle");
+  const wide = await page.locator("#task .pair .field").evaluateAll((all) => [...new Set(all.map((one) => Math.round(one.querySelector(".dropdown, .picker-field").offsetWidth)))].length);
+  same(wide, 1, "fields side by side are equally wide");
+  await page.locator("#task [value=save]").click();
+  await page.getByRole("button", { name: "Show all" }).click();
+  await until(page, "it is there", () => document.querySelector(".board-card:not([hidden]) [data-key='17']")?.textContent === "Buy a kettle");
+}, { ...project, ...phone });
+test("project: a move that cannot be saved goes back", async (page) => {
+  await started(page);
+  await page.context().setOffline(true);
+  await page.locator('.board-card[data-id="11"] .open-row').focus();
+  await page.keyboard.press("Shift+ArrowRight");
+  await until(page, "it went back", () => document.querySelector('[data-id="check"] .board-card[data-id="11"]:not([data-wet])') && document.querySelector(".toast.danger"));
+  await page.context().setOffline(false);
+}, project);
+/* ---------- Rating, copying, contents, sortable list, rules and week ---------- */
+
+test("rating: mouse, taking it back, keys, a form", async (page) => {
+  await see(page, "#rating .rating-stars");
+  const at = await page.locator("#rating .rating-stars").first().boundingBox(), value = () => page.locator("#rate-tool").inputValue(), star = (n) => [at.x + (at.width / 5) * (n - 0.5), at.y + at.height / 2];
+  await page.mouse.move(...star(2));
+  same(await page.locator("#rating .rating-words").first().textContent(), "Poor", "pointed at");
+  same(await value(), "4", "nothing is chosen yet");
+  await page.mouse.click(...star(2));
+  same(await value(), "2", "chosen");
+  await page.mouse.click(...star(2));
+  same(await value(), "0", "taken back");
+  await page.keyboard.press("ArrowRight");
+  same([await value(), await page.locator("#rate-tool").getAttribute("aria-valuetext")], ["1", "1 of 5, Broken"], "with the keyboard");
+  // A part of the page that comes later, in a form that asks for an answer
+  await page.evaluate(() => { document.querySelector("#rating").insertAdjacentHTML("beforeend", '<form id="late"><input type="range" class="rating" name="late" required aria-label="Late"><button>Send</button></form>'); });
+  await until(page, "it is set up", () => document.querySelector("#late .rating-stars"));
+  same(await page.evaluate(() => { const form = document.querySelector("#late"), was = form.checkValidity(); fillForm(form, { late: 3 }); return [was, form.checkValidity(), readForm(form).late]; }), [false, true, "3"], "in a form");
+  same(await page.evaluate(() => document.querySelector("#rate-off").value), "3");
+}, { page: "selection" });
+test("rating: a finger", async (page) => {
+  await see(page, "#rating .rating-stars");
+  const at = await rest(page, "#rating .rating-stars");
+  await page.touchscreen.tap(at.x + at.width * 0.9, at.y + at.height / 2);
+  same(await page.locator("#rate-tool").inputValue(), "5");
+  if (at.height < 34) throw new Error("the stars are too small for a finger");
+}, { ...phone, page: "selection", touch: true });
+test("copy field: a value, a secret, a button, and when it is not allowed", async (page) => {
+  await page.evaluate(() => { window.clip = []; window.told = 0; addEventListener("copied", () => window.told++); Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: async (text) => { if (window.shut) throw new Error("no"); window.clip.push(text); } } }); });
+  await see(page, "#copy-link");
+  await page.getByRole("button", { name: "Copy Link to this list" }).click();
+  await until(page, "it says so", () => [...document.querySelectorAll("[role=status]")].some((one) => one.textContent === "Link to this list copied."));
+  await page.getByRole("button", { name: "Copy Secret key" }).click();
+  same(await page.locator("#copy-key").getAttribute("type"), "password", "a secret stays hidden");
+  await page.getByRole("button", { name: "Show Secret key" }).click();
+  same(await page.locator("#copy-key").getAttribute("type"), "text", "shown");
+  await page.getByRole("button", { name: "Hide Secret key" }).click();
+  await page.getByRole("button", { name: "Copy loan number" }).click();
+  await until(page, "the button says so", () => document.querySelector("[data-copy='LOAN-1042']").textContent.includes("Copied"));
+  await page.getByRole("button", { name: "Copy address" }).click();
+  same(await page.evaluate(() => [window.clip, window.told]), [["tools.example/lists/ipoh-opening?view=board", "sample-key-4f1c-88d2-0000", "LOAN-1042", "Tool library, 12 Jalan Sultan, 30000 Ipoh"], 4]);
+  await until(page, "the words come back", () => document.querySelector("[data-copy='LOAN-1042']").textContent.trim() === "Copy loan number" && !document.querySelector(".copy-blot"));
+  await page.evaluate(() => { window.shut = true; document.execCommand = () => false; });
+  await page.getByRole("button", { name: "Copy Link to this list" }).click();
+  await until(page, "it says that it is blocked, and selects the words", () => document.activeElement.id === "copy-link" && document.activeElement.selectionEnd > 10 && document.querySelector(".toast")?.textContent.includes("Copying is blocked"));
+}, { page: "inputs" });
+test("on this page: it follows, a choice stays, and new headings", async (page) => {
+  const now = (words) => until(page, `reading ${words}`, (one) => document.querySelector("#on-this-page [aria-current]")?.textContent === one, words);
+  await see(page, "#on-this-page .sample-scroll");
+  await now("Before you borrow");
+  await page.locator("#on-this-page .contents a", { hasText: "When you are late" }).click();
+  await now("When you are late");
+  await until(page, "the page went there", () => document.querySelector("#on-this-page .sample-scroll").scrollTop > 300);
+  await page.locator("#borrowing-guide").hover();
+  await page.mouse.wheel(0, -3000);
+  await now("Before you borrow");
+  await page.mouse.wheel(0, 3000);
+  await now("Questions");
+  await page.evaluate(() => { const guide = document.querySelector("#borrowing-guide"); guide.querySelector("h4").textContent = "First"; guide.insertAdjacentHTML("beforeend", "<h4>Questions</h4><p>More of them.</p>"); });
+  await until(page, "the list follows the page", () => { const links = [...document.querySelectorAll("#on-this-page .contents a")]; return links.length === 9 && links[0].textContent === "First" && new Set(links.map((one) => one.hash)).size === 9; });
+  await atRest(page);
+}, { page: "navigation" });
+test("on this page: one button on a phone", async (page) => {
+  const button = page.locator("#on-this-page .contents-now");
+  await see(page, "#on-this-page .contents");
+  await button.click();
+  await page.keyboard.press("Escape");
+  same([await button.getAttribute("aria-expanded"), await page.evaluate(() => document.activeElement.className)], ["false", "contents-now"], "Escape folds it");
+  await button.click();
+  await page.locator("#on-this-page .contents a", { hasText: "Bringing it back" }).click();
+  await until(page, "it folds, and the heading is under the button", () => { const nav = document.querySelector("#on-this-page .contents-now"), head = document.querySelector("#bringing-it-back").getBoundingClientRect(), low = nav.getBoundingClientRect().bottom; return nav.getAttribute("aria-expanded") === "false" && nav.textContent.includes("Bringing it back") && head.top >= low && head.top < low + 60; });
+}, { ...phone, page: "navigation" });
+const orderOf = (page) => page.locator("#sortable .order").first().locator("strong").allTextContents();
+test("sortable list: dragging, a save that fails, trying again", async (page) => {
+  await page.evaluate(() => { window.moves = []; document.querySelector("#sortable .order").addEventListener("move", ({ detail: { id, from, to, ids } }) => window.moves.push([id, from, to, ids.join("")])); });
+  await see(page, "#sortable .order");
+  const was = await orderOf(page), row = (words) => `#sortable .order > li:has(strong:text-is("${words}"))`;
+  let at = await rest(page, row("Heat gun"));
+  const first = await page.locator(row("Belt sander")).boundingBox();
+  await drag(page, at.x + 120, at.y + 20, at.x + 140, first.y + 5);
+  await until(page, "it is told", () => window.moves.length === 1);
+  same(await page.evaluate(() => window.moves[0]), ["3", 2, 0, "31245"]);
+  same((await orderOf(page))[0], "Heat gun");
+  await page.getByRole("button", { name: "Try again" }).waitFor();
+  same(await orderOf(page), was, "the old order came back");
+  await page.getByRole("button", { name: "Try again" }).click();
+  await until(page, "it moved again, and dried", () => window.moves.length === 2 && document.querySelector("#sortable .order > li:nth-child(2) strong").textContent === "Heat gun" && !document.querySelector("#sortable [data-wet]"));
+  // Escape puts it down where it was
+  at = await rest(page, row("Jigsaw"));
+  await page.mouse.move(at.x + 120, at.y + 20);
+  await page.mouse.down();
+  await page.mouse.move(at.x + 120, at.y + 150, { steps: 6 });
+  await page.keyboard.press("Escape");
+  await page.mouse.up();
+  same(await page.evaluate(() => [window.moves.length, document.querySelectorAll("#sortable [data-lifted]").length]), [2, 0], "Escape");
+  await atRest(page);
+}, { page: "data" });
+test("sortable list: keys, the menu, and rows from your own code", async (page) => {
+  await page.evaluate(() => { window.moves = []; document.querySelector("#sortable .order").addEventListener("move", ({ detail }) => window.moves.push(detail.ids.join(""))); });
+  await see(page, "#sortable .order");
+  same(await page.locator('#sortable .order-grip[tabindex="0"]').count(), 1, "one stop for Tab");
+  await page.locator("#sortable .order-grip").first().focus();
+  await page.keyboard.press("ArrowDown");
+  same(await focused(page), "Move Jigsaw");
+  await page.keyboard.press("Shift+ArrowDown");
+  await page.keyboard.press("Shift+ArrowDown");
+  same(await focused(page), "Move Jigsaw", "it keeps the keyboard");
+  await until(page, "two presses are one change", () => window.moves.join() === "13425");
+  await until(page, "saved", () => !document.querySelector("#sortable [data-wet]"));
+  await page.keyboard.press("Enter");
+  await page.getByRole("menuitem", { name: "To the top" }).click();
+  await until(page, "to the top", () => window.moves.at(-1) === "21345");
+  same(await focused(page), "Move Jigsaw", "after the menu");
+  await page.evaluate(() => { const list = document.querySelector("#sortable .order"); list.insertAdjacentHTML("beforeend", '<li data-id="6"><strong>Tile cutter</strong></li>'); list.querySelector('[data-id="1"]').remove(); });
+  await until(page, "a new row has a number and a button", () => { const row = document.querySelector('#sortable [data-id="6"]'); return row.querySelector(".order-bead")?.textContent === "5" && row.querySelector(".order-grip"); });
+  same(await page.locator("#sortable .order[data-read] button").count(), 0, "only to read");
+}, { page: "data" });
+test("rules: adding, changing, removing, and the answer", async (page) => {
+  const box = page.locator("#loan-rules"), said = () => page.locator("#loan-rules .rules-said").textContent(), value = () => page.evaluate(() => document.querySelector("#loan-rules").value), choose = async (which, words) => { await which.click(); await page.getByRole("option", { name: words, exact: true }).click(); };
+  await see(page, "#loan-rules");
+  same(await said(), "Loans where status is Late and (fee is more than RM 10 or branch is one of Cheras or Ipoh).");
+  await box.getByRole("button", { name: "Remove this group" }).click();
+  same(await said(), "Loans where status is Late.");
+  await box.getByRole("button", { name: "Add a rule" }).click();
+  same(await page.evaluate(() => document.activeElement.closest(".rule").getAttribute("aria-label")), "Rule 2", "the keyboard is in the new row");
+  same((await value()).rules.length, 1, "a row that is not finished does not count");
+  const row = box.locator(".rule").nth(1);
+  await choose(row.getByRole("combobox", { name: "What" }), "Fee");
+  await choose(row.getByRole("combobox", { name: "How" }), "is between");
+  await row.getByLabel("Fee from").fill("5");
+  await row.getByLabel("Fee to").fill("12");
+  await box.getByRole("button", { name: "Any", exact: true }).click();
+  same(await value(), { match: "any", rules: [{ field: "status", is: "is", value: "Late" }, { field: "fee", is: "between", value: [5, 12] }] });
+  same(await said(), "Loans where status is Late or fee is between RM 5 and RM 12.");
+  await box.getByRole("button", { name: "Remove rule 2" }).click();
+  same(await focused(page), "Remove rule 1", "after removing");
+  await page.keyboard.press("Enter");
+  same([await said(), await focused(page)], ["All loans. No rule is finished yet.", "Add a rule"]);
+  await page.evaluate(() => { document.querySelector("#loan-rules").value = { match: "all", rules: [{ field: "due", is: "before", value: "2026-12-10" }] }; });
+  same(await said(), "Loans where due date is before 10 Dec 2026.", "set from code");
+  await atRest(page);
+}, { page: "data" });
+test("rules: on a phone, and the dots stand beside their rows", async (page) => {
+  await see(page, "#loan-rules");
+  const off = await page.evaluate(() => { const middle = (one) => { const { top, height } = one.getBoundingClientRect(); return top + height / 2; }, dots = [...document.querySelectorAll("#loan-rules .rules-group .rules-group circle")], rows = [...document.querySelectorAll("#loan-rules .rules-group .rules-group .rule")]; return rows.map((row, i) => { const name = row.querySelector(".dropdown"), out = row.querySelector(".button.icon"); return [Math.abs(middle(dots[i]) - middle(name)) < 2, Math.abs(middle(out) - middle(name)) < 2, out.getBoundingClientRect().left > name.getBoundingClientRect().right]; }); });
+  same(off, [[true, true, true], [true, true, true]]);
+}, { ...phone, page: "data" });
+test("rules: which records fit", async (page) => {
+  same(await page.evaluate(() => {
+    const loan = { status: "Late", fee: 12, due: "2026-12-10", tool: "Belt sander", note: "" }, fits = (field, is, value) => matchRules({ field, is, value }, loan, "2026-12-14");
+    return [fits("status", "is", "Late"), fits("status", "isnt", "Late"), fits("status", "in", ["Home", "Late"]), fits("fee", "is", 12), fits("fee", "more", 12), fits("fee", "between", [20, 10]), fits("due", "before", "2026-12-10"), fits("due", "is", "2026-12-10"), fits("due", "last", 4), fits("due", "last", 3), fits("tool", "has", "SAND"), fits("tool", "hasnt", "saw"), fits("note", "empty"), fits("tool", "filled"),
+      matchRules({ match: "all", rules: [] }, loan), matchRules({ match: "any", rules: [{ field: "fee", is: "less", value: 5 }, { match: "all", rules: [{ field: "fee", is: "more", value: 5 }, { field: "status", is: "is", value: "Late" }] }] }, loan)].map(Number).join("");
+  }), "1011010110111111");
+}, { page: "data" });
+test("week: painting, a save that fails, moving and stretching", async (page) => {
+  await page.evaluate(() => { window.moves = []; const week = document.querySelector(".week"); for (const type of ["book", "move"]) week.addEventListener(type, ({ detail: { title, date, start, end } }) => window.moves.push(`${title} ${date} ${start} ${end}`)); });
+  await see(page, ".week-sheet");
+  await rest(page, '.week-stroke[data-id="9"]');
+  const cell = async (date, slot) => { const { x, y, width, height } = await page.locator(`.week-cell[data-date="${date}"][data-slot="${slot}"]`).boundingBox(); return [x + width / 2, y + height / 2]; };
+  await drag(page, ...await cell("2026-12-24", 2), ...await cell("2026-12-24", 5));
+  await page.locator(".week-card input").waitFor();
+  await page.keyboard.type("Offline fair");
+  await page.keyboard.press("Enter");
+  await until(page, "it says so, and keeps the words", () => document.querySelector(".week-card input")?.value === "Offline fair" && document.querySelector(".week-card .error:not([hidden])"));
+  await page.locator(".week-card").getByRole("button", { name: "Add" }).click();
+  await until(page, "it is there, and dry", () => { const one = document.querySelector('.week-stroke[data-id="301"]'); return one && !one.hasAttribute("data-wet"); });
+  same(await page.evaluate(() => window.moves.at(-1)), "Offline fair 2026-12-24 09:00 11:00");
+  // Two days back and an hour later, past the closed Friday
+  let at = await rest(page, '.week-stroke[data-id="9"]');
+  const [fromX, fromY] = await cell("2026-12-26", 5), [toX, toY] = await cell("2026-12-24", 7);
+  await drag(page, fromX, fromY, toX, toY);
+  await until(page, "moved", () => window.moves.at(-1) === "Open workshop 2026-12-24 11:00 13:30");
+  await until(page, "saved", () => !document.querySelector(".week [data-wet]"));
+  at = await rest(page, '.week-stroke[data-id="2"]');
+  await drag(page, at.x + 40, at.y + at.height - 3, at.x + 40, at.y + at.height + 45);
+  await until(page, "stretched", () => window.moves.at(-1) === "Stock count 2026-12-21 14:00 16:30");
+  await atRest(page);
+}, { page: "planning" });
+test("week: keys, a move that goes back, deleting and undoing", async (page) => {
+  await page.evaluate(() => { window.moves = []; const week = document.querySelector(".week"); for (const type of ["move", "remove", "restore"]) week.addEventListener(type, ({ detail: { id, date = "", start = "", end = "" } }) => window.moves.push(`${type} ${id} ${date} ${start} ${end}`.trim())); });
+  await see(page, ".week-sheet");
+  const label = () => page.evaluate(() => document.activeElement.getAttribute("aria-label"));
+  same(await page.locator('.week-cell[tabindex="0"]').count(), 1, "one stop for Tab");
+  await page.locator('.week-cell[tabindex="0"]').focus();
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("ArrowDown");
+  same(await label(), "Wednesday 23 December, 09:30, New borrowers");
+  await page.locator('.week-stroke[data-id="5"]').focus();
+  await page.keyboard.press("Shift+ArrowDown");
+  await page.keyboard.press("Shift+ArrowDown");
+  same(await label(), "Call with Ampang, Tuesday 22 December, 17:30 to 18:00, Mei Tan");
+  await until(page, "two presses are one change", () => window.moves.join() === "move 5 2026-12-22 17:30 18:00");
+  await page.getByRole("button", { name: "Try again" }).waitFor();
+  same(await label(), "Call with Ampang, Tuesday 22 December, 16:30 to 17:00, Mei Tan", "it went back, with the keyboard");
+  await page.locator('.week-stroke[data-id="9"]').focus();
+  await page.keyboard.press("Shift+ArrowLeft");
+  await page.keyboard.press("Control+Shift+ArrowDown");
+  await until(page, "past the closed day, and longer", () => window.moves.at(-1) === "move 9 2026-12-24 10:00 13:00");
+  await until(page, "saved", () => !document.querySelector(".week [data-wet]"));
+  await page.keyboard.press("Enter");
+  await page.locator(".week-card").getByRole("button", { name: "Delete" }).click();
+  await until(page, "gone", () => !document.querySelector('.week-stroke[data-id="9"]') && window.moves.at(-1) === "remove 9");
+  await page.getByRole("button", { name: "Undo" }).click();
+  await until(page, "back", () => document.querySelector('.week-stroke[data-id="9"]') && window.moves.at(-1) === "restore 9");
+}, { page: "planning" });
+test("week: one day on a phone", async (page) => {
+  await page.evaluate(() => { window.booked = []; document.querySelector(".week").addEventListener("book", ({ detail: { title, date, start, end } }) => window.booked.push(`${title} ${date} ${start} ${end}`)); });
+  await see(page, ".week");
+  await until(page, "one day", () => document.querySelectorAll(".week-names > span").length === 1);
+  await page.locator('.week-strip [data-date="2026-12-26"]').click();
+  await until(page, "the other day", () => document.querySelector('.week-stroke[data-id="9"]'));
+  await see(page, '.week-cell[data-slot="12"]');
+  const at = await rest(page, '.week-cell[data-slot="12"]');
+  await page.touchscreen.tap(at.x + 60, at.y + 10);
+  await page.locator(".week-card input").fill("Clean up");
+  await page.locator(".week-card").getByRole("button", { name: "Add" }).click();
+  await until(page, "added for an hour", () => window.booked[0] === "Clean up 2026-12-26 14:00 15:00");
+}, { ...phone, page: "planning", touch: true });
 test("month calendar: painting an event", async (page) => {
   await see(page, ".month-grid");
   await page.locator("#month .month-stroke").first().waitFor();
@@ -1770,7 +2305,7 @@ test("asking for access", async (page) => {
   await page.locator("[data-ask] .button").first().click();
   await page.locator("[data-asked]").waitFor({ timeout: 5000 });
 }, { page: "no-access" });
-const screens = ["screen-desk", "screen-record", "screen-home", "screen-borrow", "screen-account"];
+const screens = ["screen-desk", "screen-project", "screen-record", "screen-home", "screen-borrow", "screen-account"];
 const groups = ["foundations", "icons", "actions", "inputs", "selection", "navigation", "data", "planning", "people", "ai", "feedback", "overlays", "states", "website"];
 for (const file of ["index", ...groups, ...screens, "sign-in", "not-found", "no-access"]) for (const scheme of ["light", "dark"]) {
   test(`${file} fits a phone, ${scheme}`, async (page) => {
@@ -1794,7 +2329,8 @@ const server = spawn(process.execPath, [join(root, "scripts/serve.mjs")], { env:
 await new Promise((ready, stop) => { server.stdout.once("data", ready); server.once("exit", () => stop(new Error("The sample display did not start."))); });
 // Two tests run at once, each in a browser of its own: in Firefox, a click in one test ends a drag in the other when they share
 const browsers = await Promise.all([1, 2].map(() => playwright[name].launch({ executablePath: process.env.BROWSER || undefined }))), [browser] = browsers;
-const chosen = tests.filter((one) => one.title.toLowerCase().includes(only)), wrong = [], shaky = [], began = Date.now();
+const [part, parts] = (process.env.PART ?? "1/1").split("/").map(Number);
+const chosen = tests.filter((one) => one.title.toLowerCase().includes(only)).filter((_, i) => i % parts === part - 1), wrong = [], shaky = [], began = Date.now();
 
 async function run(one, browser) {
   const context = await browser.newContext({ viewport: one.size ?? { width: 1280, height: 900 }, colorScheme: one.scheme ?? "light", hasTouch: one.touch ?? false });

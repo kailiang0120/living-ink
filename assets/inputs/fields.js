@@ -5,6 +5,15 @@
 //                               type, minlength) are not met; data-empty="…" for a required field left empty
 //   data-all on a checkbox      ticks every other checkbox in its .check-list, and shows a dash when only some are
 //   data-limit="200" on a textarea, with a .hint[data-count] in the same field, counts characters
+// A whole form at once, by the names of its fields. Dropdowns, dates, tags, sliders and the rest all follow:
+//   fillForm(form, { name: "Belt sander", days: 7, kinds: ["Wood"], remind: true })
+//     shows this record. A field that is not named goes back to how the page wrote it, so fillForm(form) empties the form.
+//     Old messages go, and nothing counts as changed. Names the form does not have are left alone
+//   fillForm(form, values, { keep: true })   fills in only these, as if someone had typed them: they count as changes
+//   readForm(form)                           what is in it now, by name
+//   formChanges(form)                        what is different since it was filled: [{ name, label, field, inputs }]
+// Filling sends "input" and "change" from each field, then "filled" from the form. A file cannot be filled in, only taken out,
+// and a one-time code only emptied.
 (() => {
   const icon = (name) => `<svg class="glyph" aria-hidden="true" data-play><use href="#icon-${name}"/></svg>`;
   const inputOf = (part) => part.closest(".input-wrap").querySelector(".input");
@@ -151,6 +160,85 @@
     target.querySelectorAll(":is(textarea, input)[data-limit]").forEach(counter);
     target.querySelectorAll("[data-all]").forEach(syncAll);
   }));
+
+  /* ---------- A whole form at once ---------- */
+
+  // One entry for each name: a group of radios or ticks is one answer
+  function answers(form, off = false) {
+    const all = new Map();
+    for (const one of form.elements) {
+      if (!one.name || (one.disabled && !off) || /^(submit|button|reset|image|fieldset|output)$/.test(one.type) || (one.type === "hidden" && !one.closest(".tags"))) continue;
+      all.set(one.name, [...(all.get(one.name) ?? []), one]);
+    }
+    return all;
+  }
+  const several = (one) => one.type === "select-multiple", tagsOf = (one) => (one.type === "hidden" ? one.closest(".tags")?.querySelector("input:not([type=hidden])") : null);
+  function read(list) {
+    const [one] = list;
+    if (one.type === "radio") return list.find((radio) => radio.checked)?.value ?? "";
+    if (one.type === "checkbox") return list.length > 1 ? list.filter((box) => box.checked).map((box) => box.value) : one.checked;
+    if (one.type === "file") return [...one.files].map((file) => file.name);
+    if (several(one)) return [...one.selectedOptions].map((option) => option.value);
+    return list.length > 1 ? list.map((each) => each.value) : one.value;
+  }
+  // How the page wrote it
+  function first(list) {
+    const [one] = list;
+    if (one.type === "radio") return list.find((radio) => radio.defaultChecked)?.value ?? "";
+    if (one.type === "checkbox") return list.length > 1 ? list.filter((box) => box.defaultChecked).map((box) => box.value) : one.defaultChecked;
+    if (one.type === "file") return [];
+    if (one.options) {
+      const chosen = [...one.options].filter((option) => option.defaultSelected).map((option) => option.value);
+      return several(one) ? chosen : chosen.at(-1) ?? [...one.options].find((option) => !option.disabled)?.value ?? "";
+    }
+    const own = (each) => { if (tagsOf(each)) return tagsOf(each).firstTags.join(", "); const twin = each.cloneNode(); twin.value = each.defaultValue; return twin.value; }; // a slider corrects its own value
+    return list.length > 1 ? list.map(own) : own(one);
+  }
+  const text = (value) => (value === null || value === undefined ? "" : String(value));
+  function put(list, value) {
+    const [one] = list, some = (Array.isArray(value) ? value : [value]).map(text);
+    if (one.type === "file") { if (!some.join("")) { if (one.empty) one.empty(); else one.value = ""; } }
+    else if (one.type === "radio") for (const radio of list) radio.checked = radio.value === text(value);
+    else if (one.type === "checkbox") for (const box of list) box.checked = Array.isArray(value) ? some.includes(box.value) : typeof value === "string" && list.length > 1 ? box.value === value : Boolean(value);
+    else if (several(one)) for (const option of one.options) option.selected = some.includes(option.value);
+    else if (tagsOf(one)) { tagsOf(one).value = ""; tagsOf(one).setTags(Array.isArray(value) ? some : text(value).split(",").map((each) => each.trim()).filter(Boolean)); }
+    else if (one.clearCode) one.clearCode();
+    else {
+      list.forEach((each, i) => { each.value = Array.isArray(value) ? some[i] ?? "" : text(value); });
+      if (one.options && text(value) && one.value !== text(value)) console.warn(`fillForm: "${one.name}" has no choice "${value}".`);
+    }
+  }
+  const tell = (list) => { const [one] = list; if (one.type === "file" || one.clearCode) return; for (const each of one.type === "radio" ? [list.find((radio) => radio.checked) ?? one] : list) if (!each.matches("[data-all]")) changed(each); };
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+  window.readForm = (form) => Object.fromEntries([...answers(form)].map(([name, list]) => [name, read(list)]));
+  window.fillForm = (form, values = {}, { keep = false } = {}) => {
+    const all = [...answers(form, true)].map(([name, list]) => [list, values[name] === undefined ? (keep ? undefined : first(list)) : values[name]]).filter(([list, value]) => value !== undefined && !(keep && same(read(list), value) && !unread(list)));
+    form.filling = !keep; // the save bar waits until all of it is there
+    // Every value first, then the news: the two ends of a range look at each other
+    for (const [list, value] of all) put(list, value);
+    for (const one of form.elements) if (one.type === "hidden" && values[one.name] !== undefined && !one.closest(".tags")) one.value = text(values[one.name]);
+    for (const [list] of all) tell(list);
+    if (keep) return;
+    for (const input of form.querySelectorAll("[data-error], [aria-invalid]")) if (input.closest(".field")) { delete input.dataset.touched; showError(input, ""); }
+    form.querySelectorAll(":is(textarea, input)[data-limit]").forEach(counter);
+    form.querySelectorAll("textarea.input").forEach(fit);
+    form.filling = false;
+    form.start = window.readForm(form);
+    form.dispatchEvent(new CustomEvent("filled", { bubbles: true }));
+  };
+  function called([one]) {
+    if (one.dataset.label) return one.dataset.label;
+    const field = one.closest(".field"), label = (isTick(one) && field?.querySelector("legend, .label")) || (isTick(one) ? one.closest("label") : field?.querySelector("label, legend, .label")) || one.labels?.[0];
+    if (!label) return one.getAttribute("aria-label") ?? one.name;
+    const words = label.cloneNode(true);
+    words.querySelectorAll(".optional, .hint, input").forEach((part) => part.remove());
+    return words.textContent.trim();
+  }
+  // A date that cannot be read has no value yet, but someone did type it
+  const unread = ([one]) => !one.value && Boolean(one.nextElementSibling?.matches(".picker") && one.nextElementSibling.querySelector(".picker-field .input").value.trim());
+  window.formChanges = (form, from = form.start) => [...answers(form)].filter(([name, list]) => !same(read(list), from && name in from ? from[name] : first(list)) || unread(list))
+    .map(([name, list]) => ({ name, label: called(list), field: list[0].closest(".field") ?? list[0].closest(".check, .choice") ?? list[0].parentElement, inputs: list }));
 
   prepare(document);
   new MutationObserver((changes) => {

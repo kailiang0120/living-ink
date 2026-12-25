@@ -3,7 +3,7 @@
 // data-max is the largest size of one file in MB, data-count the most files. The chosen files stay in the input, so a
 // plain form sends them. To send each file at once instead, give the input a function:
 //   input.send = async (file, { progress, signal }) => { …progress(0.4)… }   // throw new Error("Why, and what to do") if it fails
-// input.add(files) adds files from elsewhere. The input fires "change" as usual, also when a file is removed.
+// input.add(files) adds files from elsewhere, and input.empty() takes them all out. The input fires "change" as usual, also when a file is removed.
 (() => {
   const icon = (name) => `<svg class="glyph" aria-hidden="true" data-play><use href="#icon-${name}"/></svg>`;
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
@@ -117,6 +117,7 @@
       }
       sync();
     }
+    input.empty = () => { for (const { stop } of kept.splice(0)) stop?.abort(); list.replaceChildren(); list.hidden = true; tell(); };
     input.add = (files, x) => { ink.fill(0.3, true, x); setTimeout(() => ink.fill(0), 520); add([...files]); };
     input.addEventListener("change", () => {
       if (own) return;

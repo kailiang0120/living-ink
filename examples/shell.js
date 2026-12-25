@@ -27,6 +27,7 @@
       ["text-field", "text-field", "Text field", "input textarea password form"],
       ["writing", "note", "Writing editor", "rich text wysiwyg markdown bold format notes"],
       ["small-fields", "tag", "Small fields", "number tags code stepper chips otp quantity"],
+      ["copy-field", "copy", "Copy field", "clipboard secret api key token share link reveal"],
       ["edit-in-place", "edit", "Edit in place", "inline"],
       ["save-bar", "save", "Save bar", "unsaved changes dirty form draft autosave"],
       ["upload", "upload", "File upload", "attach dropzone file"],
@@ -39,6 +40,7 @@
       ["radio", "radio", "Radio", "option"],
       ["switch", "switch", "Switch", "toggle"],
       ["slider", "settings", "Slider", "range"],
+      ["rating", "star", "Rating", "stars review score feedback"],
       ["colour-picker", "colour", "Colour picker", "color swatch hex eyedropper label brand"],
     ] },
     { page: "navigation", icon: "map", title: "Navigation", parts: [
@@ -47,6 +49,7 @@
       ["page-header", "window", "Page header", "breadcrumb title trail"],
       ["tabs", "tabs", "Tabs", ""],
       ["folds", "unfold", "Folding section", "accordion collapsible collapse expand disclosure details settings"],
+      ["on-this-page", "list", "On this page", "table of contents toc scrollspy headings anchor"],
       ["filter", "filter", "Filter", "segmented"],
       ["quick-search", "search", "Quick search", "command palette"],
       ["folder-tree", "folder", "Folder tree", "tree view explorer directory files nested"],
@@ -56,6 +59,8 @@
       ["table-filter", "filter", "Table filter", "table with filter search"],
       ["table-columns", "table", "Many filters", "table with many filters columns"],
       ["long-table", "rows", "Long table", "virtual scroll thousands big data rows"],
+      ["sortable", "drag", "Sortable list", "drag drop reorder order rank priority"],
+      ["rules", "branch", "Rules", "query builder conditions filter segment and or automation"],
       ["pages", "book", "Page numbers", "pagination"],
       ["statistics", "trend-up", "Statistics", "kpi metric stat progress"],
       ["charts", "chart-bar", "Charts", "graph bar line donut pie"],
@@ -65,6 +70,7 @@
     { page: "planning", icon: "clock", title: "Planning", parts: [
       ["board", "board", "Board", "kanban cards drag"],
       ["month", "calendar", "Month calendar", "calendar events booking"],
+      ["week", "clock", "Week", "calendar schedule agenda hours day booking events"],
       ["timeline", "timeline", "Timeline", "gantt schedule plan project"],
     ] },
     { page: "people", icon: "users", title: "People", parts: [

@@ -164,12 +164,14 @@ These mean the same in every product:
 - Start with the column people search by. Usually that is a name, not an ID.
 - Offer search once a list is longer than one screen, and filters only for values people really filter by.
 - Show the number of results whenever a filter is active.
+- On a phone, two or more filters fold into one button beside the search. It counts those in use, and each stays in sight as a chip that removes it.
 - Put row actions at the end of the row and keep them visible. Hover does not exist on a phone.
 
 ## Dialogs
 
 - Use one for a short, focused task or a decision that blocks the work. Anything with more than about five fields gets a page.
 - Escape and Cancel both close it. Focus returns to the button that opened it.
+- When something typed would be lost, ask inside the same dialog: say what is not saved, and offer "Discard" and "Keep editing". When nothing changed, just close.
 - Never open a dialog from a dialog.
 
 ## Destructive actions

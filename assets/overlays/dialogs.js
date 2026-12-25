@@ -2,6 +2,9 @@
 //   <button data-dialog="id">                      opens <dialog class="dialog" id="id">, which grows out of that button
 //   data-dismiss on a button inside                closes it without sending its form
 //   data-light on the dialog                       a click outside closes it. Without this, a click outside only nudges it
+//   data-guard on the dialog                       asks before typed things are lost: Close, Cancel, Escape and a click outside
+//                                                 then lead to "Discard" or "Keep editing". Its fields need a name. Load fields.js too.
+//                                                 A button that sends the form, and dialog.close() in your code, close it as always
 //   openDialog(dialog, from)                       the same from your own code
 //   <button popovertarget="id">                    opens <div class="menu" id="id" popover role="menu">
 //     its items are button[role="menuitem"], or [role="menuitemradio"][aria-checked] for a choice that keeps its tick
@@ -21,15 +24,94 @@
       dialog.style.setProperty("--from-size", "0.3");
     }
     dialog.returnValue = "";
+    dialog.from = from;
+    if (dialog.matches("[data-guard]")) for (const form of dialog.querySelectorAll("form")) form.start = window.readForm(form);
     dialog.showModal();
   };
+
+  /* ---------- Asking before typed things are lost ---------- */
+
+  const changesIn = (dialog) => (dialog.matches("[data-guard]") ? [...dialog.querySelectorAll("form")].flatMap((form) => window.formChanges(form)) : []);
+  let asked = 0;
+  // Every way out that is not saving comes through here
+  function leave(dialog, how = "dismiss") {
+    if (dialog.asking) return;
+    // A date or a tag that is still being typed becomes a value when people leave its field
+    const held = document.activeElement;
+    if (dialog.matches("[data-guard]") && held?.closest?.("dialog") === dialog && held.closest(".picker, .tags")) held.blur();
+    const changes = changesIn(dialog);
+    if (changes.length) ask(dialog, changes, how); else dialog.close(how);
+  }
+  function ask(dialog, changes, how) {
+    const box = document.createElement("div"), foot = dialog.querySelector(".actions"), id = `dialog-ask-${++asked}`, back = dialog.field;
+    box.className = "dialog-ask";
+    box.setAttribute("role", "group");
+    box.setAttribute("aria-labelledby", id);
+    box.innerHTML = `<p id="${id}"><strong></strong> <span></span></p><div class="actions"><button class="button secondary" type="button">Discard</button><button class="button" type="button">Keep editing</button></div>`;
+    box.querySelector("strong").textContent = `${changes.length} ${changes.length === 1 ? "change" : "changes"} not saved`;
+    box.querySelector("span").textContent = changes.map((one) => one.label).join(", ");
+    for (const { field } of changes) field.toggleAttribute("data-changed", true); // the same drop as above a save bar
+    if (foot) foot.after(box); else (dialog.querySelector("form") ?? dialog).append(box);
+    const still = [...box.parentElement.children].filter((one) => one !== box && !one.inert);
+    for (const one of still) one.inert = true;
+    dialog.asking = (focus = true) => {
+      dialog.asking = null;
+      box.remove();
+      for (const one of still) one.inert = false;
+      for (const { field } of changes) field.removeAttribute("data-changed");
+      if (focus) (back?.isConnected && back.offsetWidth ? back : changes[0].inputs[0]).focus();
+    };
+    const [discard, keep] = box.querySelectorAll("button");
+    keep.addEventListener("click", () => dialog.asking());
+    discard.addEventListener("click", () => {
+      dialog.asking(false);
+      for (const form of dialog.querySelectorAll("form")) window.fillForm(form, form.start);
+      dialog.close(how);
+    });
+    keep.focus();
+    if (!calm.matches) box.animate([{ opacity: 0, translate: "0 6px" }, { opacity: 1, translate: "0 0" }], { duration: 200, easing: ease });
+  }
+  document.addEventListener("focusin", ({ target }) => { const dialog = target.closest?.("dialog[data-guard]"); if (dialog && target.closest(".field, .check, .choice")) dialog.field = target; });
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || event.defaultPrevented || event.isComposing) return;
+    const dialog = event.target.closest?.("dialog[data-guard][open]");
+    if (!dialog || dialog.querySelector(":popover-open:not([popover=manual])")) return;
+    event.preventDefault(); // browsers let a second Escape through, whatever the page says to the "cancel" event
+    if (dialog.asking) dialog.asking(); else leave(dialog);
+  });
+  // The back gesture of a phone, and anything else that asks the browser to close it
+  document.addEventListener("cancel", (event) => {
+    const dialog = event.target;
+    if (!dialog.matches?.("dialog[data-guard]") || !(dialog.asking || changesIn(dialog).length)) return;
+    if (!event.cancelable) return void (dialog.forced = true);
+    event.preventDefault();
+    leave(dialog);
+  }, true);
+  document.addEventListener("close", (event) => {
+    const dialog = event.target;
+    if (!dialog.matches?.("dialog")) return;
+    if (dialog.forced) { // the browser closed it all the same: it was not an answer
+      dialog.forced = false;
+      event.stopImmediatePropagation();
+      dialog.showModal();
+      if (dialog.asking) dialog.querySelector(".dialog-ask .button:last-child").focus(); else leave(dialog);
+      return;
+    }
+    dialog.asking?.(false);
+    // What opened it may be gone by now, or was never focused
+    setTimeout(() => { const { from } = dialog; if (document.activeElement === document.body && from?.isConnected && from.offsetWidth) from.focus({ preventScroll: true }); });
+  }, true);
+  addEventListener("beforeunload", (event) => { if ([...document.querySelectorAll("dialog[data-guard][open]")].some((dialog) => changesIn(dialog).length)) { event.preventDefault(); event.returnValue = ""; } });
 
   document.addEventListener("click", (event) => {
     const { target } = event;
     const opener = target.closest?.("[data-dialog]");
     if (opener) return openDialog(document.getElementById(opener.dataset.dialog), opener);
     const dismiss = target.closest?.("dialog [data-dismiss]");
-    if (dismiss) return dismiss.closest("dialog").close("dismiss");
+    if (dismiss) return leave(dismiss.closest("dialog"));
+    // A Cancel button that sends the form with "cancel" is a way out too
+    const cancel = target.closest?.('dialog[data-guard] button[value="cancel"]');
+    if (cancel) { event.preventDefault(); leave(cancel.closest("dialog"), "cancel"); }
   });
   // A press that starts and ends on the backdrop. The target is the dialog itself, outside its box
   const outside = (event) => {
@@ -42,7 +124,7 @@
   document.addEventListener("click", (event) => {
     if (!pressed || !outside(event)) return;
     pressed = false;
-    if (event.target.hasAttribute("data-light")) event.target.close("dismiss");
+    if (event.target.hasAttribute("data-light") && !event.target.asking) leave(event.target);
     else if (!calm.matches) event.target.animate([{ scale: 1 }, { scale: 1.015 }, { scale: 1 }], { duration: 220, easing: "ease-out" });
   });
 
@@ -131,7 +213,7 @@
   document.addEventListener("keydown", (event) => {
     const { key, target } = event;
     // Down arrow on the button opens its menu
-    if (key === "ArrowDown" && target.matches?.("[popovertarget]")) {
+    if (key === "ArrowDown" && !event.defaultPrevented && target.matches?.("[popovertarget]")) {
       const menu = document.getElementById(target.getAttribute("popovertarget"));
       if (menu?.matches(".menu:not(:popover-open)")) { event.preventDefault(); opener = target; menu.showPopover(); }
       return;
