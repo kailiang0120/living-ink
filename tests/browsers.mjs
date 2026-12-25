@@ -1795,6 +1795,8 @@ test("project: changing a task shows everywhere, and a wrong press loses nothing
   await until(page, "the open row is marked", () => { const row = document.querySelector('#tasks tr[data-id="1"][data-open]'); return row && getComputedStyle(row).backgroundColor !== getComputedStyle(row.nextElementSibling).backgroundColor; });
   same([await page.locator("[data-open]").count(), await page.locator(".beside-panel [data-next]").isEnabled()], [1, true]);
 }, project);
+// The browser closes a dialog first and tells the page a moment later, so what follows from it is waited for
+const onEdit = (page, what) => until(page, what, () => document.activeElement.textContent.trim() === "Edit");
 const asking = (page, yes, what) => until(page, what, (yes) => Boolean(document.querySelector(".dialog-ask")) === yes && document.querySelector("#task").open === yes, yes);
 test("whole form: every kind of field is filled, read and emptied", async (page) => {
   await page.evaluate(() => {
@@ -1851,7 +1853,7 @@ test("dialog guard: every way out asks, and nothing is lost by a wrong press", a
   await edit();
   await page.keyboard.press("Escape");
   await asking(page, false, "nothing changed, so it just closes");
-  same(await focused(page), "Edit", "the keyboard is back");
+  await onEdit(page, "the keyboard is back");
   await edit();
   await page.evaluate(() => document.querySelector("#task").setAttribute("data-light", ""));
   await page.fill("#task-note", "Two exits");
@@ -1870,13 +1872,13 @@ test("dialog guard: every way out asks, and nothing is lost by a wrong press", a
   await until(page, "a date that cannot be read counts", () => document.querySelector(".dialog-ask span").textContent === "Note, Due");
   await page.getByRole("button", { name: "Discard" }).click();
   await asking(page, false, "closed");
-  same(await focused(page), "Edit", "the keyboard after Discard");
+  await onEdit(page, "the keyboard after Discard");
   await edit();
   same([await page.inputValue("#task-note"), await page.locator("#task .picker-field .input").inputValue(), await page.locator("#task .error:visible").count()], ["The inspector found one blocked exit.", "21 Dec 2026", 0], "as it was");
   await page.fill("#task-note", "Two exits");
   await page.locator("#task [value=save]").click();
   await asking(page, false, "saving does not ask");
-  same(await page.locator('.board-card[data-id="1"] p').innerText(), "Two exits");
+  await until(page, "it is saved", () => document.querySelector('.board-card[data-id="1"] p').textContent === "Two exits");
 }, project);
 test("dialog guard: a layer inside takes Escape first, and leaving the page asks", async (page) => {
   await started(page);
@@ -1908,7 +1910,7 @@ test("project: filters fold into one button on a phone", async (page) => {
   await page.reload();
   await until(page, "all of it comes back", () => !document.querySelector("#list").hidden && document.querySelectorAll(".filters-used .chip").length === 2 && document.querySelectorAll("#tasks tbody tr:not([hidden])").length === 1);
   await page.locator(".filters-used .chip").first().click();
-  same([await focused(page), new URL(page.url()).search], ["Remove filter, Person: Mei Tan", "?view=list&who=Mei+Tan"], "one is left");
+  same([await focused(page), await page.evaluate(() => location.search)], ["Remove filter, Person: Mei Tan", "?view=list&who=Mei+Tan"], "one is left");
   await page.locator(".filters-button").click();
   await page.locator(".filters-clear").click();
   same([await page.locator("#tasks tbody tr:visible").count(), await page.locator(".filters-clear").isVisible(), await page.evaluate(() => document.activeElement.closest(".table-filters") !== null)], [16, false, true], "cleared, and the keyboard is still there");
