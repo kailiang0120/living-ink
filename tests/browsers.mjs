@@ -1163,8 +1163,10 @@ test("folders in a collapsed sidebar: their icon opens it until something is cho
   const files = page.locator('h2 button[aria-label="Files"]'), tree = page.locator(".tree");
   const state = async () => [await page.evaluate(() => document.documentElement.dataset.sidebar ?? "open"), await tree.isVisible(), await files.getAttribute("aria-expanded")];
   const shut = ["collapsed", false, "false"], open = ["open", true, "true"];
-  await page.locator("[data-sidebar-toggle]").click();
+  // The folders close with the edge. Not every browser can wait with taking them away by itself, and then the list would jump
+  same(await page.evaluate(() => { document.querySelector("[data-sidebar-toggle]").click(); const tree = document.querySelector(".tree"); return [document.documentElement.dataset.sidebar, tree.checkVisibility(), tree.offsetHeight > 60]; }), ["collapsed", true, true], "still there as the edge starts");
   await tree.waitFor({ state: "hidden" });
+  await page.waitForTimeout(600);
   same(await state(), shut, "collapsed");
   same(await page.evaluate(() => [...new Set([...document.querySelectorAll(".sidebar :is(.glyph, .sidebar-head svg)")].filter((one) => one.checkVisibility({ opacityProperty: true })).map((one) => { const box = one.getBoundingClientRect(); return box.left + box.width / 2; }))]), [27], "one middle line");
   await files.focus();

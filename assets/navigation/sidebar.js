@@ -72,9 +72,11 @@
       else page.dataset.sidebar = "collapsed";
       trees.forEach((one, i) => {
         for (const move of one.getAnimations()) if (move.id === "edge") move.cancel();
+        one.toggleAttribute("data-closing", !open && was[i][1] > 0);
         if (!open && was[i][0]) one.dataset.wide = was[i][0];
         const high = open ? one.offsetHeight : was[i][1], space = getComputedStyle(one).marginBottom, wide = one.dataset.wide ? { width: [`${one.dataset.wide}px`, `${one.dataset.wide}px`] } : {};
-        if (high) one.animate({ height: [`${high}px`, "0px"], marginBottom: [space, "0px"], overflow: ["clip", "clip"], ...wide }, { id: "edge", duration: 320, easing: "cubic-bezier(0.3, 0, 0.1, 1)", direction: open ? "reverse" : "normal" });
+        const move = high && one.animate({ height: [`${high}px`, "0px"], marginBottom: [space, "0px"], overflow: ["clip", "clip"], ...wide }, { id: "edge", duration: 320, easing: "cubic-bezier(0.3, 0, 0.1, 1)", direction: open ? "reverse" : "normal" });
+        if (move && !open) move.onfinish = () => one.removeAttribute("data-closing");
       });
       refresh();
       rest();

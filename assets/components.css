@@ -3199,7 +3199,7 @@ a.sidebar-item:focus-visible, .sidebar-item:focus-visible { outline: 2px solid t
   [data-sidebar="collapsed"] .sidebar-stem { opacity: 0; }
   [data-sidebar="collapsed"] .sidebar-scroll[data-stepped] > :is(.flow-ink, .flow-tone) { left: var(--pad); }
   /* Folders without their names say nothing, so a tree goes, and the icon of its group opens the sidebar for as long as it is used */
-  [data-sidebar="collapsed"] .sidebar .tree { display: none; transition: display 0s var(--collapse) allow-discrete; }
+  [data-sidebar="collapsed"] .sidebar .tree:not([data-closing]) { display: none; } /* sidebar.js keeps it until the edge has passed. Not every browser can wait with "display" */
   [data-sidebar="collapsed"] .sidebar h2:has(+ .tree [aria-selected="true"]) > button { background: var(--accent-soft); color: var(--ink); }
   /* A group without an icon keeps its items in sight, and a short line parts it from the one above */
   [data-sidebar="collapsed"] .sidebar h2:not([data-icon-name]) { color: transparent; background: linear-gradient(var(--line-strong), var(--line-strong)) center / 1rem 1px no-repeat; }
