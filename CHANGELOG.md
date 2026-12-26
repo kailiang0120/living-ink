@@ -2,7 +2,9 @@
 
 What changed in each version of Living Ink, newest first. **Change your code** lists what to do when you update. If a version has no such list, updating is safe.
 
-## Next
+## 0.1.3
+
+26 December 2026
 
 **Change your code**
 
