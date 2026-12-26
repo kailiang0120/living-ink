@@ -159,6 +159,7 @@ These mistakes look small and make a whole screen feel careless. They are the fi
 - **One frame, not three.** A box inside a panel inside a section shows three borders for one thing. Keep the one that means something.
 - **Words that float over other words get their own background**, and enough room is kept free under a button that stays in place.
 - **The first and last child touch the padding, not a margin of their own.** Otherwise the space above and below differ.
+- **One list has one set of measures, whichever parts its rows come from.** In a sidebar, the pages, the headings of groups and the folders share the height of a row, the square their icon stands in, the gap to the words and the padding. So all icons of one level have one middle line and all words begin on another. A level differs from the next by one whole step to the right, never from itself. The container sets the measures; no icon or row gets a size of its own. Parts in another role, such as a toolbar or a tree alone on a page, keep theirs.
 
 `scripts/layout.js` measures these on a real page and lists what is wrong.
 
@@ -269,7 +270,7 @@ How long and with what is here. Where motion starts, how it ends and what it may
   |---|---|---|
   | 14px | A small mark inside another part: the sort arrow, the remove cross on a tag | 1.75 to 2 |
   | 16px | Beside words in a control, a row or a line of text | 1.75 |
-  | 19px | The sidebar, open or collapsed | 1.6 |
+  | 19px | Every row of a sidebar, open or collapsed: items, headings of groups and folders | 1.6 |
   | 20px | Alone in a button, beside a heading, or leading a notice | 1.5 |
   | 24px | Leading a card or a drop area | 1.4 |
   | 32px and up | The one picture of an empty or full-screen place | 1 to 1.25 |

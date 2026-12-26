@@ -44,7 +44,7 @@ Press each thing, press it again while it moves, then press its neighbour. The r
 - [ ] A button or icon beside one line of words is centred on it. Beside more lines, it is level with the first.
 - [ ] Joined things touch: tabs and their panel, joined buttons, a field and what is inside it. No box stands in a box in a box.
 - [ ] In a bento grid, titles, controls and buttons share the same lines, nothing is centred, and no tile is left alone in a row.
-- [ ] Icons look as big as the words beside them, use only the sizes in `design.md`, and are the same size along a row, a list or a toolbar.
+- [ ] Icons look as big as the words beside them, use only the sizes in `design.md`, and are the same size along a row, a list or a toolbar, also when its rows come from different parts.
 - [ ] No part of a moving icon cuts through another part, at any moment.
 - [ ] Every icon moves, and nothing shows a focus ring or a default browser control.
 - [ ] Every corner uses `--radius`.

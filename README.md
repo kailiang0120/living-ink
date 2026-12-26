@@ -237,7 +237,7 @@ living-ink/
 │   │   ├── picker.js       Colour picker: a drop on a pad, with a note on how words read
 │   │   ├── permissions.js  What each role may do, with a thread to the role it follows
 │   ├── navigation/         Bars, tabs, search, folders and the contents of a page
-│   │   ├── sidebar.js      Collapsing sidebar, with groups that fold
+│   │   ├── sidebar.js      Collapsing sidebar, with groups that fold and may hold a folder tree
 │   │   ├── tabs.js         Sliding block for filters and tabs
 │   │   ├── folds.js        Folding sections, whose arrow unrolls into a line
 │   │   ├── contents.js     On this page: a pen line that is full of ink where people read

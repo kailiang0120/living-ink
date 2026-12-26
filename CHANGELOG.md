@@ -7,6 +7,8 @@ What changed in each version of Living Ink, newest first. **Change your code** l
 **Change your code**
 
 - **If you load the chat's scripts one by one,** add `sources.js`, `answer.js` and `composer.js` from `assets/ai/` before `chat.js`. With `import "living-ink/chat"` there is nothing to do.
+- **If you changed `--stem` or `--step` of the sidebar,** the old names no longer do anything. Set `--side-step` on `:root` instead. The stem follows from `--side-row`, the height of a row, so set that one, and say it again for touch screens if you want another height there.
+- **If you gave the rows or icons of a sidebar a size of your own,** set `--side-row`, `--side-icon` and `--side-gap` on `:root` instead, so headings, pages and folders stay alike. If you made folders in a sidebar line up with your own styles, take those out.
 - **If you have your own styles for the inside of the chat,** some classes have new names: `.chat-write` is `.composer`, `.chat-files` and `.chat-file` are `.composer-items` and `.composer-item`, `.chat-mic` is `.composer-mic`, `.chat-problem` is `.composer-problem`, `.chat-cite` is `.cite`, and `.chat-sources` is `.sources`.
 
 **New for AI**
@@ -45,8 +47,14 @@ What changed in each version of Living Ink, newest first. **Change your code** l
 
 **Better**
 
+- **Folders in a sidebar line up with the other places.** They share the size of the icon, the distances and the height of a row, on a desktop, on a tablet and on a phone. Put a folder tree under a heading of the sidebar and it happens by itself. A folder tree anywhere else stays as it was.
+- **A collapsed sidebar can hold folders.** Press the icon of their group: the sidebar opens, and closes again after you choose a file or press Escape.
+- The chosen file of a folder tree shows a ring when the keyboard is on it. The ink covered it before.
+- `.side-list` gives pages and folders the same lines outside a sidebar, such as in a side panel.
+- On a tablet, the rows of a sidebar are as tall as on a phone, so a finger finds them. One with folders is a little wider there, so their names fit.
 - `data-reveal="Customer number"` names what a show and hide button is for, when it is not a password.
 - **The icon library on the website was empty.** Its list of names was never published. It now loads, says so when something goes wrong, and offers to try again.
+- **The icon library fits again after you turn your phone or make the window narrower.** It stayed as wide as before, and icons were cut off on the right.
 - **Checkboxes and radios are drawn with the same ink as the new permission table.** A drop of ink runs to the edges, a pen writes the tick with a thick and a thin end, and the line around the box is a little heavier below. Checkboxes stay square and radios round. There is nothing to change in your code, unless you styled the inside: the ink is now `--fill` and the mark `--mark`.
 - **A checkbox without words beside it,** for a table of your own: `<input class="check-box" type="checkbox" aria-label="…">`.
 - A pop-up notice takes `onClose`, which is called when it goes without its action being pressed: the moment to really delete what could be undone.

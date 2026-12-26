@@ -590,6 +590,7 @@ test("folder tree: choosing, closing and keys", async (page) => {
   await inked(page, "Blade order.pdf");
   for (const key of ["ArrowRight", "ArrowRight", "ArrowDown", "Enter"]) await page.keyboard.press(key);
   await inked(page, "Loose cord.jpg");
+  same(await page.evaluate(() => [document.activeElement.matches("[data-inked]:focus-visible"), getComputedStyle(document.activeElement.firstElementChild, "::before").boxShadow.split("inset").length > 2]), [true, true], "the keyboard is seen on the chosen file, on top of its ink");
   await page.keyboard.type("op");
   same(await page.evaluate(() => document.activeElement.querySelector(".tree-name").textContent), "Opening hours.txt", "typing a name");
 }, { page: "navigation" });
@@ -1102,6 +1103,102 @@ test("sidebar: a group folds, is remembered, and is still found", async (page) =
   await page.locator(".find-part input").fill("upload");
   await item.waitFor();
 });
+// Pages and folders in one list. Every row says where its icon and its words stand, counted from the row, and how far the row is stepped in
+const rowsOf = (page, part) => page.evaluate((part) => {
+  const box = (one) => one.getBoundingClientRect(), round = (n) => Math.round(n * 4) / 4, range = document.createRange(), left = box(document.querySelector(part)).left;
+  return [...document.querySelectorAll(`${part} :is(.sidebar-item, .tree-row, h2 > button)`)].filter((one) => one.checkVisibility({ visibilityProperty: true })).map((one) => {
+    const row = box(one), icon = box([...one.querySelectorAll(".glyph")].find((glyph) => glyph.checkVisibility())), words = one.querySelector("span, a");
+    range.selectNodeContents(words);
+    const measures = [row.height, icon.width, icon.height, icon.left - row.left, range.getBoundingClientRect().left - icon.right].map(round), middle = Math.abs(icon.top + icon.height / 2 - row.top - row.height / 2) < 0.6;
+    return { name: words.textContent, measures, middle, step: round(row.left - left), top: round(row.top), bottom: round(row.bottom) };
+  });
+}, part);
+function oneList(rows, measures, step) {
+  for (const row of rows) same([row.measures, row.middle], [measures, true], `row, icon, icon from the left and gap of ${row.name}`);
+  const steps = [...new Set(rows.map((row) => row.step))].sort((a, b) => a - b);
+  same(steps.slice(1).map((one, i) => one - steps[i]), steps.slice(1).map(() => step), "whole steps to the right");
+  return steps.length;
+}
+const withFolders = async (page) => {
+  const code = readFileSync(join(root, "examples/code/side-folders.html"), "utf8"), tags = execFileSync(process.execPath, [join(root, "scripts/cli.mjs"), "tags", "sidebar", "tree", "--base", "../assets/"], { encoding: "utf8" }).split("<!-- At the end of <body> -->");
+  await page.route("**/try.html", (route) => route.fulfill({ contentType: "text/html", body: `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Try</title>${tags[0]}</head><body>${code}${tags[1]}</body></html>` }));
+  await page.goto(`${address}/try.html`);
+  await page.locator(".tree [data-inked]").waitFor({ state: "attached" });
+};
+test("folders in a sidebar: every row shares one set of measures", async (page) => {
+  await withFolders(page);
+  for (const [width, height, measures, step] of [[1280, 900, [30, 19, 19, 5.5, 10], 29], [768, 900, [44, 19, 19, 12.5, 10], 36], [375, 812, [44, 19, 19, 12.5, 10], 36], [320, 568, [44, 19, 19, 12.5, 10], 36]]) {
+    await page.setViewportSize({ width, height });
+    if (width < 1025 && !await page.locator(".sidebar").isVisible()) await page.locator(".menu-bar button").first().click();
+    await page.waitForTimeout(500);
+    const rows = await rowsOf(page, ".sidebar-scroll");
+    same([rows.length, oneList(rows, measures, step)], [8, 3], `rows and levels at ${width}`);
+    const beside = rows.slice(1).map((row, i) => row.top - rows[i].bottom);
+    same([beside[1], beside[4], beside[5], beside[6]], [2, 2, 2, 2], `between rows of one list at ${width}`);
+    same(await page.evaluate(() => { const bar = document.querySelector(".sidebar"), box = bar.getBoundingClientRect(); return [document.documentElement.scrollWidth <= innerWidth, bar.scrollWidth <= bar.clientWidth, box.left, innerWidth - box.right >= 44]; }), [true, true, 0, true], `nothing sideways, and room beside it to close it, at ${width}`);
+  }
+});
+test("folders in a sidebar: with a finger, pages are as tall as folders", async (page) => {
+  await withFolders(page);
+  await rest(page, ".tree");
+  same(oneList(await rowsOf(page, ".sidebar-scroll"), [44, 19, 19, 12.5, 10], 36), 3, "levels");
+  same(await page.evaluate(() => [document.querySelector(".sidebar").offsetWidth, [...document.querySelectorAll(".tree-name")].filter((one) => one.checkVisibility() && one.textContent.length < 20 && one.scrollWidth > one.clientWidth).map((one) => one.textContent)]), [320, []], "room for names that are not long");
+  await page.locator("[data-sidebar-toggle]").tap();
+  await page.waitForTimeout(700);
+  const middles = await page.evaluate(() => [...new Set([...document.querySelectorAll(".sidebar :is(.glyph, .sidebar-head svg)")].filter((one) => one.checkVisibility({ opacityProperty: true })).map((one) => { const box = one.getBoundingClientRect(); return box.left + box.width / 2; }))]);
+  same([middles, await page.evaluate(() => document.querySelector(".sidebar").offsetWidth)], [[34], 69], "one middle line when collapsed");
+}, { touch: true });
+test("folders beside pages in a panel line up, and a tree by itself keeps its own size", async (page) => {
+  await see(page, "#side-mixed");
+  await until(page, "both are ready", () => document.querySelectorAll("#side-folders .tree [data-inked]").length === 2);
+  same(oneList(await rowsOf(page, "#side-mixed"), [30, 19, 19, 5.5, 10], 29), 3, "levels");
+  same(oneList(await rowsOf(page, "#side-alone"), [30, 16, 16, 7, 8], 30), 3, "levels by itself");
+  // A long name gives way, never the icon
+  await page.evaluate(() => { document.querySelector("#side-folders .panel").style.width = "13rem"; });
+  same(oneList(await rowsOf(page, "#side-mixed"), [30, 19, 19, 5.5, 10], 29), 3, "with little room");
+  same(await page.evaluate(() => { const name = [...document.querySelectorAll("#side-mixed .tree-name")].find((one) => one.textContent.startsWith("Receipt")), row = name.parentElement.getBoundingClientRect(); return [name.scrollWidth > name.clientWidth, name.getBoundingClientRect().right <= row.right]; }), [true, true], "the long name is cut inside its row");
+}, { page: "navigation" });
+test("folders in a collapsed sidebar: their icon opens it until something is chosen", async (page) => {
+  await withFolders(page);
+  const files = page.locator('h2 button[aria-label="Files"]'), tree = page.locator(".tree");
+  const state = async () => [await page.evaluate(() => document.documentElement.dataset.sidebar ?? "open"), await tree.isVisible(), await files.getAttribute("aria-expanded")];
+  const shut = ["collapsed", false, "false"], open = ["open", true, "true"];
+  // The folders close with the edge. Not every browser can wait with taking them away by itself, and then the list would jump
+  same(await page.evaluate(() => { document.querySelector("[data-sidebar-toggle]").click(); const tree = document.querySelector(".tree"); return [document.documentElement.dataset.sidebar, tree.checkVisibility(), tree.offsetHeight > 60]; }), ["collapsed", true, true], "still there as the edge starts");
+  await tree.waitFor({ state: "hidden" });
+  await page.waitForTimeout(600);
+  same(await state(), shut, "collapsed");
+  same(await page.evaluate(() => [...new Set([...document.querySelectorAll(".sidebar :is(.glyph, .sidebar-head svg)")].filter((one) => one.checkVisibility({ opacityProperty: true })).map((one) => { const box = one.getBoundingClientRect(); return box.left + box.width / 2; }))]), [27], "one middle line");
+  await files.focus();
+  await page.keyboard.press("Enter");
+  await rest(page, ".tree");
+  same(await state(), open, "opened for the folders");
+  await page.keyboard.press("Escape");
+  await tree.waitFor({ state: "hidden" });
+  same([await state(), await focused(page)], [shut, "Files"], "after Escape");
+  await page.keyboard.press("Enter");
+  await rest(page, ".tree");
+  await page.locator(".tree li[aria-selected=true]").focus();
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Enter");
+  await tree.waitFor({ state: "hidden" });
+  same([await state(), await focused(page), await page.evaluate(() => document.querySelector(".tree [aria-selected=true] .tree-name").textContent)], [shut, "Files", "Receipt for the new cord.pdf"], "after choosing");
+  await files.click();
+  await rest(page, ".tree");
+  await page.mouse.click(1000, 500);
+  await tree.waitFor({ state: "hidden" });
+  same(await state(), shut, "after a press elsewhere");
+  // It was open for a moment only: the choice people made is still "collapsed"
+  await page.reload();
+  same(await page.evaluate(() => document.documentElement.dataset.sidebar), "collapsed", "after a reload");
+  same(await state(), shut, "after a reload");
+  await page.locator("[data-sidebar-toggle]").click();
+  await rest(page, ".tree");
+  same(await state(), open, "opened to stay");
+  await files.click();
+  await until(page, "its group is folded and says it holds the file", () => document.querySelector(".tree").hasAttribute("data-folded") && getComputedStyle(document.querySelector('h2 button[aria-label="Files"]')).backgroundColor !== "rgba(0, 0, 0, 0)");
+  await atRest(page);
+});
 test("chat: asking, stopping, and a failure tried again", async (page) => {
   await see(page, "#chat .chat");
   const busy = () => document.querySelector("#chat .chat [aria-busy]"), idle = () => !document.querySelector("#chat .chat [aria-busy]");
@@ -1472,6 +1569,35 @@ for (const kind of ["whole", "pages"]) for (const width of [375, 1280]) test(`we
   await page.locator("#icon-morph [data-morphs]").first().click();
   await until(page, "it bends", () => document.querySelector("#icon-morph [data-morphs] svg").dataset.icon === "check");
 }, { size: { width, height: 812 } });
+// Groups out of sight are not drawn, and a browser remembers how large they were. That must not keep the page wide
+for (const [what, from, to, more] of [
+  ["opened at 375", [375, 812]],
+  ["from 1280 to 375", [1280, 812], [375, 812]],
+  ["from 1280 to 768", [1280, 812], [768, 812]],
+  ["from 768 to 375", [768, 812], [375, 812]],
+  ["a phone turned upright after scrolling", [812, 375], [375, 812], { touch: true }],
+]) test(`website: the icon library fits, ${what}`, async (page) => {
+  await page.goto(`${await website("whole")}/icons`);
+  await until(page, "the icons", () => document.querySelector("#icon-groups li svg"));
+  // Several groups have to be seen first: only what was drawn is remembered
+  await page.evaluate(async () => { for (let y = 0; y < 9000; y += 300) { scrollTo({ top: y, behavior: "instant" }); await new Promise((done) => setTimeout(done, 30)); } });
+  if (to) await page.setViewportSize({ width: to[0], height: to[1] });
+  const fits = async (when) => {
+    await page.waitForTimeout(300); // a moment too wide is no fault, staying so is
+    same(await page.evaluate(() => { const wide = document.documentElement.clientWidth; return [document.documentElement.scrollWidth <= wide, [...document.querySelectorAll("#icon-groups li")].filter((one) => one.getBoundingClientRect().right > wide).length]; }), [true, 0], `${when}: it fits, and no icon is cut off`);
+  };
+  await fits("after scrolling");
+  await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+  await fits("at the top");
+  await until(page, "the first icons are drawn", () => [...document.querySelectorAll("#icon-groups li")].slice(0, 4).every((one) => one.querySelector("svg path, svg g")));
+  await page.locator("#find-icon").fill("money");
+  await until(page, "found", (all) => new RegExp(`^\\d+ of ${all} icons$`).test(document.querySelector("#icon-count").textContent), names);
+  await fits("while searching");
+  await page.locator("#find-icon").fill("");
+  await until(page, "all of them again", (all) => document.querySelector("#icon-count").textContent === `${all} icons`, names);
+  await fits("after the search");
+  same(await page.evaluate(() => [getComputedStyle(document.querySelector(".icon-group")).contentVisibility, document.querySelectorAll("#icon-groups svg").length < 1000]), ["auto", true], "what is out of sight is still not drawn");
+}, { size: { width: from[0], height: from[1] }, ...more });
 test("website: public files are what they say, and what is not there says so", async (page) => {
   const host = await website("whole"), get = async (path) => { const answer = await page.request.get(host + path); return [answer.status(), answer.headers()["content-type"].split(";")[0], (await answer.text()).startsWith("<!DOCTYPE")]; };
   for (const path of ["icons/names.js", "icons/lazy.js", "icons/core.js", "icons/engine.js", "icons/moves.js", "icons/css.js", "icons/all.js", "icons/one/bell.js", "icon-names.js", "icons.js", "assets/foundations/icons.js"]) same(await get(`/${path}`), [200, "text/javascript", false], path);

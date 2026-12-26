@@ -1396,20 +1396,22 @@ html:has(> body > .topbar) { scroll-padding-top: 4rem; }
 
 /* Folder tree (tree.js). Pale lines show the folders; one line of ink runs from the top to the chosen file and fills its row */
 .tree, .tree ul { margin: 0; padding: 0; list-style: none; }
-.tree { --row: var(--control); font-size: var(--text-control); }
+/* Its measures. In a sidebar the rows take those of the sidebar instead: see "One list of places" */
+.tree { --row: var(--control); --tree-icon: 1rem; --tree-line: 1.75; --tree-gap: var(--space-2); --tree-pad: 6px; --tree-end: var(--space-3); --tree-stem: 15px; --tree-step: 15px; --tree-space: 0px; font-size: var(--text-control); }
 .tree li { position: relative; outline: 2px solid transparent; }
-.tree-fold { position: relative; display: grid; grid-template-rows: 0fr; margin-left: 13px; overflow: hidden; visibility: hidden; transition: grid-template-rows var(--draw), visibility 0s 260ms; }
+.tree-fold { position: relative; display: grid; grid-template-rows: 0fr; margin-left: calc(var(--tree-stem) - 2px); overflow: hidden; visibility: hidden; transition: grid-template-rows var(--draw), visibility 0s 260ms; }
 .tree-fold > ul { min-height: 0; overflow: hidden; }
 [aria-expanded="true"] > .tree-fold { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows var(--draw), visibility 0s; }
-.tree-fold > ul > li { padding-left: 17px; }
-.tree-fold > ul > li::before { content: ""; position: absolute; top: 0; left: 1.5px; width: 13px; height: calc(var(--row) / 2 + 0.5px); border: solid var(--line); border-width: 0 0 1px 1px; border-bottom-left-radius: 8px; }
-.tree-fold > ul > li:not(:last-child)::after { content: ""; position: absolute; top: 0; bottom: 0; left: 1.5px; border-left: 1px solid var(--line); }
+.tree-fold > ul > li { padding-left: calc(var(--tree-step) + 2px); }
+.tree-fold > ul > li:first-child { margin-top: var(--tree-space); }
+.tree-fold > ul > li::before { content: ""; position: absolute; top: calc(var(--tree-space) * -1); left: 1.5px; width: calc(var(--tree-step) - 2px); height: calc(var(--row) / 2 + var(--tree-space) + 0.5px); border: solid var(--line); border-width: 0 0 1px 1px; border-bottom-left-radius: 8px; }
+.tree-fold > ul > li:not(:last-child)::after { content: ""; position: absolute; top: calc(var(--tree-space) * -1); bottom: 0; left: 1.5px; border-left: 1px solid var(--line); }
 .tree-ink { position: absolute; top: 0; left: 0; width: 17px; height: 100%; overflow: visible; pointer-events: none; }
 .tree-ink path { fill: none; stroke: var(--accent); stroke-width: 2.25; }
-.tree-row { position: relative; z-index: 1; isolation: isolate; display: flex; align-items: center; gap: var(--space-2); height: var(--row); padding: 0 var(--space-3) 0 6px; border: 1px solid transparent; border-radius: var(--radius); cursor: var(--cursor-pointer, pointer); user-select: none; -webkit-user-select: none; transition: background-color var(--fast), color 0s 70ms; }
+.tree-row { position: relative; z-index: 1; isolation: isolate; display: flex; align-items: center; gap: var(--tree-gap); height: var(--row); padding: 0 var(--tree-end) 0 var(--tree-pad); border: 1px solid transparent; border-radius: var(--radius); cursor: var(--cursor-pointer, pointer); user-select: none; -webkit-user-select: none; transition: background-color var(--fast), color 0s 70ms; }
 /* The ink arrives from the left, where its line ends */
 .tree-row::before { content: ""; position: absolute; z-index: -1; inset: -1px; border-radius: var(--radius); background: var(--accent); clip-path: inset(0 100% 0 0); transition: clip-path var(--draw); }
-.tree-row > .glyph { flex: none; width: 1rem; height: 1rem; color: var(--ink-2); stroke-width: 1.75; }
+.tree-row > .glyph { flex: none; width: var(--tree-icon); height: var(--tree-icon); color: var(--ink-2); stroke-width: var(--tree-line); }
 .tree-name { flex: 0 1 auto; min-width: 0; padding-top: var(--cap-shift); overflow: hidden; color: inherit; font-weight: inherit; text-decoration: none; text-overflow: ellipsis; white-space: nowrap; }
 .tree-row > small { flex: none; margin-left: auto; padding-top: var(--cap-shift); color: var(--ink-2); font-size: var(--text-s); font-variant-numeric: tabular-nums; }
 .tree :is([aria-expanded="true"] > .tree-row > .is-shut, [aria-expanded="false"] > .tree-row > .is-open) { display: none; }
@@ -1422,9 +1424,9 @@ html:has(> body > .topbar) { scroll-padding-top: 4rem; }
 .tree [data-holds] > .tree-row::after { content: ""; flex: none; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--accent); }
 @media (hover: hover) { .tree li:not([data-inked]) > .tree-row:hover { background: var(--accent-soft); } }
 .tree li:focus-visible > .tree-row { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
-.tree li[data-inked]:focus-visible > .tree-row { box-shadow: inset 0 0 0 1px var(--accent), inset 0 0 0 2.5px var(--on-accent); }
+.tree li[data-inked]:focus-visible > .tree-row::before { box-shadow: inset 0 0 0 1px var(--accent), inset 0 0 0 2.5px var(--on-accent); }
 .tree-says { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); min-height: var(--row); padding-block: 3px; color: var(--ink-2); }
-.tree-says > span { padding-left: 7px; }
+.tree-says > span { padding-left: calc(var(--tree-pad) + 1px); }
 .tree-says.error { color: var(--danger); }
 @media (pointer: coarse) { .tree { --row: 2.75rem; } }
 @media (forced-colors: active) { .tree-ink path { stroke: Highlight; } .tree [data-inked] > .tree-row { outline: 2px solid Highlight; } }
@@ -3086,17 +3088,32 @@ form[data-save] .permissions-foot { position: static; } /* there the save bar st
    right edge: each item is a borderless rectangle that closes to a square around its icon. The name is
    clipped as the edge passes, and no icon moves. Needs sidebar.js. */
 .shell { display: grid; grid-template-columns: auto minmax(0, 1fr); }
+/* One list of places. Every row of a sidebar takes these, whichever part it comes from: an item, the heading of a group, a folder.
+   So the icons are one size, their middles stand on one line, and so do the words. Levels differ by whole steps to the right only.
+   A folder tree takes them in .sidebar and in .side-list, and nowhere else. A finger gets taller rows, for all of them at once */
+:root {
+  --side-row: var(--control); --side-icon: 1.1875rem; --side-line: 1.6; --side-gap: 10px; --side-space: 2px; --side-step: 14px;
+  --side-pad: calc((var(--side-row) - var(--side-icon)) / 2 - 1px); /* the icon is as far from the side as from the top */
+  --side-stem: calc(var(--side-row) / 2); /* the middle of the icon, where the line to the next level starts */
+}
+@media (max-width: 64rem), (pointer: coarse) { :root { --side-row: 2.75rem; } }
+:is(.sidebar, .side-list) .tree {
+  --row: var(--side-row); --tree-icon: var(--side-icon); --tree-line: var(--side-line); --tree-gap: var(--side-gap); --tree-pad: var(--side-pad); --tree-end: var(--side-pad);
+  --tree-stem: var(--side-stem); --tree-step: var(--side-step); --tree-space: var(--side-space);
+}
+:is(.sidebar, .side-list) .tree-row > small { min-width: 1.125rem; text-align: center; } /* under the numbers of the items */
 .sidebar {
   --pad: var(--space-3);
-  --rail: calc(var(--control) + 2 * var(--pad) + 1px);
+  --rail: calc(var(--side-row) + 2 * var(--pad) + 1px);
+  --inset: calc(var(--pad) + (var(--side-row) - var(--control)) / 2); /* a button stands on the line of the icons, also when rows are taller */
   --glide: var(--collapse) cubic-bezier(0.3, 0, 0.1, 1);
   position: sticky; inset: 0 auto auto 0; display: flex; flex-direction: column; width: 16rem; height: 100dvh; margin: 0; padding: 0;
   overflow: clip; border: 0; border-right: 1px solid var(--line); background: var(--ground); color: var(--ink); transition: width var(--glide);
 }
 .sidebar-head { position: relative; flex: none; height: calc(var(--control) + 2 * var(--pad)); }
 .sidebar-head .brand { position: absolute; inset: 0 calc(var(--control) + 2 * var(--pad)) 0 calc(var(--pad) + var(--space-1)); display: flex; align-items: center; overflow: hidden; font-weight: var(--weight-strong); white-space: nowrap; transition: opacity var(--glide); }
-.sidebar-head .button { position: absolute; top: var(--pad); right: var(--pad); }
-.sidebar-find { flex: none; padding: var(--space-1) var(--pad) var(--pad); border-bottom: 1px solid var(--line); } /* a search that stays put while the list scrolls */
+.sidebar-head .button { position: absolute; top: var(--pad); right: var(--inset); }
+.sidebar-find { flex: none; padding: var(--space-1) var(--pad) var(--pad); border-bottom: 1px solid var(--line); transition: padding var(--glide); } /* a search that stays put while the list scrolls */
 /* Collapsing, the field itself closes to a square around its icon, with the same edge and clock as the items */
 .sidebar-find .input { transition: padding var(--glide), border-color var(--glide); }
 .sidebar-find .input::placeholder { transition: opacity var(--glide); }
@@ -3110,41 +3127,41 @@ form[data-save] .permissions-foot { position: static; } /* there the save bar st
 .sidebar h2 > button > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 /* With an icon, a group stands in line with its items, in stronger words */
 .sidebar h2:has(> button > .group-icon) { padding: 2px 0; color: var(--ink); font-size: var(--text-control); transition: padding var(--glide); }
-.sidebar h2 > button:has(> .group-icon) { overflow: hidden; gap: 10px; height: var(--control); padding: 0 calc((var(--control) - 1.1875rem) / 2 - 1px); }
-.sidebar h2 > button > .group-icon { flex: none; width: 1.1875rem; height: 1.1875rem; margin: 0; stroke-width: 1.6; }
+.sidebar h2 > button:has(> .group-icon) { overflow: hidden; gap: var(--side-gap); height: var(--side-row); padding: 0 var(--side-pad); }
+.sidebar h2 > button > .group-icon { flex: none; width: var(--side-icon); height: var(--side-icon); margin: 0; stroke-width: var(--side-line); }
 .sidebar h2 > button > .group-icon + span { padding-top: var(--cap-shift); text-overflow: clip; }
 .sidebar h2 > button > .group-icon ~ .glyph { margin: 0; color: var(--ink-2); transition: rotate var(--fast), opacity var(--fast); }
 @media (hover: hover) { .sidebar h2 > button:has(> .group-icon):hover { background: color-mix(in srgb, var(--accent-soft) 55%, transparent); } }
 .sidebar-scroll:has(.group-icon) { padding-top: var(--space-2); }
 /* Its items step in, on pale lines that come down from the icon, as in the folder tree */
-.sidebar { --stem: 15px; --step: 14px; }
-.sidebar h2:has(> button > .group-icon) + ul { margin-bottom: var(--space-2); padding-left: calc(var(--stem) + var(--step)); transition: padding var(--glide), margin var(--glide), background-color var(--glide), box-shadow var(--glide); }
+.sidebar h2:has(> button > .group-icon) + ul { margin-bottom: var(--space-2); padding-left: calc(var(--side-stem) + var(--side-step)); transition: padding var(--glide), margin var(--glide), background-color var(--glide), box-shadow var(--glide); }
 .sidebar h2:has(> button > .group-icon) + ul > li { position: relative; }
-.sidebar h2:has(> button > .group-icon) + ul > li::before { content: ""; position: absolute; top: -2px; left: calc(var(--step) * -1 - 0.5px); width: calc(var(--step) - 2px); height: calc(50% + 2.5px); border: solid var(--line); border-width: 0 0 1px 1px; border-bottom-left-radius: 8px; transition: opacity var(--fast); }
-.sidebar h2:has(> button > .group-icon) + ul > li:has(~ li:not([hidden]))::after { content: ""; position: absolute; top: -2px; bottom: 0; left: calc(var(--step) * -1 - 0.5px); border-left: 1px solid var(--line); transition: opacity var(--fast); }
-.sidebar h2:has(> button > .group-icon):has(+ ul[data-folded] [aria-current]) > button { background: var(--accent-soft); } /* you are in here */
-.sidebar-stem { position: absolute; left: calc(var(--pad) + var(--stem) - 2px); width: 17px; overflow: visible; clip-path: inset(0 -4px); pointer-events: none; transition: opacity var(--fast); }
+.sidebar h2:has(> button > .group-icon) + ul > li::before { content: ""; position: absolute; top: calc(var(--side-space) * -1); left: calc(var(--side-step) * -1 - 0.5px); width: calc(var(--side-step) - 2px); height: calc(var(--side-row) / 2 + var(--side-space) + 0.5px); border: solid var(--line); border-width: 0 0 1px 1px; border-bottom-left-radius: 8px; transition: opacity var(--fast); }
+.sidebar h2:has(> button > .group-icon) + ul > li:has(~ li:not([hidden]))::after { content: ""; position: absolute; top: calc(var(--side-space) * -1); bottom: 0; left: calc(var(--side-step) * -1 - 0.5px); border-left: 1px solid var(--line); transition: opacity var(--fast); }
+.sidebar h2:has(> button > .group-icon):has(+ ul[data-folded] :is([aria-current], [aria-selected="true"])) > button { background: var(--accent-soft); } /* you are in here */
+.sidebar-stem { position: absolute; left: calc(var(--pad) + var(--side-stem) - 2px); width: 17px; overflow: visible; clip-path: inset(0 -4px); pointer-events: none; transition: opacity var(--fast); }
 .sidebar-stem path { fill: none; stroke: var(--accent); stroke-width: 2.25; }
 .sidebar-scroll > :is(.flow-ink, .flow-tone) { transition: left var(--glide); }
-.sidebar-scroll[data-stepped] > :is(.flow-ink, .flow-tone) { left: calc(var(--pad) + var(--stem) + var(--step)); }
+.sidebar-scroll[data-stepped] > :is(.flow-ink, .flow-tone) { left: calc(var(--pad) + var(--side-stem) + var(--side-step)); }
 @media (forced-colors: active) { .sidebar-stem path { stroke: Highlight; } }
 .sidebar h2 > button > .glyph:not(.group-icon) { flex: none; width: 1rem; height: 1rem; margin: 0 var(--space-1) 0 0; stroke-width: 1.6; transition: rotate var(--fast); }
+.sidebar h2 > button > .group-icon ~ .glyph:not(.group-icon) { margin: 0 1px 0 0; } /* above the numbers of its items */
 .sidebar h2 > button[aria-expanded="false"] > .glyph:not(.group-icon) { rotate: -90deg; }
-.sidebar h2 > button:is(:hover, :focus-visible), .sidebar h2:has(+ ul[data-folded] [aria-current]) { color: var(--ink); } /* a folded group still says you are in it */
-.sidebar h2:has(+ ul[data-folded] [aria-current]) { font-weight: var(--weight-strong); }
+.sidebar h2 > button:is(:hover, :focus-visible), .sidebar h2:has(+ ul[data-folded] :is([aria-current], [aria-selected="true"])) { color: var(--ink); } /* a folded group still says you are in it */
+.sidebar h2:has(+ ul[data-folded] :is([aria-current], [aria-selected="true"])) { font-weight: var(--weight-strong); }
 .sidebar h2 > button:focus-visible { outline: 2px solid transparent; border-color: var(--accent); }
 .sidebar ul[data-folded] { display: none; }
 /* A search looks inside folded groups too */
 .sidebar-find:has(input:not(:placeholder-shown)) + .sidebar-scroll ul[data-folded] { display: grid; }
 .sidebar-find:has(input:not(:placeholder-shown)) + .sidebar-scroll h2 .glyph:not(.group-icon) { visibility: hidden; }
-.sidebar ul { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; margin: 0; padding: 0; list-style: none; }
+:is(.sidebar, .side-list) ul, .side-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--side-space); margin: 0; padding: 0; list-style: none; }
 .sidebar-foot { flex: none; padding: var(--pad); border-top: 1px solid var(--line); }
 .sidebar-item {
-  display: flex; align-items: center; gap: 10px; width: 100%; height: var(--control); padding: 0 calc((var(--control) - 1.1875rem) / 2 - 1px); overflow: hidden;
+  display: flex; align-items: center; gap: var(--side-gap); width: 100%; height: var(--side-row); padding: 0 var(--side-pad); overflow: hidden;
   border: 1px solid transparent; border-radius: var(--radius); background: transparent; color: var(--ink-2); font: var(--weight-regular) var(--text-control) / 1.3 var(--font-sans); text-align: left; white-space: nowrap; cursor: var(--cursor-pointer, pointer);
   transition: background-color var(--fast), color var(--fast), border-color var(--fast);
 }
-.sidebar-item .glyph { flex: none; width: 1.1875rem; height: 1.1875rem; margin: 0; stroke-width: 1.6; } /* 1px smaller than the collapse icon */
+.sidebar-item .glyph { flex: none; width: var(--side-icon); height: var(--side-icon); margin: 0; stroke-width: var(--side-line); } /* 1px smaller than the collapse icon */
 .sidebar-item span { flex: none; padding-top: var(--cap-shift); }
 .sidebar-item .count { position: relative; min-width: 1.125rem; margin-left: auto; padding: 0; color: var(--ink-2); font-size: var(--text-s); font-weight: var(--weight-regular); font-variant-numeric: tabular-nums; text-align: center; }
 /* Something is waiting there: a black pill, and a dot on the square once collapsed */
@@ -3154,8 +3171,11 @@ form[data-save] .permissions-foot { position: static; } /* there the save bar st
 .sidebar-item[aria-current] { background: var(--accent-soft); color: var(--accent); font-weight: var(--weight-medium); }
 a.sidebar-item:focus-visible, .sidebar-item:focus-visible { outline: 2px solid transparent; border-color: var(--accent); border-radius: var(--radius); background: var(--accent); color: var(--on-accent); }
 
+/* Taller rows step further in, and the names of folders need the room */
+@media (max-width: 64rem), (pointer: coarse) { .sidebar:has(.tree) { width: 20rem; } }
 @media (min-width: 64.01rem) {
   [data-sidebar="collapsed"] .sidebar { width: var(--rail); }
+  [data-sidebar="collapsed"] .sidebar-find { padding-inline: var(--inset); }
   [data-sidebar="collapsed"] .sidebar-find .input { padding-inline: calc(var(--control) - 2px) 0; border-color: var(--line); }
   [data-sidebar="collapsed"] .sidebar-find .input::placeholder { opacity: 0; }
   [data-sidebar="collapsed"] .sidebar-find .input-wrap > .glyph.lead { top: calc((var(--control) - 1.25rem) / 2); left: calc((var(--control) - 1.25rem) / 2); width: 1.25rem; height: 1.25rem; color: var(--ink); stroke-width: 1.5; }
@@ -3174,10 +3194,13 @@ a.sidebar-item:focus-visible, .sidebar-item:focus-visible { outline: 2px solid t
   [data-sidebar="collapsed"] .sidebar h2 > button:has(> .group-icon) { color: var(--ink-2); }
   [data-sidebar="collapsed"] .sidebar h2 > button:is(:hover, [aria-expanded="true"]), [data-sidebar="collapsed"] .sidebar h2:has(+ ul[data-folded] [aria-current]) > button { color: var(--ink); }
   [data-sidebar="collapsed"] .sidebar h2 > button:hover, [data-sidebar="collapsed"] .sidebar h2:has(+ ul[data-folded] [aria-current]) > button { background: var(--accent-soft); }
-  [data-sidebar="collapsed"] .sidebar h2[data-icon-name] + ul:not([data-folded]) { margin-block: 5px 7px; padding-left: 0; border-radius: var(--radius); background: var(--sunken); box-shadow: 0 0 0 3px var(--sunken); }
+  [data-sidebar="collapsed"] .sidebar h2[data-icon-name] + ul:not([data-folded], .tree) { margin-block: 5px 7px; padding-left: 0; border-radius: var(--radius); background: var(--sunken); box-shadow: 0 0 0 3px var(--sunken); }
   [data-sidebar="collapsed"] .sidebar h2[data-icon-name] + ul > li:is(:first-child, *)::before, [data-sidebar="collapsed"] .sidebar h2[data-icon-name] + ul > li:is(:first-child, *)::after { opacity: 0; }
   [data-sidebar="collapsed"] .sidebar-stem { opacity: 0; }
   [data-sidebar="collapsed"] .sidebar-scroll[data-stepped] > :is(.flow-ink, .flow-tone) { left: var(--pad); }
+  /* Folders without their names say nothing, so a tree goes, and the icon of its group opens the sidebar for as long as it is used */
+  [data-sidebar="collapsed"] .sidebar .tree:not([data-closing]) { display: none; } /* sidebar.js keeps it until the edge has passed. Not every browser can wait with "display" */
+  [data-sidebar="collapsed"] .sidebar h2:has(+ .tree [aria-selected="true"]) > button { background: var(--accent-soft); color: var(--ink); }
   /* A group without an icon keeps its items in sight, and a short line parts it from the one above */
   [data-sidebar="collapsed"] .sidebar h2:not([data-icon-name]) { color: transparent; background: linear-gradient(var(--line-strong), var(--line-strong)) center / 1rem 1px no-repeat; }
   [data-sidebar="collapsed"] .sidebar h2:not([data-icon-name]):first-of-type { background: none; }
@@ -3206,10 +3229,7 @@ a.sidebar-item:focus-visible, .sidebar-item:focus-visible { outline: 2px solid t
   html:has(.sidebar:popover-open) { overflow: hidden; } /* the page behind stays where it was */
   .sidebar:popover-open { display: flex; animation: sidebar-in var(--draw); }
   .sidebar::backdrop { background: rgb(0 0 0 / 0.5); }
-  .sidebar-item { height: 2.75rem; padding-inline: var(--space-3); }
-  .sidebar h2 > button, .sidebar h2 > button:has(> .group-icon) { height: 2.75rem; }
-  .sidebar h2 > button:has(> .group-icon) { padding-inline: var(--space-3); }
-  .sidebar { --stem: 22.5px; }
+  .sidebar h2 > button { height: 2.75rem; }
   .sidebar-head [data-sidebar-toggle] { display: none; }
 }
 @keyframes sidebar-in { from { translate: -100% 0; } }
