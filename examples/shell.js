@@ -56,6 +56,7 @@
       ["filter", "filter", "Filter", "segmented"],
       ["quick-search", "search", "Quick search", "command palette"],
       ["folder-tree", "folder", "Folder tree", "tree view explorer directory files nested"],
+      ["side-folders", "folder-open", "Folders in a sidebar", "file explorer workspace mixed navigation icon slot alignment"],
     ] },
     { page: "data", icon: "database", title: "Data", parts: [
       ["table", "table", "Table", "grid list sort"],
