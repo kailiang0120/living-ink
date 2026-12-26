@@ -6,7 +6,7 @@
 
 [Live component library](https://living-ink.kailiang.dev/) · [AI chat and voice](https://living-ink.kailiang.dev/ai) · [Icons](https://living-ink.kailiang.dev/icons) · [Colours and themes](https://living-ink.kailiang.dev/foundations)
 
-Version 0.1.2 · [npm](https://www.npmjs.com/package/living-ink) · [MIT licence](LICENSE)
+Version 0.1.3 · [npm](https://www.npmjs.com/package/living-ink) · [MIT licence](LICENSE)
 
 Living Ink pairs a coding agent skill with a framework-free UI library. You can use either on its own.
 
