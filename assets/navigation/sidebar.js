@@ -1,11 +1,13 @@
 // Collapsing sidebar. Load in <head> without defer, so a saved state applies before the page shows.
 // data-folds on .sidebar-scroll lets each group under a heading fold: data-folds="closed" starts with only the group you are in
 // open. What people fold is remembered. <h2 data-icon-name="users"> gives a group its icon, which stands for it when the sidebar is collapsed. foldSidebar() in a script right after the sidebar folds it before it is seen.
+// A folder tree may be the list of a group. Collapsed it goes, and its group's icon opens the sidebar until something is chosen.
 // Markup: references/components.md. On small screens the sidebar is a slide-in menu and never collapses.
 (() => {
   const page = document.documentElement;
   const store = { get() { try { return localStorage.getItem("sidebar"); } catch { return null; } }, set(value) { try { localStorage.setItem("sidebar", value); } catch { /* private window */ } } };
   const folds = { get() { try { return JSON.parse(localStorage.getItem("sidebar-folds")) ?? {}; } catch { return {}; } }, set(value) { try { localStorage.setItem("sidebar-folds", JSON.stringify(value)); } catch { /* private window */ } } };
+  let peek = () => false; // collapsed, a group of folders opens the sidebar first
   let settle = () => {}, folding = () => {}; // keep the ink on its item while the list moves, and draw it in or out when its group folds
   window.foldSidebar = () => {
     const host = document.querySelector(".sidebar-scroll[data-folds]");
@@ -26,6 +28,7 @@
       show(Boolean(list.querySelector("[aria-current]")) || (chosen[name] ?? !closed));
       let moving;
       button.addEventListener("click", () => {
+        if (peek(list, button) && !list.hasAttribute("data-folded")) return;
         const open = list.hasAttribute("data-folded"), was = list.offsetHeight; // part of the way, when it is pressed again while moving
         moving?.cancel();
         folds.set({ ...folds.get(), [name]: open });
@@ -47,6 +50,8 @@
   const begin = () => window.inkReady && window.inkReady(".sidebar", (sidebar) => {
     window.foldSidebar();
     const toggles = [...document.querySelectorAll("[data-sidebar-toggle]")]; // the one in the sidebar, and any in the page
+    const narrow = () => page.dataset.sidebar === "collapsed" && matchMedia("(min-width: 64.01rem)").matches;
+    const folders = () => [...sidebar.querySelectorAll(".sidebar-scroll[data-folds] h2 + .tree")].map((list) => ({ list, heading: list.previousElementSibling }));
 
     function refresh() {
       const closed = page.dataset.sidebar === "collapsed";
@@ -54,19 +59,28 @@
         toggle.setAttribute("aria-expanded", String(!closed));
         toggle.setAttribute("aria-label", closed ? "Expand sidebar" : "Collapse sidebar");
       }
+      for (const { heading, list } of folders()) heading.firstElementChild?.setAttribute("aria-expanded", String(!narrow() && !list.hasAttribute("data-folded")));
     }
     let again = () => {}; // draws the ink from its icon once more
     let rest = () => {}; // what the search does when the sidebar opens or closes
-    let visit = false; // open only for a search, and collapsed again after it
-    for (const toggle of toggles) toggle.addEventListener("click", () => { visit = false; turn(page.dataset.sidebar === "collapsed"); store.set(page.dataset.sidebar ?? "open"); });
+    let visit = null; // the button that opened it for a search or for the folders. It collapses again afterwards
+    for (const toggle of toggles) toggle.addEventListener("click", () => { visit = null; turn(page.dataset.sidebar === "collapsed"); store.set(page.dataset.sidebar ?? "open"); });
     function turn(open) {
+      // Folder trees close and open with the edge. Their names keep their width, so they are covered and not cut shorter and shorter
+      const trees = matchMedia("(prefers-reduced-motion: reduce)").matches ? [] : [...sidebar.querySelectorAll(".sidebar-scroll .tree")], was = trees.map((one) => [one.offsetWidth, one.offsetHeight]);
       if (open) delete page.dataset.sidebar;
       else page.dataset.sidebar = "collapsed";
+      trees.forEach((one, i) => {
+        for (const move of one.getAnimations()) if (move.id === "edge") move.cancel();
+        if (!open && was[i][0]) one.dataset.wide = was[i][0];
+        const high = open ? one.offsetHeight : was[i][1], space = getComputedStyle(one).marginBottom, wide = one.dataset.wide ? { width: [`${one.dataset.wide}px`, `${one.dataset.wide}px`] } : {};
+        if (high) one.animate({ height: [`${high}px`, "0px"], marginBottom: [space, "0px"], overflow: ["clip", "clip"], ...wide }, { id: "edge", duration: 320, easing: "cubic-bezier(0.3, 0, 0.1, 1)", direction: open ? "reverse" : "normal" });
+      });
       refresh();
       rest();
       if (open) again();
       // Folded groups show their icons in the narrow one, so the list is longer there: keep the current page in view
-      const host = sidebar.querySelector(".sidebar-scroll"), here = host.querySelector("[aria-current]");
+      const host = sidebar.querySelector(".sidebar-scroll"), here = host.querySelector("[aria-current]:not(.tree *)");
       if (here?.offsetHeight) { const box = here.getBoundingClientRect(), frame = host.getBoundingClientRect(); if (box.top < frame.top || box.bottom > frame.bottom) host.scrollTop += box.top - frame.top - frame.height / 2; }
       settle();
     }
@@ -90,18 +104,27 @@
       };
       rest();
       addEventListener("resize", () => rest());
-      const leave = (back) => {
-        if (!visit) return;
-        visit = false;
-        turn(false);
-        if (back) find.focus();
-      };
-      find.addEventListener("click", () => { visit = true; turn(true); field.focus({ preventScroll: true }); });
-      sidebar.addEventListener("keydown", (event) => { if (event.key === "Escape" && visit) { event.preventDefault(); leave(true); } });
-      sidebar.addEventListener("click", (event) => { if (event.target.closest("a.sidebar-item")) leave(); });
-      document.addEventListener("pointerdown", (event) => { if (!sidebar.contains(event.target)) leave(); });
-      sidebar.addEventListener("focusout", (event) => { if (event.relatedTarget && !sidebar.contains(event.relatedTarget)) leave(); });
+      find.addEventListener("click", () => { visit = find; turn(true); field.focus({ preventScroll: true }); });
     }
+    const leave = (back) => {
+      if (!visit) return;
+      const from = visit;
+      visit = null;
+      turn(false);
+      if (back) from.focus();
+    };
+    sidebar.addEventListener("keydown", (event) => { if (event.key === "Escape" && visit) { event.preventDefault(); leave(true); } });
+    sidebar.addEventListener("click", (event) => { if (event.target.closest("a.sidebar-item")) leave(); });
+    sidebar.addEventListener("pick", () => leave(true)); // a file was chosen in a folder tree
+    document.addEventListener("pointerdown", (event) => { if (!sidebar.contains(event.target)) leave(); });
+    sidebar.addEventListener("focusout", (event) => { if (event.relatedTarget && !sidebar.contains(event.relatedTarget)) leave(); });
+    // Folders without their names say nothing. So the icon of their group opens the sidebar, for as long as it takes to choose
+    peek = (list, button) => {
+      if (!list.matches(".tree") || !narrow()) return false;
+      visit = button;
+      turn(true);
+      return true;
+    };
 
     // Titles are removed from the finished squares, so each item keeps its name here. tips.js shows it beside the square
     for (const item of sidebar.querySelectorAll(".sidebar-scroll a")) {
@@ -121,6 +144,7 @@
     stem.setAttribute("class", "sidebar-stem");
     stem.setAttribute("aria-hidden", "true");
     host.append(stem);
+    const current = () => host.querySelector("[aria-current]:not(.tree *)"); // a folder tree draws its own ink
     const LINE = 0.6; // this part of the way is the line, the rest is the item
     let list = null, group = null, held = null, picked = null, closing = null, start = 0, end = 0, bare = false, out = 1, goal = 1, frame = 0;
     function paint() {
@@ -152,7 +176,7 @@
       step(first);
     }
     const move = (how) => {
-      const here = picked ?? host.querySelector("[aria-current]");
+      const here = picked ?? current();
       held = here;
       list = here?.closest("ul") ?? null;
       group = list?.previousElementSibling?.matches("[data-icon-name]") ? list : null;
@@ -163,7 +187,7 @@
     };
     settle = () => move({ jump: true });
     folding = (which, open, done) => {
-      if (!which.contains(picked ?? host.querySelector("[aria-current]"))) return;
+      if (!which.contains(picked ?? current())) return;
       closing = done ? null : which;
       if (done) { if (!open) { cancelAnimationFrame(frame); out = goal = 0; } return; }
       settle();
@@ -183,7 +207,7 @@
     host.addEventListener("click", (event) => {
       const link = event.target.closest("a.sidebar-item");
       if (!link || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || link.pathname !== location.pathname || !link.hash) return;
-      if (link === (picked ?? host.querySelector("[aria-current]"))) return;
+      if (link === (picked ?? current())) return;
       picked = link;
       clearTimeout(later);
       later = setTimeout(() => { picked = null; move(); }, 1600);
