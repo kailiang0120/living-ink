@@ -34,3 +34,25 @@ document.querySelector("#hero-amount").addEventListener("input", ({ target }) =>
 
 /* Ink: how fast its drops fall */
 document.querySelector("#hero-speed").addEventListener("input", ({ target }) => document.querySelectorAll(".hero").forEach((hero) => { hero.dataset.dropSpeed = [0.3, 0.6, 1, 1.5, 2][target.value]; }));
+
+/* Skip link interactive preview */
+const demoSkip = document.querySelector("#demo-skip-link");
+const demoMain = document.querySelector("#demo-skip-main");
+const demoNote = document.querySelector("#demo-skip-note");
+document.querySelector("#sim-skip-tab")?.addEventListener("click", () => {
+  demoMain.removeAttribute("data-landed");
+  demoSkip.setAttribute("data-shown", "");
+  demoNote.textContent = "Skip link is focused and centred inside the top bar. Click it to jump straight to <main>.";
+});
+document.querySelector("#sim-skip-reset")?.addEventListener("click", () => {
+  demoSkip.removeAttribute("data-shown");
+  demoMain.removeAttribute("data-landed");
+  demoNote.textContent = "Press “Simulate Tab” to slide the centred skip link into the bar, then click it to jump here.";
+});
+demoSkip?.addEventListener("click", (event) => {
+  event.preventDefault();
+  demoSkip.removeAttribute("data-shown");
+  demoMain.setAttribute("data-landed", "");
+  demoMain.focus({ preventScroll: true });
+  demoNote.textContent = "Focus landed on <main id=\"main\">, bypassing all top navigation links.";
+});

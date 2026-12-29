@@ -1,7 +1,7 @@
 // File upload. Load after icons.js and ink.js. Markup: references/components.md.
 //   <div class="drop"><input type="file" id="photos" multiple accept="image/*" data-max="10" data-count="5"> <p>…</p></div>
-// data-max is the largest size of one file in MB, data-count the most files. The chosen files stay in the input, so a
-// plain form sends them. To send each file at once instead, give the input a function:
+// data-max is the largest size of one file in MB, data-count the most files. Add data-upload="compact" for a denser single-line file list.
+// The chosen files stay in the input, so a plain form sends them. To send each file at once instead, give the input a function:
 //   input.send = async (file, { progress, signal }) => { …progress(0.4)… }   // throw new Error("Why, and what to do") if it fails
 // input.add(files) adds files from elsewhere, and input.empty() takes them all out. The input fires "change" as usual, also when a file is removed.
 (() => {
@@ -14,9 +14,9 @@
 
   function set(zone) {
     const input = zone.querySelector('input[type="file"]');
-    const field = zone.closest(".field") ?? zone.parentElement;
+    const compact = zone.dataset.upload === "compact";
     const list = document.createElement("ul");
-    list.className = "files";
+    list.className = compact ? "files compact" : "files";
     list.hidden = true;
     const said = document.createElement("p");
     said.className = "visually-hidden";
@@ -37,7 +37,7 @@
       name.textContent = file.name;
       name.dataset.tipCut = "";
       note.textContent = size(file.size);
-      const remove = tools.lastElementChild;
+      const remove = tools.firstElementChild;
       remove.setAttribute("aria-label", `Remove ${file.name}`);
       list.append(item);
       list.hidden = false;

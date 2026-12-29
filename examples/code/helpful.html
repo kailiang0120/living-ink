@@ -1,0 +1,21 @@
+<!-- parts: rating -->
+<div class="helpful" data-thanks="Thanks — we read every note.">
+  <span class="helpful-label">Was this guide helpful?</span>
+  <div class="helpful-actions" role="group" aria-label="Was this guide helpful?">
+    <button class="button secondary" type="button" data-vote="yes" aria-pressed="false">
+      <svg class="glyph" aria-hidden="true"><use href="#icon-thumbs-up"/></svg>
+      Yes
+    </button>
+    <button class="button secondary" type="button" data-vote="no" aria-pressed="false">
+      <svg class="glyph" aria-hidden="true"><use href="#icon-thumbs-down"/></svg>
+      No
+    </button>
+  </div>
+  <form class="helpful-note" data-followup hidden>
+    <div class="field">
+      <label for="why">What was missing? <span class="optional">(optional)</span></label>
+      <textarea class="input" id="why" rows="2"></textarea>
+    </div>
+    <div class="actions"><button class="button" type="submit">Send note</button></div>
+  </form>
+</div>

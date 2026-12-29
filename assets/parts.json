@@ -7,8 +7,8 @@
   {"name": "flow", "in": "foundations", "use": "The block of ink that flows to the chosen thing"},
   {"name": "empty", "in": "states", "use": "Empty states"},
   {"name": "controls", "in": "selection", "use": "Dropdown, date picker and time picker", "needs": ["flow"], "gives": ["enhanceControls"]},
-  {"name": "fields", "in": "inputs", "use": "Text fields: clear, show password, counter, error messages, and filling or reading a whole form", "gives": ["fieldError", "fillForm", "readForm", "formChanges"]},
-  {"name": "tabs", "in": "navigation", "use": "Filters and tabs"},
+  {"name": "fields", "in": "inputs", "use": "Text fields: clear, show password, counter, error messages, error summary, and filling or reading a whole form", "gives": ["fieldError", "formSummary", "fillForm", "readForm", "formChanges"]},
+  {"name": "tabs", "in": "navigation", "use": "Filters, tabs and mobile bottom bar"},
   {"name": "folds", "in": "navigation", "use": "Folding sections", "gives": ["foldSections"]},
   {"name": "contents", "in": "navigation", "use": "On this page: the headings of a long page, and where people are"},
   {"name": "notices", "in": "feedback", "use": "Notices in the page, and pop-up notices", "gives": ["notify"]},
@@ -22,7 +22,7 @@
   {"name": "peek", "in": "overlays", "use": "Hover card: a short look at the person or record behind a link", "needs": ["loaders"]},
   {"name": "topbar", "in": "navigation", "use": "Top bar", "needs": ["flow", "dialogs"]},
   {"name": "pageheader", "in": "navigation", "use": "Page header that follows you down the page"},
-  {"name": "charts", "in": "data", "use": "Charts: columns, rows, line and donut", "gives": ["drawChart"]},
+  {"name": "charts", "in": "data", "use": "Charts: columns, stacked columns, rows, line, donut and inline sparklines", "gives": ["drawChart"]},
   {"name": "ink", "in": "foundations", "use": "Ink that fills a shape and moves like a liquid", "gives": ["inkPool"]},
   {"name": "upload", "in": "inputs", "use": "File upload", "needs": ["ink"]},
   {"name": "stats", "in": "data", "use": "Statistics", "needs": ["ink"]},
@@ -31,7 +31,7 @@
   {"name": "hero", "in": "website", "use": "Hero"},
   {"name": "features", "in": "website", "use": "Features drawn by one line"},
   {"name": "action", "in": "website", "use": "Call to action"},
-  {"name": "steps", "in": "inputs", "use": "A long form in steps", "needs": ["fields"]},
+  {"name": "steps", "in": "inputs", "use": "A long form in steps, or progress with completed and failed stages", "needs": ["fields"]},
   {"name": "beside", "in": "overlays", "use": "A record beside its list"},
   {"name": "panes", "in": "overlays", "use": "Resizable panels: areas whose sizes people change by dragging the line between them"},
   {"name": "tips", "in": "feedback", "use": "Tooltips. Every icon-only button needs one", "always": true},
@@ -80,5 +80,7 @@
   {"name": "conversations", "in": "ai", "use": "The list of conversations beside a chat, by day, with search, names, pins and Undo", "needs": ["flow", "dialogs", "notices", "tips"], "gives": ["inkConversations"]},
   {"name": "chat", "in": "ai", "use": "Chat with an AI, whose answers are written in wet ink", "needs": ["fields", "tips", "links", "agent", "answer", "composer"]},
   {"name": "heat", "in": "data", "use": "Activity heatmap: drops by week, strokes by month, a year ring, or hours of the week", "needs": ["tips"]},
-  {"name": "lost", "in": "states", "use": "Error pages, and asking for access", "needs": ["ink", "fields", "loaders"]}
+  {"name": "lost", "in": "states", "use": "Error pages, and asking for access", "needs": ["ink", "fields", "loaders"]},
+  {"name": "bubbles", "in": "people", "use": "Direct messages between people, with a pen that scribbles while they write", "needs": ["fields", "writing"], "gives": ["inkBubbles"]},
+  {"name": "agentcard", "in": "ai", "use": "Compact card for an AI agent run, built on Agent steps", "needs": ["agent", "tabs"], "gives": ["inkAgentCard"]}
 ]

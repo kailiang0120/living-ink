@@ -64,12 +64,95 @@
     else input.removeAttribute("aria-describedby");
   }
   window.fieldError = showError; // for messages from a server: fieldError(input, "words"), or no words to clear it
+  function labelFor(input) {
+    const field = input.closest(".field");
+    const label = field?.querySelector("label, legend, .label") || input.labels?.[0];
+    if (!label) return input.getAttribute("aria-label") || input.name || "Field";
+    const copy = label.cloneNode(true);
+    copy.querySelectorAll(".optional, .hint, input").forEach((part) => part.remove());
+    return copy.textContent.trim();
+  }
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  function removeSummary(box) {
+    if (!box || box.dataset.closing) return;
+    if (calm.matches) { box.remove(); return; }
+    box.dataset.closing = "true";
+    const h = box.offsetHeight;
+    box.style.overflow = "hidden";
+    box.animate([
+      { height: `${h}px`, opacity: 1, marginBottom: getComputedStyle(box).marginBottom, paddingTop: getComputedStyle(box).paddingTop, paddingBottom: getComputedStyle(box).paddingBottom },
+      { height: "0px", opacity: 0, marginBottom: "0px", paddingTop: "0px", paddingBottom: "0px" },
+    ], { duration: 220, easing: "ease-in", fill: "forwards" }).finished.then(() => box.remove(), () => box.remove());
+  }
+  function renderSummary(form, focusBox = false) {
+    if (!form?.matches("[data-summary]")) return;
+    const wrong = [...form.querySelectorAll('[data-error][aria-invalid="true"], .picker .error:not([hidden])')]
+      .filter((part) => !part.parentElement.closest("[hidden]"));
+    let box = form.querySelector(":scope > .form-errors:not([data-closing])");
+    if (!wrong.length) { removeSummary(box); return; }
+    const created = !box;
+    if (!box) {
+      box = document.createElement("div");
+      box.className = "notice danger form-errors";
+      box.setAttribute("role", "alert");
+      box.tabIndex = -1;
+      form.prepend(box);
+    }
+    const items = wrong.map((part) => {
+      const input = part.matches("[data-error]") ? part : part.closest(".picker").querySelector("input");
+      if (!input.id) input.id = `field-id-${++count}`;
+      const field = input.closest(".field");
+      const message = field?.querySelector(":scope > .error")?.textContent.trim() || part.textContent.trim() || input.dataset.error || "Check this field.";
+      return { input, label: labelFor(input), message };
+    });
+    const heading = `Fix ${items.length} ${items.length === 1 ? "problem" : "problems"} before continuing`;
+    box.innerHTML = `${icon("error")}<div><strong>${heading}</strong><ul></ul></div>`;
+    const list = box.querySelector("ul");
+    for (const { input, label, message } of items) {
+      const li = document.createElement("li");
+      const link = document.createElement("a");
+      link.href = `#${input.id}`;
+      link.textContent = `${label}: ${message}`;
+      link.addEventListener("click", (event) => {
+        event.preventDefault();
+        for (let fold = input.closest("details"); fold; fold = fold.parentElement.closest("details")) fold.open = true;
+        const field = input.closest(".field");
+        if (field) {
+          delete field.dataset.jumped;
+          void field.offsetWidth;
+          field.dataset.jumped = "";
+          setTimeout(() => { delete field.dataset.jumped; }, 950);
+          field.scrollIntoView({ behavior: calm.matches ? "auto" : "smooth", block: "center" });
+        }
+        input.focus({ preventScroll: true });
+      });
+      li.append(link);
+      list.append(li);
+    }
+    if (created && !calm.matches) {
+      const h = box.offsetHeight;
+      box.style.overflow = "hidden";
+      box.animate([
+        { height: "0px", opacity: 0, paddingTop: "0px", paddingBottom: "0px", marginBottom: "0px" },
+        { height: `${h}px`, opacity: 1 },
+      ], { duration: 260, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" }).finished.then(() => { box.style.overflow = ""; }, () => { box.style.overflow = ""; });
+    }
+    if (focusBox) {
+      box.scrollIntoView({ behavior: calm.matches ? "auto" : "smooth", block: "nearest" });
+      box.focus({ preventScroll: true });
+    }
+  }
+  window.formSummary = (form) => {
+    for (const part of form.querySelectorAll("[data-error]")) if (!part.parentElement.closest("[hidden]")) check(part);
+    renderSummary(form, true);
+  };
   function check(input) {
     const { validity, dataset } = input;
     // A date or time picker already says what is wrong with typed text
     if (input.nextElementSibling?.matches(".picker") && input.nextElementSibling.querySelector(".error:not([hidden])")) return false;
     const blank = validity.valueMissing || (input.required && !isTick(input) && !input.value.trim()); // spaces alone are no answer
     showError(input, blank ? dataset.empty ?? dataset.error : validity.valid ? "" : dataset.error);
+    if (input.form?.querySelector(":scope > .form-errors")) renderSummary(input.form, false);
     return validity.valid && !blank;
   }
 
@@ -147,15 +230,20 @@
     // Our dropdowns and pickers hide the real input, so look for a hidden parent, not a hidden input. A date or time that
     // cannot be read stops the form too, also without data-error
     const wrong = [...event.target.querySelectorAll("[data-error], .picker .error:not([hidden])")].filter((part) => !part.parentElement.closest("[hidden]") && (!part.matches("[data-error]") || !check(part)));
-    if (!wrong.length) return;
+    if (!wrong.length) return removeSummary(event.target.querySelector(":scope > .form-errors:not([data-closing])"));
     event.preventDefault();
     event.stopPropagation();
+    if (event.target.matches("[data-summary]")) {
+      renderSummary(event.target, true);
+      return;
+    }
     for (let fold = wrong[0].closest("details"); fold; fold = fold.parentElement.closest("details")) fold.open = true; // a folded field cannot be reached
     (wrong[0].matches("[data-error]") ? wrong[0] : wrong[0].closest(".picker").querySelector("input")).focus();
   }, true);
   // An emptied form starts again without old messages
   document.addEventListener("reset", ({ target }) => setTimeout(() => {
     target.querySelectorAll("textarea.input").forEach(fit);
+    removeSummary(target.querySelector(":scope > .form-errors:not([data-closing])"));
     for (const input of target.querySelectorAll("[data-error]")) { delete input.dataset.touched; showError(input, ""); }
     target.querySelectorAll(":is(textarea, input)[data-limit]").forEach(counter);
     target.querySelectorAll("[data-all]").forEach(syncAll);
@@ -220,6 +308,7 @@
     for (const one of form.elements) if (one.type === "hidden" && values[one.name] !== undefined && !one.closest(".tags")) one.value = text(values[one.name]);
     for (const [list] of all) tell(list);
     if (keep) return;
+    removeSummary(form.querySelector(":scope > .form-errors:not([data-closing])"));
     for (const input of form.querySelectorAll("[data-error], [aria-invalid]")) if (input.closest(".field")) { delete input.dataset.touched; showError(input, ""); }
     form.querySelectorAll(":is(textarea, input)[data-limit]").forEach(counter);
     form.querySelectorAll("textarea.input").forEach(fit);

@@ -28,17 +28,17 @@
   <link rel="stylesheet" href="../assets/ink-terrace.css?v=8a85201a">
   <link rel="stylesheet" href="../assets/ink-bouquet.css?v=b1e1921c">
   <link rel="stylesheet" href="../assets/ink-meadow.css?v=32b0673e">
-  <link rel="stylesheet" href="../assets/components.css?v=0be30846">
+  <link rel="stylesheet" href="../assets/components.css?v=879120f3">
   <link rel="stylesheet" href="../assets/cursor.css?v=941ba9bc">
   <link rel="stylesheet" href="../assets/icons.css?v=fba1fb5b">
-  <link rel="stylesheet" href="examples.css?v=64f64276">
+  <link rel="stylesheet" href="examples.css?v=37deaa8d">
   <script src="../assets/foundations/theme.js?v=289c3f3a"></script>
   <script src="../assets/navigation/sidebar.js?v=c3b54df4"></script>
   <script src="../assets/states/loaders.js?v=82d049a1"></script>
 </head>
 <body>
 <div class="shell">
-<script src="shell.js?v=85879aa6"></script>
+<script src="shell.js?v=1645a056"></script>
 <main class="page">
   <h1 class="visually-hidden">Living Ink: AI</h1>
   <h2 class="category">AI</h2>
@@ -60,6 +60,32 @@
     <p class="quiet">What an AI is doing, on one line of ink. The drop is wet at the step it is on, and dries to a knot behind it. Before it sends, spends or deletes anything, the line stops and asks. The chat above uses it too: try “Remind everyone who is late”.</p>
     <div class="row"><button class="button secondary" type="button" id="agent-play"><svg aria-hidden="true"><use href="#icon-refresh"/></svg>Run the stock check</button></div>
     <div class="panel"><div class="agent" id="stock-check" role="group" aria-label="Weekly stock check"></div></div>
+  </section>
+  <section class="sample" id="agent-card" data-code aria-labelledby="agent-card-title">
+    <h3 id="agent-card-title">Agent card</h3>
+    <p class="quiet">A compact card for an agent run, built on Agent steps. The wet drop marks the step it is on while finished steps dry into knots behind it. Switch tools to inspect what it read, or pause the run.</p>
+    <div class="row"><button class="button secondary" type="button" id="agent-card-next"><svg aria-hidden="true"><use href="#icon-play"/></svg>Next step</button></div>
+    <section class="agent-card" id="coding-agent-card" aria-label="Coding agent run">
+      <script type="application/json">{
+        "name": "Coding agent",
+        "task": "Ship dark mode toggle",
+        "workspace": "Living Ink",
+        "meta": "4.3k tokens · 0:06",
+        "step": 2,
+        "steps": [
+          { "label": "Inspect design tokens in tokens.css", "note": "124 tokens", "tool": "files" },
+          { "label": "Check contrast pairs in light and dark", "note": "All pass", "tool": "files" },
+          { "label": "Look up theme storage in theme.js", "tool": "web" },
+          { "label": "Update light-dark() switch", "tool": "files" },
+          { "label": "Run browser checks", "tool": "tests" }
+        ],
+        "tools": [
+          { "id": "files", "name": "Files", "title": "assets/tokens.css", "note": "lines 40–44", "lines": [":root {", "  color-scheme: light dark;", "  --radius: 8px;", "  --control: 1.875rem;", "}"] },
+          { "id": "web", "name": "Search", "title": "light-dark() theme persistence", "rows": [["CSS light-dark()", "mdn.io"], ["theme.js", "assets/foundations/"]] },
+          { "id": "tests", "name": "Checks", "title": "scripts/check.mjs", "note": "11 palettes checked", "output": "All good: contrast, tokens, icons and links passed." }
+        ]
+      }</script>
+    </section>
   </section>
   <section class="sample" id="sources" data-code aria-labelledby="sources-title">
     <h3 id="sources-title">Sources</h3>
@@ -124,15 +150,16 @@
 <script src="../assets/foundations/ready.js?v=4db6d07f" defer></script>
 <script src="../assets/foundations/icons.js?v=2a5bfc63" defer></script>
 <script src="../assets/foundations/flow.js?v=3df547b9" defer></script>
-<script src="../assets/inputs/fields.js?v=21f492ce" defer></script>
-<script src="../assets/feedback/notices.js?v=f12e02bf" defer></script>
+<script src="../assets/inputs/fields.js?v=61fa5bf8" defer></script>
+<script src="../assets/feedback/notices.js?v=5f72b552" defer></script>
 <script src="../assets/overlays/dialogs.js?v=9112858f" defer></script>
 <script src="../assets/feedback/tips.js?v=3401e24a" defer></script>
 <script src="../assets/foundations/links.js?v=fbdf1aed" defer></script>
 <script src="../assets/navigation/quick.js?v=b5fd4072" defer></script>
 <script src="../assets/ai/agent.js?v=b7ee4364" defer></script>
+<script src="../assets/ai/agentcard.js?v=5bfb6f4e" defer></script>
 <script src="../assets/ai/voice.js?v=67aebf48" defer></script>
-<script src="../assets/selection/controls.js?v=30e1f41b" defer></script>
+<script src="../assets/selection/controls.js?v=eb909508" defer></script>
 <script src="../assets/ai/sources.js?v=67deef7c" defer></script>
 <script src="../assets/ai/answer.js?v=ddcf158b" defer></script>
 <script src="../assets/ai/composer.js?v=33020653" defer></script>
@@ -142,10 +169,10 @@
 <script src="../assets/inputs/copy.js?v=864587f9" defer></script>
 <script src="../assets/ai/prompt.js?v=95df4bde" defer></script>
 <script src="../assets/ai/chat.js?v=83bdcb05" defer></script>
-<script src="../assets/navigation/tabs.js?v=e38fd770" defer></script>
-<script src="../assets/data/code.js?v=ecc81089" defer></script>
+<script src="../assets/navigation/tabs.js?v=058801fd" defer></script>
+<script src="../assets/data/code.js?v=381f63ff" defer></script>
 <script src="display.js?v=e6d10ab8" defer></script>
 <script src="code.js?v=c7487e05" defer></script>
-<script src="ai.js?v=8309c5d8" defer></script>
+<script src="ai.js?v=1eed3cce" defer></script>
 </body>
 </html>

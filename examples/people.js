@@ -38,3 +38,18 @@ for (const box of document.querySelectorAll(".thread[data-sample]")) {
   let turn = 0;
   document.querySelector("[data-visitor]").addEventListener("click", () => box.add({ ...visits[turn++ % visits.length], time: now() }));
 }
+
+// Bubble chat: simulated teammate reply with typing indicator
+const bubbles = document.querySelector("#desk-bubbles");
+if (bubbles) {
+  const replies = [
+    "Yes, fitted the new guard and tested it for ten minutes.",
+    "I left two 80-grit belts in the case as well.",
+    "Let me know if Farah picks it up before noon.",
+  ];
+  let idx = 0;
+  bubbles.addEventListener("send", ({ detail }) => {
+    bubbles.typing(true, { initials: "FH", name: "Farid" });
+    setTimeout(() => detail.reply(replies[idx++ % replies.length], { name: "Farid", initials: "FH" }), 900);
+  });
+}

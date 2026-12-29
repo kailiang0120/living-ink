@@ -12,6 +12,7 @@ The minimum for everything built with this system. The target is WCAG 2.2 AA.
 ## Operating
 
 - Everything works with a keyboard, in reading order.
+- Include a centred `.skip-link` as the first focusable element in `<body>` pointing to `<main id="main">`, so keyboard users can bypass the navigation bar.
 - Focus is always visible. We replace the ring with an inked border on fields and a thicker border on buttons, plus a clear outline that appears in Windows high-contrast mode. Never remove one without the other.
 - Controls are 30px high, above the 24px minimum in WCAG 2.2 AA. On touch screens, buttons and several-choice filters take taps 6px above and below, for a 42px target. Every row of a sidebar and of a folder tree is 44px high there. Inputs and one-choice filters stay at 30px.
 - On touch screens no field is smaller than 16px, because iPhones zoom in on anything less. Never block pinching with `maximum-scale` or `user-scalable`.

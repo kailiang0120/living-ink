@@ -1,0 +1,36 @@
+<!-- parts: agentcard -->
+<section class="agent-card" aria-label="Coding agent run">
+  <script type="application/json">{
+    "name": "Coding agent",
+    "task": "Ship dark mode toggle",
+    "workspace": "Living Ink",
+    "meta": "4.3k tokens · 0:06",
+    "step": 2,
+    "steps": [
+      { "label": "Inspect tokens.css", "note": "124 tokens", "tool": "files" },
+      { "label": "Check contrast pairs", "note": "All pass", "tool": "files" },
+      { "label": "Look up theme storage", "tool": "web" },
+      { "label": "Run browser checks", "tool": "tests" }
+    ],
+    "tools": [
+      {
+        "id": "files",
+        "name": "Files",
+        "title": "assets/tokens.css",
+        "lines": ["color-scheme: light dark;"]
+      },
+      {
+        "id": "web",
+        "name": "Search",
+        "title": "theme.js",
+        "rows": [["MDN", "mdn.io"]]
+      },
+      {
+        "id": "tests",
+        "name": "Checks",
+        "title": "scripts/check.mjs",
+        "output": "All good"
+      }
+    ]
+  }</script>
+</section>

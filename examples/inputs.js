@@ -13,9 +13,22 @@ const pretend = (file, { progress, signal }) => new Promise((resolve, reject) =>
 });
 photos.send = pretend;
 document.querySelector("#receipt").send = pretend;
+const docsCompact = document.querySelector("#docs-compact");
+if (docsCompact) docsCompact.send = pretend;
 document.querySelector("#sample-files").addEventListener("click", () => {
   const made = (name, bytes, type) => new File([new Uint8Array(bytes)], name, { type, lastModified: 1 });
   photos.add([made("sander-front.jpg", 2400000, "image/jpeg"), made("blade-guard.jpg", 1300000, "image/jpeg"), made("price-list.xlsx", 84000, "application/vnd.ms-excel")]);
+});
+document.querySelector("#sample-compact")?.addEventListener("click", () => {
+  const made = (name, bytes, type) => new File([new Uint8Array(bytes)], name, { type, lastModified: Date.now() });
+  docsCompact.add([made(`workshop-guide-${String(Date.now()).slice(-2)}.pdf`, 2400000, "application/pdf")]);
+});
+document.getElementById("compact-preview")?.addEventListener("click", (event) => {
+  if (event.target.closest("button")) event.target.closest("li")?.remove();
+});
+document.querySelector("#summary-form")?.addEventListener("submit", (event) => {
+  event.preventDefault();
+  notify("Loan saved.", { tone: "ok" });
 });
 
 document.querySelector("#upload-tiles").addEventListener("click", (event) => { if (event.target.closest(".panel > .files button")) event.target.closest("li").remove(); });

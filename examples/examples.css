@@ -208,3 +208,16 @@ a.brand, .menu-home { color: var(--ink); font-weight: var(--weight-strong); text
 .talks { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); --conversations-height: 20rem; }
 .talks > .chat { height: 26rem; }
 @media (min-width: 60rem) { .talks { grid-template-columns: 17rem minmax(0, 1fr); --conversations-height: 34rem; } .talks > .chat { height: 34rem; } }
+
+/* Sample-only preview frames for the skip link and bottom bar */
+.skip-demo { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); background: var(--ground); }
+.skip-demo-bar {
+  position: relative; display: flex; align-items: center; gap: var(--space-4);
+  height: 3.375rem; padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--line); font-size: var(--text-control);
+}
+.skip-demo-bar .skip-link { position: absolute; top: var(--space-3); }
+.skip-demo-bar .skip-link[data-shown] { translate: -50% 0; opacity: 1; pointer-events: auto; }
+.skip-demo-main { padding: var(--space-4); display: grid; gap: var(--space-1); outline: none; }
+.skip-demo-main[data-landed] { box-shadow: inset 3px 0 0 var(--live); }
+.bottom-bar-screen { padding: var(--space-4); min-height: 6.5rem; display: grid; align-content: start; gap: var(--space-1); }
+.bottom-bar-screen[hidden] { display: none; }

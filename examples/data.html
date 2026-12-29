@@ -28,17 +28,17 @@
   <link rel="stylesheet" href="../assets/ink-terrace.css?v=8a85201a">
   <link rel="stylesheet" href="../assets/ink-bouquet.css?v=b1e1921c">
   <link rel="stylesheet" href="../assets/ink-meadow.css?v=32b0673e">
-  <link rel="stylesheet" href="../assets/components.css?v=0be30846">
+  <link rel="stylesheet" href="../assets/components.css?v=879120f3">
   <link rel="stylesheet" href="../assets/cursor.css?v=941ba9bc">
   <link rel="stylesheet" href="../assets/icons.css?v=fba1fb5b">
-  <link rel="stylesheet" href="examples.css?v=64f64276">
+  <link rel="stylesheet" href="examples.css?v=37deaa8d">
   <script src="../assets/foundations/theme.js?v=289c3f3a"></script>
   <script src="../assets/navigation/sidebar.js?v=c3b54df4"></script>
   <script src="../assets/states/loaders.js?v=82d049a1"></script>
 </head>
 <body>
 <div class="shell">
-<script src="shell.js?v=85879aa6"></script>
+<script src="shell.js?v=1645a056"></script>
 <main class="page">
   <h1 class="visually-hidden">Living Ink: Data</h1>
   <h2 class="category">Data</h2>
@@ -66,6 +66,22 @@
       </table>
     </div>
     <div class="field" style="max-width: 20rem"><label for="tidy">Tidiness</label><input type="range" class="slider" id="tidy" min="0" max="1" step="0.1" value="0.7" data-ticks data-ends aria-describedby="tidy-hint"><span class="hint" id="tidy-hint">0 is messy, 1 is neat. Tick a row, then try it. Marks and links follow the same setting.</span></div>
+    <h4>Totals and expandable rows</h4>
+    <p class="quiet">Add <code>tfoot</code> for totals and <code>data-sub</code> (or <code>data-sub="open"</code>) with a following <code>tr.sub-row</code> when a row holds extra details.</p>
+    <div class="table-wrap" role="region" aria-label="Deposits" tabindex="0">
+      <table class="table">
+        <thead><tr><th scope="col">Tool</th><th scope="col">Branch</th><th scope="col" class="num">Deposit</th></tr></thead>
+        <tbody>
+          <tr data-sub="open"><th scope="row">Belt sander</th><td>Bangsar</td><td class="num">RM 50.00</td></tr>
+          <tr class="sub-row"><td colspan="3"><div class="sub-detail"><dl class="sub-facts"><div><dt>Borrower</dt><dd>Farah Idris</dd></div><div><dt>Collected</dt><dd>14 Dec 2026</dd></div><div><dt>Included</dt><dd>Two 80-grit belts, dust bag</dd></div><div><dt>Condition</dt><dd><span class="status ok">Checked</span></dd></div></dl></div></td></tr>
+          <tr data-sub><th scope="row">Pressure washer</th><td>Ampang</td><td class="num">RM 120.00</td></tr>
+          <tr class="sub-row"><td colspan="3"><div class="sub-detail"><dl class="sub-facts"><div><dt>Borrower</dt><dd>Daniel Wong</dd></div><div><dt>Collected</dt><dd>18 Dec 2026</dd></div><div><dt>Included</dt><dd>Patio attachment, 8 m hose</dd></div><div><dt>Condition</dt><dd><span class="status ok">Checked</span></dd></div></dl></div></td></tr>
+          <tr data-sub><th scope="row">Tile cutter</th><td>Cheras</td><td class="num">RM 80.00</td></tr>
+          <tr class="sub-row"><td colspan="3"><div class="sub-detail"><dl class="sub-facts"><div><dt>Borrower</dt><dd>Mei Tan</dd></div><div><dt>Collected</dt><dd>20 Dec 2026</dd></div><div><dt>Included</dt><dd>Spare scoring wheel, carry case</dd></div><div><dt>Condition</dt><dd><span class="status warn">Needs wipe-down</span></dd></div></dl></div></td></tr>
+        </tbody>
+        <tfoot><tr><th scope="row" colspan="2">Total deposits held (3 loans)</th><td class="num">RM 250.00</td></tr></tfoot>
+      </table>
+    </div>
   </section>
   <section class="sample" id="table-filter" data-code aria-labelledby="table-filter-title">
     <h3 id="table-filter-title">Table filter</h3>
@@ -191,6 +207,30 @@
       <div class="panel"><h4>Hundreds of pages</h4><p class="quiet">One line stands for several pages.</p><nav class="pages" aria-label="Pages of the history" data-total="4800" data-per="10" data-page="137" data-name="Entries"></nav></div>
     </div>
   </section>
+  <section class="sample" id="record" data-code aria-labelledby="record-title">
+    <h3 id="record-title">Record list</h3>
+    <p class="quiet">Key-value facts for a single item, paired with statistics when summary numbers alone are not enough. Use <code>dl.record</code> for a narrow column and <code>dl.record.cols</code> for a multi-column summary card.</p>
+    <div class="bento" style="--columns: 2">
+      <div class="panel">
+        <h4>Stacked</h4>
+        <dl class="record">
+          <div><dt>Loan number</dt><dd>L-2026-0418</dd></div>
+          <div><dt>Borrower</dt><dd>Farah Idris</dd></div>
+          <div><dt>Due back</dt><dd>16 Dec 2026</dd></div>
+          <div><dt>Deposit</dt><dd class="num">RM 50.00</dd></div>
+        </dl>
+      </div>
+      <div class="panel">
+        <h4>Multi-column (<code>.cols</code>)</h4>
+        <dl class="record cols">
+          <div><dt>Shelf</dt><dd>Bangsar, A-12</dd></div>
+          <div><dt>Condition</dt><dd><span class="status ok">Available</span></dd></div>
+          <div><dt>Times lent</dt><dd class="num">112</dd></div>
+          <div><dt>Last service</dt><dd>3 Nov 2026</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
   <section class="sample" id="statistics" data-code aria-labelledby="statistics-title">
     <h3 id="statistics-title">Statistics</h3>
     <p class="quiet">The tile is the drawing. Slide along the top edge of the first and last, and touch the ink in the second.</p>
@@ -220,6 +260,21 @@
       <figure class="chart panel" data-chart="rows"><figcaption><h4>Most lent tools</h4><p>Loans in 2026</p></figcaption><table class="table"><thead><tr><th scope="col">Tool</th><th scope="col" class="num">Loans</th></tr></thead><tbody><tr><th scope="row">Cordless drill</th><td class="num">203</td></tr><tr><th scope="row">Belt sander</th><td class="num">112</td></tr><tr><th scope="row">Pressure washer</th><td class="num">95</td></tr><tr><th scope="row">Lawn mower</th><td class="num">90</td></tr><tr><th scope="row">Orbital sander</th><td class="num">88</td></tr><tr><th scope="row">Circular saw</th><td class="num">71</td></tr></tbody></table></figure>
       <figure class="chart panel" data-chart="line"><figcaption><h4>Loans by branch</h4><p>Each month in 2026</p></figcaption><table class="table"><thead><tr><th scope="col">Month</th><th scope="col" class="num">Bangsar</th><th scope="col" class="num">Ampang</th><th scope="col" class="num">Cheras</th></tr></thead><tbody><tr><th scope="row">Jan</th><td class="num">30</td><td class="num">18</td><td class="num">12</td></tr><tr><th scope="row">Feb</th><td class="num">28</td><td class="num">22</td><td class="num">15</td></tr><tr><th scope="row">Mar</th><td class="num">44</td><td class="num">31</td><td class="num">14</td></tr><tr><th scope="row">Apr</th><td class="num">52</td><td class="num">35</td><td class="num">20</td></tr><tr><th scope="row">May</th><td class="num">61</td><td class="num">41</td><td class="num">24</td></tr><tr><th scope="row">Jun</th><td class="num">58</td><td class="num">38</td><td class="num">27</td></tr><tr><th scope="row">Jul</th><td class="num">49</td><td class="num">29</td><td class="num">22</td></tr><tr><th scope="row">Aug</th><td class="num">47</td><td class="num">26</td><td class="num">19</td></tr><tr><th scope="row">Sep</th><td class="num">55</td><td class="num">33</td><td class="num">21</td></tr><tr><th scope="row">Oct</th><td class="num">63</td><td class="num">37</td><td class="num">18</td></tr><tr><th scope="row">Nov</th><td class="num">51</td><td class="num">28</td><td class="num">15</td></tr><tr><th scope="row">Dec</th><td class="num">34</td><td class="num">16</td><td class="num">9</td></tr></tbody></table></figure>
       <figure class="chart panel" data-chart="donut" data-unit="tools"><figcaption><h4>Where the tools are</h4><p>Today</p></figcaption><table class="table"><thead><tr><th scope="col">Status</th><th scope="col" class="num">Tools</th></tr></thead><tbody><tr><th scope="row">Available</th><td class="num">84</td></tr><tr><th scope="row">On loan</th><td class="num">31</td></tr><tr><th scope="row">In repair</th><td class="num">9</td></tr><tr><th scope="row">Overdue</th><td class="num">6</td></tr></tbody></table></figure>
+      <figure class="chart panel" data-chart="stacked"><figcaption><h4>Loans by branch, stacked</h4><p>First half of 2026</p></figcaption><table class="table"><thead><tr><th scope="col">Month</th><th scope="col" class="num">Bangsar</th><th scope="col" class="num">Ampang</th><th scope="col" class="num">Cheras</th></tr></thead><tbody><tr><th scope="row">Jan</th><td class="num">30</td><td class="num">18</td><td class="num">12</td></tr><tr><th scope="row">Feb</th><td class="num">28</td><td class="num">22</td><td class="num">15</td></tr><tr><th scope="row">Mar</th><td class="num">44</td><td class="num">31</td><td class="num">14</td></tr><tr data-mark><th scope="row">Apr</th><td class="num">52</td><td class="num">35</td><td class="num">20</td></tr><tr><th scope="row">May</th><td class="num">61</td><td class="num">41</td><td class="num">24</td></tr><tr><th scope="row">Jun</th><td class="num">58</td><td class="num">38</td><td class="num">27</td></tr></tbody></table></figure>
+      <div class="panel stack">
+        <h4>Inline sparklines</h4>
+        <p class="quiet">Quick trends in a table cell or summary line, drawn in ink without axes.</p>
+        <div class="table-wrap" role="region" aria-label="Weekly trends" tabindex="0">
+          <table class="table">
+            <thead><tr><th scope="col">Metric</th><th scope="col">7 weeks</th><th scope="col" class="num">Change</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Bangsar loans</th><td><span class="spark" data-spark="29,31,30,33,32,34,36"></span></td><td class="num">24% more</td></tr>
+              <tr><th scope="row">Overdue tools</th><td><span class="spark" data-spark="28,26,29,27,26,25,24"></span></td><td class="num">14% fewer</td></tr>
+              <tr><th scope="row">Repairs logged</th><td><span class="spark" data-spark="15,15,14,15,16,15,15"></span></td><td class="num">Steady</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
     </div>
   </section>
   <section class="sample" id="code-block" data-code aria-labelledby="code-block-title">
@@ -240,6 +295,29 @@ export async function late(today = new Date()) {
       <figure class="listing" data-lang="sh" data-title="Terminal"><pre><code>npx living-ink@latest copy public/ink
 npx living-ink@latest tags chat --base ink/
 # prints the tags for your page</code></pre></figure>
+    </div>
+    <h4>Tabbed code and pinned lines</h4>
+    <p class="quiet">Group related examples into one sheet with <code>.listing-tabs</code>. Add <code>data-pin</code> so people can click or press Enter on lines and copy only the ones they picked.</p>
+    <div class="listing-tabs">
+      <figure class="listing" data-lang="js" data-title="JavaScript" data-numbers data-pin><pre><code>import { createClient } from "./client.js";
+
+const client = createClient({ branch: "bangsar" });
+const room = client.enter("desk", {
+  initialPresence: { cursor: null }
+});
+
+document.addEventListener("pointermove", (e) =&gt; {
+  room.updatePresence({ x: e.clientX, y: e.clientY });
+});</code></pre></figure>
+      <figure class="listing" data-lang="js" data-title="React" data-numbers data-pin><pre><code>import { Cursors } from "./cursors.jsx";
+
+export function App({ children }) {
+  return (
+    &lt;Cursors&gt;
+      {children}
+    &lt;/Cursors&gt;
+  );
+}</code></pre></figure>
     </div>
   </section>
   <section class="sample" id="activity" data-code aria-labelledby="activity-title">
@@ -262,13 +340,13 @@ npx living-ink@latest tags chat --base ink/
 <script src="../assets/foundations/icons.js?v=2a5bfc63" defer></script>
 <script src="../assets/foundations/flow.js?v=3df547b9" defer></script>
 <script src="../assets/states/empty.js?v=dce48452" defer></script>
-<script src="../assets/selection/controls.js?v=30e1f41b" defer></script>
-<script src="../assets/inputs/fields.js?v=21f492ce" defer></script>
-<script src="../assets/navigation/tabs.js?v=e38fd770" defer></script>
-<script src="../assets/feedback/notices.js?v=f12e02bf" defer></script>
+<script src="../assets/selection/controls.js?v=eb909508" defer></script>
+<script src="../assets/inputs/fields.js?v=61fa5bf8" defer></script>
+<script src="../assets/navigation/tabs.js?v=058801fd" defer></script>
+<script src="../assets/feedback/notices.js?v=5f72b552" defer></script>
 <script src="../assets/data/pages.js?v=d1f2b20c" defer></script>
 <script src="../assets/selection/slider.js?v=d74945d7" defer></script>
-<script src="../assets/data/tables.js?v=baf017de" defer></script>
+<script src="../assets/data/tables.js?v=a353127c" defer></script>
 <script src="../assets/data/rows.js?v=790c28fb" defer></script>
 <script src="../assets/overlays/dialogs.js?v=9112858f" defer></script>
 <script src="../assets/data/order.js?v=9eb44b73" defer></script>
@@ -278,9 +356,9 @@ npx living-ink@latest tags chat --base ink/
 <script src="../assets/feedback/tips.js?v=3401e24a" defer></script>
 <script src="../assets/foundations/links.js?v=fbdf1aed" defer></script>
 <script src="../assets/navigation/quick.js?v=b5fd4072" defer></script>
-<script src="../assets/data/charts.js?v=db41d781" defer></script>
+<script src="../assets/data/charts.js?v=78c13780" defer></script>
 <script src="../assets/data/heat.js?v=d0e6e833" defer></script>
-<script src="../assets/data/code.js?v=ecc81089" defer></script>
+<script src="../assets/data/code.js?v=381f63ff" defer></script>
 <script src="display.js?v=e6d10ab8" defer></script>
 <script src="code.js?v=c7487e05" defer></script>
 <script src="data.js?v=a15e4e6c" defer></script>

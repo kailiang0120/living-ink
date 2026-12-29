@@ -6,6 +6,7 @@
       ["ink", "ink", "Ink", "cursor pointer follow motion hero"],
       ["colour", "colour", "Colour", "theme palette ink dark"],
       ["type", "type", "Type", "font typography text"],
+      ["prose", "quote", "Prose and skip link", "blockquote hr divider kbd keycap figure list skip link keyboard"],
       ["sizes", "ruler", "Sizes", "small medium large scale height"],
       ["space", "space", "Space", "spacing"],
       ["cursor", "pointer", "Cursor", "mouse pointer arrow hand"],
@@ -25,6 +26,7 @@
     ] },
     { page: "inputs", icon: "keyboard", title: "Inputs", parts: [
       ["text-field", "text-field", "Text field", "input textarea password form"],
+      ["error-summary", "error", "Error summary", "validation form errors alert banner"],
       ["writing", "note", "Writing editor", "rich text wysiwyg markdown bold format notes"],
       ["small-fields", "tag", "Small fields", "number tags code stepper chips otp quantity"],
       ["duration", "timer", "Duration", "length of time hours minutes timesheet effort spent"],
@@ -43,11 +45,13 @@
       ["switch", "switch", "Switch", "toggle"],
       ["slider", "settings", "Slider", "range"],
       ["rating", "star", "Rating", "stars review score feedback"],
+      ["helpful", "thumbs-up", "Quick feedback", "helpful yes no thumbs vote"],
       ["colour-picker", "colour", "Colour picker", "color swatch hex eyedropper label brand"],
       ["permissions", "key", "Permission table", "roles access matrix rights grid channels notifications settings inherit rbac"],
     ] },
     { page: "navigation", icon: "map", title: "Navigation", parts: [
       ["top-bar", "window", "Top bar", "navbar header notifications"],
+      ["bottom-bar", "mobile", "Bottom bar", "mobile navigation tabbar app bar"],
       ["side-bar", "sidebar", "Sidebar", "navigation nav drawer"],
       ["page-header", "window", "Page header", "breadcrumb title trail"],
       ["tabs", "tabs", "Tabs", ""],
@@ -66,6 +70,7 @@
       ["sortable", "drag", "Sortable list", "drag drop reorder order rank priority"],
       ["rules", "branch", "Rules", "query builder conditions filter segment and or automation"],
       ["pages", "book", "Page numbers", "pagination"],
+      ["record", "list", "Record list", "description list dl key value details metadata"],
       ["statistics", "trend-up", "Statistics", "kpi metric stat progress"],
       ["charts", "chart-bar", "Charts", "graph bar line donut pie"],
       ["code-block", "code", "Code block", "snippet syntax highlight terminal log diff pre"],
@@ -83,12 +88,14 @@
       ["sign-in", "edit", "Sign in", "login password"],
       ["avatar", "user", "Avatar", "profile photo"],
       ["comments", "comment", "Comments", "activity feed history thread mention at"],
+      ["bubbles", "chats", "Bubble chat", "direct messages messaging dm chat bubbles"],
       ["approval", "signature", "Approval", "signature sign"],
     ] },
     { page: "ai", icon: "bot", title: "AI", parts: [
       ["chat", "chat", "Chat", "ai assistant bot gpt llm ask stream copilot"],
       ["voice", "voice", "Voice", "talk speak call realtime microphone assistant speech"],
       ["agent", "bolt", "Agent steps", "ai trace tool call reasoning plan permission approve confirm question"],
+      ["agent-card", "bot", "Agent card", "coding agent live card steps tool preview"],
       ["sources", "citation", "Sources", "ai citation cite reference footnote evidence link rag"],
       ["conversations", "chats", "Conversations", "ai chat history list threads sidebar pin rename delete search"],
       ["composer", "edit", "Composer", "ai prompt input box model picker context attachment files send stop"],
@@ -121,8 +128,11 @@
       ["errors", "warning", "Error pages", "404 403 offline access"],
     ] },
     { page: "website", icon: "globe", title: "Website", parts: [
+      ["announcement", "megaphone", "Announcement bar", "banner release notice top bar"],
       ["hero", "megaphone", "Hero", "landing headline"],
       ["features", "star", "Features", "benefits"],
+      ["pricing", "tag", "Pricing", "plans tiers billing subscription"],
+      ["testimonials", "quote", "Testimonials", "quotes reviews social proof"],
       ["questions", "help", "Questions", "answers faq accordion"],
       ["action", "bolt", "Call to action", "cta banner"],
       ["footer", "layers", "Footer", ""],
@@ -151,7 +161,7 @@
   const item = (href, name, label, also = "") => `<li data-also="${also}"><a class="sidebar-item" href="${href}">${icon(name)}<span>${label}</span></a></li>`;
   const list = groups.map(({ page, icon: sign, title, parts }) => `<h2 data-icon-name="${sign}">${title}</h2><ul>${parts.map(([id, name, label, also]) => item(address(page, id), name, label, also)).join("")}</ul>`).join("");
   const shell = document.currentScript.parentElement;
-  shell.insertAdjacentHTML("beforebegin", `<div class="menu-bar">
+  shell.insertAdjacentHTML("beforebegin", `<a class="skip-link" href="#main">Skip to main content${icon("arrow-down")}</a><div class="menu-bar">
     <button class="button light icon" type="button" popovertarget="menu" aria-label="Menu"><svg aria-hidden="true"><use href="#icon-menu"/></svg></button>
     <a class="menu-home" href="index.html">${logo()}Living Ink</a><button type="button" data-theme-toggle></button></div>`);
   document.currentScript.insertAdjacentHTML("beforebegin", `<nav class="sidebar" id="menu" popover aria-label="Components">
@@ -175,6 +185,7 @@
   document.addEventListener("DOMContentLoaded", () => {
     const main = document.querySelector("main"), at = groups.findIndex(({ page }) => page === here);
     if (!main) return; // on its way to another page
+    main.id ||= "main";
     // The start page opens with the logo waking up
     const words = main.querySelector(".intro .hero-text");
     if (words) { words.insertAdjacentHTML("afterbegin", logo()); wake(words.firstElementChild); }

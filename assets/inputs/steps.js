@@ -1,8 +1,8 @@
 // Steps. Load after fields.js. Markup: references/components.md.
 //   <nav class="steps" aria-label="Progress"><ol><li>Tool</li><li>Damage</li><li>Check</li></ol></nav>
 // One line runs from step to step and ties a knot at each finished one; the drop at its end is where you are. When all is
-// done the line ends as a tick. data-now="2" is the step being done, data-done="1" how many are finished: change either
-// and it redraws. .down runs from top to bottom.
+// done the line ends as a tick. data-now="2" is the step being done, data-done="1" how many are finished, and
+// data-failed="3" marks a step that stopped with a fault: change any of them and it redraws. .down runs from top to bottom.
 //
 // In a form.stepped, with one <section data-step> for each step, it also runs the form: a submit button goes on once the
 // step's fields are right, [data-back] goes back, and only the last step really submits. Finished steps can be pressed.
@@ -41,6 +41,7 @@
     const say = (...pairs) => pairs.map((pair) => pair.map((n) => n.toFixed(1)).join(" ")).join(" ");
     const knot = (a) => `C${say(point(a + 14), point(a + 13, 16), point(a + 6, 16))}C${say(point(a - 2, 16), point(a - 1), point(a + 20))}`;
     const done = () => Number(nav.dataset.done ?? 0), now = () => Number(nav.dataset.now ?? 1);
+    const failed = () => { const n = Number(nav.dataset.failed ?? 0); return n >= 1 && n <= items.length ? n : 0; };
 
     function measure() {
       const box = nav.getBoundingClientRect();
@@ -61,9 +62,18 @@
       total = ink.getTotalLength();
       return true;
     }
-    const goal = () => (done() >= items.length ? total : lengths[done()]);
+    const goal = () => {
+      const bad = failed();
+      if (bad) return lengths[bad - 1];
+      return done() >= items.length ? total : lengths[done()];
+    };
     // On the end of the line, or inside the knot of an earlier step that is being changed
-    const home = () => { if (now() > done()) { const { x, y } = ink.getPointAtLength(goal()); return [x, y]; } return point(marks[now() - 1] + 6, 8); };
+    const home = () => {
+      const bad = failed();
+      if (bad) { const { x, y } = ink.getPointAtLength(lengths[bad - 1]); return [x, y]; }
+      if (now() > done()) { const { x, y } = ink.getPointAtLength(goal()); return [x, y]; }
+      return point(marks[now() - 1] + 6, 8);
+    };
     function draw() {
       ink.style.strokeDasharray = `${shown} ${total + 10}`;
       ink.style.visibility = shown > 0.1 ? "visible" : "hidden";
@@ -74,25 +84,29 @@
       ahead.setAttribute("d", rest.length ? `M${say(point(from))}L${say(point(rest.at(-1)))}` + rest.map((mark) => `M${say(point(mark - 3.5))}a3.5 3.5 0 1 0 ${down ? "0 7a3.5 3.5 0 1 0 0 -7" : "7 0a3.5 3.5 0 1 0 -7 0"}`).join("") : "");
     }
     function update(still) {
+      const bad = failed();
+      const all = !bad && done() >= items.length;
       items.forEach((item, i) => {
-        const button = item.firstElementChild, finished = i < done();
+        const button = item.firstElementChild, isFailed = bad === i + 1, finished = !isFailed && i < (bad ? Math.min(done(), bad - 1) : done());
         item.toggleAttribute("data-finished", finished);
-        button.disabled = !finished || i === now() - 1 || !nav.closest("form.stepped") || done() >= items.length;
-        if (i === now() - 1 && done() < items.length) button.setAttribute("aria-current", "step");
+        item.toggleAttribute("data-failed", isFailed);
+        button.disabled = !finished || i === now() - 1 || !nav.closest("form.stepped") || all;
+        if ((isFailed || (!bad && i === now() - 1)) && !all) button.setAttribute("aria-current", "step");
         else button.removeAttribute("aria-current");
-        button.lastElementChild.textContent = finished ? ", done" : "";
+        button.lastElementChild.textContent = isFailed ? ", failed" : finished ? ", done" : "";
       });
-      const all = done() >= items.length;
-      const name = items[now() - 1].firstElementChild.firstChild.textContent.trim();
-      words.textContent = all ? "All done" : `Step ${now()} of ${items.length}: ${name}`;
+      const current = bad || now();
+      const name = items[current - 1].firstElementChild.firstChild.textContent.trim();
+      words.textContent = bad ? `Step ${bad} of ${items.length}: ${name}, failed` : all ? "All done" : `Step ${now()} of ${items.length}: ${name}`;
       nav.toggleAttribute("data-all", all);
-      nav.toggleAttribute("data-earlier", !all && now() <= done());
+      nav.toggleAttribute("data-has-failed", Boolean(bad));
+      nav.toggleAttribute("data-earlier", !all && !bad && now() <= done());
       if (!marks.length && !measure()) return;
       cancelAnimationFrame(frame);
       const to = goal(), place = home();
       if (still || shown === null || calm.matches) { shown = to; at = place; return draw(); }
       // Moving on, the drop pulls the line behind it. To an earlier step it goes straight
-      const from = shown, start = at, follows = now() > done() || all, first = performance.now();
+      const from = shown, start = at, follows = bad || now() > done() || all, first = performance.now();
       const time = Math.min(1400, 420 + Math.abs(to - from) * 2.2);
       const step = (clock) => {
         const t = ease(Math.min(1, Math.max(0, (clock - first) / time)));
@@ -104,7 +118,7 @@
       };
       frame = requestAnimationFrame(step);
     }
-    new MutationObserver(() => update()).observe(nav, { attributes: true, attributeFilter: ["data-now", "data-done"] });
+    new MutationObserver(() => update()).observe(nav, { attributes: true, attributeFilter: ["data-now", "data-done", "data-failed"] });
     new ResizeObserver(() => { if (measure()) { cancelAnimationFrame(frame); update(true); } }).observe(nav);
     document.fonts?.ready.then(() => { if (measure()) update(true); });
     update(true);

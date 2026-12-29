@@ -14,7 +14,7 @@
   const most = 3;
 
   document.addEventListener("click", (event) => {
-    const notice = event.target.closest?.("[data-close]")?.closest(".notice");
+    const notice = event.target.closest?.("[data-close]")?.closest(".notice, .announcement");
     if (!notice) return;
     const done = () => { notice.remove(); };
     if (calm.matches) return done();

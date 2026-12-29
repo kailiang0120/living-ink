@@ -1,11 +1,13 @@
-// Filter and tabs: one block of ink that slides to the choice. Load after icons.js. Works for parts added later too.
+// Filter, tabs and bottom bar: one block of ink that slides or flows to the choice. Load after icons.js (and flow.js for .bottom-bar). Works for parts added later too.
 //   .filter > button[aria-pressed]              one choice; add class "several" for many
 //   .filter.several > button[data-none]         clears every choice; hidden while there is nothing to clear
 //   .tabs[role=tablist] > button[role=tab][aria-controls][aria-selected]   shows its .tab-panel, hides the others
+//   .bottom-bar > a[href][aria-current]         primary destinations on a phone, with flowing ink
 // The pressed or selected state is set before your own click handler runs, so read it there.
 (() => {
   const groups = ".filter:not(.several), .tabs";
   const chosen = (group) => group.querySelector(':scope > [aria-pressed="true"], :scope > [aria-selected="true"]');
+  const barFlows = new WeakMap();
 
   // Put the block behind the choice. The side in front moves first, so the block stretches and then settles.
   function place(group, slide) {
@@ -22,6 +24,41 @@
     // Bring a choice that is partly out of view in, without moving the page
     const over = to.right - box.right, under = to.left - box.left;
     if (over > 0 || under < 0) group.scrollBy({ left: over > 0 ? over + 24 : under - 24, behavior: slide ? "smooth" : "instant" });
+  }
+
+  const barTarget = (item) => {
+    const ctrl = item.getAttribute("aria-controls") || item.dataset.barTarget;
+    if (ctrl) return ctrl;
+    const href = item.getAttribute("href");
+    return href?.startsWith("#") && href.length > 1 ? href.slice(1) : "";
+  };
+  function syncBar(bar, activeItem, { jump = false } = {}) {
+    const items = [...bar.querySelectorAll(":scope > :is(a, button)")];
+    if (!items.length) return;
+    const target = activeItem || items.find((one) => one.getAttribute("aria-current") === "page" || one.getAttribute("aria-pressed") === "true") || items[0];
+    for (const other of items) {
+      const active = other === target;
+      if (other.matches("a")) {
+        if (active) other.setAttribute("aria-current", "page");
+        else other.removeAttribute("aria-current");
+      } else {
+        other.setAttribute("aria-pressed", String(active));
+      }
+      const id = barTarget(other);
+      const panel = id && document.getElementById(id);
+      if (panel?.hasAttribute("data-bar-panel")) panel.hidden = !active;
+    }
+    barFlows.get(bar)?.to(target, { jump });
+  }
+  function setupBar(bar) {
+    if (bar.dataset.barReady) return;
+    bar.dataset.barReady = "true";
+    if (window.inkFlow) barFlows.set(bar, window.inkFlow(bar, { across: true }));
+    const items = [...bar.querySelectorAll(":scope > :is(a, button)")];
+    bar._first = items.find((one) => one.getAttribute("aria-current") === "page" || one.getAttribute("aria-pressed") === "true") || items[0];
+    const hash = location.hash.slice(1);
+    const matched = hash && items.find((link) => link.matches("a") && barTarget(link) === hash);
+    syncBar(bar, matched || bar._first, { jump: true });
   }
 
   function prepare(root) {
@@ -41,6 +78,8 @@
     }
     const several = root.matches?.(".filter.several") ? [root] : root.querySelectorAll(".filter.several");
     several.forEach(clearable);
+    const bars = root.matches?.(".bottom-bar") ? [root] : root.querySelectorAll(".bottom-bar");
+    bars.forEach(setupBar);
   }
 
   // Only the selected tab is in the Tab order; arrow keys reach the rest
@@ -65,7 +104,23 @@
     });
   }
 
+  addEventListener("hashchange", () => {
+    const hash = location.hash.slice(1);
+    for (const bar of document.querySelectorAll(".bottom-bar")) {
+      const link = hash ? [...bar.querySelectorAll(":scope > a")].find((one) => barTarget(one) === hash) : bar._first;
+      if (link) syncBar(bar, link);
+    }
+  });
+
   document.addEventListener("click", (event) => {
+    const barItem = event.target.closest?.(".bottom-bar > :is(a, button)");
+    if (barItem?.matches("a") && (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)) return; // opens elsewhere, and this page stays
+    if (barItem && !barItem.disabled) {
+      const bar = barItem.parentElement;
+      syncBar(bar, barItem);
+      bar.dispatchEvent(new CustomEvent("barselect", { bubbles: true, detail: { item: barItem, target: barTarget(barItem) } }));
+      return;
+    }
     const button = event.target.closest?.(".filter > button, .tabs > [role='tab']");
     if (!button || button.disabled) return;
     const group = button.parentElement;

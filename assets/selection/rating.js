@@ -104,4 +104,48 @@
     draw();
   }
   window.inkReady(".rating", (one) => { if (one.matches("input")) set(one); else show(one); });
+
+  /* ---------- Quick feedback (.helpful) ---------- */
+
+  function helpful(box) {
+    const buttons = [...box.querySelectorAll("button[data-vote]")];
+    const follow = box.querySelector("[data-followup]");
+    const form = follow?.matches("form") ? follow : follow?.querySelector("form");
+    const status = box.querySelector('[role="status"]') ?? (() => {
+      const one = make("span", "helpful-thanks");
+      one.setAttribute("role", "status");
+      one.hidden = true;
+      box.append(one);
+      return one;
+    })();
+    function finish(value, note = "") {
+      const held = follow?.contains(document.activeElement);
+      if (follow) follow.hidden = true;
+      status.hidden = false;
+      status.innerHTML = '<svg class="glyph" aria-hidden="true"><use href="#icon-check"/></svg><span></span>';
+      status.lastElementChild.textContent = box.dataset.thanks || "Thanks for your feedback.";
+      if (held) { status.tabIndex = -1; status.focus({ preventScroll: true }); } // the button they pressed is gone
+      box.dispatchEvent(new CustomEvent("helpful", { bubbles: true, detail: { value, note } }));
+    }
+    for (const btn of buttons) {
+      btn.addEventListener("click", () => {
+        const value = btn.dataset.vote;
+        for (const other of buttons) other.setAttribute("aria-pressed", String(other === btn));
+        if (value === "no" && follow) {
+          status.hidden = true;
+          follow.hidden = false;
+          follow.querySelector("textarea, input")?.focus();
+        } else {
+          finish(value);
+        }
+      });
+    }
+    form?.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const input = form.querySelector("textarea, input");
+      finish("no", input?.value.trim() ?? "");
+      if (input) input.value = "";
+    });
+  }
+  window.inkReady(".helpful", helpful);
 })();

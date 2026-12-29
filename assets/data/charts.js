@@ -215,6 +215,45 @@
       return { svg, spots, across: true };
     },
 
+    stacked(plot, { names, rows }, W, H) {
+      const svg = drawing(W, H);
+      const totals = rows.map((row) => row.values.reduce((sum, v) => sum + v, 0));
+      const ticks = steps(Math.max(...totals));
+      const left = Math.max(...ticks.map((tick) => widthOf(short(tick), plot))) + 10;
+      const top = 26, bottom = H - 26;
+      const y = (value) => bottom - ((bottom - top) * value) / ticks.at(-1);
+      for (const tick of ticks) {
+        svg.append(make("path", { d: `M${left} ${Math.round(y(tick)) + 0.5}H${W}`, class: tick ? "grid" : "base" }));
+        svg.append(make("text", { x: left - 10, y: y(tick), class: "axis", "text-anchor": "end", dy: "0.35em" }, short(tick)));
+      }
+      const band = (W - left) / rows.length;
+      const bar = Math.min(28, band * 0.6);
+      const every = Math.ceil((Math.max(...rows.map((row) => widthOf(row.name, plot))) + 8) / band);
+      const best = Math.max(...totals);
+      const marks = rows.some((row) => row.marked);
+      let said = false;
+      const spots = rows.map((row, i) => {
+        const middle = left + band * (i + 0.5);
+        const spot = make("g", { class: "spot" });
+        let acc = 0;
+        row.values.forEach((value, s) => {
+          if (value <= 0) return;
+          const yBot = y(acc) - (s > 0 ? 1.5 : 0);
+          acc += value;
+          const h = Math.max(2, yBot - y(acc));
+          spot.append(make("path", { d: upright(middle - bar / 2, bar, yBot, h, i * 3 + s), class: `fill grows tone-${Math.min(4, s + 1)}` }));
+        });
+        svg.append(spot);
+        if (i % every === 0) svg.append(make("text", { x: middle, y: H - 6, class: "axis", "text-anchor": "middle" }, row.name));
+        if (!said && (marks ? row.marked : totals[i] === best)) {
+          said = true;
+          svg.append(make("text", { x: middle, y: y(totals[i]) - 9, class: "value", "text-anchor": "middle" }, short(totals[i])));
+        }
+        return { node: spot, from: left + band * i, to: left + band * (i + 1), x: middle, y: y(totals[i]), row };
+      });
+      return { svg, spots, across: true };
+    },
+
     rows(plot, { rows }, W, H) {
       const svg = drawing(W, H);
       const left = Math.min(W * 0.42, Math.max(...rows.map((row) => widthOf(row.name, plot))) + 14);
@@ -467,4 +506,26 @@
     addEventListener("beforeprint", () => draw(figure)); // also those nobody has scrolled to yet
   }
   window.inkReady(".chart[data-chart]", set);
+
+  /* ---------- Inline sparklines (.spark[data-spark]) ---------- */
+
+  function spark(el) {
+    const values = (el.dataset.spark || "").split(",").map(Number).filter(Number.isFinite);
+    if (values.length < 2) return;
+    const W = Number(el.dataset.width) || 72, H = Number(el.dataset.height) || 22, pad = 3.5;
+    const min = Math.min(...values), max = Math.max(...values), span = max - min || 1;
+    const pts = values.map((v, i) => [
+      pad + ((W - pad * 2) * i) / (values.length - 1),
+      H - pad - ((H - pad * 2) * (v - min)) / span,
+      0.15 + ((v - min) / span) * 0.45,
+    ]);
+    const dots = curve(pts);
+    const svg = make("svg", { width: W, height: H, viewBox: `0 0 ${W} ${H}`, "aria-hidden": "true" });
+    svg.append(
+      make("path", { d: ribbon(dots), class: "spark-ink" }),
+      make("circle", { cx: pts.at(-1)[0].toFixed(1), cy: pts.at(-1)[1].toFixed(1), r: 2.5, class: "spark-end" }),
+    );
+    el.prepend(svg);
+  }
+  window.inkReady(".spark[data-spark]", spark);
 })();

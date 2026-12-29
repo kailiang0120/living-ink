@@ -217,7 +217,7 @@
   }
   function open(one) {
     if (box.open) return;
-    group = one.closest(".shots");
+    group = one.closest(".shots, .figure-gallery") ?? one.closest("figure") ?? one.parentElement;
     links = [...group.querySelectorAll("a[href]")];
     box.showModal();
     document.documentElement.toggleAttribute("data-viewing", true);
@@ -333,7 +333,7 @@
     dress(one);
   });
   document.addEventListener("click", (event) => {
-    const one = event.target.closest?.(".shots a[href]");
+    const one = event.target.closest?.(".shots a[href], .figure-frame a[href]");
     if (!one || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return; // those open a tab, as for any link
     event.preventDefault();
     open(one);

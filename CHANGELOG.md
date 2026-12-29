@@ -2,6 +2,22 @@
 
 What changed in each version of Living Ink, newest first. **Change your code** lists what to do when you update. If a version has no such list, updating is safe.
 
+## Next
+
+**New**
+
+- **Prose and skip link:** a centred `.skip-link` to jump past navigation, plus quiet reading styles inside `.prose` for lists, rules, keys, quotes and figures.
+- **Error summary:** add `data-summary` to a form (`fields.js`) to list every problem at the top, jump straight to each field on click, and clear items as they are fixed.
+- **Compact file upload:** `data-upload="compact"` in `upload.js` keeps the same ink-filling file tile in a tighter single-line row.
+- **Failed steps:** `data-failed` on `nav.steps` (`steps.js`) stops the knotted ink line at a stage that failed.
+- **Autocomplete:** `input.input[list][data-control]` in `controls.js` filters suggestions as you type and lets people enter their own value.
+- **Quick feedback:** `.helpful` asks a fast yes or no at the end of a guide or answer, with an optional note when someone presses No (`rating.js`).
+- **Navigation additions:** `.filter.icons` for switching views by icon, and `.bottom-bar` for primary links on a phone with flowing ink and working Back history.
+- **Data additions:** table `tfoot` totals, expandable `tr[data-sub]` + `tr.sub-row` details (`tables.js`), multi-column `dl.record.cols`, stacked column charts (`data-chart="stacked"`), inline sparklines drawn in ink (`.spark[data-spark]`), and tabbed code blocks with keyboard- and mouse-pinnable lines (`.listing-tabs`, `data-pin`).
+- **Bubble chat (`assets/people/bubbles.js`):** direct messages between people, with a pen that scribbles while someone is writing.
+- **Agent card (`assets/ai/agentcard.js`):** a compact card for an agent run built on Agent steps, with tool inspection and pause. `card.advance()`, `card.fail("Why")` and `card.goTo(index)` move it from your code.
+- **Website sections:** dismissible `.announcement` bar, `.pricing` tiers that align across the row, and `.testimonials` with a featured quote.
+
 ## 0.1.3
 
 26 December 2026

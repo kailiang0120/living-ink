@@ -36,7 +36,7 @@
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
   const words = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
   const long = (table) => "long" in (table?.dataset ?? {});
-  const rowsOf = (table) => [...table.tBodies[0].rows];
+  const rowsOf = (table) => [...table.tBodies[0].rows].filter((row) => !row.classList.contains("sub-row"));
   const boxes = (table) => [...table.querySelectorAll("tbody tr:not([hidden]) [data-row-select]")]; // rows that pass the filters, on every page
   const here = (all) => all.filter((box) => !("away" in box.closest("tr").dataset)); // those on this page
   const inSight = (row) => !row.hidden && !("away" in row.dataset);
@@ -84,7 +84,15 @@
     if (first || Number(nav.dataset.total) !== rows.length) { nav.dataset.total = rows.length; nav.update({ total: rows.length, page: first ? 1 : Number(rows.length ? table.dataset.page ?? nav.dataset.page : nav.dataset.page) }); }
     if (rows.length) delete table.dataset.page; // only where it starts
     const start = (Number(nav.dataset.page) - 1) * per;
-    rows.forEach((row, i) => row.toggleAttribute("data-away", i < start || i >= start + per));
+    rows.forEach((row, i) => {
+      const away = i < start || i >= start + per;
+      row.toggleAttribute("data-away", away);
+      if (away && row._sub) {
+        row._sub.hidden = true;
+        row.removeAttribute("data-open");
+        row.querySelector(".row-toggle")?.setAttribute("aria-expanded", "false");
+      }
+    });
   }
 
   /* ---------- Sorting ---------- */
@@ -116,7 +124,10 @@
     const head = table.tHead.querySelector('[data-sort]:is([aria-sort="ascending"], [aria-sort="descending"])');
     if (!head) return;
     const rows = ordered(head, head.getAttribute("aria-sort") === "ascending");
-    if (rows.some((row, i) => row !== table.tBodies[0].rows[i])) table.tBodies[0].append(...rows);
+    if (rows.some((row, i) => row !== rowsOf(table)[i])) {
+      table.tBodies[0].append(...rows);
+      for (const row of rows) if (row._sub) row.after(row._sub);
+    }
   }
   function sort(head) {
     const table = head.closest("table");
@@ -128,6 +139,7 @@
     const rows = ordered(head, up);
     const before = new Map(rows.filter(inSight).map((row) => [row, row.offsetTop]));
     table.tBodies[0].append(...rows);
+    for (const row of rows) if (row._sub) row.after(row._sub);
     paginate(table, true);
     if (table.dataset.selectable !== undefined) update(table, false);
     settle(rows, before, 360);
@@ -228,6 +240,11 @@
     const before = new Map(slides ? rows.filter(inSight).map((row) => [row, row.offsetTop]) : []);
     for (const row of rows) {
       row.hidden = !fit.has(row);
+      if (row.hidden && row._sub) {
+        row._sub.hidden = true;
+        row.removeAttribute("data-open");
+        row.querySelector(".row-toggle")?.setAttribute("aria-expanded", "false");
+      }
       const box = row.querySelector("[data-row-select]");
       if (row.hidden && box) box.checked = false; // never act on a row people cannot see
       if (row.hidden) row.removeAttribute("data-picked");
@@ -542,8 +559,54 @@
     watch.observe(wrap.querySelector("table")); // it also speaks once at the start, when all is laid out
   }
 
+  let subIds = 0;
+  function expandable(row) {
+    if (row._sub || row.dataset.subReady) return;
+    const sub = row.nextElementSibling?.classList.contains("sub-row") ? row.nextElementSibling : null;
+    if (!sub) return;
+    row.dataset.subReady = "true";
+    row._sub = sub;
+    const startOpen = row.dataset.sub === "open";
+    row.toggleAttribute("data-open", startOpen);
+    sub.hidden = !startOpen;
+    sub.id ||= `sub-row-${++subIds}`;
+    const cell = row.querySelector('th[scope="row"]') ?? row.querySelector("th, td"); // beside the name, not beside a tick box
+    if (!cell) return;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "row-toggle";
+    btn.setAttribute("aria-expanded", String(startOpen));
+    btn.setAttribute("aria-controls", sub.id);
+    btn.setAttribute("aria-label", `Toggle details for ${cell.textContent.trim()}`);
+    btn.innerHTML = '<svg class="glyph" aria-hidden="true"><use href="#icon-chevron-right"/></svg>';
+    // The room it takes grows and shrinks from where it is, so a second press half way does not jump
+    const inner = sub.querySelector(".sub-detail"), under = inner?.parentElement;
+    const shut = [{ height: "0px", paddingTop: "0px", paddingBottom: "0px", opacity: 0 }, { paddingBottom: "0px" }];
+    const now = () => { const one = getComputedStyle(inner); return [{ height: `${inner.getBoundingClientRect().height}px`, paddingTop: one.paddingTop, paddingBottom: one.paddingBottom, opacity: one.opacity }, { paddingBottom: getComputedStyle(under).paddingBottom }]; };
+    let moves = [];
+    btn.addEventListener("click", () => {
+      const opening = !row.hasAttribute("data-open");
+      row.toggleAttribute("data-open", opening);
+      btn.setAttribute("aria-expanded", String(opening));
+      if (!inner || calm.matches) { sub.hidden = !opening; return; }
+      const from = sub.hidden ? shut : now();
+      for (const one of moves) one.cancel();
+      sub.hidden = false;
+      const to = opening ? now() : shut, timing = opening ? { duration: 240, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" } : { duration: 200, easing: "ease-in" };
+      inner.style.overflow = "clip";
+      const own = moves = [inner, under].map((one, i) => one.animate([from[i], to[i]], timing));
+      own[0].finished.then(() => {
+        if (moves !== own) return;
+        inner.style.overflow = "";
+        if (!row.hasAttribute("data-open")) sub.hidden = true;
+      }, () => {});
+    });
+    cell.prepend(btn);
+  }
+
   function prepare(root) {
     for (const wrap of root.querySelectorAll(".table-wrap:not(.railed)")) if (wrap.querySelector("table")) rail(wrap);
+    root.querySelectorAll("tr[data-sub]").forEach(expandable);
     root.querySelectorAll("table[data-per]").forEach(paged);
     root.querySelectorAll("th[data-sort]").forEach(sortable);
     root.querySelectorAll("table:not([data-long]) th[data-filter]").forEach(headFilter);
@@ -587,8 +650,15 @@
   document.querySelectorAll(".table-tools").forEach(wire);
   new MutationObserver((changes) => {
     const places = new Set(); // many nodes in one place are looked at once
-    for (const { addedNodes } of changes) for (const node of addedNodes) if (node.nodeType === 1 && !node.matches("tr") && (node.matches("table, th, .table-wrap, .table-tools") || node.querySelector("table, th, .table-tools"))) places.add(node.parentElement ?? node);
+    const subs = new Set();
+    for (const { addedNodes } of changes) for (const node of addedNodes) {
+      if (node.nodeType !== 1) continue;
+      if (node.matches("tr[data-sub]")) subs.add(node);
+      else if (node.matches("tr.sub-row") && node.previousElementSibling?.matches("tr[data-sub]")) subs.add(node.previousElementSibling);
+      else if (!node.matches("tr") && (node.matches("table, th, .table-wrap, .table-tools") || node.querySelector("table, th, .table-tools, tr[data-sub]"))) places.add(node.parentElement ?? node);
+    }
     places.forEach(prepare);
+    subs.forEach(expandable);
     if (places.size) document.querySelectorAll(".table-tools").forEach(wire); // they may come before or after their table
   }).observe(document.body, { childList: true, subtree: true });
 })();

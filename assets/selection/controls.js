@@ -2,6 +2,7 @@
 //   <select class="input" data-control>            with <option>s; add data-search or multiple
 //   <input class="input" type="date" data-control>  min and max are respected
 //   <input class="input" type="time" data-control>  step (in seconds) sets the gap between minutes; default 5 minutes
+//   <input class="input" list="makers" data-control>  with a <datalist id="makers">: suggestions while typing, and people's own words too
 // The real control stays in the page, hidden, and keeps the value, so forms and "change" events
 // work as usual. Without JavaScript, people get the browser's own control.
 // enhanceControls(container) sets up those not in the page yet. After setting .value in code,
@@ -875,12 +876,184 @@
     });
   }
 
+  /* ---------- Autocomplete combobox (input[list][data-control]) ---------- */
+
+  function combobox(input) {
+    const listId = input.getAttribute("list");
+    const datalist = listId && document.getElementById(listId);
+    if (!datalist) return;
+    const id = `combo-${++count}`;
+    const choices = () => [...datalist.options].map((opt) => ({
+      value: opt.value,
+      note: opt.dataset.note ?? (opt.label && opt.label !== opt.value ? opt.label : ""),
+    })).filter((item) => item.value);
+    input.removeAttribute("list");
+    input.setAttribute("role", "combobox");
+    input.setAttribute("aria-autocomplete", "list");
+    input.setAttribute("aria-expanded", "false");
+    input.setAttribute("aria-controls", id);
+    input.autocomplete = "off";
+
+    const wrap = document.createElement("div");
+    wrap.className = "combo";
+    const panel = document.createElement("div");
+    panel.className = "options";
+    panel.popover = "manual";
+    panel.innerHTML = `<ul class="option-list" id="${id}" role="listbox"></ul>`;
+    const list = panel.firstElementChild;
+    const flow = window.inkFlow?.(list);
+    const labels = [...input.labels];
+    labels.forEach((label, i) => { label.id ||= `${id}-label-${i}`; });
+    if (labels.length) list.setAttribute("aria-labelledby", labels.map((label) => label.id).join(" "));
+    else list.setAttribute("aria-label", input.getAttribute("aria-label") ?? "");
+    input.before(wrap);
+    wrap.append(input, panel);
+
+    const layer = popup(input, panel);
+    let items = [];
+    let active = -1;
+    const plain = (text) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+
+    function highlight(text, query) {
+      const span = document.createElement("span");
+      if (!query) { span.textContent = text; return span; }
+      const i = text.toLowerCase().indexOf(query.toLowerCase());
+      if (i < 0) { span.textContent = text; return span; }
+      if (i > 0) span.append(text.slice(0, i));
+      const mark = document.createElement("mark");
+      mark.textContent = text.slice(i, i + query.length);
+      span.append(mark, text.slice(i + query.length));
+      return span;
+    }
+
+    function render() {
+      const typed = input.value.trim();
+      const wanted = plain(typed);
+      const all = choices();
+      const matched = all.filter((entry) => !wanted || plain(`${entry.value} ${entry.note}`).includes(wanted));
+      const exact = all.some((entry) => plain(entry.value) === wanted);
+      items = [];
+      const nodes = [];
+      matched.forEach((entry, i) => {
+        const li = document.createElement("li");
+        li.id = `${id}-${i}`;
+        li.setAttribute("role", "option");
+        li.setAttribute("aria-selected", String(entry.value === input.value));
+        li.dataset.value = entry.value;
+        const words = document.createElement("span");
+        words.className = "words";
+        words.append(highlight(entry.value, typed));
+        if (entry.note) {
+          const small = document.createElement("small");
+          small.textContent = entry.note;
+          words.append(small);
+        }
+        li.append(words);
+        items.push(li);
+        nodes.push(li);
+      });
+      if (typed && !exact) {
+        const add = document.createElement("li");
+        add.id = `${id}-add`;
+        add.className = "combo-add";
+        add.setAttribute("role", "option");
+        add.setAttribute("aria-selected", "false");
+        add.dataset.value = typed;
+        add.innerHTML = `${icon("add")}<span class="words"><span></span></span>`;
+        add.querySelector(".words span").textContent = `Use "${typed}"`;
+        items.push(add);
+        nodes.push(add);
+      }
+      list.replaceChildren(...nodes, ...(flow ? flow.layers : []));
+      if (!items.length) close();
+      else if (layer.isOpen()) layer.fit();
+    }
+
+    function setActive(i) {
+      items[active]?.classList.remove("active");
+      active = items[i] ? i : -1;
+      const item = items[active];
+      flow?.to(item);
+      if (!item) return input.removeAttribute("aria-activedescendant");
+      item.classList.add("active");
+      item.scrollIntoView({ block: "nearest" });
+      input.setAttribute("aria-activedescendant", item.id);
+    }
+
+    // Nothing is chosen until people type or use the arrows, so Enter still sends the form
+    function open(first = -1) {
+      if (input.disabled || input.readOnly) return;
+      render();
+      if (!items.length) return;
+      if (!layer.isOpen()) {
+        layer.open();
+        input.setAttribute("aria-expanded", "true");
+      }
+      setActive(first);
+    }
+
+    function close() {
+      if (!layer.isOpen()) return;
+      setActive(-1);
+      layer.close();
+      input.setAttribute("aria-expanded", "false");
+    }
+
+    let picking = false;
+    function pick(i) {
+      const item = items[i];
+      if (!item) return;
+      input.value = item.dataset.value;
+      close();
+      picking = true;
+      announce(input);
+      picking = false;
+    }
+
+    input.addEventListener("focus", () => open());
+    input.addEventListener("input", () => {
+      if (picking) return;
+      if (document.activeElement !== input || input.form?.filling) return close(); // filled in by code
+      open(input.value.trim() ? 0 : -1);
+    });
+    input.addEventListener("blur", () => close());
+    input.addEventListener("keydown", (event) => {
+      if (event.isComposing || event.keyCode === 229) return; // Enter is choosing a Chinese word, not an option
+      if (event.key === "ArrowDown") {
+        event.preventDefault();
+        if (!layer.isOpen()) open();
+        if (items.length) setActive((active + 1) % items.length);
+      } else if (event.key === "ArrowUp" && layer.isOpen()) {
+        event.preventDefault();
+        setActive(active < 1 ? items.length - 1 : active - 1);
+      } else if (event.key === "Enter" && layer.isOpen()) {
+        if (active < 0) return close();
+        event.preventDefault();
+        pick(active);
+      } else if (event.key === "Escape" && layer.isOpen()) {
+        event.preventDefault();
+        event.stopPropagation();
+        close();
+      }
+    });
+    for (const type of ["pointerdown", "mousedown"]) panel.addEventListener(type, (event) => event.preventDefault());
+    list.addEventListener("pointermove", (event) => {
+      const i = items.indexOf(event.target.closest('[role="option"]'));
+      if (i >= 0 && i !== active) setActive(i);
+    });
+    list.addEventListener("click", (event) => {
+      const i = items.indexOf(event.target.closest('[role="option"]'));
+      if (i >= 0) pick(i);
+    });
+  }
+
   /* ---------- Start ---------- */
 
   window.enhanceControls = (root = document) => {
     for (const control of root.querySelectorAll("[data-control]:not([data-ready])")) {
       control.dataset.ready = "true";
       if (control.matches("select")) dropdown(control);
+      else if (control.hasAttribute("list")) combobox(control);
       else if (control.getAttribute("type") === "date") datePicker(control);
       else if (control.getAttribute("type") === "time") timePicker(control);
     }

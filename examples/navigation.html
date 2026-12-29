@@ -28,17 +28,17 @@
   <link rel="stylesheet" href="../assets/ink-terrace.css?v=8a85201a">
   <link rel="stylesheet" href="../assets/ink-bouquet.css?v=b1e1921c">
   <link rel="stylesheet" href="../assets/ink-meadow.css?v=32b0673e">
-  <link rel="stylesheet" href="../assets/components.css?v=0be30846">
+  <link rel="stylesheet" href="../assets/components.css?v=879120f3">
   <link rel="stylesheet" href="../assets/cursor.css?v=941ba9bc">
   <link rel="stylesheet" href="../assets/icons.css?v=fba1fb5b">
-  <link rel="stylesheet" href="examples.css?v=64f64276">
+  <link rel="stylesheet" href="examples.css?v=37deaa8d">
   <script src="../assets/foundations/theme.js?v=289c3f3a"></script>
   <script src="../assets/navigation/sidebar.js?v=c3b54df4"></script>
   <script src="../assets/states/loaders.js?v=82d049a1"></script>
 </head>
 <body>
 <div class="shell">
-<script src="shell.js?v=85879aa6"></script>
+<script src="shell.js?v=1645a056"></script>
 <main class="page">
   <h1 class="visually-hidden">Living Ink: Navigation</h1>
   <h2 class="category">Navigation</h2>
@@ -78,6 +78,24 @@
         </div>
       </div>
     </header>
+  </section>
+  <section class="sample" id="bottom-bar" data-code aria-labelledby="bottom-bar-title">
+    <h3 id="bottom-bar-title">Bottom bar</h3>
+    <p class="quiet">For 3 to 5 main places on a phone, where a thumb reaches without stretching. The ink flows to the current place, and the browser’s Back button works as usual. Add <code>.fixed</code> to pin it to the bottom of the screen.</p>
+    <div class="panel" style="max-width: 24rem; padding: 0; overflow: hidden">
+      <div class="bottom-bar-screen" id="bar-home" data-bar-panel><strong>Home</strong><p class="quiet">5 tools out today · Bangsar desk open until 18:00.</p></div>
+      <div class="bottom-bar-screen" id="bar-loans" data-bar-panel hidden><strong>Loans</strong><p class="quiet">Belt sander is 6 days late; cordless drill is due today.</p></div>
+      <div class="bottom-bar-screen" id="bar-tools" data-bar-panel hidden><strong>Tools</strong><p class="quiet">130 tools across Ampang, Bangsar and Cheras.</p></div>
+      <div class="bottom-bar-screen" id="bar-alerts" data-bar-panel hidden><strong>Alerts</strong><p class="quiet">2 overdue notices waiting to be reviewed.</p></div>
+      <div class="bottom-bar-screen" id="bar-account" data-bar-panel hidden><strong>Account</strong><p class="quiet">Signed in as Mei Tan · Bangsar desk.</p></div>
+      <nav class="bottom-bar" aria-label="Primary">
+        <a href="#bar-home" aria-current="page"><svg class="glyph" aria-hidden="true"><use href="#icon-home"/></svg><span>Home</span></a>
+        <a href="#bar-loans"><svg class="glyph" aria-hidden="true"><use href="#icon-calendar"/></svg><span>Loans</span></a>
+        <a href="#bar-tools"><svg class="glyph" aria-hidden="true"><use href="#icon-wrench"/></svg><span>Tools</span></a>
+        <a href="#bar-alerts"><svg class="glyph" aria-hidden="true"><use href="#icon-bell"/></svg><span>Alerts</span></a>
+        <a href="#bar-account"><svg class="glyph" aria-hidden="true"><use href="#icon-user"/></svg><span>Account</span></a>
+      </nav>
+    </div>
   </section>
   <section class="sample" id="side-bar" data-code aria-labelledby="side-bar-title">
     <h3 id="side-bar-title">Sidebar</h3>
@@ -171,6 +189,8 @@
       <div class="panel"><h4>With counts</h4><div class="filter" role="group" aria-label="Show loans"><button type="button" aria-pressed="false">All <span class="count">24</span></button><button type="button" aria-pressed="true">Overdue <span class="count">3</span></button><button type="button" aria-pressed="false">Due today <span class="count">5</span></button></div></div>
       <div class="panel"><h4>Several choices</h4><div class="filter several" role="group" aria-label="Kind of tool"><button type="button" aria-pressed="true">Power</button><button type="button" aria-pressed="false">Hand</button><button type="button" aria-pressed="true">Garden</button><button type="button" aria-pressed="false">Ladders</button><button type="button" data-none><svg class="glyph" aria-hidden="true"><use href="#icon-close"/></svg>Clear</button></div></div>
       <div class="panel"><h4>With one disabled</h4><div class="filter" role="group" aria-label="Branch"><button type="button" aria-pressed="true">Bangsar</button><button type="button" aria-pressed="false">Ampang</button><button type="button" aria-pressed="false" disabled>Cheras</button></div></div>
+      <div class="panel"><h4>Icon view switcher</h4><div class="filter icons" role="group" aria-label="View as"><button type="button" aria-pressed="true" aria-label="List view"><svg class="glyph" aria-hidden="true"><use href="#icon-list"/></svg></button><button type="button" aria-pressed="false" aria-label="Board view"><svg class="glyph" aria-hidden="true"><use href="#icon-board"/></svg></button><button type="button" aria-pressed="false" aria-label="Grid view"><svg class="glyph" aria-hidden="true"><use href="#icon-grid"/></svg></button></div></div>
+      <div class="panel"><h4>Icons with words</h4><div class="filter" role="group" aria-label="Layout"><button type="button" aria-pressed="true"><svg class="glyph" aria-hidden="true"><use href="#icon-list"/></svg>List</button><button type="button" aria-pressed="false"><svg class="glyph" aria-hidden="true"><use href="#icon-board"/></svg>Board</button><button type="button" aria-pressed="false"><svg class="glyph" aria-hidden="true"><use href="#icon-calendar"/></svg>Calendar</button></div></div>
     </div>
   </section>
   <section class="sample" id="quick-search" data-code aria-labelledby="quick-search-title">
@@ -256,13 +276,13 @@
 <script src="../assets/foundations/ready.js?v=4db6d07f" defer></script>
 <script src="../assets/foundations/icons.js?v=2a5bfc63" defer></script>
 <script src="../assets/foundations/flow.js?v=3df547b9" defer></script>
-<script src="../assets/inputs/fields.js?v=21f492ce" defer></script>
-<script src="../assets/navigation/tabs.js?v=e38fd770" defer></script>
+<script src="../assets/inputs/fields.js?v=61fa5bf8" defer></script>
+<script src="../assets/navigation/tabs.js?v=058801fd" defer></script>
 <script src="../assets/navigation/folds.js?v=fcec2926" defer></script>
 <script src="../assets/navigation/contents.js?v=61acf727" defer></script>
-<script src="../assets/data/code.js?v=ecc81089" defer></script>
+<script src="../assets/data/code.js?v=381f63ff" defer></script>
 <script src="code.js?v=c7487e05" defer></script>
-<script src="../assets/feedback/notices.js?v=f12e02bf" defer></script>
+<script src="../assets/feedback/notices.js?v=5f72b552" defer></script>
 <script src="../assets/overlays/dialogs.js?v=9112858f" defer></script>
 <script src="../assets/navigation/topbar.js?v=c5ede723" defer></script>
 <script src="../assets/navigation/pageheader.js?v=e5a6cfdf" defer></script>
